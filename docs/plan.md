@@ -33,7 +33,9 @@ VRAM, the DMA blitter, the text, the input, the sound and the save.
 ```
 
 **Scale.** Board distances are the original's times 4/15 (540 px to 144 px). Positions are
-8.8 fixed point in screen pixels. Every speed, acceleration, range and spacing in the SPEC
+fixed point in screen pixels: 8.16 for ants and marbles, 8.8 for faster things (shots,
+crumbs, the Ant Eater), because 8.8 rounds the slowest ant speeds by up to 6%; `docs/rules.md`
+gives the units. Every speed, acceleration, range and spacing in the SPEC
 is converted once, in `docs/rules.md`, and the code takes its numbers from there as named
 constants (`src/rules.s`). Damage stays in the original's units: impact damage is computed
 from the fall distance scaled back to original pixels (`mass x dist x 15/4 / 100`), so the

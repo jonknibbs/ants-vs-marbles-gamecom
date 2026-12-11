@@ -57,6 +57,8 @@ def main() -> int:
     args = [a for a in sys.argv[1:] if not a.startswith("-")]
     verbose = "-v" in sys.argv
     tools_ok()
+    # src/rules.s and src/tables.s must be what tools/rules_gen.py makes now.
+    gen_failed = subprocess.run([sys.executable, ROOT / "tools" / "rules_gen.py", "--check"]).returncode
     paths = sorted(SCENARIOS.glob("*.toml"))
     if args:
         paths = [p for p in paths if p.stem in args]
@@ -65,7 +67,7 @@ def main() -> int:
             sys.exit(f"no such scenario: {', '.join(sorted(missing))}")
     if not paths:
         print("no scenarios")
-        return 0
+        return 1 if gen_failed else 0
     gen = OUT / "scenarios"
     gen.mkdir(parents=True, exist_ok=True)
     for old in gen.glob("*.toml"):
@@ -90,7 +92,7 @@ def main() -> int:
                 print(line)
                 failed += line.startswith(("FAIL", "ERR"))
     print(f"{len(paths) - failed}/{len(paths)} passed")
-    return 1 if failed else 0
+    return 1 if failed or gen_failed else 0
 
 
 if __name__ == "__main__":
