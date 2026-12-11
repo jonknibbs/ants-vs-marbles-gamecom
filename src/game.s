@@ -67,7 +67,6 @@ SCREEN_DY = 24
 LANE_X0 = BOARD_X + LANE_W / 2  ; lane 0's centre
 CURSOR_START = $6400            ; the cursor's first y, stored 8.8 (100 px)
 CURSOR_STEP = $0100             ; 8.8 px a tick while Up or Down is held
-T_FLASH = 6                     ; ticks an ant flashes when hit (0.1 s)
 
 ; --- the tables in RAM. Each record's first byte is $FF while it waits to be removed.
 ; Ants (A_*): AS bytes each, in spawn order.

@@ -185,6 +185,7 @@ def constants() -> list[tuple[str, int, str] | str]:
     k("DMG_SHOT_ARMOR", rnd(25 * 0.6), "x0.6 off armor")
     k("DMG_FROST_ARMOR", rnd(20 * 0.6))
     k("T_SLOW", ticks(3), "3 s at half speed")
+    k("T_FLASH", ticks(0.1), "0.1 s: an ant flashes when hit")
     k("T_GOLD", ticks(10), "10 s")
     k("D_GOLD_FALL", d88(25))
     k("V_GOLD_CRUMB", v88(60), "8.8 px per tick, 60 px/s")
@@ -229,6 +230,7 @@ def constants() -> list[tuple[str, int, str] | str]:
     k("T_EMERGE", ticks(EMERGE_S), "0.95 s")
     k("T_EMERGE_Q", ticks(EMERGE_Q_S), "1.8 s")
     k("T_PACK", ticks(0.22), "0.22 s between pack members")
+    k("T_PACK_5", rnd(0.22 * 60 * 5), "the gap in fifths of a tick (13.2 t)")
     k("PACK_DX2", x88(10), "8.8, packs of 2..5: +-")
     k("PACK_DX3", x88(16), "8.8, packs of 6+: -, 0, +")
 

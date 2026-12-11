@@ -106,6 +106,7 @@ DMG_FROST          = 20
 DMG_SHOT_ARMOR     = 15              ; x0.6 off armor
 DMG_FROST_ARMOR    = 12
 T_SLOW             = 180             ; 3 s at half speed
+T_FLASH            = 6               ; 0.1 s: an ant flashes when hit
 T_GOLD             = 600             ; 10 s
 D_GOLD_FALL        = 1707            ; $6AB
 V_GOLD_CRUMB       = 68              ; 8.8 px per tick, 60 px/s
@@ -210,6 +211,7 @@ ARMOR_ARMORED      = 150
 T_EMERGE           = 57              ; 0.95 s
 T_EMERGE_Q         = 108             ; 1.8 s
 T_PACK             = 13              ; 0.22 s between pack members
+T_PACK_5           = 66              ; the gap in fifths of a tick (13.2 t)
 PACK_DX2           = 614             ; $266, 8.8, packs of 2..5: +-
 PACK_DX3           = 983             ; $3D7, 8.8, packs of 6+: -, 0, +
 

@@ -125,7 +125,8 @@ Fall distance is tracked in port px (16.8: a boost can push it past 255), so:
 | Shot hits an ant within | 18 (Queen 30) | 4.8 px `1229` (8 px `2048`) | `D_SHOT_HIT`, `D_SHOT_HIT_Q` |
 | Shot damage | 25 (Frost 20) | 25 (20) | `DMG_SHOT`, `DMG_FROST` |
 | Shot on armor | armor -= dmg x 0.6 | 15 (Frost 12) off armor, none to HP; Frost still slows | `DMG_SHOT_ARMOR`, `DMG_FROST_ARMOR` |
-| Frost slow | 50% for 3 s | half speed, 180 t | `T_SLOW` |
+| Frost slow | 50% for 3 s | half speed, 180 t: the timer is set to `T_SLOW + 1` and counted down before the test, as the original's float timer gives | `T_SLOW` |
+| Hit flash (drawn only) | 0.1 s | 6 t | `T_FLASH` |
 | Gold crumb interval | 10 s | 600 t | `T_GOLD` |
 | Gold crumb falls | 25 at 60 px/s | 6.667 px `1707`, 8.8 `68` a tick | `D_GOLD_FALL`, `V_GOLD_CRUMB` |
 | Bomb fuse (counts only while touching an ant) | 0.8 s | 48 t | `T_FUSE` |
@@ -241,7 +242,7 @@ Digger appear only in free play, so they have no campaign speed.
 | Path | hill + 30 x size to hill - 30 x size | stored y below | |
 | Queen's path | hill + 75 to hill - 218 | 198.667 to 120.533 | |
 | Easing | smoothstep `p²(3 - 2p)` | table of 57 (and 108) fractions | `EASE57`, `EASE108` |
-| Pack members follow | 0.22 s apart | 13 t (13.2) | `T_PACK` |
+| Pack members follow | 0.22 s apart | member k waits round(13.2 k) t: `(k x 66 + 2) / 5` | `T_PACK`, `T_PACK_5` |
 | Pack x offsets | 2 to 5: ±10; 6 or more: -16, 0, +16 | ±2.4 px; -3.84, 0, +3.84 px | |
 
 Emergence start and end, stored y (8.8 in brackets):
@@ -499,13 +500,25 @@ The port follows the code. `rules-checker` should not report these as drift.
 - **Fixed 60 Hz step.** The original steps by the frame's real time, capped at 0.05 s. The
   port steps 1/60 s every tick.
 - **Timers are whole ticks,** `round(s x 60)`. The original at a 1/60 s step counts a float
-  down (or up) and often needs one tick more because of float error: the slow lasts 181 t,
-  poison 241, a spit gap 121, the Queen's emergence 109, a pack gap 14, item cooldowns of 2 s, 25 s
+  down (or up) and often needs one tick more because of float error: the slow lasts 181 t
+  (180 ticks slowed; the port sets `T_SLOW + 1`), poison 241, a spit gap 121, the Queen's
+  emergence 109, item cooldowns of 2 s, 25 s
   and 90 s (the Ant Eater) 121, 1501 and 5401, the ramp slide 22 (`T_SLIDE` 21), shard life 1801, and the first free-play ant comes at 1741. Firing (84), Gold (600), the
   fuse (48), emergence (57), jump (36), dig (84) and the Twin (10) come out the same. Comparisons
   with the 60 Hz trace allow one tick for timers.
 - **Fixed point:** 8.16 and 8.8 positions, 16.8 HP, as in Units. The errors are listed there.
 - **Controls:** a cursor and buttons as well as the stylus (plan, Controls).
+- **Pack members** start emerging a whole number of ticks late, round(13.2 k), where the
+  original's emergence runs on from a fractional start: a member is at most half a tick
+  ahead or behind.
+- **Fall distance** adds the whole 1/256 px of each step and drops the rest (under 1/256 px a
+  tick, about 0.2% over a long drop). Damage moves only when a total sits on a rounding edge.
+- **Table limits:** 56 ants, 40 marbles, 32 shots (`ANT_SLOTS`, `MARBLE_SLOTS`, `SHOT_SLOTS` in
+  `game.s`). The original has none. A spawn or placement past a limit is dropped and sets the
+  status block's `error` (1 ants, 2 marbles); a shot past it is lost. Free play's biggest
+  waves can pass 56 ants on the board at once; the Queen's brood stops at 45.
+- **Milestone 3 only:** placing costs nothing, has no cooldown and keeps the item selected.
+  Milestone 4 brings costs, cooldowns and deselecting.
 
 ## Arithmetic traps for the code
 

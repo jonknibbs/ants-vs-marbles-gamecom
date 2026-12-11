@@ -156,7 +156,9 @@ Each one ends with its scenarios passing and a review.
    queueing, the table-full errors, and a script cart format (`TEST_SCRIPT`: timed `OP_ANT`,
    `OP_MARBLE`, `OP_END`) that starts each mechanic's scenario where it happens. Drop,
    chew, armor and climb numbers were checked against an independent Python model of the
-   fixed-point rules. The sim walks per-lane lists (see Risks, CPU budget).
+   fixed-point rules. The sim walks per-lane lists (see Risks, CPU budget). Not done yet:
+   the 60 Hz golden trace from the original's code (`docs/rules.md`, Golden traces), which
+   moves to milestone 4.
 4. **Economy.** Falling crumbs, collecting them, costs, cooldowns, the HUD, Gold. Level 1 and
    2 of the campaign playable.
 5. **Marbles.** Steel, Frost (slow), Twin, Bomb (blast area), Glass (shards); queueing
@@ -165,6 +167,9 @@ Each one ends with its scenarios passing and a review.
 7. **Ants and waves.** Fast, tank, jumper, armored, spitter, red, swarm, boss; the wave
    schedule; the ten campaign levels with intro screens; saving progress.
 8. **Free play.** Mite, digger, the Queen spanning all lanes; the tutorial; sound effects.
+   The climb uses the campaign speeds (`ANT_SPDC`) today: free play needs `SPD_*` (and
+   `ANT_SPDC` is 0 for the mite, digger and Queen). The Queen takes no random numbers at
+   spawn and emerges over `T_EMERGE_Q` with `EASE108`; `spawn_ant` does neither yet.
 9. **Hardware pass.** Full-board performance with `dma_timing`; the open BIOS and the
    console's BIOS; size and banks tidied; a release cart.
 

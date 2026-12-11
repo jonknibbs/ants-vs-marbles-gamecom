@@ -1,5 +1,5 @@
 # A swarm pack (5) in lane 1 and a mite pack (9) in lane 3, both at tick 1 (docs/rules.md,
-# "Pack members follow"). Read at tick 18: ant k's timer is 18 - 13k (T_PACK), so the third
+# "Pack members follow"). Read at tick 18: ant k's timer is 18 - round(13.2k) (T_PACK_5), so the third
 # of each pack is still waiting (-8). Packs of 2-5 sit at -/+2.4 px (PACK_DX2 = $266, even k
 # left); 6 or more at -3.84, 0, +3.84 by k mod 3 (PACK_DX3 = $3D7). Swarm HP at level 1 is
 # 16.5 (CAMPAIGN_HP, 16.8 $10 80); the mite is not in that table: its full 14 HP.
@@ -21,4 +21,6 @@ ram = ["@play_ticks+1=12", "@n_ants=0E",
        "@ants+130=08", "@ants+131=03", "@ants+132=FC", "@ants+133=29",
        "@ants+137=00", "@ants+138=0E", "@ants+139=00",
        "@ants+158=00", "@ants+159=00", "@ants+169=05",
-       "@ants+184=03", "@ants+185=D7", "@ants+194=FF", "@ants+195=F8"]
+       "@ants+184=03", "@ants+185=D7", "@ants+194=FF", "@ants+195=F8",
+       # mite k = 3 (record 8) waits round(3 x 13.2) = 40 ticks, not 3 x 13 = 39: -22
+       "@ants+208=08", "@ants+220=FF", "@ants+221=EA"]

@@ -235,7 +235,7 @@ marble_at:
         addw rr10, #marbles
         ret
 
-; Spawn an ant of type r0 in lane r1: a pack of ANT_PACK[type], T_PACK ticks apart, each
+; Spawn an ant of type r0 in lane r1: a pack of ANT_PACK[type], about T_PACK ticks apart, each
 ; emerging from the hill. Each takes two random numbers, as in the original.
 spawn_ant:
         mov sp_type, r0
@@ -284,9 +284,11 @@ spawn_ant:
         addw rr4, #ANT_EMERGE_TO
         movw rr0, @rr4
         movw A_TO(rr12), rr0
-        clr r0                  ; A_T = -k x T_PACK: a pack member waits its turn
+        clr r0                  ; A_T = -round(k x 13.2): a pack member waits its turn
         mov r1, sp_k
-        mult rr0, #T_PACK
+        mult rr0, #T_PACK_5     ; (k x 66 + 2) / 5 (k x 66 / 5 is never a half)
+        addw rr0, #2
+        div rr0, #5
         movw rr2, #0
         subw rr2, rr0
         movw A_T(rr12), rr2
@@ -1258,7 +1260,7 @@ shot_hits:
 .slow:  mov r4, S_ICE(rr10)
         cmp r4, #0
         br z, .done
-        mov r0, #T_SLOW
+        mov r0, #T_SLOW + 1     ; counted down before the test: slowed T_SLOW ticks
         mov A_SLOW(rr12), r0
 .done:  ret
 
