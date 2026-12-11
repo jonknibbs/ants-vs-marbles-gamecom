@@ -1,0 +1,72 @@
+"""Run a cart headless and print RAM values by label: a one-off probe that costs one line.
+
+    python tools/peek.py crumbs game_state --frames 1500 --tap 700:30:40:30 --press 1200:a:3
+    python tools/peek.py ants:16 --source tests/carts/level1.s --frames 900
+
+LABEL prints one byte; LABEL:N prints N bytes; LABEL+K starts K bytes in. Labels come from
+the cart's .sym file; hex addresses work too. --source defaults to src/main.s. Every other
+option is passed to `gc-cli run` (--press, --tap, --dma-timing ...).
+"""
+
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+from common import GAME_SOURCE, GC_CLI, address, build, source_path, symbols, tools_ok
+
+
+def main() -> int:
+    argv = sys.argv[1:]
+    labels, run_args, source = [], [], GAME_SOURCE
+    i = 0
+    while i < len(argv):
+        a = argv[i]
+        if a == "--source":
+            source = source_path(argv[i + 1])
+            i += 2
+        elif a.startswith("--"):
+            run_args.append(a)
+            i += 1
+            if i < len(argv) and not argv[i].startswith("--"):
+                run_args.append(argv[i])  # the option's value
+                i += 1
+        else:
+            labels.append(a)
+            i += 1
+    if not labels:
+        print(__doc__)
+        return 2
+    tools_ok()
+    cart, err = build(source)
+    if err:
+        print(err)
+        return 1
+    syms = symbols(cart)
+    with tempfile.TemporaryDirectory() as tmp:
+        state = Path(tmp) / "peek.gcs"
+        r = subprocess.run([GC_CLI, "run", "--cart", cart, "--save-state", state, *run_args],
+                           capture_output=True, text=True)
+        if r.returncode != 0:
+            print((r.stderr or r.stdout).strip())
+            return 1
+        out = []
+        for lab in labels:
+            name, _, count = lab.partition(":")
+            addr = address(name, syms)
+            n = int(count or 1)
+            r = subprocess.run([GC_CLI, "dump", "--region", "cpu", "--cart", cart,
+                                "--load-state", state, "--offset", f"{addr:X}",
+                                "--count", str(n), "-o", Path(tmp) / "b"],
+                               capture_output=True, text=True)
+            if r.returncode != 0:
+                print((r.stderr or r.stdout).strip())
+                return 1
+            data = (Path(tmp) / "b").read_bytes()
+            out.append(f"{name}={data.hex(' ').upper()}")
+        print("  ".join(out))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

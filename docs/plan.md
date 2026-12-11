@@ -1,0 +1,145 @@
+# Ants vs Marbles for the Game.com: plan
+
+A port of Ants vs Marbles (the browser game, `jonknibbs/PVZ-clone`, rules in its `SPEC.md`)
+to the Tiger Game.com, written by hand in SM8521 assembly with Game.com Studio's assembler
+(`gcs asm`) and tested headless on the COMplete emulator (`gc-cli`).
+
+## Why assembly, not the studio engine
+
+The studio engine is a bytecode VM built for room-and-actor games (adventure, platformer,
+shooter). Ants vs Marbles needs up to about 45 ants, 40 marbles, shots, shards and crumbs
+moving at once, with per-entity physics and damage. That needs tight loops over entity tables
+in native code and our own control of the DMA budget, which is what the assembly route
+(`docs/assembly.md` in the studio repo, the Starfall example) gives. Starfall is the template
+for the boilerplate: the header, the BIOS launch messages, the Timer1 tick, double-buffered
+VRAM, the DMA blitter, the text, the input, the sound and the save.
+
+## The port in one page
+
+**Screen (200x160, 4 shades).**
+
+```
+ x: 0      40                     160     200
+    +------+-----------------------+-------+
+    |crumbs| chute                 | items |
+    | 150  |  .  .  .  .  .        | [Sh]  |  board: 5 lanes x 24 px = 120 px wide
+    |      |  |  |  |  |  |        | [Go]  |  lane length 144 px (540 x 4/15)
+    |wave  |  |  |  |  |  |        | [St]  |  items: 2 columns x 7 rows of 20 x 20
+    |[####]|  |  |  |  |  |        | ...   |  (12 items, glove, Ant Eater)
+    |eater |  |  |  |  |  |        |       |
+    |glove |  exit                 |       |
+    |      |  ^^ hills ^^          |       |
+    +------+-----------------------+-------+
+```
+
+**Scale.** Board distances are the original's times 4/15 (540 px to 144 px). Positions are
+8.8 fixed point in screen pixels. Every speed, acceleration, range and spacing in the SPEC
+is converted once, in `docs/rules.md`, and the code takes its numbers from there as named
+constants (`src/rules.s`). Damage stays in the original's units: impact damage is computed
+from the fall distance scaled back to original pixels (`mass x dist x 15/4 / 100`), so the
+balance does not change.
+
+**Time.** One game tick per Timer1 interrupt, 60 Hz, never from instruction counts (studio
+rule). Seconds in the SPEC become tick counts. If drawing cannot keep 60 Hz with a full
+board, the simulation stays at 60 Hz and the screen draws every second tick.
+
+**Controls.** The stylus does what the mouse does: tap an item, tap a lane at a height,
+tap a crumb, tap a spring to set its strength. With buttons: the D-pad moves a cursor (left
+and right by lane, up and down by height), A drops or collects, B cancels, C and D select the
+previous and next item, and Pause pauses. The glove and the Ant Eater are items at the end
+of the bar, so they need no buttons of their own. The cursor collects crumbs it passes over.
+
+**Look.** New pixel art, drawn for 4 shades at this size, in `art/` (PNG or Aseprite). The
+seven marble types are told apart by pattern and icon, not colour. The ant types are told
+apart by size, shade and silhouette. Nothing is copied from the web game's canvas drawing;
+it is all redrawn small.
+
+**Saves.** Campaign progress, the tutorial flag and settings go in a battery-RAM save record
+under our own program id.
+
+**Size.** A 256K cart to start, 512K if the art needs it.
+
+## Testing that is cheap in tokens
+
+The rule: an agent learns whether something works from one line of text, not from a
+screenshot or a log.
+
+1. **`python tools/check.py`** builds every cart, runs `gcs cartinfo` on it (both security
+   checks), then runs every scenario in `tests/scenarios/` with `gc-cli check`. It prints
+   nothing for a scenario that passes and one line for one that fails, then a one-line
+   total. About 2 s for each scenario; they run in parallel.
+2. **RAM assertions, not pictures.** A scenario's checks name RAM labels: `ram =
+   ["@crumbs=96", "@game_state=03"]`. The runner looks the labels up in the cart's `.sym` file.
+   Game state that tests need lives in a fixed **status block** at the start of extended RAM
+   (`docs/ram.md`): state, level, crumbs, ant counts, the last impact damage, an error code.
+3. **Test carts.** `tests/carts/*.s` are three-line files that set constants and `.include`
+   the game: start straight in level N, with C crumbs, this RNG seed, this scripted spawn
+   list, debug mode on. Scenarios then test one mechanic in a few hundred frames instead of
+   playing through menus. The release cart is built with every test constant off, and a
+   scenario checks that.
+4. **Determinism.** The emulator is deterministic and the RNG is seeded from a constant,
+   so a scripted run gives the same numbers every time and can assert exact values.
+5. **Pictures only on failure.** A failing check writes `out/fail/<scenario>_<frame>.png`.
+   Only the test-runner agent looks at it, and it reports back in a few lines. Framebuffer
+   hashes (`hash =`) are used sparingly, for screens that are meant to stay the same (title,
+   HUD), and are blessed only after someone has looked at the contact sheet once.
+6. **One-off probes.** `python tools/peek.py LABEL... --frames N [--press ...]` runs
+   headless and prints the labels' values, using `gc-cli dump`. `tools/sheet.py` makes a
+   contact sheet when a person wants to see a run.
+7. **Real-hardware timing.** Performance scenarios set `dma_timing = true` so the DMA costs
+   what it does on hardware, and assert that the frame budget held: the game counts its
+   dropped frames in the status block.
+
+## Agents
+
+In `.claude/agents/`:
+
+| Agent | Model | Job |
+|---|---|---|
+| `test-runner` | haiku | Runs `tools/check.py` (or the scenarios named), returns the failing lines, and for each failure looks at its PNG and describes it in a sentence. Keeps logs and pictures out of the main conversation. |
+| `asm-reviewer` | sonnet | Reviews a diff of `src/` against the hardware rules: timing from Timer1 only, banks and MMU, the BIOS call ABI, the DMA and its budget, the RAM map, the status block, register clobbers, 8.8 overflow. Read-only. |
+| `rules-checker` | sonnet | Compares the port's behaviour and constants (`docs/rules.md`, `src/rules.s`, the scenarios) with the original's `SPEC.md` and source. Reports drift, numbers converted wrongly and mechanics with no scenario. Read-only. |
+| `hw-reference` | haiku | Answers hardware and BIOS questions from the emulator repo's docs, with citations. Read-only. |
+
+Before a commit: `test-runner`, then `asm-reviewer` on the diff. After each milestone:
+`rules-checker`.
+
+## Milestones
+
+Each one ends with its scenarios passing and a review.
+
+0. **Scaffolding** (done with this plan): the repo, the plan, the agents, `tools/check.py`
+   checked end to end against Starfall.
+1. **Tooling gaps.** A `gcs img` command in the studio repo that turns a PNG or Aseprite
+   file into an image bank to `.incbin` (the library code exists: `to_pens`,
+   `ImageBank::to_bank`). `tools/peek.py`. The rules table, `docs/rules.md`, with every
+   SPEC number converted.
+2. **Boot skeleton.** Header, launch messages, Timer1 tick, page flip, text, buttons and
+   stylus, the state machine (title, play, paused, won, lost), the status block. Tests: it
+   boots under both BIOSes, the title shows, A starts a game, Pause pauses.
+3. **One lane of play.** The board, the basic ant (spawn, climb, emerge), the Shooter, drop
+   physics, impact damage, shots, chewing, marble death, losing. Tests: a drop from a known
+   height on a known ant leaves exact HP; a shot hits; an unopposed ant ends the game.
+4. **Economy.** Falling crumbs, collecting them, costs, cooldowns, the HUD, Gold. Level 1 and
+   2 of the campaign playable.
+5. **Marbles.** Steel, Frost (slow), Twin, Bomb (blast area), Glass (shards); queueing
+   behind a blocked marble; the glove; the Ant Eater.
+6. **Track pieces.** Ramps, spring (four strengths), boost, ring, the spacing rule.
+7. **Ants and waves.** Fast, tank, jumper, armored, spitter, red, swarm, boss; the wave
+   schedule; the ten campaign levels with intro screens; saving progress.
+8. **Free play.** Mite, digger, the Queen spanning all lanes; the tutorial; sound effects.
+9. **Hardware pass.** Full-board performance with `dma_timing`; the open BIOS and the
+   console's BIOS; size and banks tidied; a release cart.
+
+## Risks
+
+- **DMA budget.** About 120 sprites plus their erases per frame may not fit in a 60 Hz
+  frame. Measure in milestone 3 with `gc-cli profile`; the fallbacks are drawing at 30 Hz,
+  smaller erase rectangles, and drawing ants and shots with the CPU.
+- **Readability.** Twelve items and eleven ant types at this size in 4 shades. Draw the art
+  early (milestone 3) and look at it in the emulator, not only in an editor.
+- **RAM.** 6 KiB of extended RAM (`E000-F7FF`) for every table. About 2 KiB is planned
+  (`docs/ram.md`, written in milestone 2).
+- **Cart paths in scenarios.** `gc-cli check` joins a scenario's `cart` to the ROM folder,
+  so the runner rewrites it to an absolute path. If the emulator changes that, the runner
+  breaks first and says so.
