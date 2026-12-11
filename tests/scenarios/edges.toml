@@ -1,0 +1,23 @@
+# Golds placed at stored y 0 (lane 0) and 255 (lane 1) at tick 1 are clamped to Y_DROP_MIN
+# ($2889) and Y_DROP_MAX ($A000); on that tick each moves by V_ROLL + GRAVITY ($5555 + $97B =
+# $5ED0, 8.16), so they read $28E7D0 and $A05ED0. A fast ant in lane 4 has level 1's 33 HP
+# and climbs SPDC_FAST a tick: 10 ticks move it $CCCE (10 x 5243).
+description = "Drop heights clamp to the drop range; the fast ant's HP and speed"
+source = "tests/carts/edges.s"
+open_bios = true
+frames = 110
+
+[[check]]
+frame = 8
+ram = ["@play_ticks+1=01",
+       "@marbles+2=28", "@marbles+3=E7", "@marbles+4=D0", "@marbles+6=5E", "@marbles+7=D0",
+       "@marbles+28=A0", "@marbles+29=5E", "@marbles+30=D0"]
+
+[[check]]
+frame = 100
+ram = ["@play_ticks+1=5E", "@ants+4=A9", "@ants+5=4E", "@ants+6=39",
+       "@ants+7=00", "@ants+8=21", "@ants+9=00"]
+
+[[check]]
+frame = 110
+ram = ["@ants+4=A8", "@ants+5=81", "@ants+6=6B"]

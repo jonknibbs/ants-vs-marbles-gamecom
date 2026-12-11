@@ -8,9 +8,12 @@ open_bios = true
 frames = 250
 
 [[check]]
-frame = 145
-ram = ["@play_ticks+1=8C", "@last_damage+1=0D", "@ants+4=A7", "@ants+5=68", "@ants+6=C7",
-       "@ants+7=00", "@ants+8=45", "@ants+9=80", "@ants+10=96"]
+frame = 145                     # the drop has landed: tick, damage, the ant's y
+ram = ["@play_ticks+1=8C", "@last_damage+1=0D", "@ants+4=A7", "@ants+5=68", "@ants+6=C7"]
+
+[[check]]
+frame = 145                     # HP took it; the armor did not
+ram = ["@ants+7=00", "@ants+8=45", "@ants+9=80", "@ants+10=96"]
 
 [[check]]
 frame = 150
