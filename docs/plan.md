@@ -128,10 +128,11 @@ In `.claude/agents/`:
 | `test-runner` | haiku | Runs `tools/check.py` (or the scenarios named), returns the failing lines, and for each failure looks at its PNG and describes it in a sentence. Keeps logs and pictures out of the main conversation. |
 | `asm-reviewer` | sonnet | Reviews a diff of `src/` against the hardware rules: timing from Timer1 only, banks and MMU, the BIOS call ABI, the DMA and its budget, the RAM map, the status block, register clobbers, 8.8 overflow. Read-only. |
 | `rules-checker` | sonnet | Compares the port's behaviour and constants (`docs/rules.md`, `src/rules.s`, the scenarios) with the original's `SPEC.md` and source. Reports drift, numbers converted wrongly and mechanics with no scenario. Read-only. |
+| `test-reviewer` | sonnet | After each commit, reviews its tests and the test tools: mechanics with no scenario, assertions too weak to fail, scenarios slower or longer than they need, picture checks that should be RAM checks, noisy output. Proposes exact changes. Read-only. |
 | `hw-reference` | haiku | Answers hardware and BIOS questions from the emulator repo's docs, with citations. Read-only. |
 
-Before a commit: `test-runner`, then `asm-reviewer` on the diff. After each milestone:
-`rules-checker`.
+Before a commit: `test-runner`, then `asm-reviewer` on the diff. After each commit:
+`test-reviewer`. After each milestone: `rules-checker`.
 
 ## Milestones
 
