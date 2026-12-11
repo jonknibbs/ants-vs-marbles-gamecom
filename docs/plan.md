@@ -86,9 +86,36 @@ screenshot or a log.
 6. **One-off probes.** `python tools/peek.py LABEL... --frames N [--press ...]` runs
    headless and prints the labels' values, using `gc-cli dump`. `tools/sheet.py` makes a
    contact sheet when a person wants to see a run.
-7. **Real-hardware timing.** Performance scenarios set `dma_timing = true` so the DMA costs
+7. **Golden traces from the original.** The web game's `tests/fixtures/gameplay-baseline.json`
+   (seed 123456) records exact states for scripted setups: each ant type's emergence and
+   climb in lane 2 (snapshots at 0, 0.2, 1 and 3.6 s), each marble dropped in lane 0 from
+   y=150 onto a basic ant at y=450 with 3000 HP (snapshots at 0.05, 1, 3, 6 and 12 s), and
+   each campaign level's spawn queue and unlocks. Each one becomes a test cart and a
+   scenario here. HP is in the same units, so it is compared exactly, give or take one
+   tick's damage. Positions are compared after the 4/15 scale, to a pixel. The
+   `rules-checker` agent uses the same file.
+8. **Real-hardware timing.** Performance scenarios set `dma_timing = true` so the DMA costs
    what it does on hardware, and assert that the frame budget held: the game counts its
    dropped frames in the status block.
+
+## Numbers that are only in the original's code
+
+`SPEC.md` leaves these out. They go into `docs/rules.md` in milestone 1, from
+`src/game/{marbles,ants,combat,simulation,game}.ts`:
+
+- Shots travel at 300 px/s and hit an ant within 18 px (30 for the Queen). A shooter fires
+  once 1.4 s have passed and an ant is below it.
+- Falling crumbs: 40 px/s, worth 25, last 10 s. The first comes at 4 s, then every 7 s plus
+  up to 3 s (3.5 plus up to 1.5 in the campaign). A Gold marble's crumb falls 25 px at 60 px/s.
+- A marble rests 30 px above the exit. A ramp slides it across a lane in 0.35 s. Track pieces
+  trigger within 16 px, only while the marble is falling, and once until it leaves.
+- Spring: launch speed `-sqrt(2 x GRAVITY x max(40, max(60, y - MIN_DROP_Y + 10) x strength
+  / 4))`. On the Game.com that is a lookup table, not a square root.
+- Jumper: leaps 1.6 x marble spacing in 0.6 s. Digger: burrows 1.4 s and 170 px, twice.
+  Spitter: 12 damage, then poison of 7 HP/s for 4 s, every 2 s (the first after 1 to 2 s).
+- Packs emerge 0.22 s apart. The Ant Eater is first ready at 20 s.
+- Campaign schedule: ants from 5 s, `floor((end - 5) / gap)` of them, gaps jittered by 0.8
+  to 1.2. A level's new ant types appear only after 35% of its ants.
 
 ## Agents
 

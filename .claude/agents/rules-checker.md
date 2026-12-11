@@ -12,7 +12,10 @@ edit files.
 `SPEC.md`; its numbers in `src/game/constants.ts` and `src/game/definitions.ts`; its logic in
 `src/game/*.ts`. Read them with
 `gh api repos/jonknibbs/PVZ-clone/contents/<path> -H "Accept: application/vnd.github.raw"`.
-If the clone exists at `../PVZ-clone`, read it there instead.
+If the clone exists at `../PVZ-clone`, read it there instead. Its
+`tests/fixtures/gameplay-baseline.json` holds golden states for scripted setups (see
+`tests/baseline.test.ts` for each setup); check that the port's golden-trace scenarios
+reproduce them, as `docs/plan.md` describes.
 
 **The port's** conversions are in `docs/rules.md` (the table and the formulas), the
 constants in `src/rules.s`, and the tests in `tests/scenarios/`. The conversions are fixed in
