@@ -1,0 +1,14 @@
+# The lost screen shows, and a tap goes back to the title.
+description = "Lost screen; a tap returns to the title"
+source = "tests/carts/lost.s"
+open_bios = true
+frames = 80
+tap = ["40:100:80:3"]
+
+[[check]]
+frame = 30
+ram = ["@game_state=04", "@screen=04", "@build_flags=01"]
+
+[[check]]
+frame = 80
+ram = ["@game_state=00", "@screen=01"]

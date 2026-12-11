@@ -1,0 +1,7 @@
+; ANTS VS MARBLES for the Game.com: the release cart (out/avm.tgc). Every TEST_* is off;
+; tests/carts/*.s set them otherwise. src/game.s is the game, and says what each one does.
+TEST_STATE = 0                  ; ST_TITLE: boot into the title
+TEST_LEVEL = 1
+        .include "rules.s"
+        .include "game.s"
+        .include "tables.s"

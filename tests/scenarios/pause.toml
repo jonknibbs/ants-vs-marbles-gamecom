@@ -1,0 +1,22 @@
+# Pause stops the game's clock and Pause again restarts it.
+description = "Pause freezes play_ticks; a second Pause resumes"
+source = "tests/carts/play.s"
+open_bios = true
+frames = 260
+press = ["60:pause:3", "210:pause:3"]
+
+[[check]]
+frame = 30
+ram = ["@game_state=01", "@screen=02", "@level=03", "@build_flags=03"]
+
+[[check]]
+frame = 100
+ram = ["@game_state=02", "@play_ticks=00", "@play_ticks+1=37"]
+
+[[check]]
+frame = 200
+ram = ["@game_state=02", "@play_ticks=00", "@play_ticks+1=37"]
+
+[[check]]
+frame = 260
+ram = ["@game_state=01", "@play_ticks=00", "@play_ticks+1=69"]

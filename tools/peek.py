@@ -4,7 +4,8 @@
     python tools/peek.py ants:16 --source tests/carts/level1.s --frames 900
 
 LABEL prints one byte; LABEL:N prints N bytes; LABEL+K starts K bytes in. Labels come from
-the cart's .sym file; hex addresses work too. --source defaults to src/main.s. Every other
+the cart's .sym file; hex addresses work too. --source defaults to src/main.s. --open-bios
+runs on the emulator's open BIOS (no launch tap: the game runs from frame 1). Every other
 option is passed to `gc-cli run` (--press, --tap, --dma-timing ...).
 """
 
@@ -13,7 +14,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from common import GAME_SOURCE, GC_CLI, address, build, source_path, symbols, tools_ok
+from common import EMULATOR, GAME_SOURCE, GC_CLI, address, build, source_path, symbols, tools_ok
 
 # `gc-cli run` options that take no value; every other option takes the next word.
 FLAGS = {"--dma-timing", "--mame-irq", "--bios-colour", "--modem", "--audio-speaker",
@@ -22,12 +23,18 @@ FLAGS = {"--dma-timing", "--mame-irq", "--bios-colour", "--modem", "--audio-spea
 
 def main() -> int:
     argv = sys.argv[1:]
-    labels, run_args, source = [], [], GAME_SOURCE
+    labels, run_args, source, roms = [], [], GAME_SOURCE, []
     i = 0
     while i < len(argv):
         a = argv[i]
         if a == "--source":
             source = source_path(argv[i + 1])
+            i += 2
+        elif a == "--open-bios":
+            roms = ["--roms", EMULATOR / "demo"]
+            i += 1
+        elif a == "--roms":
+            roms = ["--roms", argv[i + 1]]
             i += 2
         elif a.startswith("--"):
             run_args.append(a)
@@ -49,7 +56,7 @@ def main() -> int:
     syms = symbols(cart)
     with tempfile.TemporaryDirectory() as tmp:
         state = Path(tmp) / "peek.gcs"
-        r = subprocess.run([GC_CLI, "run", "--cart", cart, "--save-state", state, *run_args],
+        r = subprocess.run([GC_CLI, "run", "--cart", cart, "--save-state", state, *roms, *run_args],
                            capture_output=True, text=True)
         if r.returncode != 0:
             print((r.stderr or r.stdout).strip())
@@ -60,7 +67,7 @@ def main() -> int:
             addr = address(name, syms)
             n = int(count or 1)
             r = subprocess.run([GC_CLI, "dump", "--region", "cpu", "--cart", cart,
-                                "--load-state", state, "--offset", f"{addr:X}",
+                                "--load-state", state, *roms, "--offset", f"{addr:X}",
                                 "--count", str(n), "-o", Path(tmp) / "b"],
                                capture_output=True, text=True)
             if r.returncode != 0:

@@ -1,0 +1,48 @@
+# Each button reads as its own bit in pad (U D L R Menu Pause Sound A) or pad2 (B C Power D).
+# Pause is in pause.toml. In play, none of these changes the state.
+description = "Every button reads as its bit in pad or pad2"
+source = "tests/carts/play.s"
+open_bios = true
+frames = 225
+press = ["40:up:10", "60:down:10", "80:left:10", "100:right:10", "120:menu:10",
+         "140:sound:10", "160:a:10", "180:b:10", "200:c:10", "220:d:10"]
+
+[[check]]
+frame = 45
+ram = ["@pad=01", "@pad2=00"]
+
+[[check]]
+frame = 65
+ram = ["@pad=02"]
+
+[[check]]
+frame = 85
+ram = ["@pad=04"]
+
+[[check]]
+frame = 105
+ram = ["@pad=08"]
+
+[[check]]
+frame = 125
+ram = ["@pad=10"]
+
+[[check]]
+frame = 145
+ram = ["@pad=40"]
+
+[[check]]
+frame = 165
+ram = ["@pad=80", "@game_state=01"]
+
+[[check]]
+frame = 185
+ram = ["@pad=00", "@pad2=01"]
+
+[[check]]
+frame = 205
+ram = ["@pad2=02"]
+
+[[check]]
+frame = 225
+ram = ["@pad2=08", "@game_state=01"]

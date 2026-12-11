@@ -1,0 +1,24 @@
+# A on the title starts level 1. The Timer1 tick runs the game 61 times in 60 frames
+# (60.3 Hz), and the pages flip once a frame.
+description = "A starts level 1; the tick and the page flip keep time"
+source = "src/main.s"
+open_bios = true
+frames = 160
+press = ["40:a:3"]
+
+[[check]]
+frame = 39
+ram = ["@game_state=00"]
+
+[[check]]
+frame = 100
+ram = ["@game_state=01", "@screen=02", "@level=01", "@play_ticks=00", "@play_ticks+1=39",
+       "@frames=00", "@frames+1=58"]
+
+[[check]]
+frame = 101
+ram = ["@frames+1=59"]
+
+[[check]]
+frame = 160
+ram = ["@play_ticks=00", "@play_ticks+1=76", "@error=00"]

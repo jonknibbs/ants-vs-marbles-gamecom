@@ -1,0 +1,14 @@
+# The won screen shows, and A goes back to the title.
+description = "Won screen; A returns to the title"
+source = "tests/carts/won.s"
+open_bios = true
+frames = 80
+press = ["40:a:3"]
+
+[[check]]
+frame = 30
+ram = ["@game_state=03", "@screen=03", "@build_flags=01"]
+
+[[check]]
+frame = 80
+ram = ["@game_state=00", "@screen=01"]

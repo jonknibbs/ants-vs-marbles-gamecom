@@ -74,7 +74,7 @@ screenshot or a log.
    ["@crumbs=96", "@game_state=03"]`. The runner looks the labels up in the cart's `.sym` file.
    Game state that tests need lives in a fixed **status block** at the start of extended RAM
    (`docs/ram.md`): state, level, crumbs, ant counts, the last impact damage, an error code.
-3. **Test carts.** `tests/carts/*.s` are three-line files that set constants and `.include`
+3. **Test carts.** `tests/carts/*.s` are five-line files that set constants and `.include`
    the game: start straight in level N, with C crumbs, this RNG seed, this scripted spawn
    list, debug mode on. Scenarios then test one mechanic in a few hundred frames instead of
    playing through menus. The release cart is built with every test constant off, and a
@@ -145,9 +145,10 @@ Each one ends with its scenarios passing and a review.
    file into an image bank to `.incbin` (the library code exists: `to_pens`,
    `ImageBank::to_bank`). `tools/peek.py`. The rules table, `docs/rules.md`, with every
    SPEC number converted.
-2. **Boot skeleton.** Header, launch messages, Timer1 tick, page flip, text, buttons and
+2. **Boot skeleton** (done). Header, launch messages, Timer1 tick, page flip, text, buttons and
    stylus, the state machine (title, play, paused, won, lost), the status block. Tests: it
-   boots under both BIOSes, the title shows, A starts a game, Pause pauses.
+   boots under both BIOSes, the title shows, A starts a game, Pause pauses. Mechanic
+   scenarios run on the open BIOS, which needs no launch tap, so each is under 300 frames.
 3. **One lane of play.** The board, the basic ant (spawn, climb, emerge), the Shooter, drop
    physics, impact damage, shots, chewing, marble death, losing. Tests: a drop from a known
    height on a known ant leaves exact HP; a shot hits; an unopposed ant ends the game.

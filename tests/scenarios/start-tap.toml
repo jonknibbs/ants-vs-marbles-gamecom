@@ -1,0 +1,14 @@
+# A tap on the title starts level 1, and the touch grid reads the tapped cell.
+description = "A stylus tap starts level 1 and reads as cell (6, 5)"
+source = "src/main.s"
+open_bios = true
+frames = 100
+tap = ["40:100:80:3"]
+
+[[check]]
+frame = 39
+ram = ["@game_state=00"]
+
+[[check]]
+frame = 100
+ram = ["@game_state=01", "@level=01", "@touch_col=06", "@touch_row=05"]
