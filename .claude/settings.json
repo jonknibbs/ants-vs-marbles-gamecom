@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "python -c \"import sys,json,re; c=json.load(sys.stdin).get('tool_input',{}).get('command',''); sys.exit(0 if re.search(r'\\bgit\\s+commit\\b', c) else 1)\" && git diff-tree --no-commit-id --name-only -r HEAD 2>/dev/null | grep -qE '^(src|tests|tools)/' && printf '{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolUse\",\"additionalContext\":\"Commit %s touched src/, tests/ or tools/: run the test-reviewer agent on it now, then apply the fixes that hold up as their own commit (CLAUDE.md, Reviews).\"}}\\n' \"$(git rev-parse --short HEAD)\" || true"
+          }
+        ]
+      }
+    ]
+  }
+}

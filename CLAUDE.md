@@ -43,12 +43,20 @@ run message about 240 frames later. Scenarios include that tap.
 - Don't open screenshots or contact sheets in the main conversation unless a person asks or
   the test-runner's description isn't enough. Use `hash =` checks only for screens meant to
   stay fixed, and bless them only after looking once.
-- Every mechanic ships with a scenario that asserts it.
+- Every mechanic ships with a scenario that asserts it, with exact values: a scenario that
+  would still pass with the mechanic removed is not a test.
+- Keep the whole suite fast: a scenario runs only the frames its mechanic needs, and
+  `check.py` prints nothing for a pass. If a run gets slow or noisy, fix the tests or the
+  tool rather than reading more output.
+- Run only the scenarios a change touches while working (`check.py NAME...`); the full
+  suite before a commit.
 
 ## Reviews
 
-Before a commit: `test-runner` (all pass), then `asm-reviewer` on the diff. After a
-milestone: `rules-checker`. Hardware questions: `hw-reference`, not reading the big docs here.
+Before a commit: `test-runner` (all pass), then `asm-reviewer` on the diff. After every
+commit that touches `src/`, `tests/` or `tools/`: `test-reviewer` on that commit, then apply
+its fixes that hold up (as their own commit). After a milestone: `rules-checker`. Hardware
+questions: `hw-reference`, not reading the big docs here.
 
 ## Rules
 
