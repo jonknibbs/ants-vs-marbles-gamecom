@@ -102,7 +102,7 @@ screenshot or a log.
 
 ## Numbers that are only in the original's code
 
-`SPEC.md` leaves these out. They go into `docs/rules.md` in milestone 1, from
+`SPEC.md` leaves these out. They went into `docs/rules.md` in milestone 1, from
 `src/game/{marbles,ants,combat,simulation,game}.ts`:
 
 - Shots travel at 300 px/s and hit an ant within 18 px (30 for the Queen). A shooter fires
@@ -110,7 +110,8 @@ screenshot or a log.
 - Falling crumbs: 40 px/s, worth 25, last 10 s. The first comes at 4 s, then every 7 s plus
   up to 3 s (3.5 plus up to 1.5 in the campaign). A Gold marble's crumb falls 25 px at 60 px/s.
 - A marble rests 30 px above the exit. A ramp slides it across a lane in 0.35 s. Track pieces
-  trigger within 16 px, only while the marble is falling, and once until it leaves.
+  trigger within 16 px, only while the marble moves down and is not held up, and once until
+  it leaves.
 - Spring: launch speed `-sqrt(2 x GRAVITY x max(40, max(60, y - MIN_DROP_Y + 10) x strength
   / 4))`. On the Game.com that is a lookup table, not a square root.
 - Jumper: leaps 1.6 x marble spacing in 0.6 s. Digger: burrows 1.4 s and 170 px, twice.
@@ -140,7 +141,7 @@ Each one ends with its scenarios passing and a review.
 
 0. **Scaffolding** (done with this plan): the repo, the plan, the agents, `tools/check.py`
    checked end to end against Starfall.
-1. **Tooling gaps.** A `gcs img` command in the studio repo that turns a PNG or Aseprite
+1. **Tooling gaps** (done). A `gcs img` command in the studio repo that turns a PNG or Aseprite
    file into an image bank to `.incbin` (the library code exists: `to_pens`,
    `ImageBank::to_bank`). `tools/peek.py`. The rules table, `docs/rules.md`, with every
    SPEC number converted.

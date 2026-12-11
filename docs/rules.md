@@ -29,7 +29,7 @@ are stale.
 **Why 8.16, not 8.8 (the plan's first guess).** In 8.8 a basic ant's step is 8.19 units and a
 Red ant's 3.19, so rounding gives 2% to 6% speed errors (25% for a slowed Red). Gravity would be
 9.48 units, rounded to 9: 5% slow. With a 16-bit fraction every ant speed and gravity is within
-0.05%. Shots, crumbs and the Ant Eater are fast enough for 8.8 (error at most 1.1%).
+0.06% (the Red ant's, +0.054%, is the worst). Shots, crumbs and the Ant Eater are fast enough for 8.8 (error at most 1.1%).
 
 **Stored y.** The port stores board-local y plus a bias of 32 px, so that everything from the
 crumbs' spawn line above the board to the Ant Eater's start below it fits in a byte (0..208):
@@ -123,7 +123,7 @@ Fall distance is tracked in port px (16.8: a boost can push it past 255), so:
 | Shot starts below the marble | 24 | 6.4 px, 8.8 `1638` | `D_SHOT_START` |
 | Shot hits an ant within | 18 (Queen 30) | 4.8 px `1229` (8 px `2048`) | `D_SHOT_HIT`, `D_SHOT_HIT_Q` |
 | Shot damage | 25 (Frost 20) | 25 (20) | `DMG_SHOT`, `DMG_FROST` |
-| Shot on armor | armor -= dmg x 0.6 | 15 (Frost 12) off armor, none to HP | `DMG_SHOT_ARMOR`, `DMG_FROST_ARMOR` |
+| Shot on armor | armor -= dmg x 0.6 | 15 (Frost 12) off armor, none to HP; Frost still slows | `DMG_SHOT_ARMOR`, `DMG_FROST_ARMOR` |
 | Frost slow | 50% for 3 s | half speed, 180 t | `T_SLOW` |
 | Gold crumb interval | 10 s | 600 t | `T_GOLD` |
 | Gold crumb falls | 25 at 60 px/s | 6.667 px `1707`, 8.8 `68` a tick | `D_GOLD_FALL`, `V_GOLD_CRUMB` |
@@ -381,8 +381,8 @@ lane. Ants in free play keep full HP.
 | 6 | Boom Town | 600 | 0.80 | 3.3 (198) | 33.5 (2010) | 8 | 3 |
 | 7 | Shatter | 640 | 0.95 | 3.12 (187) | 35 (2100) | 9 | 4 |
 | 8 | Double Trouble | 680 | 1.10 | 2.94 (176) | 36.5 (2190) | 10 | 4 |
-| 9 | Full Swing | 720 | 1.25 | 2.76 (166) | 38 (2280) | 11 | 4 |
-| 10 | Queen's Court | 760 | 1.30 | 2.6 (156) | 39.5 (2370) | 13 | 5 |
+| 9 | Full Swing | 720 | 1.25 | 2.76 (166) | 38 (2280) | 11 | none |
+| 10 | Queen's Court | 760 | 1.30 | 2.6 (156) | 39.5 (2370) | 13 | none |
 
 "Ants" is the planned count, `floor((end - 5) / gap)`, which only sets when new types are
 forced. The actual count comes from the loop: the first ant at 300 t (5 s), then each next one
@@ -499,8 +499,8 @@ The port follows the code. `rules-checker` should not report these as drift.
   port steps 1/60 s every tick.
 - **Timers are whole ticks,** `round(s x 60)`. The original at a 1/60 s step counts a float
   down (or up) and often needs one tick more because of float error: the slow lasts 181 t,
-  poison 241, a spit gap 121, the Queen's emergence 109, a pack gap 14, item cooldowns 301 and
-  481, shard life 1801, and the first free-play ant comes at 1741. Firing (84), Gold (600), the
+  poison 241, a spit gap 121, the Queen's emergence 109, a pack gap 14, item cooldowns of 2 s, 25 s
+  and 90 s (the Ant Eater) 121, 1501 and 5401, the ramp slide 22 (`T_SLIDE` 21), shard life 1801, and the first free-play ant comes at 1741. Firing (84), Gold (600), the
   fuse (48), emergence (57), jump (36), dig (84) and the Twin (10) come out the same. Comparisons
   with the 60 Hz trace allow one tick for timers.
 - **Fixed point:** 8.16 and 8.8 positions, 16.8 HP, as in Units. The errors are listed there.
@@ -516,6 +516,8 @@ Found in review of the generated files; each needs a scenario when its mechanic 
 - **Drop damage:** `mass x d x 9` with `d` in 8.8 overflows 24 bits above `d` = 910 px. A Steel
   marble through 11 boosts reaches about 860 px, so use a 32-bit product (or divide first).
   Adding `D_BOOST_BONUS` (16 bits) to the 16.8 fall distance needs the carry into its top byte.
+- **Campaign schedule time:** accumulating the gaps (`gap x 256` per ant) reaches about
+  607,000, past 16 bits: keep the running time in 24 bits.
 - **Bomb kill:** 99999 damage does not fit 16.8 HP. A bomb kills: set HP to 0 (except the
   Queen, who takes `DMG_QUEEN_BOMB`). Damage subtraction saturates at 0 HP everywhere.
 - **Wide constants:** `V_MAX`, `V_BOOST` and the `SPRING_V` entries are 3 bytes; load them a
@@ -548,5 +550,6 @@ frames). Run the original's tests at `b7ae664` once before generating `golden-60
 
 - Death and impact animations (0.7 s = 42 t, puffs, floating numbers): presentation, decided
   with the art.
-- Notification times (2.4 s, 1.5 s) and the tutorial's steps: milestone 8.
+- Notification times (2.4 s, 1.5 s), the tutorial's steps, and its ant speed x1.25 (the
+  campaign's speeds) and HP x0.55 (level 1's): milestone 8.
 - `BOARD_SCREEN_Y` and the layout: milestone 2.
