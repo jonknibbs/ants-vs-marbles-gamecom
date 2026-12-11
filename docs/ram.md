@@ -20,7 +20,7 @@ scenario uses it:** add fields in the spare bytes, never in between. Words are b
 | `E007` | `ants_killed` | 1 | (milestone 3) |
 | `E008` | `last_damage` | 2 | the last impact's damage, in the original's HP (milestone 3) |
 | `E00A` | `error` | 1 | 0, or an `ERR_*` code for a state the game should never reach |
-| `E00B` | `build_flags` | 1 | a bit for each `TEST_*` constant not at its release value: bit 0 `TEST_STATE`, bit 1 `TEST_LEVEL`. 0 in the release cart |
+| `E00B` | `build_flags` | 1 | a bit for each `TEST_*` constant not at its release value: bit 0 `TEST_STATE`, bit 1 `TEST_LEVEL`, bit 2 `TEST_SCRIPT`. 0 in the release cart |
 | `E00C` | `play_ticks` | 2 | ticks run in play this level; stops while paused |
 | `E00E` | `frames` | 2 | pages shown, one per frame drawn; wraps |
 | `E010` | `dropped` | 2 | ticks run with no frame drawn after them (the main loop catching up); stops at `FFFF` |
@@ -28,19 +28,31 @@ scenario uses it:** add fields in the spare bytes, never in between. Words are b
 | `E013` | `pad2` | 1 | B C Power D, bits 0-3; the stylus down, bit 7 |
 | `E014` | `touch_col` | 1 | the last touch grid cell touched: column 0-12 (about 15 px each) |
 | `E015` | `touch_row` | 1 | row 0-9 (about 16 px each) |
-| `E016-E01F` | | 10 | spare |
+| `E016` | `lost` | 2 | ticks skipped because the main loop fell more than `MAX_CATCH_UP` behind: the game ran slow. 0 means full speed |
+| `E018-E01F` | | 8 | spare |
 
 `dropped` counts every frame the game fell behind, a screen change included: clearing both
 VRAM pages takes about 4 ticks.
 
 ## Working RAM, `E020-`
 
+The variables are listed, with what each holds, in `src/game.s` under "RAM"; addresses come
+from the `.sym` file, so scenarios name them by label. The big tables, at the end:
+
 | Label | Bytes | Holds |
 |---|---|---|
-| `ticks` | 1 | counted by the Timer1 handler, wrapping |
-| `done_ticks` | 1 | ticks the main loop has run the logic for |
-| `due` | 1 | ticks left to run this frame |
-| `back_page` | 1 | the VRAM page being drawn, 0 or 1; the LCD shows the other |
-| `pad_new`, `pad2_new` | 2 | buttons that went down this tick |
+| `ants` | 56 x 26 | the ants, in spawn order (`A_*` in `game.s`); `n_ants` in use |
+| `marbles` | 40 x 26 | the marbles, in placement order (`M_*`); `n_marbles` |
+| `shots` | 32 x 4 | shots (`S_*`); `n_shots` |
+| `order` | 40 | marble indexes, lowest first (largest y; equal y by index). Kept from tick to tick and re-sorted in place, so it costs about one compare a marble |
+| `a_head`, `m_head` | 10 each | each lane's first ant and marble: lists linked through each record's `A_NEXT` / `M_NEXT` word (24-25), so a check walks one lane. Made again only when they change (`lanes_stale`) |
+| `remap` | 40 | old marble index to new while dead marbles are removed |
+| `dirty` | 2 x 129 x 4 | the rectangles drawn on each VRAM page, erased two frames later; `dirty_n`. Room for every ant, marble and shot and the cursor at once |
 
-The entity tables (about 2 KiB, plan "Risks") come with milestone 3.
+A table keeps its records packed: one that dies gets $FF in its first byte and the table is
+compacted, so the order is the original's (spawn and placement order matter: a drop or a shot
+hits the first ant in table order). Check the `.sym` file's `ram_end` for the space used (about 3.7 KiB of the 6 KiB `E000-F7FF` in milestone 3).
+
+Scenarios read a record's fields by label and offset, such as `@ants+7` for the first ant's
+HP (16.8: `+7`, `+8`, `+9`) and `@marbles+2` for the first marble's y (8.16). Records are 26
+bytes, so the second ant's HP is `@ants+33`.

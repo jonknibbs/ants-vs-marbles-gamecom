@@ -15,11 +15,11 @@ ram = ["@game_state=00"]
 [[check]]
 frame = 100
 ram = ["@game_state=01", "@screen=02", "@level=01", "@play_ticks=00", "@play_ticks+1=39",
-       "@frames=00", "@frames+1=58"]
+       "@frames=00", "@frames+1=57"]
 
 [[check]]
 frame = 101
-ram = ["@frames+1=59"]
+ram = ["@frames+1=58"]
 
 [[check]]
 frame = 160

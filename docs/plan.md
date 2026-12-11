@@ -149,9 +149,14 @@ Each one ends with its scenarios passing and a review.
    stylus, the state machine (title, play, paused, won, lost), the status block. Tests: it
    boots under both BIOSes, the title shows, A starts a game, Pause pauses. Mechanic
    scenarios run on the open BIOS, which needs no launch tap, so each is under 300 frames.
-3. **One lane of play.** The board, the basic ant (spawn, climb, emerge), the Shooter, drop
+3. **One lane of play** (done). The board, the basic ant (spawn, climb, emerge), the Shooter, drop
    physics, impact damage, shots, chewing, marble death, losing. Tests: a drop from a known
-   height on a known ant leaves exact HP; a shot hits; an unopposed ant ends the game.
+   height on a known ant leaves exact HP; a shot hits; an unopposed ant ends the game. Also
+   in: every ant type's numbers and packs (art later), Frost shots and the slow, armor,
+   queueing, the table-full errors, and a script cart format (`TEST_SCRIPT`: timed `OP_ANT`,
+   `OP_MARBLE`, `OP_END`) that starts each mechanic's scenario where it happens. Drop,
+   chew, armor and climb numbers were checked against an independent Python model of the
+   fixed-point rules. The sim walks per-lane lists (see Risks, CPU budget).
 4. **Economy.** Falling crumbs, collecting them, costs, cooldowns, the HUD, Gold. Level 1 and
    2 of the campaign playable.
 5. **Marbles.** Steel, Frost (slow), Twin, Bomb (blast area), Glass (shards); queueing
@@ -164,6 +169,20 @@ Each one ends with its scenarios passing and a review.
    console's BIOS; size and banks tidied; a release cart.
 
 ## Risks
+
+- **CPU budget.** A frame is 92.6k cycles (5.53 MHz, `gc-cli profile` measures where they
+  go), and an extended-RAM access costs 11-15 cycles. In milestone 3 a busy board (25 ants,
+  30 marbles: `tests/carts/crowd.s`) took 117k cycles a tick when every check scanned whole
+  tables; per-lane lists, a kept sort order and whole-pixel pre-tests brought it to about
+  80k, with drawing about 49k a drawn frame. It still loses 15% of its ticks (`lost` in the
+  status block; `crowd.toml` holds the baseline). Next steps, measured with the profiler:
+  hot variables in zero page or registers (4-cycle access), waiting for vblank before the
+  next draw instead of after the flip if the page switch latches at vblank (the wait is
+  14% of a busy run), and fewer pair tests (ants and marbles sorted by y in each lane).
+  Every milestone adds work to the tick: re-run `crowd` and the profiler at each one.
+- **Code space.** Bank `$21` (strings, sprite tables, `play.s`, `tables.s`) ends at about
+  `7B1B` of `7FFF` after milestone 3. Milestone 4 needs a second code bank for the rules
+  (mapped in for the tick) or moves the tables out.
 
 - **DMA budget.** About 120 sprites plus their erases per frame may not fit in a 60 Hz
   frame. Measure in milestone 3 with `gc-cli profile`; the fallbacks are drawing at 30 Hz,

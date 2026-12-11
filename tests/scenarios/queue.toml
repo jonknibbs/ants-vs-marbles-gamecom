@@ -1,0 +1,30 @@
+# Lane 0: a Gold placed at stored y 160 rolls to the rest line (168) and is held there; a
+# basic ant comes up under it and chews. Golds dropped at ticks 20 and 40 fall at V_MAX
+# ($1DDDE a tick) and queue (docs/rules.md, "Queue spacing"): each stops at the first y
+# closer than D_SPACING (14.4 px) to the held marble below: 153.75 ($99C084, 14.25 px from
+# 168; the tick before was 16.1 px), then $8CAF72 (13.07 px; the tick before, 14.94).
+# Queued marbles carry HELD (4); the bottom one HELD and TOUCH ($0C). When the ant has eaten
+# the bottom Gold the table compacts: the middle Gold (full 100 HP) moves to slot 0, falls
+# onto the ant and the top one queues behind it again, 13.07 px up.
+description = "Marbles queue behind a held marble at D_SPACING; dead marbles compact out"
+source = "tests/carts/queue.s"
+open_bios = true
+frames = 380
+
+[[check]]
+frame = 150
+ram = ["@n_marbles=03",
+       "@marbles+2=A8", "@marbles+3=00", "@marbles+4=00", "@marbles+14=0C",
+       "@marbles+28=99", "@marbles+29=C0", "@marbles+30=84", "@marbles+40=04",
+       "@marbles+54=8C", "@marbles+55=AF", "@marbles+56=72", "@marbles+66=04"]
+
+[[check]]
+frame = 370
+ram = ["@play_ticks=01", "@play_ticks+1=6F", "@n_marbles=02",
+       "@marbles+8=00", "@marbles+9=64", "@marbles+10=00"]
+
+[[check]]
+frame = 380
+ram = ["@n_marbles=02",
+       "@marbles+2=9E", "@marbles+3=6B", "@marbles+4=20", "@marbles+14=0C",
+       "@marbles+28=91", "@marbles+29=5A", "@marbles+30=0E", "@marbles+40=04"]

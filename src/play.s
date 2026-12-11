@@ -1,0 +1,1406 @@
+; ANTS VS MARBLES: the rules in play. One tick of the board in the original's order
+; (docs/rules.md, "One tick, in order"), placing items, and the test script.
+;
+; Assembled in bank $21 (mapped at MMU3, 6000-7FFF, for as long as the game runs), after the
+; strings and font game.s puts there; tables.s follows it in the same window. The record
+; layouts (A_*, M_*, S_*) and the tables in RAM are in game.s.
+;
+; Register use: these routines may change any register unless their comment says
+; otherwise. Loops keep their record pointer in rr12 (ants) or rr10 (marbles) and their
+; count in r15; helpers that say "keeps" leave those alone.
+
+; acc (r4 high .. r7 low) += reg x m << 8k, for the random number generator's multiply.
+        .macro mac reg, m, k
+        .if (\m) != 0
+        clr r8
+        mov r9, \reg
+        mult rr8, #\m
+        .if (\k) == 0
+        add r7, r9
+        adc r6, r8
+        adc r5, #0
+        adc r4, #0
+        .endif
+        .if (\k) == 1
+        add r6, r9
+        adc r5, r8
+        adc r4, #0
+        .endif
+        .if (\k) == 2
+        add r5, r9
+        adc r4, r8
+        .endif
+        .if (\k) == 3
+        add r4, r9
+        .endif
+        .endif
+        .endm
+
+; ================================================================= one tick
+; Phases 4-10 of the original's updateGame; game.s has counted play_ticks (phase 1).
+sim_tick:
+        call run_script         ; 4: spawns whose time has come
+        mov r0, lanes_stale     ; the ants of each lane, for phases 5-7, if they changed
+        bbc r0, #0, .lanes
+        call lane_ants
+.lanes:
+        call update_marbles     ; 5
+        call update_shots       ; 6
+        call update_ants        ; 7, with the lose check
+        call remove_ants        ; 8
+        mov r0, n_ants          ; 10: won once the schedule is done and no ant is left
+        cmp r0, #0
+        br nz, .live
+        mov r0, sched_done
+        cmp r0, #0
+        br z, .live
+        mov r0, #1
+        mov won_flag, r0
+.live:  mov r0, n_ants          ; the status block's counts
+        mov ants_alive, r0
+        ret
+
+; Reset the board for a new level (game.s's start_level has set level and the counts).
+level_init:
+        mov r0, #3              ; both lane lists: made from nothing on the first tick
+        mov lanes_stale, r0
+        clr r0
+        mov n_ants, r0
+        mov n_marbles, r0
+        mov n_shots, r0
+        mov lost_flag, r0
+        mov won_flag, r0
+        mov sched_done, r0
+        mov r0, #2              ; the cursor starts mid-board, the Shooter selected
+        mov cursor_lane, r0
+        movw rr0, #CURSOR_START
+        movw cursor_y, rr0
+        mov r0, #IT_SHOOTER
+        mov selected, r0
+        .if TEST_SCRIPT
+        movw rr0, #test_script
+        .else
+        movw rr0, #0            ; no script: the level's schedule (milestone 4)
+        .endif
+        movw script_ptr, rr0
+        ret
+
+; ----------------------------------------------------------------- the test script
+; Entries of 6 bytes: tick (word), op, three arguments. Each runs on the tick play_ticks
+; reaches its tick. OP_ANT's third argument, if not 0, puts the ants straight on the board
+; at that stored y, out of the hill. OP_END marks the schedule done (the level can then be won).
+run_script:
+.if TEST_SCRIPT == 0
+        ret                     ; the release cart has no script
+.else
+        movw rr2, script_ptr
+        cmpw rr2, #0
+        jmp z, .done
+.next:  mov r0, 2(rr2)          ; the op
+        cmp r0, #OP_END
+        jmp z, .end
+        movw rr0, @rr2          ; its tick
+        movw rr4, play_ticks
+        cmpw rr4, rr0
+        jmp c, .done             ; not yet
+        pushw rr2
+        mov r0, 2(rr2)
+        mov r1, 3(rr2)          ; arguments
+        mov r4, 4(rr2)
+        mov r5, 5(rr2)
+        cmp r0, #OP_ANT
+        br nz, .marble
+        mov r0, n_ants          ; the first new ant
+        mov script_k, r0
+        mov script_y, r5
+        mov r0, r1              ; type, lane
+        mov r1, r4
+        call spawn_ant
+        mov r0, script_y        ; a y given: out of the hill already, at that y
+        cmp r0, #0
+        br z, .done1
+        mov r0, script_k
+        call ant_at
+.out:   mov r0, script_k
+        mov r1, n_ants
+        cmp r0, r1
+        br nc, .done1
+        inc r0
+        mov script_k, r0
+        mov r0, script_y
+        mov A_Y(rr12), r0
+        clr r0
+        mov A_Y + 1(rr12), r0
+        mov A_Y + 2(rr12), r0
+        mov A_FLAGS(rr12), r0
+        addw rr12, #AS
+        br .out
+.marble:
+        mov arg_item, r1        ; item, lane, stored y (whole px)
+        mov arg_lane, r4
+        mov arg_y, r5
+        clr r0
+        mov arg_y + 1, r0
+        call place_item
+.done1: popw rr2
+        addw rr2, #6
+        movw script_ptr, rr2
+        jmp .next
+.end:   movw rr0, @rr2          ; the end, once its tick comes
+        movw rr4, play_ticks
+        cmpw rr4, rr0
+        br c, .done
+        mov r0, #1
+        mov sched_done, r0
+.done:  ret
+.endif
+
+; ================================================================= placing
+; Place item arg_item in lane arg_lane at stored y arg_y (8.8), clamped to the drop range.
+; Milestone 3: marbles only, and free. Sets Z clear if placed.
+place_item:
+        movw rr0, arg_y         ; clamp to Y_DROP_MIN..Y_DROP_MAX
+        cmpw rr0, #Y_DROP_MIN
+        br nc, .lo
+        movw rr0, #Y_DROP_MIN
+.lo:    cmpw rr0, #Y_DROP_MAX + 1
+        br c, .hi
+        movw rr0, #Y_DROP_MAX
+.hi:    movw arg_y, rr0
+        mov r0, n_marbles
+        cmp r0, #MARBLE_SLOTS
+        br c, .room
+        mov r0, #ERR_MARBLES_FULL
+        mov error, r0
+        clr r0                  ; Z: not placed
+        ret
+.room:  call marble_at          ; rr10 = the new record, at the end of the table
+        clr r2                  ; order[n] = n: sort_marbles puts it in its place
+        mov r3, r0
+        addw rr2, #order
+        mov @rr2, r0
+        mov r1, lanes_stale
+        or r1, #2
+        mov lanes_stale, r1
+        inc r0
+        mov n_marbles, r0
+        movw rr8, rr10          ; clear it
+        mov r1, #MS
+        clr r0
+.clr:   mov (rr8)+, r0
+        dbnz r1, .clr
+        mov r0, arg_item
+        mov M_TYPE(rr10), r0
+        mov r0, arg_lane
+        mov M_LANE(rr10), r0
+        movw rr0, arg_y         ; y: 8.8, then a zero byte of fraction
+        mov M_Y(rr10), r0
+        mov M_Y + 1(rr10), r1
+        mov r0, #hi(V_ROLL)     ; rolling at V_ROLL, falling (a placed marble can hurt)
+        mov M_VY + 1(rr10), r0
+        mov r0, #lo(V_ROLL)
+        mov M_VY + 2(rr10), r0
+        mov r0, arg_item        ; HP from MARBLE_HP
+        clr r2
+        mov r3, r0
+        sll r3
+        addw rr2, #MARBLE_HP
+        movw rr0, @rr2
+        mov M_HP(rr10), r0
+        mov M_HP + 1(rr10), r1
+        mov r0, #1 << MF_FALL
+        mov M_FLAGS(rr10), r0
+        mov r0, #T_FUSE
+        mov M_FUSE(rr10), r0
+        mov r0, #1              ; Z clear: placed
+        cmp r0, #0
+        ret
+
+; ================================================================= ants
+; rr12 -> ant r0. Keeps r0.
+ant_at: clr r12
+        mov r13, r0
+        mult rr12, #AS
+        addw rr12, #ants
+        ret
+
+; rr10 -> marble r0. Keeps r0.
+marble_at:
+        clr r10
+        mov r11, r0
+        mult rr10, #MS
+        addw rr10, #marbles
+        ret
+
+; Spawn an ant of type r0 in lane r1: a pack of ANT_PACK[type], T_PACK ticks apart, each
+; emerging from the hill. Each takes two random numbers, as in the original.
+spawn_ant:
+        mov sp_type, r0
+        mov r0, lanes_stale
+        or r0, #1
+        mov lanes_stale, r0
+        mov r0, sp_type
+        mov sp_lane, r1
+        clr r2
+        mov r3, r0
+        addw rr2, #ANT_PACK
+        mov r0, @rr2
+        mov sp_count, r0
+        clr r0
+        mov sp_k, r0
+.one:   mov r0, n_ants
+        cmp r0, #ANT_SLOTS
+        br c, .room
+        mov r0, #ERR_ANTS_FULL
+        mov error, r0
+        ret
+.room:  call ant_at
+        inc r0
+        mov n_ants, r0
+        movw rr8, rr12          ; clear the record
+        mov r1, #AS
+        clr r0
+.clr:   mov (rr8)+, r0
+        dbnz r1, .clr
+        mov r0, sp_type
+        mov A_TYPE(rr12), r0
+        mov r0, sp_lane
+        mov A_LANE(rr12), r0
+        call pack_x             ; A_X
+        call ant_hp             ; A_HP, A_ARMOR
+        mov r0, sp_type         ; emergence: from, to, and y = from
+        clr r2
+        mov r3, r0
+        sll r3
+        movw rr4, rr2
+        addw rr2, #ANT_EMERGE_FROM
+        movw rr0, @rr2
+        movw A_FROM(rr12), rr0
+        mov A_Y(rr12), r0
+        mov A_Y + 1(rr12), r1
+        addw rr4, #ANT_EMERGE_TO
+        movw rr0, @rr4
+        movw A_TO(rr12), rr0
+        clr r0                  ; A_T = -k x T_PACK: a pack member waits its turn
+        mov r1, sp_k
+        mult rr0, #T_PACK
+        movw rr2, #0
+        subw rr2, rr0
+        movw A_T(rr12), rr2
+        mov r0, #1 << AF_EMERGE
+        mov A_FLAGS(rr12), r0
+        mov r0, sp_type         ; diggers dig twice
+        cmp r0, #AT_DIGGER
+        br nz, .nodig
+        mov r0, #DIGS
+        mov A_DIGS(rr12), r0
+.nodig: call random             ; animationPhase: drawn only, but it takes a number
+        mov r0, #T_SPIT_FIRST   ; the first spit: T_SPIT_FIRST + rand x T_SPIT_FIRST
+        call rand_n
+        add r0, #T_SPIT_FIRST
+        mov A_SPIT(rr12), r0
+        mov r0, sp_k
+        inc r0
+        mov sp_k, r0
+        mov r1, sp_count
+        cmp r0, r1
+        jmp c, .one
+        ret
+
+; A_X of the pack member sp_k of sp_count: 2-5 alternate -/+PACK_DX2, 6 or more go
+; -PACK_DX3, 0, +PACK_DX3 (the original's (k % 3) - 1).
+pack_x: mov r0, sp_count
+        movw rr2, #0
+        cmp r0, #2
+        br c, .set              ; alone: in the middle
+        mov r1, sp_k
+        cmp r0, #6
+        br nc, .three
+        movw rr2, #PACK_DX2
+        bbs r1, #0, .set        ; odd: right
+        movw rr2, #-PACK_DX2
+        br .set
+.three: cmp r1, #3              ; k % 3
+        br c, .m
+        sub r1, #3
+        br .three
+.m:     cmp r1, #1
+        br z, .set              ; 1: the middle
+        movw rr2, #PACK_DX3     ; 2: right
+        cmp r1, #2
+        br z, .set
+        movw rr2, #-PACK_DX3    ; 0: left
+.set:   movw A_X(rr12), rr2
+        ret
+
+; A_HP and A_ARMOR for an ant of type sp_type: the campaign's HP for this level
+; (CAMPAIGN_HP), or the type's full HP where that is 0 (free-play types).
+ant_hp: mov r0, level
+        dec r0
+        clr r2
+        mov r3, r0
+        mult rr2, #(AT_BOSS + 1) * 3
+        mov r0, sp_type
+        clr r4
+        mov r5, r0
+        mult rr4, #3
+        addw rr2, rr4
+        addw rr2, #CAMPAIGN_HP
+        mov r0, sp_type
+        cmp r0, #AT_BOSS + 1
+        br nc, .full            ; the Queen: not in the table
+        mov r0, @rr2
+        mov r1, 1(rr2)
+        mov r4, 2(rr2)
+        mov r5, r0
+        or r5, r1
+        or r5, r4
+        br z, .full
+        mov A_HP(rr12), r0
+        mov A_HP + 1(rr12), r1
+        mov A_HP + 2(rr12), r4
+        br .armor
+.full:  mov r0, sp_type
+        clr r2
+        mov r3, r0
+        sll r3
+        addw rr2, #ANT_HP
+        movw rr0, @rr2
+        mov A_HP(rr12), r0
+        mov A_HP + 1(rr12), r1
+.armor: mov r0, sp_type
+        clr r2
+        mov r3, r0
+        sll r3
+        addw rr2, #ANT_ARMOR
+        mov r0, 1(rr2)          ; armor is at most 150: the low byte
+        mov A_ARMOR(rr12), r0
+        ret
+
+; ----------------------------------------------------------------- the ants' phase
+update_ants:
+        movw rr12, #ants
+        mov r0, n_ants
+        mov r15, r0
+.loop:  cmp r15, #0
+        br z, .done
+        call ant_tick
+        addw rr12, #AS
+        dec r15
+        br .loop
+.done:  ret
+
+; One ant's tick (rr12). Keeps rr12, r15.
+ant_tick:
+        call ant_alive
+        br nz, .live
+        ret
+.live:  mov r0, A_SLOW(rr12)    ; the slow and flash timers
+        cmp r0, #0
+        br z, .s
+        dec r0
+        mov A_SLOW(rr12), r0
+.s:     mov r0, A_FLASH(rr12)
+        cmp r0, #0
+        br z, .f
+        dec r0
+        mov A_FLASH(rr12), r0
+.f:     mov r0, A_FLAGS(rr12)
+        bbc r0, #AF_EMERGE, .out
+        jmp emerge_tick         ; emerging: nothing else, not even the lose check
+.out:   movw rr8, #D_CONTACT    ; a marble within reach above: chew it
+        call marble_ahead
+        br z, .climb
+        mov r0, A_TYPE(rr12)    ; marble HP -= ANT_DPT[type] (1/256 HP)
+        clr r2
+        mov r3, r0
+        sll r3
+        addw rr2, #ANT_DPT
+        movw rr0, @rr2
+        mov r2, r1
+        mov r1, r0
+        clr r0
+        movw rr6, rr10
+        addw rr6, #M_HP
+        call sub_hp
+        br .lose
+.climb: mov r0, A_TYPE(rr12)    ; y -= speed, halved while slowed
+        clr r2
+        mov r3, r0
+        sll r3
+        addw rr2, #ANT_SPDC
+        movw rr0, @rr2
+        mov r4, A_SLOW(rr12)
+        cmp r4, #0
+        br z, .full
+        srl r0
+        rrc r1
+.full:  mov r4, A_Y + 2(rr12)
+        sub r4, r1
+        mov A_Y + 2(rr12), r4
+        mov r4, A_Y + 1(rr12)
+        sbc r4, r0
+        mov A_Y + 1(rr12), r4
+        mov r4, A_Y(rr12)
+        sbc r4, #0
+        mov A_Y(rr12), r4
+.lose:  mov r0, A_Y(rr12)       ; above the lose line: the game is lost
+        cmp r0, #hi(Y_LOSE)
+        br c, .lost
+        br nz, .ok
+        mov r0, A_Y + 1(rr12)
+        cmp r0, #lo(Y_LOSE)
+        br nc, .ok
+.lost:  mov r0, #1
+        mov lost_flag, r0
+.ok:    ret
+
+; Z clear if the ant at rr12 has HP left. Uses r0, r1.
+ant_alive:
+        mov r0, A_HP(rr12)
+        mov r1, A_HP + 1(rr12)
+        or r0, r1
+        mov r1, A_HP + 2(rr12)
+        or r0, r1
+        ret
+
+; One tick of emergence: y eases from A_FROM to A_TO over T_EMERGE ticks (smoothstep, the
+; EASE57 table), after waiting while A_T < 0. Keeps rr12, r15.
+emerge_tick:
+        movw rr0, A_T(rr12)
+        incw rr0
+        movw A_T(rr12), rr0
+        bbs r0, #7, .wait       ; still waiting its turn in the pack
+        cmpw rr0, #0
+        br z, .wait
+        cmpw rr0, #T_EMERGE
+        br nc, .end
+        decw rr0                ; ease = EASE57[t - 1]
+        sll r1
+        rlc r0
+        addw rr0, #EASE57
+        movw rr2, @rr0
+        movw rr0, A_FROM(rr12)  ; |delta| = from - to (it rises: y falls)
+        movw rr4, A_TO(rr12)
+        subw rr0, rr4
+        call mul16              ; r4:r5:r6:r7 = |delta| x ease, 8.24
+        mov r0, A_FROM + 1(rr12)        ; y = from (8.16) - product >> 8
+        clr r1
+        sub r1, r6
+        sbc r0, r5
+        mov r2, A_FROM(rr12)
+        sbc r2, r4
+        mov A_Y(rr12), r2
+        mov A_Y + 1(rr12), r0
+        mov A_Y + 2(rr12), r1
+.wait:  ret
+.end:   movw rr0, A_TO(rr12)    ; done: at the end, climbing from the next tick
+        mov A_Y(rr12), r0
+        mov A_Y + 1(rr12), r1
+        clr r0
+        mov A_Y + 2(rr12), r0
+        mov r0, A_FLAGS(rr12)
+        and r0, #~(1 << AF_EMERGE)
+        mov A_FLAGS(rr12), r0
+        ret
+
+; rr10 = the nearest marble above the ant at rr12 in its lane, closer than rr8 (8.8); Z
+; set if there is none. "Nearest" is the largest y; a tie keeps the first. Keeps rr12,
+; r15; uses r0-r7.
+marble_ahead:
+        clr r10
+        clr r11
+        mov r0, A_LANE(rr12)
+        call marble_head        ; rr2 -> each marble of the lane
+        mov r1, A_Y(rr12)       ; whole px first: ant - marble must be 0..hi(rr8) + 1
+        mov r7, r8
+        add r7, #2
+.m:     cmpw rr2, #0
+        br z, .done
+        mov r0, r1
+        sub r0, M_Y(rr2)
+        br c, .next
+        cmp r0, r7
+        br nc, .next
+        call ant_minus_marble   ; r4:r5:r6 = ant y - marble y; C if the marble is below
+        br c, .next
+        mov r0, r4
+        or r0, r5
+        or r0, r6
+        br z, .next             ; level with the ant: not ahead
+        cmp r4, r8              ; the distance (8.8) < rr8?
+        br c, .in
+        br nz, .next
+        cmp r5, r9
+        br nc, .next
+.in:    cmpw rr10, #0
+        br z, .take
+        mov r0, M_Y(rr2)        ; lower (larger y) than the best so far?
+        mov r4, M_Y(rr10)
+        cmp r0, r4
+        br c, .next
+        br nz, .take
+        mov r0, M_Y + 1(rr2)
+        mov r4, M_Y + 1(rr10)
+        cmp r0, r4
+        br c, .next
+        br nz, .take
+        mov r0, M_Y + 2(rr2)
+        mov r4, M_Y + 2(rr10)
+        cmp r0, r4
+        br c, .next
+        br nz, .take
+        cmpw rr2, rr10          ; level: the first in the table (the list is in sort order,
+        br nc, .next            ; and marbles moved since the sort)
+.take:  movw rr10, rr2
+.next:  movw rr4, M_NEXT(rr2)
+        movw rr2, rr4
+        br .m
+.done:  cmpw rr10, #0
+        ret
+
+; r4:r5:r6 = y of the ant at rr12 - y of the marble at rr2 (8.16); C set if negative.
+; Uses r0.
+ant_minus_marble:
+        mov r4, A_Y(rr12)
+        mov r5, A_Y + 1(rr12)
+        mov r6, A_Y + 2(rr12)
+        mov r0, M_Y + 2(rr2)
+        sub r6, r0
+        mov r0, M_Y + 1(rr2)
+        sbc r5, r0
+        mov r0, M_Y(rr2)
+        sbc r4, r0
+        ret
+
+; Phase 8: ants with no HP go, the rest keep their order.
+remove_ants:
+        movw rr12, #ants
+        mov r0, n_ants
+        mov r15, r0
+        clr r14                 ; any to remove?
+.a:     cmp r15, #0
+        br z, .go
+        call ant_alive
+        br nz, .n
+        mov r0, #$FF
+        mov A_TYPE(rr12), r0
+        inc r14
+        mov r0, ants_killed
+        inc r0
+        mov ants_killed, r0
+.n:     addw rr12, #AS
+        dec r15
+        br .a
+.go:    cmp r14, #0
+        br z, .done
+        movw rr2, #ants
+        mov r0, n_ants
+        mov r1, #AS
+        call compact
+        mov n_ants, r0
+        mov r0, lanes_stale
+        or r0, #1
+        mov lanes_stale, r0
+.done:  ret
+
+; ================================================================= marbles
+; Phase 5: every marble, lowest first (largest y; a tie in table order), then the dead go.
+update_marbles:
+        call sort_marbles
+        mov r0, lanes_stale     ; the lane lists follow order[] when it changed
+        bbc r0, #1, .lanes
+        call lane_marbles
+.lanes:
+        movw rr0, #order
+        movw order_ptr, rr0
+        mov r0, n_marbles
+        mov r15, r0
+.loop:  cmp r15, #0
+        br z, .dead
+        movw rr2, order_ptr
+        mov r0, (rr2)+
+        movw order_ptr, rr2
+        call marble_at
+        call marble_tick
+        dec r15
+        br .loop
+.dead:  movw rr10, #marbles     ; no HP left: gone (bombs explode first: milestone 5)
+        mov r0, n_marbles
+        mov r15, r0
+        clr r14
+.d:     cmp r15, #0
+        br z, .go
+        mov r0, M_HP(rr10)
+        mov r1, M_HP + 1(rr10)
+        or r0, r1
+        mov r1, M_HP + 2(rr10)
+        or r0, r1
+        br nz, .n
+        mov r0, #$FF
+        mov M_TYPE(rr10), r0
+        inc r14
+.n:     addw rr10, #MS
+        dec r15
+        br .d
+.go:    cmp r14, #0
+        br z, .done
+        movw rr2, #marbles      ; remap[i] = i's index after compaction, $FF if it goes
+        movw rr4, #remap
+        mov r0, n_marbles
+        clr r1                  ; the next new index
+.r:     cmp r0, #0
+        br z, .o
+        mov r6, M_TYPE(rr2)
+        cmp r6, #$FF
+        br z, .rgo
+        mov r6, r1
+        inc r1
+.rgo:   mov (rr4)+, r6
+        addw rr2, #MS
+        dec r0
+        br .r
+.o:     movw rr2, #order        ; order[] keeps its order, less the dead, renumbered
+        movw rr4, #order
+        mov r0, n_marbles
+.oi:    cmp r0, #0
+        br z, .c
+        mov r6, (rr2)+
+        clr r8
+        mov r9, r6
+        addw rr8, #remap
+        mov r6, @rr8
+        cmp r6, #$FF
+        br z, .on
+        mov (rr4)+, r6
+.on:    dec r0
+        br .oi
+.c:     movw rr2, #marbles
+        mov r0, n_marbles
+        mov r1, #MS
+        call compact
+        mov n_marbles, r0
+        jmp lane_marbles        ; the ants' phase walks the lanes as they are now
+.done:  ret
+
+; order[] = the marbles' indexes, largest y first; equal y in table order. order[] is kept
+; from the last tick (place_item appends to it, update_marbles renumbers it), so it is
+; nearly sorted and this insertion sort costs about one compare a marble. The key is y,
+; then the index, so the result is the same as a stable sort of the table.
+sort_marbles:
+        mov r14, #1             ; i
+        movw rr8, #0            ; order[i - 1]'s marble, when known (0: not)
+.i:     mov r0, n_marbles
+        cmp r14, r0
+        jmp nc, .done
+        movw rr2, #order        ; r7 = order[i]: its y in r4:r5:r6
+        add r3, r14
+        adc r2, #0
+        mov r0, @rr2
+        mov r7, r0
+        call marble_at
+        movw rr12, rr10
+        mov r4, M_Y(rr10)
+        mov r5, M_Y + 1(rr10)
+        mov r6, M_Y + 2(rr10)
+        mov r15, r14            ; j: move order[j-1] up while it comes after order[i]
+        cmpw rr8, #0            ; usually order[i] already follows order[i - 1]: no move
+        br z, .j
+        mov r1, M_Y(rr8)
+        cmp r1, r4
+        br c, .j
+        br nz, .stay
+        mov r1, M_Y + 1(rr8)
+        cmp r1, r5
+        br c, .j
+        br nz, .stay
+        mov r1, M_Y + 2(rr8)
+        cmp r1, r6
+        br c, .j
+        br nz, .stay
+        decw rr2                ; equal y: by index (order[i - 1])
+        mov r0, @rr2
+        cmp r7, r0
+        br c, .j
+.stay:  movw rr8, rr12          ; in place: the next one compares with this
+        inc r14
+        br .i
+.j:     cmp r15, #0
+        br z, .put
+        movw rr2, #order - 1
+        add r3, r15
+        adc r2, #0
+        mov r0, @rr2            ; order[j - 1]
+        call marble_at          ; rr10 -> it
+        mov r1, M_Y(rr10)
+        cmp r1, r4
+        br c, .move
+        br nz, .put
+        mov r1, M_Y + 1(rr10)
+        cmp r1, r5
+        br c, .move
+        br nz, .put
+        mov r1, M_Y + 2(rr10)
+        cmp r1, r6
+        br c, .move
+        br nz, .put
+        cmp r7, r0              ; equal y: the lower index first
+        br nc, .put
+.move:  mov 1(rr2), r0          ; order[j] = order[j - 1]
+        mov r0, lanes_stale     ; the order changed: so do the lane lists
+        or r0, #2
+        mov lanes_stale, r0
+        dec r15
+        br .j
+.put:   movw rr2, #order
+        add r3, r15
+        adc r2, #0
+        mov @rr2, r7
+        movw rr8, #0            ; order[i]'s marble: known only if nothing moved
+        cmp r15, r14
+        br nz, .moved
+        movw rr8, rr12
+.moved: inc r14
+        jmp .i
+.done:  ret
+
+; ----------------------------------------------------------------- lane lists
+; Each lane's records as a list linked by address through A_NEXT / M_NEXT (0 at the end),
+; from a_head / m_head, so a check walks one lane, not the whole table: the sim's time
+; grows with the board's ants and marbles, not with their product. Made by pushing each
+; record onto the front of its lane's list, last first, so a lane keeps the source order.
+; A walk: rr = the head; loop while rr != 0; step with movw rr4, A_NEXT(rr) / movw rr, rr4.
+
+; The ants of each lane, in table order. Uses r0-r5, rr12.
+lane_ants:
+        mov r0, lanes_stale
+        and r0, #~1
+        mov lanes_stale, r0
+        clr r0
+        movw rr2, #a_head
+        mov r1, #2 * LANES
+.h:     mov (rr2)+, r0
+        dbnz r1, .h
+        mov r0, n_ants
+        call ant_at             ; rr12 -> the end of the table
+.k:     cmp r0, #0
+        br z, .done
+        dec r0
+        subw rr12, #AS
+        clr r2                  ; rr2 -> a_head[lane]
+        mov r3, A_LANE(rr12)
+        sll r3
+        addw rr2, #a_head
+        movw rr4, @rr2          ; this ant first, the old first after it
+        movw A_NEXT(rr12), rr4
+        movw rr4, rr12
+        movw @rr2, rr4
+        br .k
+.done:  ret
+
+; The marbles of each lane, in order[]'s order (lowest first when it was sorted). Uses
+; r0-r5, rr10, r14.
+lane_marbles:
+        mov r0, lanes_stale
+        and r0, #~2
+        mov lanes_stale, r0
+        clr r0
+        movw rr2, #m_head
+        mov r1, #2 * LANES
+.h:     mov (rr2)+, r0
+        dbnz r1, .h
+        mov r0, n_marbles
+        mov r14, r0
+.k:     cmp r14, #0
+        br z, .done
+        dec r14
+        movw rr2, #order        ; r0 = order[i]
+        add r3, r14
+        adc r2, #0
+        mov r0, @rr2
+        call marble_at
+        clr r2
+        mov r3, M_LANE(rr10)
+        sll r3
+        addw rr2, #m_head
+        movw rr4, @rr2
+        movw M_NEXT(rr10), rr4
+        movw rr4, rr10
+        movw @rr2, rr4
+        br .k
+.done:  ret
+
+; rr12 = the first ant in lane r0 (0: none). Uses rr2, rr4.
+ant_head:
+        clr r2
+        mov r3, r0
+        sll r3
+        addw rr2, #a_head
+        movw rr4, @rr2
+        movw rr12, rr4
+        ret
+
+; rr2 = the first marble in lane r0 (0: none). Uses rr4.
+marble_head:
+        clr r4
+        mov r5, r0
+        sll r5
+        addw rr4, #m_head
+        movw rr2, @rr4
+        ret
+
+; One marble's tick (rr10). Keeps r15.
+marble_tick:
+        movw rr0, M_T(rr10)     ; its ability timer, stopping at FFFF
+        incw rr0
+        br nz, .t
+        decw rr0
+.t:     movw M_T(rr10), rr0
+        mov r0, M_FLAGS(rr10)   ; not touching or held up until found so this tick
+        and r0, #~((1 << MF_TOUCH) | (1 << MF_HELD))
+        mov M_FLAGS(rr10), r0
+        clr r14                 ; r14 = blocked
+        mov r0, M_VY(rr10)
+        bbs r0, #7, .move       ; rising: nothing blocks it
+        mov r0, M_Y(rr10)       ; at the rest line
+        cmp r0, #hi(Y_REST)
+        br c, .ants
+        inc r14
+.ants:  call contact_ants
+        mov r0, M_FLAGS(rr10)
+        bbs r0, #MF_HELD, .move
+        call contact_queue
+.move:  call move_marble
+        jmp ability
+
+; Every ant this marble rests on: blocked, touching and held up, and the first one it
+; falls onto takes the drop damage. Sets r14. Keeps rr10, r15.
+contact_ants:
+        mov r0, M_LANE(rr10)
+        call ant_head           ; rr12 -> each ant of the lane
+        mov r7, M_Y(rr10)       ; whole px first: ant - marble must be 0..hi(D_CONTACT) + 1
+        br .a
+.r7:    mov r7, M_Y(rr10)       ; drop_damage and sub_hp use r7
+.next:  movw rr4, A_NEXT(rr12)  ; the next ant (up here, in reach of the tests' branches)
+        movw rr12, rr4
+.a:     cmpw rr12, #0
+        jmp z, .done
+        mov r0, A_Y(rr12)
+        sub r0, r7
+        br c, .next
+        cmp r0, #hi(D_CONTACT) + 2
+        br nc, .next
+        mov r0, A_FLAGS(rr12)
+        and r0, #(1 << AF_EMERGE) | (1 << AF_TRAVERSE)
+        br nz, .next
+        mov r4, A_Y(rr12)       ; r4:r5:r6 = ant y - marble y: > 0, < D_CONTACT
+        mov r5, A_Y + 1(rr12)
+        mov r6, A_Y + 2(rr12)
+        mov r0, M_Y + 2(rr10)
+        sub r6, r0
+        mov r0, M_Y + 1(rr10)
+        sbc r5, r0
+        mov r0, M_Y(rr10)
+        sbc r4, r0
+        br c, .next
+        cmp r4, #hi(D_CONTACT)
+        br c, .lt
+        br nz, .next
+        cmp r5, #lo(D_CONTACT)
+        br nc, .next
+.lt:    mov r0, r4
+        or r0, r5
+        or r0, r6
+        br z, .next
+        call ant_alive
+        br z, .next
+        mov r14, #1
+        mov r0, M_FLAGS(rr10)
+        or r0, #(1 << MF_TOUCH) | (1 << MF_HELD)
+        mov M_FLAGS(rr10), r0
+        bbc r0, #MF_FALL, .next
+        and r0, #~(1 << MF_FALL)        ; its fall ends here
+        mov M_FLAGS(rr10), r0
+        pushw rr8
+        call drop_damage                ; rr0 = damage, from the fall so far
+        popw rr8
+        cmpw rr0, #0
+        jmp z, .r7
+        movw last_damage, rr0
+        clr r2                          ; ant HP (16.8) -= damage
+        movw rr6, rr12
+        addw rr6, #A_HP
+        call sub_hp
+        mov r0, #T_FLASH
+        mov A_FLASH(rr12), r0
+        jmp .r7
+.done:  ret
+
+; A marble not on an ant is held up by a held-up marble below it within D_SPACING in its
+; lane. Sets r14. Keeps rr10, r15.
+; Only the marbles before this one in the lane list can be below it: the list is in the
+; order the marbles are processed, largest y first, and neither this marble nor any after
+; it has moved yet this tick, so those after it are level with it or above. The walk
+; stops at itself.
+contact_queue:
+        mov r0, M_LANE(rr10)
+        call marble_head        ; rr2 -> each marble of the lane
+.m:     cmpw rr2, rr10
+        br z, .done             ; itself: the rest are above
+        cmpw rr2, #0            ; (it is always in its lane's list; this is a guard)
+        br z, .done
+        mov r0, M_FLAGS(rr2)
+        bbc r0, #MF_HELD, .next
+        mov r4, M_Y(rr2)        ; r4:r5:r6 = its y - this y, > 0 and < D_SPACING
+        mov r5, M_Y + 1(rr2)
+        mov r6, M_Y + 2(rr2)
+        mov r0, M_Y + 2(rr10)
+        sub r6, r0
+        mov r0, M_Y + 1(rr10)
+        sbc r5, r0
+        mov r0, M_Y(rr10)
+        sbc r4, r0
+        br c, .next
+        mov r0, r4
+        or r0, r5
+        or r0, r6
+        br z, .next
+        cmp r4, #hi(D_SPACING)
+        br c, .in
+        br nz, .next
+        cmp r5, #lo(D_SPACING)
+        br nc, .next
+.in:    mov r14, #1
+        mov r0, M_FLAGS(rr10)
+        or r0, #1 << MF_HELD
+        mov M_FLAGS(rr10), r0
+.next:  movw rr4, M_NEXT(rr2)
+        movw rr2, rr4
+        br .m
+.done:  ret
+
+; rr0 = the drop damage of the marble at rr10: round(mass x d x 3/80), x 9/160 boosted,
+; d its fall distance in port px (16.8). Keeps rr10, rr12, r14, r15.
+drop_damage:
+        mov r0, M_TYPE(rr10)    ; k = mass x 3 (x 9 boosted)
+        clr r2
+        mov r3, r0
+        addw rr2, #MARBLE_MASS
+        mov r0, @rr2
+        clr r8
+        mov r9, r0
+        mov r0, M_FLAGS(rr10)
+        movw rr2, #DROP_DEN * 256       ; the divisor
+        bbs r0, #MF_BOOST, .boost
+        mult rr8, #DROP_NUM
+        br .k
+.boost: mult rr8, #DROP_BOOST_NUM
+        movw rr2, #DROP_BOOST_DEN * 256
+.k:     pushw rr2
+        mov r0, r9
+        mov r1, M_DIST(rr10)
+        mov r2, M_DIST + 1(rr10)
+        mov r3, M_DIST + 2(rr10)
+        call mul24_8            ; r4:r5:r6:r7 = k x d
+        popw rr8
+        movw rr2, rr8           ; + divisor / 2, to round half up
+        srl r2
+        rrc r3
+        add r7, r3
+        adc r6, r2
+        adc r5, #0
+        adc r4, #0
+        call div32              ; / divisor
+        movw rr0, rr6
+        ret
+
+; Move the marble at rr10: blocked (r14), it rolls at V_ROLL and stops falling; else it
+; speeds up by GRAVITY to its top speed and moves, no lower than Y_REST, adding what it
+; falls to its fall distance. Keeps rr10, r15.
+move_marble:
+        cmp r14, #0
+        br z, .free
+        mov r0, #0              ; vy = V_ROLL
+        mov M_VY(rr10), r0
+        mov r0, #hi(V_ROLL)
+        mov M_VY + 1(rr10), r0
+        mov r0, #lo(V_ROLL)
+        mov M_VY + 2(rr10), r0
+        mov r0, M_FLAGS(rr10)
+        and r0, #~((1 << MF_FALL) | (1 << MF_BOOST))
+        mov M_FLAGS(rr10), r0
+        ret
+.free:  mov r4, M_VY(rr10)      ; vy += GRAVITY
+        mov r5, M_VY + 1(rr10)
+        mov r6, M_VY + 2(rr10)
+        add r6, #lo(GRAVITY)
+        adc r5, #hi(GRAVITY)
+        adc r4, #GRAVITY >> 16
+        bbs r4, #7, .vy         ; still rising: no top speed to meet
+        movw rr0, #V_MAX >> 8   ; the top speed, 8.16, in r0:r1:r2
+        mov r2, #V_MAX & $FF
+        mov r3, M_FLAGS(rr10)
+        bbc r3, #MF_BOOST, .top
+        movw rr0, #V_BOOST >> 8
+        mov r2, #V_BOOST & $FF
+.top:   cmp r4, r0              ; vy > top: vy = top
+        br c, .vy
+        br nz, .cap
+        cmp r5, r1
+        br c, .vy
+        br nz, .cap
+        cmp r6, r2
+        br ule, .vy
+.cap:   mov r4, r0
+        mov r5, r1
+        mov r6, r2
+.vy:    mov M_VY(rr10), r4
+        mov M_VY + 1(rr10), r5
+        mov M_VY + 2(rr10), r6
+        mov r0, M_Y(rr10)       ; next y = y + vy (vy signed)
+        mov r1, M_Y + 1(rr10)
+        mov r2, M_Y + 2(rr10)
+        add r2, r6
+        adc r1, r5
+        adc r0, r4
+        cmp r0, #hi(Y_REST)     ; no lower than Y_REST (a whole pixel)
+        br c, .fall
+        mov r0, #hi(Y_REST)
+        clr r1
+        clr r2
+.fall:  mov r3, M_FLAGS(rr10)   ; falling and moving down: the fall distance grows
+        bbc r3, #MF_FALL, .set
+        bbs r4, #7, .set
+        mov r4, r0              ; r4:r5:r6 = next - y
+        mov r5, r1
+        mov r6, r2
+        mov r3, M_Y + 2(rr10)
+        sub r6, r3
+        mov r3, M_Y + 1(rr10)
+        sbc r5, r3
+        mov r3, M_Y(rr10)
+        sbc r4, r3
+        mov r3, M_DIST + 2(rr10)        ; dist (16.8) += the 8.8 of it
+        add r3, r5
+        mov M_DIST + 2(rr10), r3
+        mov r3, M_DIST + 1(rr10)
+        adc r3, r4
+        mov M_DIST + 1(rr10), r3
+        mov r3, M_DIST(rr10)
+        adc r3, #0
+        mov M_DIST(rr10), r3
+.set:   mov M_Y(rr10), r0
+        mov M_Y + 1(rr10), r1
+        mov M_Y + 2(rr10), r2
+        ret
+
+; The marble's ability: a Shooter (or Frost) with an ant below it fires every T_FIRE
+; ticks. Keeps rr10, r15.
+ability:
+        mov r0, M_TYPE(rr10)
+        cmp r0, #IT_SHOOTER
+        br z, .shoot
+        cmp r0, #IT_FROST
+        br z, .shoot
+        ret
+.shoot: call ant_below
+        br z, .no
+        movw rr0, M_T(rr10)
+        cmpw rr0, #T_FIRE
+        br c, .no
+        movw rr0, #0
+        movw M_T(rr10), rr0
+        jmp fire
+.no:    ret
+
+; Z clear if a live ant that is out of the hill is below the marble at rr10 in its lane.
+; Keeps rr10, r15.
+ant_below:
+        mov r0, M_LANE(rr10)
+        call ant_head
+.a:     cmpw rr12, #0
+        br z, .no
+        call ant_alive
+        br z, .next
+        mov r0, A_FLAGS(rr12)
+        bbs r0, #AF_EMERGE, .next
+        movw rr2, rr10
+        call ant_minus_marble
+        br c, .next
+        mov r0, r4
+        or r0, r5
+        or r0, r6
+        br nz, .yes
+.next:  movw rr4, A_NEXT(rr12)
+        movw rr12, rr4
+        br .a
+.no:    clr r0                  ; Z
+        ret
+.yes:   mov r0, #1
+        cmp r0, #0
+        ret
+
+; A shot from the marble at rr10: in its lane, D_SHOT_START below it; ice from a Frost.
+; Keeps rr10, r15.
+fire:   mov r0, n_shots
+        cmp r0, #SHOT_SLOTS
+        br c, .room
+        ret                     ; the table is full: this shot is lost
+.room:  clr r2
+        mov r3, r0
+        sll r3
+        sll r3
+        addw rr2, #shots
+        inc r0
+        mov n_shots, r0
+        mov r0, M_LANE(rr10)
+        mov S_LANE(rr2), r0
+        mov r0, M_Y(rr10)       ; y (8.8) = marble y + D_SHOT_START
+        mov r1, M_Y + 1(rr10)
+        addw rr0, #D_SHOT_START
+        movw S_Y(rr2), rr0
+        clr r0
+        mov r1, M_TYPE(rr10)
+        cmp r1, #IT_FROST
+        br nz, .ice
+        inc r0
+.ice:   mov S_ICE(rr2), r0
+        ret
+
+; ================================================================= shots
+; Phase 6: each shot moves V_SHOT down and hits the first ant (in table order) within
+; D_SHOT_HIT of it in its lane; past Y_SHOT_GONE it is gone.
+update_shots:
+        movw rr10, #shots
+        mov r0, n_shots
+        mov r15, r0
+        clr r14                 ; any gone?
+.s:     cmp r15, #0
+        jmp z, .go
+        movw rr0, S_Y(rr10)
+        addw rr0, #V_SHOT
+        movw S_Y(rr10), rr0
+        mov r0, S_LANE(rr10)
+        call ant_head
+.a:     cmpw rr12, #0
+        br z, .miss
+        call ant_alive
+        br z, .next
+        mov r0, A_FLAGS(rr12)
+        bbs r0, #AF_EMERGE, .next
+        bbs r0, #AF_DIG, .next
+        mov r0, A_Y(rr12)       ; |ant y - shot y| (8.8) < D_SHOT_HIT
+        mov r1, A_Y + 1(rr12)
+        movw rr2, S_Y(rr10)
+        subw rr0, rr2
+        bbc r0, #7, .abs
+        movw rr2, #0
+        subw rr2, rr0
+        movw rr0, rr2
+.abs:   cmpw rr0, #D_SHOT_HIT
+        br nc, .next
+        call shot_hits
+        mov r0, #$FF            ; the shot is spent
+        mov S_LANE(rr10), r0
+        inc r14
+        br .nexts
+.next:  movw rr4, A_NEXT(rr12)
+        movw rr12, rr4
+        br .a
+.miss:  movw rr0, S_Y(rr10)
+        cmpw rr0, #Y_SHOT_GONE
+        br ule, .nexts
+        mov r0, #$FF
+        mov S_LANE(rr10), r0
+        inc r14
+.nexts: addw rr10, #SS
+        dec r15
+        jmp .s
+.go:    cmp r14, #0
+        br z, .done
+        movw rr2, #shots
+        mov r0, n_shots
+        mov r1, #SS
+        call compact
+        mov n_shots, r0
+.done:  ret
+
+; The shot at rr10 hits the ant at rr12: armor takes 0.6 of it if there is any, else HP
+; takes it all; ice slows the ant. Keeps rr10, rr12, r14, r15.
+shot_hits:
+        mov r0, #T_FLASH
+        mov A_FLASH(rr12), r0
+        mov r4, S_ICE(rr10)
+        mov r0, A_ARMOR(rr12)
+        cmp r0, #0
+        br z, .hp
+        mov r1, #DMG_SHOT_ARMOR
+        cmp r4, #0
+        br z, .arm
+        mov r1, #DMG_FROST_ARMOR
+.arm:   sub r0, r1
+        br nc, .a
+        clr r0
+.a:     mov A_ARMOR(rr12), r0
+        br .slow
+.hp:    clr r0
+        mov r1, #DMG_SHOT
+        cmp r4, #0
+        br z, .dmg
+        mov r1, #DMG_FROST
+.dmg:   clr r2
+        movw rr6, rr12
+        addw rr6, #A_HP
+        call sub_hp
+.slow:  mov r4, S_ICE(rr10)
+        cmp r4, #0
+        br z, .done
+        mov r0, #T_SLOW
+        mov A_SLOW(rr12), r0
+.done:  ret
+
+; ================================================================= helpers
+; HP (16.8, 3 bytes at rr6) -= r0:r1:r2, stopping at 0. Uses r3.
+sub_hp: mov r3, 2(rr6)
+        sub r3, r2
+        mov 2(rr6), r3
+        mov r3, 1(rr6)
+        sbc r3, r1
+        mov 1(rr6), r3
+        mov r3, @rr6
+        sbc r3, r0
+        mov @rr6, r3
+        br nc, .ok
+        clr r3
+        mov @rr6, r3
+        mov 1(rr6), r3
+        mov 2(rr6), r3
+.ok:    ret
+
+; Remove the records whose first byte is $FF from the table at rr2 (r0 records of r1
+; bytes), keeping the others in order. r0 = how many are left. Uses r0-r9.
+compact:
+        movw rr4, rr2
+        mov r8, r0
+        clr r9
+.rec:   cmp r8, #0
+        br z, .done
+        mov r6, @rr4
+        cmp r6, #$FF
+        br z, .skip
+        inc r9
+        mov r7, r1
+.c:     mov r6, (rr4)+
+        mov (rr2)+, r6
+        dbnz r7, .c
+        br .nx
+.skip:  add r5, r1
+        adc r4, #0
+.nx:    dec r8
+        br .rec
+.done:  mov r0, r9
+        ret
+
+; r4:r5:r6:r7 = rr0 x rr2 (16 x 16 bits). Uses r8, r9.
+mul16:  clr r8
+        mov r9, r1
+        mult rr8, r3            ; low x low
+        movw rr6, rr8
+        clr r8
+        mov r9, r0
+        mult rr8, r2            ; high x high
+        movw rr4, rr8
+        clr r8
+        mov r9, r1
+        mult rr8, r2            ; low x high
+        add r6, r9
+        adc r5, r8
+        adc r4, #0
+        clr r8
+        mov r9, r0
+        mult rr8, r3            ; high x low
+        add r6, r9
+        adc r5, r8
+        adc r4, #0
+        ret
+
+; r4:r5:r6:r7 = r1:r2:r3 x r0 (24 x 8 bits). Uses r8, r9.
+mul24_8:
+        clr r8
+        mov r9, r3
+        mult rr8, r0
+        mov r7, r9
+        mov r6, r8
+        clr r8
+        mov r9, r2
+        mult rr8, r0
+        add r6, r9
+        clr r5
+        adc r5, r8
+        clr r8
+        mov r9, r1
+        mult rr8, r0
+        clr r4
+        add r5, r9
+        adc r4, r8
+        ret
+
+; r4:r5:r6:r7 = r4:r5:r6:r7 / rr8, remainder rr2 (rr8 > 0). Uses r0.
+div32:  clr r2
+        clr r3
+        mov r0, #32
+.d:     sll r7
+        rlc r6
+        rlc r5
+        rlc r4
+        rlc r3
+        rlc r2
+        br c, .sub              ; the remainder passed 16 bits: it is over the divisor
+        cmpw rr2, rr8
+        br c, .no
+.sub:   subw rr2, rr8
+        inc r7
+.no:    dbnz r0, .d
+        ret
+
+; The next random number: seed = seed x RNG_MUL + RNG_ADD (mod 2^32), as the original's
+; tests' generator. rr4 = seed >> 16. Uses r0-r9.
+random: movw rr0, rng           ; r0 (high) .. r3 (low) = the seed
+        movw rr2, rng + 2
+        clr r4                  ; r4 (high) .. r7 (low) = the product's low 32 bits
+        clr r5
+        clr r6
+        clr r7
+        mac r3, (RNG_MUL & $FF), 0
+        mac r2, (RNG_MUL & $FF), 1
+        mac r1, (RNG_MUL & $FF), 2
+        mac r0, (RNG_MUL & $FF), 3
+        mac r3, (RNG_MUL >> 8) & $FF, 1
+        mac r2, (RNG_MUL >> 8) & $FF, 2
+        mac r1, (RNG_MUL >> 8) & $FF, 3
+        mac r3, (RNG_MUL >> 16) & $FF, 2
+        mac r2, (RNG_MUL >> 16) & $FF, 3
+        mac r3, (RNG_MUL >> 24) & $FF, 3
+        add r7, #RNG_ADD & $FF
+        adc r6, #(RNG_ADD >> 8) & $FF
+        adc r5, #(RNG_ADD >> 16) & $FF
+        adc r4, #(RNG_ADD >> 24) & $FF
+        movw rng, rr4
+        movw rng + 2, rr6
+        ret
+
+; r0 = rand x r0 (0..r0-1): the top 16 bits of the next random number, times r0, >> 16.
+; Uses r0-r9.
+rand_n: push r0
+        call random
+        pop r0
+        clr r8
+        mov r9, r5
+        mult rr8, r0
+        clr r6
+        mov r7, r4
+        mult rr6, r0
+        add r7, r8
+        adc r6, #0
+        mov r0, r6
+        ret

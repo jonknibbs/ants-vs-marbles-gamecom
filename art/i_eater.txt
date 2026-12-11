@@ -1,0 +1,19 @@
+# Item bar icon: the Ant Eater (sweeps the board).
+222222222222222222
+2oooooooooooooooo2
+2oooooooooooooooo2
+2oooooooooooooooo2
+2ooo3333ooooooooo2
+2ooo3oo33oooooooo2
+2ooo3o3oo33oooooo2
+2ooo3oooooo33oooo2
+2ooo3oooooooo3ooo2
+2ooo3oooooo33oooo2
+2ooo3oooo33oooooo2
+2ooo3oo33oooooooo2
+2ooo3333ooooooooo2
+2oooooooooooooooo2
+2oooooooooooooooo2
+2oooooooooooooooo2
+2oooooooooooooooo2
+222222222222222222

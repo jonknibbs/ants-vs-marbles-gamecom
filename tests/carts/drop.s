@@ -1,0 +1,19 @@
+; A Shooter dropped from y 41 onto a basic ant in lane 2: drop damage, then its shots.
+TEST_STATE = 1                  ; ST_PLAY
+TEST_LEVEL = 1
+TEST_SCRIPT = 1
+        .include "../../src/rules.s"
+        .include "../../src/sheet.s"
+        .include "../../src/game.s"
+        .include "../../src/play.s"
+        .include "../../src/tables.s"
+test_script:                    ; tick, op, arguments (game.s, OP_*)
+        .dw 1
+        .db OP_ANT, AT_BASIC, 2, 0
+        .dw 60
+        .db OP_MARBLE, IT_SHOOTER, 2, 41
+        .dw 10
+        .db OP_END, 0, 0, 0
+        .bank $24
+        .org $4000
+sheet:  .incbin "../../src/sheet.bin"

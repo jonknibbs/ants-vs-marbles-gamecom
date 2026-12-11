@@ -1,0 +1,19 @@
+# A basic ant put at stored y 40 with nothing in its way climbs 2621/65536 px a tick; on
+# tick 234 its y (0x1EA43E, 8.16) passes the lose line (Y_LOSE, 0x1EAB in 8.8).
+description = "An unopposed ant crosses the lose line and the game is lost"
+source = "tests/carts/lose.s"
+open_bios = true
+frames = 250
+
+[[check]]
+frame = 238
+ram = ["@game_state=01", "@play_ticks=00", "@play_ticks+1=E9"]
+
+[[check]]
+frame = 240
+ram = ["@game_state=04", "@play_ticks=00", "@play_ticks+1=EA",
+       "@ants+4=1E", "@ants+5=A4", "@ants+6=3E"]
+
+[[check]]
+frame = 250
+ram = ["@screen=04"]

@@ -1,0 +1,34 @@
+# A Frost dropped at tick 60 onto a tank ant in lane 2 (level 1: 192.5 HP). The drop deals
+# 13: 179.5. The first ice shot (tick 142) deals DMG_FROST = 20, 159.5, and sets the slow to
+# T_SLOW = 180, so 3 ticks later it reads 177 ($B1). The tank chews the Frost away (gone by
+# tick 397) and climbs at half SPDC_TANK while slowed: 10 ticks move it $2224 (10 x 874),
+# then $4448 (10 x 1748) once the slow has run out.
+description = "Frost: ice damage 20, a 180-tick slow, half climbing speed while slowed"
+source = "tests/carts/frost.s"
+open_bios = true
+frames = 510
+
+[[check]]
+frame = 145
+ram = ["@play_ticks+1=8C", "@ants+7=00", "@ants+8=B3", "@ants+9=80", "@ants+18=00"]
+
+[[check]]
+frame = 150
+ram = ["@play_ticks+1=91", "@ants+7=00", "@ants+8=9F", "@ants+9=80", "@ants+18=B1"]
+
+[[check]]
+frame = 400
+ram = ["@play_ticks=01", "@play_ticks+1=8D", "@n_marbles=00",
+       "@ants+4=A5", "@ants+5=E0", "@ants+6=E2", "@ants+18=5D"]
+
+[[check]]
+frame = 410
+ram = ["@ants+4=A5", "@ants+5=BE", "@ants+6=BE"]
+
+[[check]]
+frame = 500
+ram = ["@play_ticks+1=F2", "@ants+4=A4", "@ants+5=69", "@ants+6=56", "@ants+18=00"]
+
+[[check]]
+frame = 510
+ram = ["@ants+4=A4", "@ants+5=25", "@ants+6=0E"]

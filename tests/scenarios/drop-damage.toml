@@ -1,0 +1,24 @@
+# A Shooter dropped at tick 60 from stored y 41 lands on a basic ant (level 1: 55 HP) that
+# came out of the hill in lane 2. Fall distance 0x726B (114.42 px, 16.8) gives
+# round(3 x 114.42 x 3/80) = 13 damage: 42 HP. Then its first shot (tick 143) takes 25,
+# and the next kills it; the script ended at tick 10, so the level is won. Values from an
+# independent model of the fixed-point rules (docs/rules.md).
+description = "Drop damage is exact; a shot hits; the last ant's death wins the level"
+source = "tests/carts/drop.s"
+open_bios = true
+frames = 245
+
+[[check]]
+frame = 147
+ram = ["@play_ticks=00", "@play_ticks+1=8E", "@last_damage=00", "@last_damage+1=0D",
+       "@ants+7=00", "@ants+8=2A", "@ants+9=00",
+       "@ants+4=A7", "@ants+5=82", "@ants+6=2D",
+       "@marbles+11=00", "@marbles+12=72", "@marbles+13=6B"]
+
+[[check]]
+frame = 152
+ram = ["@ants+7=00", "@ants+8=11", "@ants+9=00"]
+
+[[check]]
+frame = 245
+ram = ["@game_state=03", "@ants_killed=01", "@ants_alive=00", "@error=00"]

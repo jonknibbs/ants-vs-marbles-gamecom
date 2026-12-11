@@ -1,0 +1,23 @@
+; Two Golds queue behind a third that a basic ant is chewing in lane 0; the chewed one goes and the table compacts.
+TEST_STATE = 1                  ; ST_PLAY
+TEST_LEVEL = 1
+TEST_SCRIPT = 1
+        .include "../../src/rules.s"
+        .include "../../src/sheet.s"
+        .include "../../src/game.s"
+        .include "../../src/play.s"
+        .include "../../src/tables.s"
+test_script:                    ; tick, op, arguments (game.s, OP_*)
+        .dw 1
+        .db OP_MARBLE, IT_GOLD, 0, 160
+        .dw 1
+        .db OP_ANT, AT_BASIC, 0, 0
+        .dw 20
+        .db OP_MARBLE, IT_GOLD, 0, 41
+        .dw 40
+        .db OP_MARBLE, IT_GOLD, 0, 41
+        .dw 5000
+        .db OP_END, 0, 0, 0
+        .bank $24
+        .org $4000
+sheet:  .incbin "../../src/sheet.bin"

@@ -1,13 +1,16 @@
 ; ANTS VS MARBLES for the Game.com: the game itself.
 ;
 ; Not assembled on its own. An entry file (src/main.s, the release cart, or a test cart in
-; tests/carts/) sets the TEST_* constants, then includes rules.s, this file and tables.s, in
-; that order (`.include` paths are relative to the entry file). tables.s lands in this
+; tests/carts/) sets the TEST_* constants, then includes rules.s, sheet.s, this file,
+; play.s and tables.s, in that order, and the sprite sheet (sheet.bin) in bank $24
+; (`.include` paths are relative to the entry file). play.s and tables.s continue this
 ; file's last window, bank $21. Every TEST_* must be set, in each of them:
 ;
 ;   TEST_STATE   the state the game boots into: ST_TITLE in the release cart; ST_PLAY starts
 ;                level TEST_LEVEL straight away; ST_WON and ST_LOST show those screens
 ;   TEST_LEVEL   the level ST_PLAY starts (1-10); 1 in the release cart
+;   TEST_SCRIPT  1: the entry file defines `test_script` (after tables.s), a list of timed
+;                spawns and drops that replaces the level's schedule (play.s, run_script)
 ;
 ; The boilerplate (header, launch messages, Timer1 tick, page flip, DMA, text, input) follows
 ; the studio's Starfall example (docs/assembly.md in the studio repo).
@@ -55,10 +58,88 @@ SCR_LOST = 4
 
 ; --- error codes (status block: error); 0 = none
 ERR_NONE = 0
+ERR_ANTS_FULL = 1               ; an ant could not spawn: the table was full
+ERR_MARBLES_FULL = 2            ; a marble could not be placed: the table was full
+
+; --- the board on screen: screen y = stored y - SCREEN_DY (the chute's top at row 8)
+SCREEN_DY = 24
+LANE_X0 = BOARD_X + LANE_W / 2  ; lane 0's centre
+CURSOR_START = $6400            ; the cursor's first y, stored 8.8 (100 px)
+CURSOR_STEP = $0100             ; 8.8 px a tick while Up or Down is held
+T_FLASH = 6                     ; ticks an ant flashes when hit (0.1 s)
+
+; --- the tables in RAM. Each record's first byte is $FF while it waits to be removed.
+; Ants (A_*): AS bytes each, in spawn order.
+A_TYPE = 0                      ; AT_*
+A_LANE = 1
+A_X = 2                         ; 8.8, signed: across from the lane's centre (packs, brood)
+A_Y = 4                         ; 8.16 stored y: whole px, then a 16-bit fraction
+A_HP = 7                        ; 16.8
+A_ARMOR = 10                    ; whole HP
+A_FLAGS = 11                    ; AF_*
+A_T = 12                        ; word: ticks into emergence (negative: waiting) or a traversal
+A_FROM = 14                     ; 8.8 stored y: where emergence or a traversal starts
+A_TO = 16                       ; and ends
+A_SLOW = 18                     ; ticks of Frost slow left
+A_SPIT = 19                     ; ticks to the next spit
+A_DIGS = 20                     ; digs left
+A_FLASH = 21                    ; ticks of flash left
+A_BROOD = 22                    ; word: the Queen's brood timer
+A_NEXT = 24                     ; word: the next ant in its lane (play.s, lane_ants), 0: none
+AS = 26
+AF_EMERGE = 0
+AF_TRAVERSE = 1
+AF_DIG = 2                      ; the traversal is a dig
+AF_JUMPED = 3
+ANT_SLOTS = 56
+; Marbles (M_*): MS bytes each, in placement order.
+M_TYPE = 0                      ; IT_* (0-6)
+M_LANE = 1
+M_Y = 2                         ; 8.16 stored y
+M_VY = 5                        ; 8.16 px a tick, signed (negative: rising)
+M_HP = 8                        ; 16.8
+M_DIST = 11                     ; 16.8 px fallen since it last started falling
+M_FLAGS = 14                    ; MF_*
+M_T = 15                        ; word: ticks since it last fired (or made a crumb)
+M_TWIN = 17
+M_FUSE = 18
+M_POISON = 19
+M_PIECE = 20
+M_XOFF = 21                     ; 8.8, signed: sliding across from the lane's centre
+M_NEXT = 24                     ; word: the next marble in its lane (lane_marbles), 0: none
+MS = 26
+MF_FALL = 0                     ; falling: it deals drop damage when it lands on an ant
+MF_BOOST = 1
+MF_HELD = 2                     ; held up: on an ant, or queued behind a held-up marble
+MF_TOUCH = 3                    ; on an ant
+MARBLE_SLOTS = 40
+; Shots (S_*): SS bytes each.
+S_LANE = 0
+S_Y = 1                         ; 8.8 stored y
+S_ICE = 3                       ; 1: from a Frost
+SS = 4
+SHOT_SLOTS = 32
+; Rectangles drawn on each page, to erase two frames later: x, y, w, h. Room for every
+; sprite at once (each ant, marble and shot, and the cursor), so none is ever dropped.
+DIRTY_MAX = ANT_SLOTS + MARBLE_SLOTS + SHOT_SLOTS + 1
+.if DIRTY_MAX > 255
+        .error "DIRTY_MAX must fit a byte"
+.endif
+
+; --- the test script (TEST_SCRIPT): 6-byte entries, tick (word), op, three arguments
+OP_ANT = 1                      ; type, lane, stored y (0: from the hill)
+OP_MARBLE = 2                   ; item, lane, stored y (whole px); free, no cooldown
+OP_END = $FF                    ; the schedule is done once its tick comes
+
+; --- drawing
+DMC_OPAQUE = $83                ; DMA from an image bank to VRAM, every pen copied
+DMC_TRANSPARENT = $82           ; the same, pen 0 left out
+PALETTE = $E4                   ; DMPL: pens 0-3 map to themselves
+SHEET_BANK = bank(sheet) / 2    ; DMBR counts 16 KiB image banks: two 8 KiB memory banks
 
 ; --- build flags (status block: build_flags): one bit for each TEST_* that differs from
 ; the release cart. The release cart must have 0, and a scenario checks that.
-BUILD_FLAGS = (TEST_STATE != ST_TITLE) | ((TEST_LEVEL != 1) << 1)
+BUILD_FLAGS = (TEST_STATE != ST_TITLE) | ((TEST_LEVEL != 1) << 1) | ((TEST_SCRIPT != 0) << 2)
         .if (TEST_STATE == ST_PAUSED) | (TEST_STATE > ST_LOST)
         .error "TEST_STATE: ST_TITLE, ST_PLAY, ST_WON or ST_LOST"
         .endif
@@ -119,6 +200,7 @@ pad:         .ds 1              ; E012 buttons held: U D L R Menu Pause Sound A 
 pad2:        .ds 1              ; E013 B C Power D (bits 0-3), touch (bit 7)
 touch_col:   .ds 1              ; E014 the last cell of the touch grid touched (0-12)
 touch_row:   .ds 1              ; E015 (0-9)
+lost:        .ds 2              ; E016 ticks skipped, more than MAX_CATCH_UP behind (the game ran slow), at most FFFF
         .if $ > STATUS + STATUS_SIZE
         .error "the status block is full"
         .endif
@@ -130,7 +212,42 @@ due:         .ds 1              ; ticks left to run this frame
 back_page:   .ds 1              ; the VRAM page being drawn (0 or 1); the other is shown
 pad_new:     .ds 1              ; pressed since the last tick
 pad2_new:    .ds 1
+lost_flag:   .ds 1              ; set during a tick: the game is lost (or won) after it
+won_flag:    .ds 1
+sched_done:  .ds 1              ; 1: no more ants will come this level
+script_ptr:  .ds 2              ; the next test script entry (0: none)
+rng:         .ds 4              ; the random number generator's seed
+cursor_lane: .ds 1
+cursor_y:    .ds 2              ; stored y, 8.8
+selected:    .ds 1              ; the item A or a tap places
+arg_item:    .ds 1              ; place_item's arguments
+arg_lane:    .ds 1
+arg_y:       .ds 2
+sp_type:     .ds 1              ; spawn_ant's working values
+sp_lane:     .ds 1
+sp_count:    .ds 1
+sp_k:        .ds 1
+order_ptr:   .ds 2
+script_k:    .ds 1              ; run_script: the first ant OP_ANT spawned
+script_y:    .ds 1
+walk_frame:  .ds 1              ; draw_ants: 0, or 8 for the second walk frame
+n_ants:      .ds 1
+n_marbles:   .ds 1
+n_shots:     .ds 1
+dirty_n:     .ds 2              ; rectangles drawn on page 0, page 1
+ants:        .ds ANT_SLOTS * AS
+marbles:     .ds MARBLE_SLOTS * MS
+shots:       .ds SHOT_SLOTS * SS
+order:       .ds MARBLE_SLOTS   ; marble indexes, lowest first (play.s, sort_marbles)
+lanes_stale: .ds 1              ; bit 0: the ants' lane lists need making again; bit 1: the marbles'
+a_head:      .ds 2 * LANES      ; each lane's first ant (its address, 0: none), table order
+m_head:      .ds 2 * LANES      ; each lane's first marble, in order[]'s order
+remap:       .ds MARBLE_SLOTS   ; update_marbles: old marble index -> new ($FF: gone)
+dirty:       .ds 2 * DIRTY_MAX * 4
 ram_end:
+        .if ram_end > $F800
+        .error "out of extended RAM"
+        .endif
 
 ; ================================================================= bank $20: code
 ; The BIOS maps the header's bank at MMU2, 4000-5FFF, and calls 4020 with a message in r2.
@@ -158,6 +275,10 @@ start:  di
         br nz, .clr
         mov r0, #BUILD_FLAGS
         mov build_flags, r0
+        movw rr0, #RNG_TEST_SEED >> 16  ; the random numbers start from a fixed seed, so
+        movw rng, rr0                   ; every run is the same
+        movw rr0, #RNG_TEST_SEED & $FFFF
+        movw rng + 2, rr0
         bclr LCDC, #6           ; show page 0 and draw on page 1 first
         mov r0, #1
         mov back_page, r0
@@ -189,6 +310,14 @@ main:   mov r0, ticks
 .sat:   movw dropped, rr4
 .late:  cmp r2, #MAX_CATCH_UP + 1
         br c, .run
+        mov r3, r2              ; lost += due - MAX_CATCH_UP
+        sub r3, #MAX_CATCH_UP
+        movw rr4, lost
+        add r5, r3
+        adc r4, #0
+        br nc, .lsat
+        movw rr4, #$FFFF
+.lsat:  movw lost, rr4
         mov r2, #MAX_CATCH_UP   ; too far behind: drop the rest
         mov r1, r0
         sub r1, r2
@@ -200,6 +329,9 @@ main:   mov r0, ticks
         dec r0
         mov due, r0
         br nz, .tick
+        mov r0, game_state      ; paused: the pages stay as they are
+        cmp r0, #ST_PAUSED
+        jmp z, main
         call render
         call wait_vblank
         mov r0, back_page       ; show the page just drawn, draw on the other
@@ -214,7 +346,7 @@ main:   mov r0, ticks
         movw rr0, frames
         incw rr0
         movw frames, rr0
-        br main
+        jmp main
 
 ; Timer1, through the BIOS's stub, which has switched to register bank $38 (so r0 here is
 ; not the main loop's r0) and saved MMU2. It replaces the BIOS's own tick, so the BIOS's key
@@ -236,9 +368,6 @@ wait_vblank:
         br nz, .w
 .done:  ret
 
-; Draw the back page. Nothing moves yet: every screen so far is drawn by the CPU on both
-; pages when it changes.
-render: ret
 
 ; ----------------------------------------------------------------- the state machine
 ; One tick of logic: read the buttons, then run the current state's tick.
@@ -271,10 +400,22 @@ a_or_tap:
 play_tick:
         mov r0, pad_new
         bbs r0, #PAD_PAUSE, .pause
-        movw rr0, play_ticks
+        movw rr0, play_ticks    ; phase 1: the level's clock
         incw rr0
         movw play_ticks, rr0
-        ret
+        call play_input         ; the player's moves come before the tick, as the
+        call sim_tick           ; original's input events come before updateGame
+        mov r0, lost_flag
+        cmp r0, #0
+        br z, .won
+        mov r0, #ST_LOST
+        jmp show_state
+.won:   mov r0, won_flag
+        cmp r0, #0
+        br z, .done
+        mov r0, #ST_WON
+        jmp show_state
+.done:  ret
 .pause: mov r0, #ST_PAUSED
         mov game_state, r0
         jmp draw_paused
@@ -298,6 +439,7 @@ start_level:
         mov ants_alive, r0
         mov ants_left, r0
         mov ants_killed, r0
+        call level_init
         mov r0, #ST_PLAY
         mov game_state, r0
         jmp draw_board
@@ -418,6 +560,9 @@ draw_board:
         movw rr12, #VRAM0 + 4 * COLUMN + 12 / 4
         mov r0, level
         call put_num
+        clr r0                  ; nothing drawn on either page yet
+        mov dirty_n, r0
+        mov dirty_n + 1, r0
         mov r0, #SCR_BOARD
         mov screen, r0
         ret
@@ -451,6 +596,319 @@ clear_paused:
         mov r5, #6 * CHAR_W
 .c:     call put_column
         dbnz r5, .c
+        ret
+
+; ----------------------------------------------------------------- play: the player
+; Before each tick in play: the D-pad moves the cursor (Left and Right a lane, Up and Down
+; CURSOR_STEP a tick), A places the selected item there, and a tap on the chute moves the
+; cursor to the tapped cell and places the item there.
+play_input:
+        mov r0, pad_new
+        mov r1, cursor_lane
+        bbc r0, #PAD_LEFT, .r
+        cmp r1, #0
+        br z, .r
+        dec r1
+.r:     bbc r0, #PAD_RIGHT, .lane
+        cmp r1, #LANES - 1
+        br nc, .lane
+        inc r1
+.lane:  mov cursor_lane, r1
+        movw rr2, cursor_y
+        mov r0, pad
+        bbc r0, #PAD_UP, .down
+        subw rr2, #CURSOR_STEP
+        cmpw rr2, #Y_DROP_MIN
+        br nc, .down
+        movw rr2, #Y_DROP_MIN
+.down:  bbc r0, #PAD_DOWN, .y
+        addw rr2, #CURSOR_STEP
+        cmpw rr2, #Y_DROP_MAX + 1
+        br c, .y
+        movw rr2, #Y_DROP_MAX
+.y:     movw cursor_y, rr2
+        mov r0, pad2_new
+        bbc r0, #PAD2_TAP, .a
+        mov r0, touch_col       ; a tap on a lane: the cursor goes there
+        clr r2
+        mov r3, r0
+        addw rr2, #tap_lane
+        mov r0, @rr2
+        cmp r0, #$FF
+        br z, .a
+        mov cursor_lane, r0
+        mov r0, touch_row       ; the row's middle: y = row x 16 + 8 on screen
+        clr r2
+        mov r3, r0
+        mult rr2, #16
+        addw rr2, #8 + SCREEN_DY
+        mov r2, r3              ; stored y, whole px: the 8.8's high byte
+        clr r3
+        movw cursor_y, rr2
+        br .place
+.a:     mov r0, pad_new
+        bbc r0, #PAD_A, .done
+.place: mov r0, selected
+        mov arg_item, r0
+        mov r0, cursor_lane
+        mov arg_lane, r0
+        movw rr0, cursor_y
+        movw arg_y, rr0
+        call place_item
+        movw rr0, arg_y         ; the cursor stays where it placed, clamped
+        movw cursor_y, rr0
+.done:  ret
+
+; ----------------------------------------------------------------- play: drawing
+; The back page, every frame in play: erase what was drawn on it two frames ago (the
+; rectangles in its dirty list), then draw everything, listing where. All erasing comes
+; before any drawing, so an erase never cuts into a sprite just drawn.
+render: mov r0, game_state
+        cmp r0, #ST_PLAY
+        br z, .go
+        ret
+.go:    call dirty_list         ; rr10 -> the list, rr12 -> its count
+        mov r0, @rr12
+        mov r5, r0
+        clr r0
+        mov @rr12, r0
+.e:     cmp r5, #0
+        br z, .draw
+        mov r0, (rr10)+
+        mov r1, (rr10)+
+        mov r2, (rr10)+
+        mov r3, (rr10)+
+        mov r8, #BLANK_X        ; an opaque copy of blank pen 0 erases it
+        mov r9, #BLANK_Y
+        mov r7, #DMC_OPAQUE
+        call blit
+        dec r5
+        br .e
+.draw:  call draw_shots
+        call draw_marbles
+        call draw_ants
+        jmp draw_cursor
+
+; rr10 -> the back page's rectangle list, rr12 -> its count. Uses r4.
+dirty_list:
+        movw rr12, #dirty_n
+        movw rr10, #dirty
+        mov r4, back_page
+        cmp r4, #0
+        br z, .p
+        incw rr12
+        addw rr10, #DIRTY_MAX * 4
+.p:     ret
+
+draw_shots:
+        movw rr10, #shots
+        mov r0, n_shots
+        mov r15, r0
+.s:     cmp r15, #0
+        br z, .done
+        mov r0, S_LANE(rr10)
+        call lane_x
+        sub r0, #SHOT_W / 2
+        mov r1, S_Y(rr10)       ; whole px of the 8.8 y
+        clr r6
+        mov r7, r1
+        subw rr6, #SCREEN_DY + SHOT_H / 2
+        mov r8, #SHOT_X
+        mov r9, #SHOT_Y
+        mov r2, #SHOT_W
+        mov r3, #SHOT_H
+        mov r4, S_ICE(rr10)
+        cmp r4, #0
+        br z, .put
+        mov r8, #SHOT_ICE_X
+        mov r9, #SHOT_ICE_Y
+        mov r2, #SHOT_ICE_W
+        mov r3, #SHOT_ICE_H
+.put:   call put_sprite
+        addw rr10, #SS
+        dec r15
+        br .s
+.done:  ret
+
+draw_marbles:
+        clr r0                  ; one frame: draw_ants leaves walk_frame set
+        mov walk_frame, r0
+        movw rr10, #marbles
+        mov r0, n_marbles
+        mov r15, r0
+.m:     cmp r15, #0
+        br z, .done
+        mov r0, M_TYPE(rr10)    ; rr12 -> its sprite: x, y, w, h
+        clr r12
+        mov r13, r0
+        sll r13
+        sll r13
+        addw rr12, #spr_marble
+        mov r0, M_LANE(rr10)
+        call lane_x
+        mov r1, M_XOFF(rr10)    ; sliding across: the 8.8 offset's whole px
+        add r0, r1
+        mov r1, M_Y(rr10)
+        call put_centred
+        addw rr10, #MS
+        dec r15
+        br .m
+.done:  ret
+
+draw_ants:
+        movw rr10, #ants
+        mov r0, n_ants
+        mov r15, r0
+.a:     cmp r15, #0
+        br z, .done
+        mov r0, A_TYPE(rr10)    ; rr12 -> its sprite: x, y, w, h (frame 0; frame 1 is
+        clr r12                 ; w further along)
+        mov r13, r0
+        sll r13
+        sll r13
+        addw rr12, #spr_ant
+        mov r0, A_LANE(rr10)
+        call lane_x
+        movw rr2, A_X(rr10)     ; across: the 8.8 offset, rounded
+        addw rr2, #$80
+        add r0, r2
+        mov r1, A_Y(rr10)
+        mov r4, play_ticks + 1  ; walking: the frame changes every 8 ticks
+        and r4, #8
+        mov walk_frame, r4
+        call put_centred
+        addw rr10, #AS
+        dec r15
+        br .a
+.done:  ret
+
+draw_cursor:
+        mov r0, cursor_lane
+        call lane_x
+        sub r0, #CURSOR_W / 2
+        mov r1, cursor_y
+        clr r6
+        mov r7, r1
+        subw rr6, #SCREEN_DY + CURSOR_H / 2
+        mov r8, #CURSOR_X
+        mov r9, #CURSOR_Y
+        mov r2, #CURSOR_W
+        mov r3, #CURSOR_H
+        jmp put_sprite
+
+; r0 = the screen x of lane r0's centre. Uses r2, r3.
+lane_x: clr r2
+        mov r3, r0
+        mult rr2, #LANE_W
+        mov r0, r3
+        add r0, #LANE_X0
+        ret
+
+; Draw the sprite at rr12 (x, y, w, h in the sheet) centred on screen x r0 and stored y
+; r1 (whole px); for an ant, walk_frame (0 or 8) picks the second frame. Keeps r10-r15.
+put_centred:
+        mov r2, 2(rr12)         ; w
+        mov r4, r2
+        srl r4
+        sub r0, r4              ; left = x - w / 2
+        mov r3, 3(rr12)         ; h
+        clr r6                  ; top = y - SCREEN_DY - h / 2, signed
+        mov r7, r1
+        subw rr6, #SCREEN_DY
+        mov r4, r3
+        srl r4
+        sub r7, r4
+        sbc r6, #0
+        mov r4, @rr12           ; the sheet's x and y (loads take r0-r7)
+        mov r8, r4
+        mov r4, 1(rr12)
+        mov r9, r4
+        mov r4, walk_frame
+        cmp r4, #0
+        br z, put_sprite
+        add r8, r2              ; the next frame, w along
+; Draw sheet rectangle r8 (x), r9 (y), r2 x r3 at screen x r0, signed top rr6, see-through,
+; on the back page, and list it to erase later. Rows off the screen are clipped. Keeps
+; r10-r15.
+put_sprite:
+        bbc r6, #7, .top        ; above the screen: drop the rows above row 0
+        movw rr4, #0
+        subw rr4, rr6           ; rr4 = rows above
+        cmp r4, #0
+        br nz, .none
+        cmp r5, r3
+        br nc, .none
+        add r9, r5
+        sub r3, r5
+        movw rr6, #0
+.top:   cmp r6, #0
+        br nz, .none
+        cmp r7, #SCREEN_H
+        br nc, .none
+        mov r4, r7              ; bottom = top + h, at most SCREEN_H
+        add r4, r3
+        cmp r4, #SCREEN_H + 1
+        br c, .list
+        mov r3, #SCREEN_H
+        sub r3, r7
+.list:  mov r1, r7
+        pushw rr10
+        pushw rr12
+        call dirty_list         ; append x, y, w, h
+        mov r4, @rr12
+        cmp r4, #DIRTY_MAX
+        br nc, .full
+        inc r4
+        mov @rr12, r4
+        dec r4
+        clr r6
+        mov r7, r4
+        sll r7
+        rlc r6
+        sll r7
+        rlc r6
+        addw rr10, rr6
+        mov (rr10)+, r0
+        mov (rr10)+, r1
+        mov (rr10)+, r2
+        mov (rr10)+, r3
+        popw rr12
+        popw rr10
+        mov r7, #DMC_TRANSPARENT
+        jmp blit
+.full:  popw rr12               ; no room to list it: not drawn
+        popw rr10
+.none:  ret
+
+; Copy a w x h rectangle (r2, r3) from sheet x r8, y r9 to the back page at screen x r0,
+; y r1, with DMC r7. In the image bank, as in VRAM, a line is a screen column; the DMA's x
+; runs along a line, so its x is screen y, and its y screen x. Uses r4.
+blit:   mov DMBR, #SHEET_BANK
+        mov DMY1, r8
+        mov DMX1, r9
+        mov r4, r2
+        dec r4
+        mov DMDY, r4
+        mov r4, r3
+        dec r4
+        mov DMDX, r4
+        mov DMY2, r0
+        mov DMX2, r1
+        mov DMPL, #PALETTE
+        mov r4, back_page       ; DMVP bit 1: write VRAM page 1
+        sll r4
+        mov DMVP, r4
+; Start a transfer with DMC = r7 and wait for it. The CPU halts until the DMA's request,
+; with every other interrupt masked meanwhile.
+dma_go: di
+        mov IE0, #$80
+        clr IE1
+        mov DMC, r7
+        halt
+        bclr IR0, #7
+        mov IE1, #IE1_RUN
+        mov IE0, #IE0_RUN
+        ei
         ret
 
 ; ----------------------------------------------------------------- drawing with the CPU
@@ -559,6 +1017,35 @@ s_won:    .db "LEVEL CLEAR", 0
 s_lost:   .db "GAME OVER", 0
 s_again:  .db "PRESS A", 0
 
+; The lane a tap in each touch grid column lands in (its centre x = column x 15 + 7), $FF
+; off the chute.
+tap_lane:
+        .db $FF, $FF, $FF, 0, 1, 1, 2, 3, 3, 4, 4, $FF, $FF
+
+; Sprites in the sheet: x, y, w, h. Marbles by item (0-6); ants by type, frame 0 (frame 1
+; is w further along). Ant types without art yet use the basic ant's.
+spr_marble:
+        .db M_GOLD_X, M_GOLD_Y, M_GOLD_W, M_GOLD_H
+        .db M_SHOOTER_X, M_SHOOTER_Y, M_SHOOTER_W, M_SHOOTER_H
+        .db M_FROST_X, M_FROST_Y, M_FROST_W, M_FROST_H
+        .db M_TWIN_X, M_TWIN_Y, M_TWIN_W, M_TWIN_H
+        .db M_STEEL_X, M_STEEL_Y, M_STEEL_W, M_STEEL_H
+        .db M_BOMB_X, M_BOMB_Y, M_BOMB_W, M_BOMB_H
+        .db M_GLASS_X, M_GLASS_Y, M_GLASS_W, M_GLASS_H
+spr_ant:
+        .db A_BASIC_X, A_BASIC_Y, A_BASIC_W, A_BASIC_H
+        .db A_BASIC_X, A_BASIC_Y, A_BASIC_W, A_BASIC_H
+        .db A_BASIC_X, A_BASIC_Y, A_BASIC_W, A_BASIC_H
+        .db A_BASIC_X, A_BASIC_Y, A_BASIC_W, A_BASIC_H
+        .db A_BASIC_X, A_BASIC_Y, A_BASIC_W, A_BASIC_H
+        .db A_BASIC_X, A_BASIC_Y, A_BASIC_W, A_BASIC_H
+        .db A_BASIC_X, A_BASIC_Y, A_BASIC_W, A_BASIC_H
+        .db A_BASIC_X, A_BASIC_Y, A_BASIC_W, A_BASIC_H
+        .db A_BASIC_X, A_BASIC_Y, A_BASIC_W, A_BASIC_H
+        .db A_BASIC_X, A_BASIC_Y, A_BASIC_W, A_BASIC_H
+        .db A_BASIC_X, A_BASIC_Y, A_BASIC_W, A_BASIC_H
+        .db A_BASIC_X, A_BASIC_Y, A_BASIC_W, A_BASIC_H
+
 ; The font: ' ' (32) to 'Z' (90), 7 rows a glyph, 5 bits a row, bit 4 on the left. The
 ; studio's Starfall font, which was drawn for it.
 font:
@@ -615,4 +1102,8 @@ font:
         .db %10001, %10001, %01010, %00100, %00100, %00100, %00100  ; Y
         .db %11111, %00001, %00010, %00100, %01000, %10000, %11111  ; Z
 
-; The entry file includes tables.s here, the rules' lookup tables, in this window.
+; The entry file includes play.s, then tables.s, here: the rules and their lookup tables,
+; in this window.
+        .if TEST_SCRIPT == 0
+test_script = 0                 ; no script (a test cart defines one after tables.s)
+        .endif

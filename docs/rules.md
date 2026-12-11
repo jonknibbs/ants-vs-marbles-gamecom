@@ -36,8 +36,9 @@ crumbs' spawn line above the board to the Ant Eater's start below it fits in a b
 
 `stored_y = (original_y - BOARD_Y) x 4/15 + 32`, with `BOARD_Y = 110` in the original.
 
-Screen position: `screen_y = stored_y - 32 + BOARD_SCREEN_Y` (milestone 2 fixes
-`BOARD_SCREEN_Y`; it is layout, not a rule).
+Screen position: `screen_y = stored_y - 32 + BOARD_SCREEN_Y`, with `BOARD_SCREEN_Y = 8`: the
+chute runs from row 8 to the exit at row 152 (`SCREEN_DY = 24` in `game.s`). Layout, not a
+rule.
 
 | Line | Original y (board-local) | Stored y px | 8.8 | Constant |
 |---|---|---|---|---|
@@ -552,4 +553,3 @@ frames). Run the original's tests at `b7ae664` once before generating `golden-60
   with the art.
 - Notification times (2.4 s, 1.5 s), the tutorial's steps, and its ant speed x1.25 (the
   campaign's speeds) and HP x0.55 (level 1's): milestone 8.
-- `BOARD_SCREEN_Y` and the layout: milestone 2.

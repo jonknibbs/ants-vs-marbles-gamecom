@@ -1,0 +1,13 @@
+# Frost: white with a snowflake.
+....3333....
+..33oooo33..
+.3oo2oo2oo3.
+.3ooo22ooo3.
+3o2oo22oo2o3
+3oo222222oo3
+3oo222222oo3
+3o2oo22oo2o3
+.3ooo22ooo3.
+.3oo2oo2oo3.
+..33o33o33..
+....3333....

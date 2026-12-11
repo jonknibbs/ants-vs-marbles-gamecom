@@ -1,0 +1,19 @@
+# A basic ant out of the hill (tick 57) under a Gold marble at rest chews it: 85/256 HP a
+# tick (20 HP/s) from tick 58, so at tick 201 the marble has 25600 - 85 x 144 = 0x3430
+# (16.8) left, and the ant has not moved. 302 bites kill it (tick 359); it goes the next
+# tick, and the ant climbs on.
+description = "An ant chews the marble above it to death, then climbs on"
+source = "tests/carts/chew.s"
+open_bios = true
+frames = 367
+
+[[check]]
+frame = 206
+ram = ["@play_ticks=00", "@play_ticks+1=C9", "@n_marbles=01",
+       "@marbles+8=00", "@marbles+9=34", "@marbles+10=30",
+       "@ants+4=AA", "@ants+5=AB", "@ants+6=00"]
+
+[[check]]
+frame = 367
+ram = ["@play_ticks=01", "@play_ticks+1=6C", "@n_marbles=00",
+       "@ants+4=AA", "@ants+5=77", "@ants+6=CF"]

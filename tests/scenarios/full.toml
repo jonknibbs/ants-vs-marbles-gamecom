@@ -1,0 +1,15 @@
+# Seven mite packs (63 ants) at tick 1 and 41 Golds at tick 2: the ant table fills at
+# ANT_SLOTS = 56 ($38) and says so (error 1, ERR_ANTS_FULL), then the marble table at
+# MARBLE_SLOTS = 40 ($28) (error 2, ERR_MARBLES_FULL).
+description = "Full tables: 56 ants, 40 marbles, and the error code for each"
+source = "tests/carts/full.s"
+open_bios = true
+frames = 20
+
+[[check]]
+frame = 10
+ram = ["@play_ticks+1=01", "@n_ants=38", "@n_marbles=00", "@error=01"]
+
+[[check]]
+frame = 20
+ram = ["@n_ants=38", "@n_marbles=28", "@error=02"]

@@ -57,8 +57,11 @@ def main() -> int:
     args = [a for a in sys.argv[1:] if not a.startswith("-")]
     verbose = "-v" in sys.argv
     tools_ok()
-    # src/rules.s and src/tables.s must be what tools/rules_gen.py makes now.
-    gen_failed = subprocess.run([sys.executable, ROOT / "tools" / "rules_gen.py", "--check"]).returncode
+    # The generated files must be what their tools make now: src/rules.s and src/tables.s
+    # (tools/rules_gen.py), src/sheet.bin and src/sheet.s (tools/art.py).
+    gen_failed = 0
+    for tool in ("rules_gen.py", "art.py"):
+        gen_failed |= subprocess.run([sys.executable, ROOT / "tools" / tool, "--check"]).returncode
     paths = sorted(SCENARIOS.glob("*.toml"))
     if args:
         paths = [p for p in paths if p.stem in args]

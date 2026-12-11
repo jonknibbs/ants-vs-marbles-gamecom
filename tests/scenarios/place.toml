@@ -1,0 +1,20 @@
+# The player places the selected item (the Shooter): A at the cursor (lane 2, y 100), a
+# tap on touch cell (3, 2) (lane 0, y 64), and A again after Right moves the cursor.
+description = "A, a tap and the D-pad place marbles where the cursor is"
+source = "tests/carts/play.s"
+open_bios = true
+frames = 80
+press = ["30:a:3", "60:right:3", "70:a:3"]
+tap = ["40:52:40:3"]
+
+[[check]]
+frame = 40
+ram = ["@n_marbles=01", "@marbles=01", "@marbles+1=02", "@cursor_y=64"]
+
+[[check]]
+frame = 60
+ram = ["@n_marbles=02", "@marbles+26=01", "@marbles+27=00", "@cursor_lane=00"]
+
+[[check]]
+frame = 80
+ram = ["@n_marbles=03", "@marbles+53=01", "@cursor_lane=01"]

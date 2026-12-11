@@ -1,0 +1,17 @@
+; A basic ant put at y 40 in lane 1, with nothing in its way: it climbs out and the game is lost.
+TEST_STATE = 1                  ; ST_PLAY
+TEST_LEVEL = 1
+TEST_SCRIPT = 1
+        .include "../../src/rules.s"
+        .include "../../src/sheet.s"
+        .include "../../src/game.s"
+        .include "../../src/play.s"
+        .include "../../src/tables.s"
+test_script:                    ; tick, op, arguments (game.s, OP_*)
+        .dw 1
+        .db OP_ANT, AT_BASIC, 1, 40
+        .dw 5000
+        .db OP_END, 0, 0, 0
+        .bank $24
+        .org $4000
+sheet:  .incbin "../../src/sheet.bin"
