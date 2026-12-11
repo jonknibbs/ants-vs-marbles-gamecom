@@ -15,6 +15,10 @@ from pathlib import Path
 
 from common import GAME_SOURCE, GC_CLI, address, build, source_path, symbols, tools_ok
 
+# `gc-cli run` options that take no value; every other option takes the next word.
+FLAGS = {"--dma-timing", "--mame-irq", "--bios-colour", "--modem", "--audio-speaker",
+         "--hard-sample-starts"}
+
 
 def main() -> int:
     argv = sys.argv[1:]
@@ -28,7 +32,7 @@ def main() -> int:
         elif a.startswith("--"):
             run_args.append(a)
             i += 1
-            if i < len(argv) and not argv[i].startswith("--"):
+            if a not in FLAGS and "=" not in a and i < len(argv) and not argv[i].startswith("--"):
                 run_args.append(argv[i])  # the option's value
                 i += 1
         else:
