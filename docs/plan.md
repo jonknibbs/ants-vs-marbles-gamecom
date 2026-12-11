@@ -180,9 +180,11 @@ Each one ends with its scenarios passing and a review.
   next draw instead of after the flip if the page switch latches at vblank (the wait is
   14% of a busy run), and fewer pair tests (ants and marbles sorted by y in each lane).
   Every milestone adds work to the tick: re-run `crowd` and the profiler at each one.
-- **Code space.** Bank `$21` (strings, sprite tables, `play.s`, `tables.s`) ends at about
-  `7B1B` of `7FFF` after milestone 3. Milestone 4 needs a second code bank for the rules
-  (mapped in for the tick) or moves the tables out.
+- **Code space.** All the code (`game.s`, then `play.s`) is in bank `$20`, mapped for good
+  at `4000-5FFF`; it ends at about `5490` after milestone 3 (2.9 KiB left; `play.s` fails the
+  build past `5FFF`). The data (strings, font, sprite tables, `tables.s`) is in bank `$21`
+  at `6000-7FFF`, ending at `6D9D` (4.6 KiB left). When code runs out, screens and level
+  setup that run outside the tick move to banks of their own, called with `farcall`.
 
 - **DMA budget.** About 120 sprites plus their erases per frame may not fit in a 60 Hz
   frame. Measure in milestone 3 with `gc-cli profile`; the fallbacks are drawing at 30 Hz,

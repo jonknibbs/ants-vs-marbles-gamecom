@@ -1,13 +1,16 @@
 ; ANTS VS MARBLES: the rules in play. One tick of the board in the original's order
 ; (docs/rules.md, "One tick, in order"), placing items, and the test script.
 ;
-; Assembled in bank $21 (mapped at MMU3, 6000-7FFF, for as long as the game runs), after the
-; strings and font game.s puts there; tables.s follows it in the same window. The record
-; layouts (A_*, M_*, S_*) and the tables in RAM are in game.s.
+; Assembled in bank $20 (MMU2, 4000-5FFF, mapped for as long as the game runs) after
+; game.s's code; at the end it goes back to bank $21 after game.s's data, where tables.s
+; follows. The record layouts (A_*, M_*, S_*) and the tables in RAM are in game.s.
 ;
 ; Register use: these routines may change any register unless their comment says
 ; otherwise. Loops keep their record pointer in rr12 (ants) or rr10 (marbles) and their
 ; count in r15; helpers that say "keeps" leave those alone.
+
+        .bank $20
+        .org code20_end
 
 ; acc (r4 high .. r7 low) += reg x m << 8k, for the random number generator's multiply.
         .macro mac reg, m, k
@@ -1404,3 +1407,12 @@ rand_n: push r0
         adc r6, #0
         mov r0, r6
         ret
+
+code20_top:                     ; the end of bank $20's code
+        .if code20_top > $6000
+        .error "bank $20 code is past 5FFF"
+        .endif
+
+; Back to bank $21 for tables.s (and a test cart's script) after game.s's data.
+        .bank $21
+        .org data21_end

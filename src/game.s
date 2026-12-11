@@ -3,8 +3,9 @@
 ; Not assembled on its own. An entry file (src/main.s, the release cart, or a test cart in
 ; tests/carts/) sets the TEST_* constants, then includes rules.s, sheet.s, this file,
 ; play.s and tables.s, in that order, and the sprite sheet (sheet.bin) in bank $24
-; (`.include` paths are relative to the entry file). play.s and tables.s continue this
-; file's last window, bank $21. Every TEST_* must be set, in each of them:
+; (`.include` paths are relative to the entry file). play.s's code continues this
+; file's code in bank $20 (code20_end); tables.s and a test script continue its data in
+; bank $21 (data21_end). Every TEST_* must be set, in each of them:
 ;
 ;   TEST_STATE   the state the game boots into: ST_TITLE in the release cart; ST_PLAY starts
 ;                level TEST_LEVEL straight away; ST_WON and ST_LOST show those screens
@@ -1004,6 +1005,8 @@ put_column:
         addw rr12, #COLUMN
         ret
 
+code20_end:                     ; play.s's code goes on from here, in bank $20
+
 ; ================================================================= bank $21: data
 ; Mapped at MMU3, 6000-7FFF, by `start`. The CPU reads it there.
         .bank $21
@@ -1102,8 +1105,9 @@ font:
         .db %10001, %10001, %01010, %00100, %00100, %00100, %00100  ; Y
         .db %11111, %00001, %00010, %00100, %01000, %10000, %11111  ; Z
 
-; The entry file includes play.s, then tables.s, here: the rules and their lookup tables,
-; in this window.
+; The entry file includes play.s next: its code goes in bank $20 after game.s's
+; (code20_end), then it comes back here (data21_end) for tables.s and a test script.
+data21_end:
         .if TEST_SCRIPT == 0
 test_script = 0                 ; no script (a test cart defines one after tables.s)
         .endif
