@@ -1,5 +1,7 @@
 # The release cart under the open BIOS, which runs it at once with no menu. The hash is the
 # title screen, blessed after looking at it (2026-12-11): re-bless only after looking again.
+# The title must stay still at frame 30 (no blink or animation) for the hash to hold. The
+# title is drawn before interrupts are on, so booting drops no ticks.
 description = "Release cart boots to the title under the open BIOS"
 source = "src/main.s"
 open_bios = true
@@ -8,4 +10,5 @@ frames = 30
 [[check]]
 frame = 30
 hash = "F2E8752E"
-ram = ["@game_state=00", "@screen=01", "@build_flags=00", "@error=00"]
+ram = ["@game_state=00", "@screen=01", "@build_flags=00", "@error=00",
+       "@dropped=00", "@dropped+1=00"]

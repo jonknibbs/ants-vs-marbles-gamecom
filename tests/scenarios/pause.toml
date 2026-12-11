@@ -10,6 +10,10 @@ frame = 30
 ram = ["@game_state=01", "@screen=02", "@level=03", "@build_flags=03"]
 
 [[check]]
+frame = 62
+ram = ["@pad=20"]
+
+[[check]]
 frame = 100
 ram = ["@game_state=02", "@play_ticks=00", "@play_ticks+1=37"]
 

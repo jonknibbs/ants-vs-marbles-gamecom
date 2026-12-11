@@ -1,5 +1,6 @@
 # Each button reads as its own bit in pad (U D L R Menu Pause Sound A) or pad2 (B C Power D).
-# Pause is in pause.toml. In play, none of these changes the state.
+# Pause is in pause.toml. Power is left out: pressing it switches the console off. In play,
+# none of these changes the state.
 description = "Every button reads as its bit in pad or pad2"
 source = "tests/carts/play.s"
 open_bios = true

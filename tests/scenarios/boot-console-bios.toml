@@ -2,7 +2,7 @@
 # with every test constant off, and A starts level 1.
 description = "Release cart boots to the title under the console BIOS; A starts a game"
 source = "src/main.s"
-frames = 1160
+frames = 1110
 tap = ["700:30:40:30"]
 press = ["1100:a:3"]
 
@@ -12,5 +12,5 @@ not_blank = true
 ram = ["@game_state=00", "@screen=01", "@build_flags=00", "@error=00"]
 
 [[check]]
-frame = 1160
+frame = 1110
 ram = ["@game_state=01", "@screen=02", "@level=01"]

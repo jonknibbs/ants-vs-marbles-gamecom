@@ -1,14 +1,27 @@
-# A tap on the title starts level 1, and the touch grid reads the tapped cell.
+# A tap on the title starts level 1, sets the stylus bit, and the touch grid reads the
+# tapped cell; taps in the two far corners read as cells (0, 0) and (12, 9).
 description = "A stylus tap starts level 1 and reads as cell (6, 5)"
 source = "src/main.s"
 open_bios = true
-frames = 100
-tap = ["40:100:80:3"]
+frames = 82
+tap = ["40:100:80:3", "60:5:5:3", "80:195:155:3"]
 
 [[check]]
 frame = 39
 ram = ["@game_state=00"]
 
 [[check]]
-frame = 100
+frame = 42
+ram = ["@pad2=80"]
+
+[[check]]
+frame = 50
 ram = ["@game_state=01", "@level=01", "@touch_col=06", "@touch_row=05"]
+
+[[check]]
+frame = 62
+ram = ["@touch_col=00", "@touch_row=00"]
+
+[[check]]
+frame = 82
+ram = ["@touch_col=0C", "@touch_row=09"]
