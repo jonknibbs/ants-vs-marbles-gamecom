@@ -17,3 +17,18 @@ python tools/check.py      # build the carts, check their headers, run every sce
 ```
 
 The release cart is `out/avm.tgc`.
+
+## Playing it in the emulator
+
+To play the built cart in a window, run the emulator's desktop app (`gc-desktop`, built
+alongside `gc-cli`). It needs the console BIOS, which it looks for in `$GC_ROM_DIR` or the
+`Roms` folder of the `Game.com Recomp` repo:
+
+```
+cd "../Game.com Recomp/emulator"
+target/release/gc-desktop.exe --cart "../../Ants vs Marbles Game.com/out/avm.tgc"
+```
+
+The console BIOS boots first: tap the cart's icon on its screen to start the game, and the
+title comes up a few seconds later. `check.py` rebuilds `out/avm.tgc`, so run it first if
+you have changed the source.
