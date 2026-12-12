@@ -201,7 +201,9 @@ Each one ends with its scenarios passing and a review.
      in row 0 does nothing.
    - Then the economy itself.
 5. **Marbles.** Steel, Frost (slow), Twin, Bomb (blast area), Glass (shards); queueing
-   behind a blocked marble; the glove; the Ant Eater.
+   behind a blocked marble; the glove; the Ant Eater. Each new marble gets a golden run (`tools/golden.mts`
+   drops it on the 3000 HP ant; Steel's is the first to check armor shedding), and the
+   jumper, spitter and boss get climbs when they arrive.
 6. **Track pieces.** Ramps, spring (four strengths), boost, ring, the spacing rule.
 7. **Ants and waves.** Fast, tank, jumper, armored, spitter, red, swarm, boss; the wave
    schedule; the ten campaign levels with intro screens; saving progress.

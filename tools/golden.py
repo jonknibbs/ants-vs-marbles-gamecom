@@ -8,7 +8,8 @@ For each run it writes a test cart (out/golden/NAME.s) whose script sets up what
 original's run did and takes an OP_SNAP after each snapshot tick, runs it once on the open
 BIOS, reads snaps[] and compares field by field after converting the original's units
 (positions in original px, speeds in px/s, timers in s). Tolerances: positions to a pixel,
-HP to one tick's chewing, timers to a tick. Prints nothing for a run that matches.
+ant HP exact, marble HP to one tick's chewing
+(ANT_DPT rounds a third of an HP a tick to 85/256), slow timers exact. Prints nothing for a run that matches.
 """
 import json
 import subprocess
@@ -22,7 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent
 TRACE = ROOT / "tests" / "fixtures" / "golden-60hz.json"
 OUT = ROOT / "out" / "golden"
 
-AS, MS, SS, SNAP_ANTS = 26, 26, 4, 5          # game.s: record sizes, OP_SNAP's ants
+AS, MS, SS, SNAP_ANTS, SNAP_SLOTS = 26, 26, 4, 5, 8   # game.s: record sizes, OP_SNAP's
 SNAP_SIZE = 2 + SNAP_ANTS * AS + MS + 2 * SS
 ANT_TYPE = {"basic": "AT_BASIC", "fast": "AT_FAST", "tank": "AT_TANK", "jumper": "AT_JUMPER",
             "armored": "AT_ARMORED", "spitter": "AT_SPITTER", "red": "AT_RED",
@@ -74,7 +75,7 @@ def run(source: Path, frames: int) -> bytes:
             raise RuntimeError((r.stderr or r.stdout).strip())
         r = subprocess.run([GC_CLI, "dump", "--region", "cpu", "--cart", built, "--load-state",
                             state, *roms, "--offset", f"{syms['snap_n']:X}", "--count",
-                            str(1 + 6 * SNAP_SIZE), "-o", Path(tmp) / "b"],
+                            str(1 + SNAP_SLOTS * SNAP_SIZE), "-o", Path(tmp) / "b"],
                            capture_output=True, text=True)
         if r.returncode:
             raise RuntimeError((r.stderr or r.stdout).strip())
@@ -124,9 +125,13 @@ def compare(name: str, tick: str, orig: dict, port: dict) -> list[str]:
         centre = 200 + o["lane"] * 100 + 50
         off(f"{w} x", p["x"], (o["x"] - centre) * 0.24, 0.5)
         off(f"{w} y", p["y"], port_y(o["y"]), 1.0)
-        off(f"{w} HP", p["health"], o["health"], 0.5)
+        off(f"{w} HP", p["health"], o["health"], 0.01)
         off(f"{w} armor", p["armor"], o["armor"], 0)
-        off(f"{w} slow (ticks)", p["slow"], o["slow"] * 60, 1.01)
+        # The port stores T_SLOW + 1 and counts down before its test: N is the original's
+        # N - 1 ticks, and 0 and 1 both mean not slowed.
+        o_slow = round(o["slow"] * 60)
+        if (p["slow"] > 1 or o_slow) and p["slow"] != o_slow + 1:
+            bad.append(f"{name} t{tick} {w} slow: port {p['slow']} (stored), original {o_slow} ticks")
         if p["emerging"] != o["emerging"]:
             bad.append(f"{name} t{tick} {w} emerging: port {p['emerging']}, original {o['emerging']}")
     for k, (o, p) in enumerate(zip(orig["marbles"], port["marbles"])):

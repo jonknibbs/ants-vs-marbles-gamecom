@@ -253,7 +253,7 @@ ram_end:                        ; boot clears ram_start..ram_end
 ; boots in the same time as the release cart; level_init zeroes snap_n.
 SNAP_ANTS = 5
 SNAP_SIZE = 2 + SNAP_ANTS * AS + MS + 2 * SS
-SNAP_SLOTS = 6
+SNAP_SLOTS = 8
 snap_n:      .ds 1
 snaps:       .ds SNAP_SLOTS * SNAP_SIZE
         .endif

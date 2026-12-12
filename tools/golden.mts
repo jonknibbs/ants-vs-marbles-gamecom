@@ -85,7 +85,9 @@ for (const type of ['basic', 'fast', 'tank', 'armored', 'red', 'swarm']) {
 }
 
 // A basic ant out of the hill at y 455 (port stored y 124) with 3000 HP in lane 0, and an
-// item placed at y 155 (port 44) the same tick.
+// item placed at y 155 (port 44) the same tick. A shot spawns within reach of the ant and
+// hits it in the update that fires it, so no shot is ever seen in flight here: ticks 83 and
+// 84 pin the first shot's tick through the ant's HP instead.
 const drop: Record<string, unknown> = {};
 for (const item of ['gold', 'red', 'blue']) {
   drop[item] = run(
@@ -97,7 +99,7 @@ for (const item of ['gold', 'red', 'blue']) {
       ant.health = 3000;
       if (!placeItem(game, item, 0, 155)) throw new Error(`could not place ${item}`);
     },
-    [1, 60, 180, 360, 720],
+    [1, 60, 83, 84, 180, 360, 720],
   );
 }
 

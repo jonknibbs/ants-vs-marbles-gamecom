@@ -105,7 +105,8 @@ def main() -> int:
             if line.startswith("PASS"):
                 if verbose:
                     print(line)
-            elif not line.startswith("error:") and line.strip():
+            elif (not line.startswith("error:") and line.strip()
+                  and not re.match(r"all \d+ passed", line)):
                 print(line)
                 failed += line.startswith(("FAIL", "ERR"))
     failed += gold_failed
