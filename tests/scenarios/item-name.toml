@@ -5,40 +5,46 @@
 # - SHOOTER to start. C: GOLD. B deselects: no name.
 # - Up picks the item last placed (the Shooter); Up again Gold, again wraps to the Ant
 #   Eater, two lines: ANT / EATER. Down wraps to Gold.
-# VRAM reads as 0 to checks: the hash is frame 48's screen, the name done (ANT / EATER under the ants
+# VRAM reads as 0 to checks: the hashes are frame 27's screen (GOLD, done) and frame 63's,
+# the name done (ANT / EATER under the ants
 # count, the Ant Eater's row marked), blessed after looking at it (2026-12-12); bar.toml's
 # hash has SHOOTER. Re-bless only after looking again.
 description = "The selected item's name is drawn under the ants count, redrawn as it changes"
 source = "tests/carts/play.s"
 open_bios = true
-frames = 53
-press = ["10:c:3", "15:b:3", "20:up:3", "25:up:3", "30:up:3", "50:down:3"]
+frames = 68
+press = ["10:c:3", "30:b:3", "35:up:3", "40:up:3", "45:up:3", "65:down:3"]
 
 [[check]]
 frame = 9
 ram = ["@hud_name=01"]
 
 [[check]]
-frame = 12
-ram = ["@hud_name=00"]
+frame = 13
+ram = ["@hud_name=00", "@name_pos=03"]
 
 [[check]]
-frame = 17
-ram = ["@hud_name=FF"]
-
-[[check]]
-frame = 22
-ram = ["@hud_name=01"]
+frame = 27
+hash = "08ECED68"
+ram = ["@hud_name=00", "@name_pos=0E"]
 
 [[check]]
 frame = 33
-ram = ["@hud_name=0D", "@name_pos=03"]
+ram = ["@hud_name=FF"]
+
+[[check]]
+frame = 38
+ram = ["@hud_name=01"]
 
 [[check]]
 frame = 48
+ram = ["@hud_name=0D", "@name_pos=03"]
+
+[[check]]
+frame = 63
 hash = "8B36C1FF"
 ram = ["@hud_name=0D", "@name_pos=0E"]
 
 [[check]]
-frame = 53
+frame = 68
 ram = ["@hud_name=00", "@name_pos=03"]
