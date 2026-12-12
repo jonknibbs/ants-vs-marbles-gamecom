@@ -9,6 +9,8 @@
 # - the bar shrinks by a px every 7 ticks and shows 1 px through the cooldown's last tick
 #   (cooldown 1, frame 326); it is gone on the tick the cooldown ends (frame 327);
 # - the first ant has come by then: 6 to come, and the HUD redrawn.
+# The hash is frame 29's screen (LEVEL 3, CRUMBS 480, ANTS 7; Gold 50, Shooter 100 <, Steel
+# 50), blessed after looking at it (2026-12-12): re-bless only after looking again.
 description = "Item bar: the rows, taps selecting and deselecting, cost and cooldown drawn"
 source = "tests/carts/play.s"
 open_bios = true
@@ -18,6 +20,7 @@ tap = ["40:160:40:3", "45:160:40:3", "50:195:88:3", "55:195:8:3"]
 
 [[check]]
 frame = 29
+hash = "B1FB50D1"
 ram = ["@n_bar=03", "@bar_items=00", "@bar_items+1=01", "@bar_items+2=04", "@selected=01",
        "@hud_crumbs=01", "@hud_crumbs+1=E0", "@hud_left=07", "@hud_mark=00", "@hud_mark+1=01",
        "@hud_mark+2=00", "@hud_dim=00", "@hud_dim+1=00", "@hud_dim+2=00", "@hud_cd=00",
@@ -25,7 +28,8 @@ ram = ["@n_bar=03", "@bar_items=00", "@bar_items+1=01", "@bar_items+2=04", "@sel
 
 [[check]]
 frame = 31
-ram = ["@selected=FF", "@hud_crumbs=01", "@hud_crumbs+1=7C", "@hud_mark+1=00", "@hud_cd+1=2B"]
+ram = ["@selected=FF", "@hud_crumbs=01", "@hud_crumbs+1=7C", "@hud_mark+1=00", "@hud_cd=00",
+       "@hud_cd+1=2B", "@hud_cd+2=00", "@hud_dim=00", "@hud_dim+1=00", "@hud_dim+2=00"]
 
 [[check]]
 frame = 41
@@ -41,7 +45,8 @@ ram = ["@selected=FF", "@hud_mark=00", "@hud_mark+1=00", "@hud_mark+2=00"]
 
 [[check]]
 frame = 56
-ram = ["@selected=00", "@hud_mark=01", "@hud_mark+2=00", "@hud_cd+1=27"]
+ram = ["@selected=00", "@hud_mark=01", "@hud_mark+2=00", "@hud_cd=00", "@hud_cd+1=27",
+       "@hud_cd+2=00"]
 
 [[check]]
 frame = 326
