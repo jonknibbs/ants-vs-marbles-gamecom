@@ -1444,7 +1444,15 @@ draw_ants:
         addw rr2, #$80
         add r0, r2
         mov r1, A_Y(rr10)
-        mov r4, play_ticks + 1  ; walking: the frame changes every 8 ticks
+        mov r4, A_FLAGS(rr10)   ; jumping: drawn JUMP_ARC[t] px higher
+        bbc r4, #AF_TRAVERSE, .walk
+        bbs r4, #AF_DIG, .walk
+        clr r4
+        mov r5, A_T + 1(rr10)
+        addw rr4, #JUMP_ARC
+        mov r4, @rr4
+        sub r1, r4
+.walk:  mov r4, play_ticks + 1  ; walking: the frame changes every 8 ticks
         and r4, #8
         mov walk_frame, r4
         call put_ant            ; and its health bar, if damaged

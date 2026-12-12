@@ -432,6 +432,12 @@ def tables_s() -> str:
     table("EASE57", f"smoothstep 0.16 after ticks 1..{n - 1} of {n}; tick {n} is the end",
           words(ease(n)))
     table("EASE108", f"smoothstep 0.16 after ticks 1..{nq - 1} of {nq}", words(ease(nq)))
+    nj = ticks(0.6)
+    table("JUMP_EASE", f"a jump's progress, linear 0.16, after ticks 1..{nj - 1} of {nj}",
+          words([rnd(kk / nj * 65536) for kk in range(1, nj)]))
+    table("JUMP_ARC", f"whole px a jumper is drawn above its y, ticks 0..{nj - 1} into "
+          "the jump (sin, 14 high)", bytes_([rnd(14 * S * math.sin(math.pi * kk / nj))
+                                             for kk in range(nj)]))
 
     sv = [spring_v(s, y) for s in range(1, 5) for y in range(SPRING_Y0, SPRING_Y1 + 1)]
     table("SPRING_V", "spring launch |vy|, 8.16 px per tick, 3 bytes; index "

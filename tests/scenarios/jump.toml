@@ -1,0 +1,33 @@
+# The jumper (tests/carts/jump.s): its leap's drawn arc and its one jump. The leap itself,
+# shots hitting it mid-leap and shards skipping it are golden runs (jump_shooter, jump_glass).
+# - Ticks 97 and 98, 19 and 20 ticks into the leap (A_T), flags JUMPED | TRAVERSE: drawn
+#   JUMP_ARC = 4 px high. The erase list's second entry (after the resting Steel) is the
+#   jumper's 9 x 11 sprite at top y - SCREEN_DY - 5 - 4: 168 -> $8F, 167 -> $8E (each
+#   page's list in turn).
+# - Ticks 195 and 256: the second Steel (dropped at tick 120) has landed on it (29 HP:
+#   2971) and is chewed, 77/256 HP a tick: 897.59 then 879.25. The jumper stays at
+#   $99.A05C, 12 px under it, flags JUMPED only: it does not leap again.
+description = "Jumper: the leap's drawn arc, and one jump only"
+source = "tests/carts/jump.s"
+open_bios = true
+frames = 260
+
+[[check]]
+frame = 103
+ram = ["@play_ticks+1=61", "@ants+4=A8", "@ants+11=0A", "@ants+12=00", "@ants+13=13",
+       "@dirty+4=50", "@dirty+5=8F", "@dirty+6=09", "@dirty+7=0B"]
+
+[[check]]
+frame = 104
+ram = ["@play_ticks+1=62", "@ants+4=A7", "@ants+13=14", "@dirty1+5=8E", "@dirty1+7=0B"]
+
+[[check]]
+frame = 200
+ram = ["@play_ticks+1=C3", "@n_marbles=02", "@ants+4=99", "@ants+5=A0", "@ants+6=5C",
+       "@ants+7=0B", "@ants+8=9B", "@ants+11=08",
+       "@marbles+34=03", "@marbles+35=81", "@marbles+36=98"]
+
+[[check]]
+frame = 260
+ram = ["@play_ticks=01", "@play_ticks+1=00", "@ants+4=99", "@ants+5=A0", "@ants+6=5C",
+       "@ants+11=08", "@marbles+34=03", "@marbles+35=6F", "@marbles+36=3F"]

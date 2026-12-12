@@ -89,6 +89,20 @@ EASE108:
         .dw $F893, $F9D2, $FAF7, $FBFE, $FCEA, $FDB8, $FE68, $FEF9
         .dw $FF6B, $FFBD, $FFEF
 
+;; a jump's progress, linear 0.16, after ticks 1..35 of 36
+JUMP_EASE:
+        .dw $071C, $0E39, $1555, $1C72, $238E, $2AAB, $31C7, $38E4
+        .dw $4000, $471C, $4E39, $5555, $5C72, $638E, $6AAB, $71C7
+        .dw $78E4, $8000, $871C, $8E39, $9555, $9C72, $A38E, $AAAB
+        .dw $B1C7, $B8E4, $C000, $C71C, $CE39, $D555, $DC72, $E38E
+        .dw $EAAB, $F1C7, $F8E4
+
+;; whole px a jumper is drawn above its y, ticks 0..35 into the jump (sin, 14 high)
+JUMP_ARC:
+        .db $00, $00, $01, $01, $01, $02, $02, $02, $02, $03, $03, $03, $03, $03, $04, $04
+        .db $04, $04, $04, $04, $04, $04, $04, $03, $03, $03, $03, $03, $02, $02, $02, $02
+        .db $01, $01, $01, $00
+
 ;; spring launch |vy|, 8.16 px per tick, 3 bytes; index (strength - 1) x SPRING_N + (y - SPRING_Y0), y the integer stored y
 SPRING_V:
         .db $00, $E3, $8E, $00, $E3, $8E, $00, $E3, $8E, $00, $E3, $8E, $00, $E3, $8E, $00, $E3, $8E

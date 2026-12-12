@@ -460,10 +460,20 @@ ant_tick:
 .f:     mov r0, A_FLAGS(rr12)
         bbc r0, #AF_EMERGE, .out
         jmp emerge_tick         ; emerging: nothing else, not even the lose check
-.out:   movw rr8, #D_CONTACT    ; a marble within reach above: chew it
+.out:   bbc r0, #AF_TRAVERSE, .walk
+        jmp jump_tick           ; jumping: nothing else, not even the lose check (the
+                                ; digger, milestone 8, must branch on AF_DIG first)
+.walk:  movw rr8, #D_CONTACT    ; a marble within reach above: chew it, or jump it
         call marble_ahead
         br z, .climb
-        mov r0, A_TYPE(rr12)    ; marble HP -= ANT_DPT[type] (1/256 HP)
+        mov r0, A_TYPE(rr12)
+        cmp r0, #AT_JUMPER
+        br nz, .chew
+        mov r0, A_FLAGS(rr12)   ; a jumper's first marble: jump it instead
+        bbs r0, #AF_JUMPED, .chewj
+        jmp jump_start
+.chewj: mov r0, A_TYPE(rr12)
+.chew:  ; marble HP -= ANT_DPT[type] (1/256 HP)
         clr r2
         mov r3, r0
         sll r3
@@ -532,7 +542,47 @@ emerge_tick:
         rlc r0
         addw rr0, #EASE57
         movw rr2, @rr0
-        movw rr0, A_FROM(rr12)  ; |delta| = from - to (it rises: y falls)
+        br lerp_y
+.wait:  ret
+.end:   mov r2, #~(1 << AF_EMERGE)
+        br lerp_end
+
+; A jumper meets its first marble (ant_tick: r0 its flags): it leaps D_JUMP up its lane over
+; T_JUMP ticks, starting from here next tick, and does nothing else this tick (the
+; original's startTraversal). Keeps rr12, r15.
+jump_start:
+        or r0, #(1 << AF_JUMPED) | (1 << AF_TRAVERSE)
+        mov A_FLAGS(rr12), r0
+        clr r0
+        clr r1
+        movw A_T(rr12), rr0
+        mov r0, A_Y(rr12)       ; from = y (8.8), to = from - D_JUMP
+        mov r1, A_Y + 1(rr12)
+        movw A_FROM(rr12), rr0
+        subw rr0, #D_JUMP
+        movw A_TO(rr12), rr0
+        ret
+
+; One tick of a jump: y moves linearly from A_FROM to A_TO over T_JUMP ticks (JUMP_EASE).
+; Keeps rr12, r15.
+jump_tick:
+        movw rr0, A_T(rr12)
+        incw rr0
+        movw A_T(rr12), rr0
+        cmpw rr0, #T_JUMP
+        br nc, .end
+        decw rr0                ; ease = JUMP_EASE[t - 1]
+        sll r1
+        rlc r0
+        addw rr0, #JUMP_EASE
+        movw rr2, @rr0
+        br lerp_y
+.end:   mov r2, #~(1 << AF_TRAVERSE)
+        br lerp_end
+
+; y = A_FROM - (A_FROM - A_TO) x rr2 (a 0.16 fraction): emergence and jumps. Keeps rr12,
+; r15.
+lerp_y: movw rr0, A_FROM(rr12)  ; |delta| = from - to (it rises: y falls)
         movw rr4, A_TO(rr12)
         subw rr0, rr4
         call mul16              ; r4:r5:r6:r7 = |delta| x ease, 8.24
@@ -545,14 +595,18 @@ emerge_tick:
         mov A_Y(rr12), r2
         mov A_Y + 1(rr12), r0
         mov A_Y + 2(rr12), r1
-.wait:  ret
-.end:   movw rr0, A_TO(rr12)    ; done: at the end, climbing from the next tick
+        ret
+
+; The end of emergence or a jump: y = A_TO, climbing from the next tick; the flags ANDed
+; with r2. Keeps rr12, r15.
+lerp_end:
+        movw rr0, A_TO(rr12)
         mov A_Y(rr12), r0
         mov A_Y + 1(rr12), r1
         clr r0
         mov A_Y + 2(rr12), r0
         mov r0, A_FLAGS(rr12)
-        and r0, #~(1 << AF_EMERGE)
+        and r0, r2
         mov A_FLAGS(rr12), r0
         ret
 

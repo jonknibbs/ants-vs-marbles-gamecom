@@ -433,9 +433,16 @@ Each one ends with its scenarios passing and a review.
      basic ant's until milestone 8. Scenario `ant-art` (each type's w and h in the erase
      list, one hash). `crowd` unchanged at 70 lost ticks (its ants are swarm); a mixed
      crowd is 7.8's.
-   - 7.2 Jumper: leaps the first marble it meets, once (`D_JUMP`, `T_JUMP`); while
-     jumping it does not block and shards skip it, shots and bombs still hit; the arc is
-     drawn only. A golden climb and a scenario (the leap, once, shards, shots).
+   - Done: 7.2 Jumper (`jump_start`, `jump_tick`; emergence's interpolation shared as
+     `lerp_y`, `lerp_end`). Blocked by its first marble, it leaps `D_JUMP` over `T_JUMP`
+     ticks (`JUMP_EASE`), doing nothing else, not even the lose check; contact and shards
+     already skipped `AF_TRAVERSE`, and shots and the blast still hit it. Drawn `JUMP_ARC`
+     px higher; no shadow (docs/rules.md, Where the port differs). Golden: the jumper's
+     climb, `jump_shooter` (a Shooter at rest leapt, its shot hitting mid-leap) and
+     `jump_glass` (a Glass falls through the leaping jumper and shatters; its shards skip
+     it). Scenario `jump` (the arc in the erase list; a second Steel chewed, not leapt).
+     Space: bank `$20` ends at `5F05`, 251 bytes left: 7.3 moves code to bank `$21` first
+     (`TABLES_END` `7BC9` in the release cart).
    - 7.3 Spitter and poison: stops in `D_SPIT`, spits every `T_SPIT` (`DMG_SPIT`,
      `T_POISON`), first after `T_SPIT_FIRST`; its timer runs only with a target in range
      and not chewing; each spit restarts the poison. A golden climb and spit run; closes

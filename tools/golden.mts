@@ -98,7 +98,7 @@ function run(setup: (game: any) => void, at: number[], game = campaignGame(),
 }
 
 const climb: Record<string, unknown> = {};
-for (const type of ['basic', 'fast', 'tank', 'armored', 'red', 'swarm']) {
+for (const type of ['basic', 'fast', 'tank', 'jumper', 'armored', 'red', 'swarm']) {
   climb[type] = run((game) => spawnAnt(game, type, 2), [1, 12, 60, 216]);
 }
 
@@ -219,6 +219,17 @@ const board: Record<string, unknown> = {
     [21, 22, 23, 42, 43, 44, 52, 53]),
   // A ring at 290 over a strength-3 spring at 470 in lane 3: the Gold pays 2 crumbs each time
   // it falls through the ring (updates 33, 148, 266), not while it rises through it.
+  // A jumper (3000 HP) out of the hill in lane 2 at 680 climbs to a Shooter resting at the
+  // bottom line (dropped from 470): it meets it at update 78 and leaps 86.4 up the lane over
+  // 0.6 s (updates 79-113, landing at update 114), its first and only jump. The Shooter's
+  // shot hits it mid-leap (update 84): shots still hit a jumping ant.
+  jump_shooter: boardRun([['jumper', 2, 680, 3000]], [['red', 2, 470]],
+    [1, 77, 78, 79, 83, 84, 96, 113, 114, 115, 200]),
+  // A Glass dropped from 470 in lane 2 comes within reach of a jumper at 635 (update 32):
+  // the jumper leaps, the Glass falls on through it and shatters on the bottom line (update
+  // 39), and the leap carries the jumper through the shards uncut (updates 39-67).
+  jump_glass: boardRun([['jumper', 2, 635, 3000]], [['glass', 2, 470]],
+    [1, 31, 32, 38, 39, 42, 46, 67, 68, 100]),
   track_ring: boardRun([], [['ring', 3, 290], ['spring', 3, 470, 3], ['gold', 3, 155]],
     [32, 33, 42, 60, 120, 147, 148, 160, 266], [], 500),
 };

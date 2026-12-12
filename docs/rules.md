@@ -606,6 +606,8 @@ The port follows the code. `rules-checker` should not report these as drift.
   table while held, where the original moves it to the end: only the order in which two
   pieces in reach of one marble are tried could differ, and pieces are `D_PIECE_GAP` apart.
 - **Track piece pulses** (the original's flash when a piece triggers) are not drawn.
+- **A jump has no shadow:** the original draws one under a leaping jumper; the port draws
+  only the jumper, `JUMP_ARC` px (up to 4) higher.
 - **Health bars** are drawn only over damaged ants (whole HP below the type's whole HP
   at spawn in this level), where the original draws one over every ant out of the hill: on
   a 200 x 160 screen a bar over each ant is clutter, and each costs drawing time. An ant
@@ -681,7 +683,9 @@ frames). Run the original's tests at `b7ae664` once before generating `golden-60
 `golden-60hz.json` (`tools/golden.mts`, compared by `tools/golden.py`) holds: each ant type's
 climb; Gold, Shooter, Frost, Steel, Twin, Bomb and Glass dropped on a 3000 HP ant, and Steel
 on an armored one (the impact ignores armor); boards set up by hand (`board`: the Bomb's
-reach, a Glass shattering on an ant that climbs through its shards, and the Ant Eater's
+reach, a Glass shattering on an ant that climbs through its shards, a jumper leaping a
+Shooter while shot (`jump_shooter`) and leaping through a Glass's shards uncut
+(`jump_glass`), and the Ant Eater's
 sweep, called through `OP_BUY`, eating five ants in turn, leaving, then cooling down); and a crumb run, the falling-crumb
 timer on with a Gold alone in lane 4, which records the generator's state when play starts
 so that the port's cart can start from it (`OP_SEED_H`, `OP_SEED_L`). Snapshot t is the state
