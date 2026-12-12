@@ -13,7 +13,8 @@
 #   picked up, nothing bought.
 # - The script cuts the cooldown to 0 on tick 180; a tap picks the Shooter up again (tick
 #   185, HP $5C chewed, its fuse T_FUSE (48) kept through the moves) and the script sets
-#   the cooldown to 10 on tick 188: held, it does not count down. B puts it back as it was (lane 3, y $526BB7, on the ant, HP $5C) and
+#   the cooldown to 10 on tick 188: held, it does not count down. B puts it back as it was
+#   (lane 3, y $526BB7, on the ant, HP $5C) and
 #   the cooldown counts from that tick (9).
 # - D selects the glove (12) and A picks up the marble nearest the cursor (tick 212); A
 #   puts it down at the cursor (y $58, tick 218), and the cooldown is 479 again.
