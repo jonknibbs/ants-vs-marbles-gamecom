@@ -2811,7 +2811,7 @@ bar_draw:
 ; least 1. The bar is not listed itself: the sprite's rectangle grows up over it, so a bar
 ; must be no wider than its sprite (or it leaves trails), and draw_bar tells the strips
 ; apart by their widths.
-        .if (BAR_ANT_W / 2 > A_BASIC_W) | (BAR_MARBLE_W / 2 > M_GOLD_W)
+        .if (BAR_ANT_W / 2 > A_FAST_W) | (BAR_ANT_W / 2 > A_SWARM_W) | (BAR_MARBLE_W / 2 > M_GOLD_W)
         .error "a health bar is wider than its sprite: its erase rectangle would not cover it"
         .endif
         .if BAR_ANT_W == BAR_MARBLE_W

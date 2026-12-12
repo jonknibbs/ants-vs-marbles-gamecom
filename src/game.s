@@ -1837,7 +1837,8 @@ spr_shard:
         .db GLASS_SHARD_X, GLASS_SHARD_Y, GLASS_SHARD_W, GLASS_SHARD_H
 
 ; Sprites in the sheet: x, y, w, h. Marbles by item (0-6); ants by type, frame 0 (frame 1
-; is w further along). Ant types without art yet use the basic ant's.
+; is w further along). By AT_*; the mite, digger and Queen (milestone 8) use the basic
+; ant's for now.
 spr_marble:
         .db M_GOLD_X, M_GOLD_Y, M_GOLD_W, M_GOLD_H
         .db M_SHOOTER_X, M_SHOOTER_Y, M_SHOOTER_W, M_SHOOTER_H
@@ -1848,16 +1849,16 @@ spr_marble:
         .db M_GLASS_X, M_GLASS_Y, M_GLASS_W, M_GLASS_H
 spr_ant:
         .db A_BASIC_X, A_BASIC_Y, A_BASIC_W, A_BASIC_H
+        .db A_FAST_X, A_FAST_Y, A_FAST_W, A_FAST_H
+        .db A_TANK_X, A_TANK_Y, A_TANK_W, A_TANK_H
+        .db A_JUMPER_X, A_JUMPER_Y, A_JUMPER_W, A_JUMPER_H
+        .db A_ARMORED_X, A_ARMORED_Y, A_ARMORED_W, A_ARMORED_H
+        .db A_SPITTER_X, A_SPITTER_Y, A_SPITTER_W, A_SPITTER_H
+        .db A_RED_X, A_RED_Y, A_RED_W, A_RED_H
+        .db A_SWARM_X, A_SWARM_Y, A_SWARM_W, A_SWARM_H
         .db A_BASIC_X, A_BASIC_Y, A_BASIC_W, A_BASIC_H
         .db A_BASIC_X, A_BASIC_Y, A_BASIC_W, A_BASIC_H
-        .db A_BASIC_X, A_BASIC_Y, A_BASIC_W, A_BASIC_H
-        .db A_BASIC_X, A_BASIC_Y, A_BASIC_W, A_BASIC_H
-        .db A_BASIC_X, A_BASIC_Y, A_BASIC_W, A_BASIC_H
-        .db A_BASIC_X, A_BASIC_Y, A_BASIC_W, A_BASIC_H
-        .db A_BASIC_X, A_BASIC_Y, A_BASIC_W, A_BASIC_H
-        .db A_BASIC_X, A_BASIC_Y, A_BASIC_W, A_BASIC_H
-        .db A_BASIC_X, A_BASIC_Y, A_BASIC_W, A_BASIC_H
-        .db A_BASIC_X, A_BASIC_Y, A_BASIC_W, A_BASIC_H
+        .db A_BOSS_X, A_BOSS_Y, A_BOSS_W, A_BOSS_H
         .db A_BASIC_X, A_BASIC_Y, A_BASIC_W, A_BASIC_H
 
 ; The font: ' ' (32) to 'Z' (90), 7 rows a glyph, 5 bits a row, bit 4 on the left. The

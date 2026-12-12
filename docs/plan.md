@@ -423,7 +423,34 @@ Each one ends with its scenarios passing and a review.
      to the cursor by a tap; `bar`'s and `item-name`'s hashes re-blessed (the cursor at the
      top).
 7. **Ants and waves.** Fast, tank, jumper, armored, spitter, red, swarm, boss; the wave
-   schedule; the ten campaign levels with intro screens; saving progress.
+   schedule; the ten campaign levels with intro screens; saving progress. Already in from
+   milestone 3: every type's numbers, packs and armor, and the schedule spawning them (the
+   boss too). In parts:
+   - Done: 7.1 Ant art (`art/a_*.txt`, `spr_ant`): fast 8x10, tank 13x16, jumper 9x11,
+     armored 11x13, spitter 10x12, red 17x20, boss 18x22 (the original's sizes against
+     the basic ant's 10x12; red and boss spill into the next lane, as there), swarm 8x8
+     (0.55 would be 6 px, under a health bar's 8). The mite, digger and Queen keep the
+     basic ant's until milestone 8. Scenario `ant-art` (each type's w and h in the erase
+     list, one hash). `crowd` unchanged at 70 lost ticks (its ants are swarm); a mixed
+     crowd is 7.8's.
+   - 7.2 Jumper: leaps the first marble it meets, once (`D_JUMP`, `T_JUMP`); while
+     jumping it does not block and shards skip it, shots and bombs still hit; the arc is
+     drawn only. A golden climb and a scenario (the leap, once, shards, shots).
+   - 7.3 Spitter and poison: stops in `D_SPIT`, spits every `T_SPIT` (`DMG_SPIT`,
+     `T_POISON`), first after `T_SPIT_FIRST`; its timer runs only with a target in range
+     and not chewing; each spit restarts the poison. A golden climb and spit run; closes
+     the Bomb's fuse and the glove keeping poison.
+   - 7.4 Boss and level 10's finale: the boss 240 t after the loop ends, its HP scaled; a
+     golden climb; the level won only once it dies.
+   - 7.5 Every level checked: schedule goldens for levels 3, 4, 6 to 9, `CAMPAIGN_HP` for
+     3 to 10.
+   - 7.6 Intro screens: a level's number, name and what it brings, before play; A or a tap
+     starts.
+   - 7.7 Saving progress: a BIOS save record of the levels reached (`program_id $4156`);
+     whether the menu locks levels is the user's call.
+   - 7.8 `rules-checker`; `crowd` with mixed types.
+   Watch bank `$20` (ends at `5CD5`): 7.2 and 7.3 may need code moved to bank `$21` or a
+   bank of their own.
 8. **Free play.** Mite, digger, the Queen spanning all lanes; the tutorial; sound effects.
    The climb uses the campaign speeds (`ANT_SPDC`) today: free play needs `SPD_*` (and
    `ANT_SPDC` is 0 for the mite, digger and Queen). The Queen takes no random numbers at

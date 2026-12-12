@@ -1,0 +1,20 @@
+# One ant of each campaign type, out of the hill (tests/carts/ant-art.s), each drawn with its
+# own sprite: the erase list holds each one's w and h in draw order (the ants table's):
+# basic 10x12, fast 8x10, tank 13x16, jumper 9x11, armored 11x13 (lanes 0-4, y 70), then
+# spitter 10x12, red 17x20, boss 18x22 and the swarm's 8x8 (y 130). The spitter is the
+# basic ant's size: the hash tells them apart (frame 12: the rows of ants under the cursor,
+# blessed after looking at it, 2026-12-12; re-bless only after looking again).
+description = "Ant art: each type drawn with its own sprite"
+source = "tests/carts/ant-art.s"
+open_bios = true
+frames = 12
+
+[[check]]
+frame = 12
+hash = "FAE718E5"
+ram = ["@n_ants=0D", "@dirty_n=0E",
+       "@dirty+2=0A", "@dirty+3=0C", "@dirty+6=08", "@dirty+7=0A",
+       "@dirty+10=0D", "@dirty+11=10", "@dirty+14=09", "@dirty+15=0B",
+       "@dirty+18=0B", "@dirty+19=0D", "@dirty+22=0A", "@dirty+23=0C",
+       "@dirty+26=11", "@dirty+27=14", "@dirty+30=12", "@dirty+31=16",
+       "@dirty+34=08", "@dirty+35=08"]
