@@ -148,7 +148,7 @@ def cart(name: str, kind: str, what, ticks: list[int], seed: int = 0,
         f"TEST_STATE = 1\nTEST_LEVEL = {level}\nTEST_SCRIPT = 1\nDEV_CASH = 0\n"
         + "".join(f'        .include "../../src/{f}"\n'
                   for f in ("rules.s", "sheet.s", "game.s", "play.s", "tables.s"))
-        + "test_script:\n" + "\n".join(lines) + "\n"
+        + "        .bank $22\n        .org $6000\ntest_script:\n" + "\n".join(lines) + "\n"
         "        .bank $24\n        .org $4000\nsheet:  .incbin \"../../src/sheet.bin\"\n")
     return src
 

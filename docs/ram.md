@@ -57,12 +57,12 @@ from the `.sym` file, so scenarios name them by label. The big tables, at the en
 | `a_head`, `m_head` | 10 each | each lane's first ant and marble: lists linked through each record's `A_NEXT` / `M_NEXT` word (24-25), so a check walks one lane. Made again only when they change (`lanes_stale`) |
 | `remap` | 40 | old marble index to new while dead marbles are removed |
 | `dirty`, `dirty1` | 186 x 4 each | the rectangles drawn on VRAM page 0 and page 1, erased two frames later; `dirty_n`. Room for every ant, marble, shot, crumb and shard, the Ant Eater in each lane, and the cursor at once |
-| `snap_n`, `snaps` | 1, 5 x 188 | test carts only (`TEST_SCRIPT`), past `ram_end` so boot does not clear them: `OP_SNAP`'s copies, taken at the end of their tick, of `n_ants`, `n_marbles`, the first 2 ants, the first marble, the first 2 shots, `n_drops`, the first 4 crumbs, `crumbs`, `cooldowns` (the tools' too), `n_shards`, the first 2 shards and `eater_y`, for `tools/golden.py`. Slots past the live counts hold stale bytes. `level_init` zeroes `snap_n` |
+| `snap_n`, `snaps`, `script_e` | 1, 5 x 188, 6 | test carts only (`TEST_SCRIPT`), past `ram_end` so boot does not clear them: `OP_SNAP`'s copies, taken at the end of their tick, of `n_ants`, `n_marbles`, the first 2 ants, the first marble, the first 2 shots, `n_drops`, the first 4 crumbs, `crumbs`, `cooldowns` (the tools' too), `n_shards`, the first 2 shards and `eater_y`, for `tools/golden.py`. Slots past the live counts hold stale bytes. `level_init` zeroes `snap_n`. `script_e`: `script_fetch`'s copy of the script entry at `script_ptr`, out of bank `$22` |
 
 A table keeps its records packed: one that dies gets $FF in its first byte and the table is
 compacted, so the order is the original's (spawn and placement order matter: a drop or a shot
 hits the first ant in table order). Check the `.sym` file's `ram_end` for the space used (about 5.2 KiB of the 6 KiB `E000-F7FF` in milestone 6: `ram_end` `F446`; a test cart's
-`snaps` end at `ram_top` `F7F4`, 12 bytes short of the BIOS's `F800`).
+`script_e` ends at `ram_top` `F7FD`, 3 bytes short of the BIOS's `F800`).
 
 Scenarios read a record's fields by label and offset, such as `@ants+7` for the first ant's
 HP (16.8: `+7`, `+8`, `+9`) and `@marbles+2` for the first marble's y (8.16). Records are 26

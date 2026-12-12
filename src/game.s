@@ -4,14 +4,15 @@
 ; tests/carts/) sets the TEST_* constants, then includes rules.s, sheet.s, this file,
 ; play.s and tables.s, in that order, and the sprite sheet (sheet.bin) in bank $24
 ; (`.include` paths are relative to the entry file). play.s's code continues this
-; file's code in bank $20 (code20_end); tables.s and a test script continue its data in
-; bank $21 (data21_end). Every TEST_* must be set, in each of them:
+; file's code in bank $20 (code20_end); tables.s continues its data in bank $21
+; (data21_end), and a test script has bank $22. Every TEST_* must be set, in each of them:
 ;
 ;   TEST_STATE   the state the game boots into: ST_TITLE in the release cart; ST_PLAY starts
 ;                level TEST_LEVEL straight away; ST_WON and ST_LOST show those screens
 ;   TEST_LEVEL   the level ST_PLAY starts (1-10); 1 in the release cart
-;   TEST_SCRIPT  1: the entry file defines `test_script` (after tables.s), a list of timed
-;                spawns and drops that replaces the level's schedule (play.s, run_script)
+;   TEST_SCRIPT  1: the entry file defines `test_script` (after tables.s, at `.bank $22`,
+;                `.org $6000`), a list of timed spawns and drops that replaces the level's
+;                schedule (play.s, run_script; script_fetch maps it at MMU3 to read it)
 ;
 ; and DEV_CASH, the developers' switch: 1 starts each level with DEV_CRUMBS crumbs and buying
 ; costs nothing (cooldowns still run), to try any item in the emulator. 0 in the release
@@ -414,6 +415,7 @@ SNAP_SLOTS = 5
         .endif
 snap_n:      .ds 1
 snaps:       .ds SNAP_SLOTS * SNAP_SIZE
+script_e:    .ds 6              ; script_fetch: a copy of the entry at script_ptr, out of bank $22
         .endif
 ram_top:
         .if ram_top > $F800
@@ -1932,7 +1934,7 @@ font:
         .db %11111, %00001, %00010, %00100, %01000, %10000, %11111  ; Z
 
 ; The entry file includes play.s next: its code goes in bank $20 after game.s's
-; (code20_end), then it comes back here (data21_end) for tables.s and a test script.
+; (code20_end), then it comes back here (data21_end) for tables.s (a test script has bank $22).
 data21_end:
         .if TEST_SCRIPT == 0
 test_script = 0                 ; no script (a test cart defines one after tables.s)

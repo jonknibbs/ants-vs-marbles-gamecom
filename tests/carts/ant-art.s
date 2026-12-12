@@ -9,6 +9,8 @@ DEV_CASH = 0
         .include "../../src/game.s"
         .include "../../src/play.s"
         .include "../../src/tables.s"
+        .bank $22               ; the script's own bank (play.s, script_fetch)
+        .org $6000
 test_script:                    ; tick, op, arguments (game.s, OP_*)
         .dw 1
         .db OP_ANT, AT_BASIC, 0, 70

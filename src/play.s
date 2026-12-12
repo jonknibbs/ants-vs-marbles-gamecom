@@ -113,80 +113,6 @@ run_sched:
         mov sched_done, r0
 .done:  ret
 
-; ================================================================= buying
-; Buy the selected item at the cursor, as the original's placeItem: refused while its
-; cooldown runs or the crumbs are short of its cost. Placed, it costs ITEM_COST, starts its
-; ITEM_CD cooldown (counted down from this tick's phase 4) and stays selected (the
-; original deselects: docs/rules.md, Selection); the cursor keeps the clamped y.
-buy:    mov r0, selected
-        cmp r0, #SEL_NONE
-        br z, .no
-        cmp r0, #IT_EATER       ; the Ant Eater: called
-        jmp z, call_eater
-        clr r2
-        mov r3, r0
-        sll r3
-        addw rr2, #cooldowns
-        movw rr0, @rr2
-        cmpw rr0, #0
-        br nz, .no
-        call item_cost          ; rr6 = its cost
-        movw rr0, crumbs
-        cmpw rr0, rr6
-        br c, .no
-        mov r0, selected
-        mov arg_item, r0
-        mov r0, cursor_lane
-        mov arg_lane, r0
-        movw rr0, cursor_y
-        movw arg_y, rr0
-        call place_item
-        br z, .no               ; no room
-        movw rr0, arg_y
-        movw cursor_y, rr0
-        .if DEV_CASH == 0       ; paid for (DEV_CASH: free)
-        call item_cost
-        movw rr0, crumbs
-        subw rr0, rr6
-        movw crumbs, rr0
-        .endif
-        mov r0, selected        ; its cooldown starts
-        clr r2
-        mov r3, r0
-        sll r3
-        movw rr4, rr2
-        addw rr2, #ITEM_CD
-        movw rr0, @rr2
-        addw rr4, #cooldowns
-        movw @rr4, rr0
-        mov r0, selected
-        mov last_sel, r0
-.no:    ret
-
-; rr6 = the selected item's cost. Uses r2, r3.
-item_cost:
-        mov r3, selected
-        clr r2
-        sll r3
-        addw rr2, #ITEM_COST
-        movw rr6, @rr2
-        ret
-
-; Z clear if item r2 is unlocked in this level. Uses r3, r4.
-item_bit:
-        mov r3, unlocked + 1
-        mov r4, r2
-        cmp r4, #8
-        br c, .lo
-        mov r3, unlocked
-        sub r4, #8
-.lo:    cmp r4, #0
-        br z, .t
-.s:     srl r3
-        dbnz r4, .s
-.t:     and r3, #1
-        ret
-
 ; Phase 4: each item's cooldown counts down to 0.
 cool_down:
         movw rr2, #cooldowns
@@ -198,72 +124,6 @@ cool_down:
         movw @rr2, rr0
 .n:     addw rr2, #2
         dbnz r4, .c
-        ret
-
-; ================================================================= placing
-; Place item arg_item in lane arg_lane at stored y arg_y (8.8), clamped to the drop range:
-; a marble, or a track piece (place_piece). Free: buy charges for it. Sets Z clear if placed.
-place_item:
-        movw rr0, arg_y         ; clamp to Y_DROP_MIN..Y_DROP_MAX
-        cmpw rr0, #Y_DROP_MIN
-        br nc, .lo
-        movw rr0, #Y_DROP_MIN
-.lo:    cmpw rr0, #Y_DROP_MAX + 1
-        br c, .hi
-        movw rr0, #Y_DROP_MAX
-.hi:    movw arg_y, rr0
-        mov r0, arg_item
-        cmp r0, #N_MARBLES
-        jmp nc, place_piece
-        mov r0, n_marbles
-        cmp r0, #MARBLE_SLOTS
-        br c, .room
-        mov r0, #ERR_MARBLES_FULL
-        mov error, r0
-        clr r0                  ; Z: not placed
-        cmp r0, #0
-        ret
-.room:  call marble_at          ; rr10 = the new record, at the end of the table
-        clr r2                  ; order[n] = n: sort_marbles puts it in its place
-        mov r3, r0
-        addw rr2, #order
-        mov @rr2, r0
-        mov r1, lanes_stale
-        or r1, #2
-        mov lanes_stale, r1
-        inc r0
-        mov n_marbles, r0
-        movw rr8, rr10          ; clear it
-        mov r1, #MS
-        clr r0
-.clr:   mov (rr8)+, r0
-        dbnz r1, .clr
-        mov r0, arg_item
-        mov M_TYPE(rr10), r0
-        mov r0, arg_lane
-        mov M_LANE(rr10), r0
-        movw rr0, arg_y         ; y: 8.8, then a zero byte of fraction
-        mov M_Y(rr10), r0
-        mov M_Y + 1(rr10), r1
-        mov r0, #hi(V_ROLL)     ; rolling at V_ROLL, falling (a placed marble can hurt)
-        mov M_VY + 1(rr10), r0
-        mov r0, #lo(V_ROLL)
-        mov M_VY + 2(rr10), r0
-        mov r0, arg_item        ; HP from MARBLE_HP
-        clr r2
-        mov r3, r0
-        sll r3
-        addw rr2, #MARBLE_HP
-        movw rr0, @rr2
-        mov M_HP(rr10), r0
-        mov M_HP + 1(rr10), r1
-        mov r0, #1 << MF_FALL
-        mov M_FLAGS(rr10), r0
-        mov r0, #T_FUSE
-        mov M_FUSE(rr10), r0
-        call on_piece           ; on a piece already: it does not meet it until it re-arms
-        mov r0, #1              ; Z clear: placed
-        cmp r0, #0
         ret
 
 ; ================================================================= ants
@@ -1921,6 +1781,25 @@ rand_n: push r0
         mov r0, r6
         ret
 
+        .if TEST_SCRIPT
+; script_ptr = rr2, and script_e = a copy of the entry there, in bank $22: mapped at MMU3
+; for the copy, so this sits in bank $20 (the Timer1 handler reads nothing at 6000-7FFF).
+; Only when the script moves on, so a tick that runs no entry costs what it did. Keeps rr2;
+; uses rr6.
+script_fetch:
+        movw script_ptr, rr2
+        push MMU3
+        mov MMU3, #bank(test_script)
+        movw rr6, @rr2
+        movw script_e, rr6
+        movw rr6, 2(rr2)
+        movw script_e + 2, rr6
+        movw rr6, 4(rr2)
+        movw script_e + 4, rr6
+        pop MMU3
+        ret
+        .endif
+
 code20_top:                     ; the end of bank $20's code
         .if code20_top > $6000
         .error "bank $20 code is past 5FFF"
@@ -1928,8 +1807,9 @@ code20_top:                     ; the end of bank $20's code
 
 ; Back to bank $21 after game.s's data. Bank $21 stays mapped at 6000-7FFF for the whole run
 ; (start maps it; the game makes no BIOS call that remaps MMU3), so the code that runs once
-; a level or only in tests lives here, after the data: level_init, the schedule's build
-; and the test script. tables.s (and a test cart's script) follow it.
+; a level, on the player's input or only in tests lives here, after the data: level_init,
+; the schedule's build, input, buying and placing, and the test script's runner (the
+; script itself is in bank $22). tables.s follows it.
         .bank $21
         .org data21_end
 
@@ -2033,8 +1913,8 @@ level_init:
         .if TEST_SCRIPT
         mov snap_n, r0
         mov script_buy, r0      ; no OP_BUY left over from a level before
-        movw rr0, #test_script  ; a test script instead of the schedule (OP_SCHED makes it)
-        movw script_ptr, rr0
+        movw rr2, #test_script  ; a test script instead of the schedule (OP_SCHED makes it)
+        call script_fetch
         ret
         .else
         movw rr0, #0
@@ -2631,6 +2511,146 @@ on_piece:
         mov M_PIECE(rr10), r0
         ret
 
+; ================================================================= buying
+; Buy the selected item at the cursor, as the original's placeItem: refused while its
+; cooldown runs or the crumbs are short of its cost. Placed, it costs ITEM_COST, starts its
+; ITEM_CD cooldown (counted down from this tick's phase 4) and stays selected (the
+; original deselects: docs/rules.md, Selection); the cursor keeps the clamped y.
+buy:    mov r0, selected
+        cmp r0, #SEL_NONE
+        br z, .no
+        cmp r0, #IT_EATER       ; the Ant Eater: called
+        jmp z, call_eater
+        clr r2
+        mov r3, r0
+        sll r3
+        addw rr2, #cooldowns
+        movw rr0, @rr2
+        cmpw rr0, #0
+        br nz, .no
+        call item_cost          ; rr6 = its cost
+        movw rr0, crumbs
+        cmpw rr0, rr6
+        br c, .no
+        mov r0, selected
+        mov arg_item, r0
+        mov r0, cursor_lane
+        mov arg_lane, r0
+        movw rr0, cursor_y
+        movw arg_y, rr0
+        call place_item
+        br z, .no               ; no room
+        movw rr0, arg_y
+        movw cursor_y, rr0
+        .if DEV_CASH == 0       ; paid for (DEV_CASH: free)
+        call item_cost
+        movw rr0, crumbs
+        subw rr0, rr6
+        movw crumbs, rr0
+        .endif
+        mov r0, selected        ; its cooldown starts
+        clr r2
+        mov r3, r0
+        sll r3
+        movw rr4, rr2
+        addw rr2, #ITEM_CD
+        movw rr0, @rr2
+        addw rr4, #cooldowns
+        movw @rr4, rr0
+        mov r0, selected
+        mov last_sel, r0
+.no:    ret
+
+; rr6 = the selected item's cost. Uses r2, r3.
+item_cost:
+        mov r3, selected
+        clr r2
+        sll r3
+        addw rr2, #ITEM_COST
+        movw rr6, @rr2
+        ret
+
+; Z clear if item r2 is unlocked in this level. Uses r3, r4.
+item_bit:
+        mov r3, unlocked + 1
+        mov r4, r2
+        cmp r4, #8
+        br c, .lo
+        mov r3, unlocked
+        sub r4, #8
+.lo:    cmp r4, #0
+        br z, .t
+.s:     srl r3
+        dbnz r4, .s
+.t:     and r3, #1
+        ret
+
+; ================================================================= placing
+; Place item arg_item in lane arg_lane at stored y arg_y (8.8), clamped to the drop range:
+; a marble, or a track piece (place_piece). Free: buy charges for it. Sets Z clear if placed.
+place_item:
+        movw rr0, arg_y         ; clamp to Y_DROP_MIN..Y_DROP_MAX
+        cmpw rr0, #Y_DROP_MIN
+        br nc, .lo
+        movw rr0, #Y_DROP_MIN
+.lo:    cmpw rr0, #Y_DROP_MAX + 1
+        br c, .hi
+        movw rr0, #Y_DROP_MAX
+.hi:    movw arg_y, rr0
+        mov r0, arg_item
+        cmp r0, #N_MARBLES
+        jmp nc, place_piece
+        mov r0, n_marbles
+        cmp r0, #MARBLE_SLOTS
+        br c, .room
+        mov r0, #ERR_MARBLES_FULL
+        mov error, r0
+        clr r0                  ; Z: not placed
+        cmp r0, #0
+        ret
+.room:  call marble_at          ; rr10 = the new record, at the end of the table
+        clr r2                  ; order[n] = n: sort_marbles puts it in its place
+        mov r3, r0
+        addw rr2, #order
+        mov @rr2, r0
+        mov r1, lanes_stale
+        or r1, #2
+        mov lanes_stale, r1
+        inc r0
+        mov n_marbles, r0
+        movw rr8, rr10          ; clear it
+        mov r1, #MS
+        clr r0
+.clr:   mov (rr8)+, r0
+        dbnz r1, .clr
+        mov r0, arg_item
+        mov M_TYPE(rr10), r0
+        mov r0, arg_lane
+        mov M_LANE(rr10), r0
+        movw rr0, arg_y         ; y: 8.8, then a zero byte of fraction
+        mov M_Y(rr10), r0
+        mov M_Y + 1(rr10), r1
+        mov r0, #hi(V_ROLL)     ; rolling at V_ROLL, falling (a placed marble can hurt)
+        mov M_VY + 1(rr10), r0
+        mov r0, #lo(V_ROLL)
+        mov M_VY + 2(rr10), r0
+        mov r0, arg_item        ; HP from MARBLE_HP
+        clr r2
+        mov r3, r0
+        sll r3
+        addw rr2, #MARBLE_HP
+        movw rr0, @rr2
+        mov M_HP(rr10), r0
+        mov M_HP + 1(rr10), r1
+        mov r0, #1 << MF_FALL
+        mov M_FLAGS(rr10), r0
+        mov r0, #T_FUSE
+        mov M_FUSE(rr10), r0
+        call on_piece           ; on a piece already: it does not meet it until it re-arms
+        mov r0, #1              ; Z clear: placed
+        cmp r0, #0
+        ret
+
 ; Place piece arg_item at arg_lane, arg_y (place_item has clamped it), as the original's
 ; placeItem: refused (Z set) where piece_ok says no, or with the table full
 ; (ERR_PIECES_FULL). A spring starts at strength 4. Z clear if placed. Uses r0-r9, rr12.
@@ -3150,20 +3170,20 @@ run_script:
         movw rr2, script_ptr
         cmpw rr2, #0
         jmp z, .done
-.next:  mov r0, 2(rr2)          ; the op
+.next:  mov r0, script_e + 2    ; the op
         cmp r0, #OP_END
         jmp z, .end
         cmp r0, #OP_SNAP        ; a snapshot waits for the end of its tick (run_snaps)
         jmp z, .done
-        movw rr0, @rr2          ; its tick
+        movw rr0, script_e      ; its tick
         movw rr4, play_ticks
         cmpw rr4, rr0
         jmp c, .done             ; not yet
         pushw rr2
-        mov r0, 2(rr2)
-        mov r1, 3(rr2)          ; arguments
-        mov r4, 4(rr2)
-        mov r5, 5(rr2)
+        mov r0, script_e + 2
+        mov r1, script_e + 3    ; arguments
+        mov r4, script_e + 4
+        mov r5, script_e + 5
         cmp r0, #OP_ANT
         br nz, .marble
         mov r0, n_ants          ; the first new ant
@@ -3292,9 +3312,9 @@ run_script:
         jmp .done1
 .done1: popw rr2
         addw rr2, #6
-        movw script_ptr, rr2
+        call script_fetch
         jmp .next
-.end:   movw rr0, @rr2          ; the end, once its tick comes
+.end:   movw rr0, script_e      ; the end, once its tick comes
         movw rr4, play_ticks
         cmpw rr4, rr0
         br c, .done
@@ -3308,10 +3328,10 @@ run_snaps:
         movw rr2, script_ptr
         cmpw rr2, #0
         jmp z, .done
-.next:  mov r0, 2(rr2)
+.next:  mov r0, script_e + 2
         cmp r0, #OP_SNAP
         jmp nz, .done
-        movw rr0, @rr2
+        movw rr0, script_e
         movw rr4, play_ticks
         cmpw rr4, rr0
         jmp c, .done
@@ -3359,7 +3379,7 @@ run_snaps:
         call copy_bytes
 .skip:  popw rr2
         addw rr2, #6
-        movw script_ptr, rr2
+        call script_fetch
         jmp .next
 .done:  ret
 .endif

@@ -443,6 +443,11 @@ Each one ends with its scenarios passing and a review.
      it). Scenario `jump` (the arc in the erase list; a second Steel chewed, not leapt).
      Space: bank `$20` ends at `5F05`, 251 bytes left: 7.3 moves code to bank `$21` first
      (`TABLES_END` `7BC9` in the release cart).
+   - Done: room for 7.3. `buy`, `item_cost`, `item_bit` and `place_item` moved to bank
+     `$21` (bank `$20` ends at `5DA0`, 608 bytes left); test scripts moved to bank `$22`
+     at `6000`, read an entry at a time by `script_fetch` (bank `$20`, mapping MMU3 around
+     the copy). Bank `$21` ends at `7D2E` in the release cart (722 bytes left) but `7FB5`
+     in a test cart (75 left: the script runner lives there), so new code goes in `$20`.
    - 7.3 Spitter and poison: stops in `D_SPIT`, spits every `T_SPIT` (`DMG_SPIT`,
      `T_POISON`), first after `T_SPIT_FIRST`; its timer runs only with a target in range
      and not chewing; each spit restarts the poison. A golden climb and spit run; closes
@@ -456,8 +461,10 @@ Each one ends with its scenarios passing and a review.
    - 7.7 Saving progress: a BIOS save record of the levels reached (`program_id $4156`);
      whether the menu locks levels is the user's call.
    - 7.8 `rules-checker`; `crowd` with mixed types.
-   Watch bank `$20` (ends at `5CD5`): 7.2 and 7.3 may need code moved to bank `$21` or a
-   bank of their own.
+   Watch the banks: past 7.3, the boss, intro screens and saving need a bank of their own.
+   Not MMU4 for code: the BIOS's clock interrupt (IE1 bit 4) may remap it without restoring
+   it. A code bank at MMU3 reached by `farcall` (its code then can't read bank `$21`), or
+   moving read-only data to MMU4 (mapped before each read), are the ways out.
 8. **Free play.** Mite, digger, the Queen spanning all lanes; the tutorial; sound effects.
    The climb uses the campaign speeds (`ANT_SPDC`) today: free play needs `SPD_*` (and
    `ANT_SPDC` is 0 for the mite, digger and Queen). The Queen takes no random numbers at
