@@ -15,7 +15,7 @@
 # At tick 100 the script sets the count to 100 ($64), exactly a Shooter's cost: A buys it,
 # leaving 0 and staying selected (frame 111). The bar has the Shooter alone; its cost is
 # drawn light (hud_dim 2) while the crumbs are short of 100 and plain (0) at 100 or more,
-# and the HUD shows the count.
+# and the HUD shows the count. The glove (12) has the second row.
 description = "Crumbs: collected by the cursor passing, a tap on their cell, row 0 too"
 source = "tests/carts/crumbs.s"
 open_bios = true
@@ -27,7 +27,7 @@ press = ["60:down:16", "80:up:30", "110:a:3"]
 frame = 8
 ram = ["@play_ticks+1=01", "@n_drops=05", "@crumbs+1=00",
        "@drops=54", "@drops+1=02", "@drops+2=68", "@drops+5=68", "@drops+10=02", "@drops+11=57",
-       "@n_bar=01", "@bar_items=01", "@hud_dim=02", "@hud_crumbs+1=00"]
+       "@n_bar=02", "@bar_items=01", "@bar_items+1=0C", "@hud_dim=02", "@hud_crumbs+1=00"]
 
 [[check]]
 frame = 9

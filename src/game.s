@@ -178,9 +178,9 @@ SHS = 9
 SHARD_SLOTS = 32                ; four Glasses' shards: one shatters at most every CD_GLASS
 ; Rectangles drawn on each page, to erase two frames later: x, y, w, h. Room for every
 ; sprite at once (each ant, marble, shot, crumb and shard, the Ant Eater in each lane, and
-; the cursor), so none is
+; the cursor, and the held marble: a buy can fill the table while one is held), so none is
 ; ever dropped.
-DIRTY_MAX = ANT_SLOTS + MARBLE_SLOTS + SHOT_SLOTS + DROP_SLOTS + SHARD_SLOTS + LANES + 1
+DIRTY_MAX = ANT_SLOTS + MARBLE_SLOTS + SHOT_SLOTS + DROP_SLOTS + SHARD_SLOTS + LANES + 2
 .if DIRTY_MAX > 255
         .error "DIRTY_MAX must fit a byte"
 .endif
@@ -298,6 +298,8 @@ unlocked:    .ds 2              ; this level's items, a bit for each IT_* (CP_IT
 cooldowns:   .ds 2 * N_BAR_ITEMS ; ticks until each item can be placed again, then the
                                 ; glove's and the Ant Eater's (the bar's tools)
 eater_y:     .ds 2              ; the Ant Eater's stored y, 8.8, while it sweeps; 0: not out
+held:        .ds 1              ; 1: a marble picked up (the glove) is held, in held_rec
+held_rec:    .ds MS             ; the held marble's record, off the board
 n_bar:       .ds 1              ; the item bar: its items, the unlocked ones in IT_* order
 bar_items:   .ds BAR_ROWS
 hud_crumbs:  .ds 2              ; what the HUD shows now ($FF..: redraw), to draw changes only
@@ -362,7 +364,7 @@ SNAP_ANTS = 2
 SNAP_DROPS = 4
 SNAP_SHARDS = 2
 SNAP_SIZE = 2 + SNAP_ANTS * AS + MS + 2 * SS + 1 + SNAP_DROPS * DRS + 2 + 2 * N_BAR_ITEMS + 1 + SNAP_SHARDS * SHS + 2
-SNAP_SLOTS = 6
+SNAP_SLOTS = 5
         .if SNAP_SIZE > 255
         .error "SNAP_SIZE must fit a byte"
         .endif
@@ -920,17 +922,19 @@ clear_paused:
         ret
 
 ; ----------------------------------------------------------------- play: the player
-; Before each tick in play: B deselects, C and D pick the previous and next item (or tool),
-; the D-pad moves the cursor (Left and Right a lane, Up and Down CURSOR_STEP a tick), A buys
-; the selected item there, and a tap on the chute moves the cursor to the tapped cell and
-; buys it there. A tap on a crumb collects it, and the cursor collects those it passes. A
-; tap on the bar selects its row's item, or calls the Ant Eater on its row; A or a tap on
-; the chute calls it too while it is selected (buy).
+; Before each tick in play: B puts a held marble back or deselects, C and D pick the
+; previous and next item (or tool), the D-pad moves the cursor (Left and Right a lane, Up
+; and Down CURSOR_STEP a tick), A acts there (act: put the held marble down, pick one up
+; with the glove selected, or buy the selected item), and a tap on the chute moves the
+; cursor to the tapped cell and picks up a marble in it (tap_marble) or acts there. A tap
+; on a crumb collects it, and the cursor collects those it passes. A tap on the bar selects
+; its row's item, or calls the Ant Eater on its row; A or a tap on the chute calls it too
+; while it is selected (buy).
 play_input:
         mov r0, pad2_new
         bbc r0, #PAD2_B, .c
-        mov r1, #SEL_NONE
-        mov selected, r1
+        call press_b
+        mov r0, pad2_new
 .c:     bbc r0, #PAD2_C, .d
         mov r1, #$FF
         call pick
@@ -997,6 +1001,8 @@ play_input:
         br c, .thi
         movw rr2, #Y_DROP_MAX
 .thi:   movw cursor_y, rr2
+        call tap_marble         ; a marble in the cell: picked up (or not: the glove cools)
+        br nz, .done
         br .place
 .bar:   mov r0, touch_col       ; a tap on the bar (columns 8-12): its row's item is
         cmp r0, #BAR_COL0       ; selected, or deselected if it was
@@ -1036,7 +1042,7 @@ play_input:
         .endif
         mov r0, pad_new
         bbc r0, #PAD_A, .done
-.place: call buy
+.place: call act
 .done:  ret
 
 ; C (r1 = $FF) or D (r1 = 1): with nothing selected, the item last placed; else the next
@@ -1131,7 +1137,7 @@ render: mov r0, game_state
         call draw_eater
         call draw_drops
         call draw_shards
-        jmp draw_cursor
+        jmp draw_held           ; the held marble on the cursor, then the cursor
 
 ; rr10 -> the back page's rectangle list, rr12 -> its count. Uses r4.
 dirty_list:

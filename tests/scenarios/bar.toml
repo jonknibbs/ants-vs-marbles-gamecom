@@ -1,19 +1,20 @@
 # The item bar and the HUD (docs/plan.md, The port in one page): level 3 unlocks Gold (0),
-# the Shooter (1) and Steel (4), one a touch row in IT_* order, then the Ant Eater (13), a
-# tool: no cost drawn (hud_dim stays $FF), and its first cooldown's bar, 1179 / ceil(5400 /
+# the Shooter (1) and Steel (4), one a touch row in IT_* order, then the glove (12) and the
+# Ant Eater (13), tools: no cost drawn (hud_dim stays $FF); the glove ready (no bar), and
+# the Ant Eater's first cooldown's bar, 1179 / ceil(5400 /
 # 48) = 10.4, rounded up to 11 px. The hud_* bytes are what was last drawn, so they test the
 # drawing's decisions. At the start the Shooter is selected (its row marked), every cost
 # affordable, no item's cooldown bar; 480 crumbs, 7 ants to come.
 # - A buys the Shooter (frame 31): 380 crumbs, still selected and marked, its cooldown bar
 #   299 / ceil(300 / 48) = 42.7, rounded up to 43 px ($2B);
 # - a tap on row 2 (column 10) selects Steel; a second tap on it deselects; a tap on row 5,
-#   below the bar's 4 rows, does nothing; a tap on row 0 in column 12 selects Gold;
+#   below the bar's 5 rows, does nothing; a tap on row 0 in column 12 selects Gold;
 # - the bar shrinks by a px every 7 ticks and shows 1 px through the cooldown's last tick
 #   (cooldown 1, frame 326); it is gone on the tick the cooldown ends (frame 327);
 # - the first ant has come by then: 6 to come, and the HUD redrawn.
 # - the Ant Eater's bar is 8 px by then (879 ticks).
 # The hash is frame 29's screen (LEVEL 3, CRUMBS 480, ANTS 7; Gold 50, Shooter 100 <, Steel
-# 50, the Ant Eater with its 11 px bar), blessed after looking at it (2026-12-12): re-bless
+# 50, the glove, the Ant Eater with its 11 px bar), blessed after looking at it (2026-12-12): re-bless
 # only after looking again.
 description = "Item bar: the rows, taps selecting and deselecting, cost and cooldown drawn"
 source = "tests/carts/play.s"
@@ -24,9 +25,10 @@ tap = ["40:160:40:3", "45:160:40:3", "50:195:88:3", "55:195:8:3"]
 
 [[check]]
 frame = 29
-hash = "0088400A"
-ram = ["@n_bar=04", "@bar_items=00", "@bar_items+1=01", "@bar_items+2=04", "@bar_items+3=0D",
-       "@selected=01", "@hud_dim+3=FF", "@hud_mark+3=00", "@hud_cd+3=0B",
+hash = "0180BC88"
+ram = ["@n_bar=05", "@bar_items=00", "@bar_items+1=01", "@bar_items+2=04", "@bar_items+3=0C",
+       "@bar_items+4=0D", "@selected=01", "@hud_dim+3=FF", "@hud_mark+3=00", "@hud_cd+3=00",
+       "@hud_dim+4=FF", "@hud_mark+4=00", "@hud_cd+4=0B",
        "@hud_crumbs=01", "@hud_crumbs+1=E0", "@hud_left=07", "@hud_mark=00", "@hud_mark+1=01",
        "@hud_mark+2=00", "@hud_dim=00", "@hud_dim+1=00", "@hud_dim+2=00", "@hud_cd=00",
        "@hud_cd+1=00", "@hud_cd+2=00"]
@@ -59,4 +61,4 @@ ram = ["@cooldowns+3=01", "@hud_cd+1=01"]
 
 [[check]]
 frame = 327
-ram = ["@cooldowns+3=00", "@hud_cd+1=00", "@ants_left=06", "@hud_left=06", "@hud_cd+3=08"]
+ram = ["@cooldowns+3=00", "@hud_cd+1=00", "@ants_left=06", "@hud_left=06", "@hud_cd+3=00", "@hud_cd+4=08"]

@@ -1,5 +1,5 @@
 # The won screen after level 1, and A starts level 2 (docs/rules.md, Campaign): its 440
-# crumbs ($1B8), Gold and the Shooter unlocked ($0003), the Shooter selected, the board
+# crumbs ($1B8), Gold, the Shooter and the glove (12) unlocked ($1003), the Shooter selected, the board
 # drawn. The press that left the won screen buys nothing in the new level.
 description = "Won screen; A starts the next level"
 source = "tests/carts/won.s"
@@ -14,7 +14,7 @@ ram = ["@game_state=03", "@screen=03", "@level=01", "@build_flags=01"]
 [[check]]
 frame = 41
 ram = ["@game_state=01", "@level=02", "@crumbs=01", "@crumbs+1=B8",
-       "@unlocked=00", "@unlocked+1=03", "@selected=01"]
+       "@unlocked=10", "@unlocked+1=03", "@selected=01"]
 
 [[check]]
 frame = 60

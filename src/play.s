@@ -40,8 +40,9 @@
         .endm
 
 ; ================================================================= one tick
-; Phases 2 and 4-10 of the original's updateGame; game.s has counted play_ticks (phase 1).
+; Phases 1-10 of the original's updateGame; game.s has counted play_ticks (phase 1).
 sim_tick:
+        call glove_tick         ; 1: the glove's cooldown, unless a marble is held
         call update_shards      ; 2
         call eater_tick         ; 3
         call cool_down          ; 4: item cooldowns, the falling-crumb timer, then spawns
@@ -696,7 +697,12 @@ update_marbles:
         dec r15
         br .d
 .go:    cmp r14, #0
-        br z, .done
+        br nz, purge_marbles
+        ret
+
+; Take every marble whose M_TYPE is $FF off the table: order[] keeps its order, renumbered,
+; and the lane lists are made again. Uses r0-r9.
+purge_marbles:
         movw rr2, #marbles      ; remap[i] = i's index after compaction, $FF if it goes
         movw rr4, #remap
         mov r0, n_marbles
@@ -733,7 +739,6 @@ update_marbles:
         call compact
         mov n_marbles, r0
         jmp lane_marbles        ; the ants' phase walks the lanes as they are now
-.done:  ret
 
 ; order[] = the marbles' indexes, largest y first; equal y in table order. order[] is kept
 ; from the last tick (place_item appends to it, update_marbles renumbers it), so it is
@@ -1868,6 +1873,7 @@ level_init:
         clr r0
         mov n_ants, r0
         mov n_marbles, r0
+        mov held, r0
         mov n_shots, r0
         mov n_drops, r0
         mov n_shards, r0
@@ -1890,7 +1896,11 @@ level_init:
         movw rr0, CP_ITEMS(rr2) ; the marbles only, until the track pieces (7-11) exist
         clr r0                  ; (milestone 6)
         and r1, #UNLOCK_NOW
-        and r4, #LV_EATER       ; the Ant Eater's bit too
+        mov r5, r4              ; the glove's bit
+        and r5, #LV_GLOVE
+        br z, .ng
+        or r0, #1 << (IT_GLOVE - 8)
+.ng:    and r4, #LV_EATER       ; the Ant Eater's bit too
         br z, .ne
         or r0, #1 << (IT_EATER - 8)
 .ne:    movw unlocked, rr0
@@ -1947,6 +1957,204 @@ level_init:
         movw script_ptr, rr0
         jmp build_sched
         .endif
+
+; ----------------------------------------------------------------- the glove
+; The port's glove (docs/rules.md, Where the port differs): a tap on a marble picks it up,
+; and the next tap on the chute, or A, puts it down at the cursor, falling as a new marble
+; does, so it deals drop damage. B puts it back as it was. With the glove's row selected,
+; A picks up the marble nearest the cursor.
+
+; Phase 1: the glove's cooldown counts down, but not while a marble is held. Uses r0, r1.
+glove_tick:
+        mov r0, held
+        cmp r0, #0
+        br nz, .done
+        movw rr0, cooldowns + 2 * IT_GLOVE
+        cmpw rr0, #0
+        br z, .done
+        decw rr0
+        movw cooldowns + 2 * IT_GLOVE, rr0
+.done:  ret
+
+; rr12 -> the marble in lane cursor_lane whose stored y is nearest rr6 (8.8), within
+; D_GLOVE_MARBLE; Z set and rr12 = 0 if none. The first of equals. Uses r0-r3, r5, r8-r11.
+near_marble:
+        movw rr12, #0
+        movw rr8, #D_GLOVE_MARBLE + 1   ; the nearest so far
+        movw rr10, #marbles
+        mov r5, n_marbles
+.m:     cmp r5, #0
+        br z, .done
+        mov r0, M_LANE(rr10)
+        mov r1, cursor_lane
+        cmp r0, r1
+        br nz, .next
+        mov r0, M_Y(rr10)       ; |y - rr6|, 8.8
+        mov r1, M_Y + 1(rr10)
+        subw rr0, rr6
+        br nc, .pos
+        movw rr2, #0
+        subw rr2, rr0
+        movw rr0, rr2
+.pos:   cmpw rr0, rr8
+        br nc, .next
+        movw rr8, rr0
+        movw rr12, rr10
+.next:  addw rr10, #MS
+        dec r5
+        br .m
+.done:  cmpw rr12, #0
+        ret
+
+; A tap on the chute, the cursor moved to its cell (play_input). With no marble held and the
+; glove unlocked, a marble within D_GLOVE_MARBLE of the cell's middle (not clamped to the
+; drop range, so a marble at rest is in reach) is picked up if the glove is ready, and the
+; tap does nothing else either way: Z clear. Else Z set, and the tap acts (act). Uses r0-r13.
+tap_marble:
+        mov r0, held
+        cmp r0, #0
+        br nz, .no
+        mov r2, #IT_GLOVE
+        call item_bit
+        br z, .no
+        mov r0, touch_row       ; the cell's middle: y = row x 16 + 8 on screen, 8.8
+        clr r6
+        mov r7, r0
+        mult rr6, #16
+        addw rr6, #8 + SCREEN_DY
+        mov r6, r7
+        clr r7
+        call near_marble
+        br z, .no
+        call take
+        mov r0, #1
+        cmp r0, #0
+        ret
+.no:    clr r0
+        cmp r0, #0
+        ret
+
+; Pick up marble rr12 if the glove is ready: its record goes to held_rec and off the board.
+; Uses r0-r9.
+take:   movw rr0, cooldowns + 2 * IT_GLOVE
+        cmpw rr0, #0
+        br nz, .no
+        movw rr2, rr12
+        movw rr4, #held_rec
+        mov r1, #MS
+.c:     mov r0, (rr2)+
+        mov (rr4)+, r0
+        dbnz r1, .c
+        mov r0, #1
+        mov held, r0
+        mov r0, #$FF            ; marked to go, as a dead marble is
+        mov M_TYPE(rr12), r0
+        jmp purge_marbles
+.no:    ret
+
+; A, or a tap on the chute that tap_marble left, at the cursor: put the held marble down;
+; or, with the glove selected, pick up the marble nearest the cursor; or buy.
+act:    mov r0, held
+        cmp r0, #0
+        jmp nz, put_down
+        mov r0, selected
+        cmp r0, #IT_GLOVE
+        jmp nz, buy
+        movw rr6, cursor_y
+        call near_marble
+        jmp nz, take
+        ret
+
+; B: a held marble goes back as it was, where it was, and the glove's cooldown does not
+; start (the original's cancel); else B deselects.
+press_b:
+        mov r0, held
+        cmp r0, #0
+        jmp nz, unhold
+        mov r0, #SEL_NONE
+        mov selected, r0
+        ret
+
+; Put the held marble back on the board as held_rec has it: rr10 -> it, Z clear. Refused
+; (Z set, ERR_MARBLES_FULL) while the marble table is full: it stays held. Uses r0-r5.
+unhold: mov r0, n_marbles
+        cmp r0, #MARBLE_SLOTS
+        br c, .room
+        mov r0, #ERR_MARBLES_FULL
+        mov error, r0
+        clr r0
+        cmp r0, #0
+        ret
+.room:  call marble_at          ; rr10 -> the new record, at the end of the table
+        clr r2                  ; order[n] = n, as place_item
+        mov r3, r0
+        addw rr2, #order
+        mov @rr2, r0
+        inc r0
+        mov n_marbles, r0
+        mov r0, lanes_stale
+        or r0, #2
+        mov lanes_stale, r0
+        movw rr2, #held_rec
+        movw rr4, rr10
+        mov r1, #MS
+.c:     mov r0, (rr2)+
+        mov (rr4)+, r0
+        dbnz r1, .c
+        clr r0
+        mov held, r0
+        mov r0, #1
+        cmp r0, #0
+        ret
+
+; Put the held marble down at the cursor, falling from there at V_ROLL with no fall yet, as
+; place_item places a new marble: it deals drop damage. It keeps its HP, ability timer, fuse
+; and poison, and the glove's cooldown (T_GLOVE) starts. Refused while the table is full.
+put_down:
+        call unhold
+        br z, .no
+        mov r0, cursor_lane
+        mov M_LANE(rr10), r0
+        movw rr0, cursor_y
+        mov M_Y(rr10), r0
+        mov M_Y + 1(rr10), r1
+        clr r0
+        mov M_Y + 2(rr10), r0
+        mov M_VY(rr10), r0
+        mov M_DIST(rr10), r0
+        mov M_DIST + 1(rr10), r0
+        mov M_DIST + 2(rr10), r0
+        mov M_XOFF(rr10), r0
+        mov M_XOFF + 1(rr10), r0
+        mov M_XOFF + 2(rr10), r0
+        mov M_PIECE(rr10), r0
+        mov r0, #hi(V_ROLL)
+        mov M_VY + 1(rr10), r0
+        mov r0, #lo(V_ROLL)
+        mov M_VY + 2(rr10), r0
+        mov r0, #1 << MF_FALL
+        mov M_FLAGS(rr10), r0
+        movw rr0, #T_GLOVE
+        movw cooldowns + 2 * IT_GLOVE, rr0
+.no:    ret
+
+; The held marble, drawn on the cursor, then the cursor: play's drawing ends here
+; (walk_frame is 0 after draw_shards).
+draw_held:
+        mov r0, held
+        cmp r0, #0
+        jmp z, draw_cursor
+        mov r0, held_rec + M_TYPE
+        clr r12
+        mov r13, r0
+        sll r13
+        sll r13
+        addw rr12, #spr_marble
+        mov r0, cursor_lane
+        call lane_x
+        mov r1, cursor_y
+        call put_centred
+        jmp draw_cursor
 
 ; ----------------------------------------------------------------- the Ant Eater
 ; Phase 3, as the original's updateAnteater. Sweeping, it moves V_EATER up and eats every

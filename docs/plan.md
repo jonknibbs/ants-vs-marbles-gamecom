@@ -293,7 +293,14 @@ Each one ends with its scenarios passing and a review.
      Scenario `eater`: calls refused while cooling and while out, the bar and button paths,
      an ant eaten while emerging, and the reach trap at the sweep's end. Not yet tested:
      the Queen's bite once a sweep (milestone 8).
-   - Next: the glove, then health bars, then a developer switch for infinite crumbs: a
+   - Done: the glove, changed by the user's choice (docs/rules.md, Where the port differs):
+     no switching on. A tap on a marble picks it up (`tap_marble`), held off the board in
+     `held_rec` and drawn on the cursor; the next tap or A puts it down falling, as a new
+     marble, so it deals drop damage; B puts it back; T_GLOVE frozen while held. The glove's
+     row on the bar shows its cooldown, and A with it selected picks up at the cursor.
+     Scenario `glove`. The test carts' `SNAP_SLOTS` went from 6 to 5 to make room in RAM.
+     Not yet: picking up track pieces (milestone 6).
+   - Next: health bars, then a developer switch for infinite crumbs: a
      `DEV_CASH` constant (off in `main.s` and every test cart unless a scenario turns it on)
      that keeps the crumbs full so any item can be tried in the emulator. Buying still
      checks cooldowns. It gets a scenario: with it on, a buy leaves the crumbs unchanged.

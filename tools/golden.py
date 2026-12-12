@@ -44,7 +44,7 @@ OUT = ROOT / "out" / "golden"
 
 AS, MS, SS, DRS, SHS = 26, 26, 4, 12, 9        # game.s: record sizes
 SNAP_ANTS, SNAP_DROPS, SNAP_SHARDS = 2, 4, 2    # game.s: what OP_SNAP copies
-SNAP_SLOTS = 6                                  # game.s: snapshots a run (more: run again)
+SNAP_SLOTS = 5                                  # game.s: snapshots a run (more: run again)
 SCS = 4                                         # game.s: a schedule record
 N_ITEMS = 12                                    # rules.s
 N_BAR_ITEMS = 14                                # rules.s: the items, then IT_GLOVE, IT_EATER

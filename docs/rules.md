@@ -342,8 +342,8 @@ is placed and first counts down on the next tick. A marble picked up keeps its a
 and its poison.
 
 The glove cooldown does not count down while an item is held. A marble put down starts
-rolling at `V_ROLL`, not falling, with fall distance 0, so it does no drop damage. Cancelling
-returns the item where it was, with no cooldown. The Ant Eater's cooldown does not count down
+rolling at `V_ROLL`, not falling, with fall distance 0, so it does no drop damage (the port
+differs: see the glove below). Cancelling returns the item where it was, with no cooldown. The Ant Eater's cooldown does not count down
 during a sweep.
 
 ## Wave schedules
@@ -553,6 +553,16 @@ The port follows the code. `rules-checker` should not report these as drift.
   items; no cost), where the original has buttons of their own. A tap on the Ant Eater's row
   calls it, as the original's button does, and keeps the selection; C and D also step onto
   it, and A (or a tap on the chute) with it selected calls it.
+- **The glove needs no switching on** (the user's choice, 2026-12-12). A tap on a marble
+  picks it up, whatever is selected, if the glove is unlocked and ready: the nearest marble
+  in the tapped lane within `D_GLOVE_MARBLE` of the cell's middle. A tap on a marble while
+  the glove cools down does nothing (it does not place the selected item). Held, the marble
+  is drawn on the cursor; the next tap on the chute (a crumb first) or A puts it down at the
+  cursor, falling as a newly placed marble does (`V_ROLL`, fall distance 0, `MF_FALL`), so
+  it deals drop damage where the original's rolls in harmlessly. It keeps its HP, ability
+  timer, fuse and poison; `T_GLOVE` starts. B puts it back as it was, with no cooldown. The
+  glove's row on the bar shows its cooldown; with it selected, A picks up the marble nearest
+  the cursor. Track pieces are not picked up yet (milestone 6).
 - **Test scripts** place marbles free, with no cooldown (`OP_MARBLE`); the player's
   placements cost crumbs and start cooldowns, and so does a script's `OP_BUY`, which buys
   through the player's path on the next tick's input and, like the player's, leaves its item
@@ -565,8 +575,7 @@ The port follows the code. `rules-checker` should not report these as drift.
   the title starts a game (Campaign), so games differ; test carts keep the fixed seed.
 - **For now (until their milestones):** the track pieces (items 7-11) are masked out of
   every level's unlocks (`UNLOCK_NOW` in `game.s`), so levels 5 and on show fewer items
-  than the original (milestone 6); the glove is flagged in `CAMPAIGN` but not built
-  (milestone 5); the item bar holds `BAR_ROWS` (10) items and will scroll
+  than the original (milestone 6); the item bar holds `BAR_ROWS` (10) items and will scroll
   once the track pieces make more (milestone 6).
 
 ## Arithmetic traps for the code

@@ -1,0 +1,86 @@
+# The glove (docs/rules.md, Glove and Ant Eater; Where the port differs), level 1: 400 crumbs
+# ($190), the Shooter selected. A Shooter rests in lane 1 (stored y $A8, Y_REST), its
+# firing timer counting (no ant in its lane); a 3000 HP ($BB8) basic ant climbs lane 3.
+# - A tap on the Shooter's cell (column 4, row 9) picks it up on tick 115: off the board,
+#   its record held, its timer (114, $72) kept and frozen while held; no Shooter bought.
+# - A tap on lane 3, row 1, puts it down there before tick 125: at the cursor, clamped to
+#   Y_DROP_MIN ($2889), falling at V_ROLL from no fall, as a placed marble does (a Shooter
+#   the script places in lane 3 on tick 125 falls and lands the same, checked by hand); its
+#   timer past T_FIRE (84), it fires at once; the glove's cooldown T_GLOVE (480) is 479
+#   ($1DF) after that tick. It lands on the ant on tick 163: 5 drop damage (2975 -> 2970,
+#   after its shot's 25).
+# - A tap on it (row 4) while the glove cools down only moves the cursor (y $58): nothing
+#   picked up, nothing bought.
+# - The script cuts the cooldown to 0 on tick 180; a tap picks the Shooter up again (tick
+#   185, HP $5C chewed) and the script sets the cooldown to 10 on tick 188: held, it does
+#   not count down. B puts it back as it was (lane 3, y $526BB7, on the ant, HP $5C) and
+#   the cooldown counts from that tick (9).
+# - D selects the glove (12) and A picks up the marble nearest the cursor (tick 212); A
+#   puts it down at the cursor (y $58, tick 218), and the cooldown is 479 again.
+description = "Glove: a tap picks a marble up, a tap or A puts it down falling; cooldown, B, the glove's row"
+source = "tests/carts/glove.s"
+open_bios = true
+frames = 223
+tap = ["120:72:152:3", "130:104:24:3", "175:104:72:3", "190:104:72:3"]
+press = ["200:b:3", "212:d:3", "217:a:3", "222:a:3"]
+
+[[check]]
+frame = 120
+ram = ["@play_ticks+1=72", "@held=00", "@n_marbles=01", "@marbles+1=01", "@marbles+2=A8",
+       "@crumbs=01", "@crumbs+1=90", "@selected=01", "@cooldowns+24=00", "@cooldowns+25=00"]
+
+[[check]]
+frame = 121
+ram = ["@held=01", "@n_marbles=00", "@held_rec=01", "@held_rec+1=01", "@held_rec+2=A8",
+       "@held_rec+15=00", "@held_rec+16=72", "@crumbs=01", "@crumbs+1=90", "@cursor_lane=01"]
+
+[[check]]
+frame = 130
+ram = ["@play_ticks+1=7C", "@held=01", "@n_marbles=00", "@held_rec+16=72", "@n_shots=00"]
+
+[[check]]
+frame = 131
+ram = ["@play_ticks+1=7D", "@held=00", "@n_marbles=01", "@marbles=01", "@marbles+1=03",
+       "@marbles+2=28", "@marbles+3=E7", "@marbles+4=D0", "@marbles+14=01", "@marbles+16=00",
+       "@n_shots=01", "@cooldowns+24=01", "@cooldowns+25=DF", "@crumbs=01", "@crumbs+1=90"]
+
+[[check]]
+frame = 168
+ram = ["@play_ticks+1=A3", "@marbles+14=01", "@ants+7=0B", "@ants+8=9F", "@last_damage+1=00"]
+
+[[check]]
+frame = 169
+ram = ["@play_ticks+1=A4", "@marbles+2=52", "@marbles+14=0C", "@ants+7=0B", "@ants+8=9A",
+       "@last_damage=00", "@last_damage+1=05"]
+
+[[check]]
+frame = 176
+ram = ["@held=00", "@n_marbles=01", "@crumbs=01", "@crumbs+1=90", "@cursor_y=58",
+       "@cooldowns+24=01", "@cooldowns+25=B1"]
+
+[[check]]
+frame = 191
+ram = ["@play_ticks+1=BA", "@held=01", "@n_marbles=00", "@held_rec+9=5C", "@cooldowns+25=00"]
+
+[[check]]
+frame = 199
+ram = ["@play_ticks+1=C2", "@held=01", "@cooldowns+24=00", "@cooldowns+25=0A"]
+
+[[check]]
+frame = 201
+ram = ["@held=00", "@n_marbles=01", "@marbles+1=03", "@marbles+2=52", "@marbles+3=6B",
+       "@marbles+4=B7", "@marbles+9=5C", "@marbles+14=0C", "@cooldowns+25=09"]
+
+[[check]]
+frame = 213
+ram = ["@selected=0C", "@cooldowns+25=00", "@held=00"]
+
+[[check]]
+frame = 218
+ram = ["@play_ticks+1=D5", "@held=01", "@n_marbles=00"]
+
+[[check]]
+frame = 223
+ram = ["@play_ticks+1=DA", "@held=00", "@n_marbles=01", "@marbles+1=03", "@marbles+2=58",
+       "@marbles+3=00", "@marbles+4=00", "@cooldowns+24=01", "@cooldowns+25=DF",
+       "@crumbs=01", "@crumbs+1=90"]

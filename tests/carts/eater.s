@@ -1,5 +1,5 @@
-; The Ant Eater (scenario eater), level 3: its bar row is the fourth (Gold, Shooter, Steel,
-; the Ant Eater). Ready 30 ticks after tick 1; a basic ant out of the hill in lane 0 at
+; The Ant Eater (scenario eater), level 3: its bar row is the fifth (Gold, Shooter, Steel,
+; the glove, the Ant Eater). Ready 30 ticks after tick 1; a basic ant out of the hill in lane 0 at
 ; stored y 100, one in the hill in lane 2 shortly before the call, and one in the hill in
 ; lane 4 in the sweep's last ticks, when its y less D_EATER_REACH is below 0.
 TEST_STATE = 1                  ; ST_PLAY
