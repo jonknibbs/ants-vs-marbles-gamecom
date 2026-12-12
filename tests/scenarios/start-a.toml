@@ -1,28 +1,34 @@
-# A on the title starts level 1. The Timer1 tick runs the game 61 times in 60 frames
-# (60.3 Hz: the check at 160), and the pages flip once a frame (100 and 101). The values
-# follow from the press at frame 40; drawing the board drops 7 ticks (dropped), and a change
-# to how long a screen takes to draw moves frames, dropped and play_ticks. A new game
-# mixes the frame count into the seed's low word before level 1's schedule is drawn: rng
-# after that is fixed by the press frame (a press at 50 gives 5B105857 instead).
-description = "A starts level 1; the tick and the page flip keep time"
+# A on the title goes to the level menu (at level 1), and A there starts level 1. The Timer1
+# tick runs the game 61 times in 60 frames (60.3 Hz: the check at 180), and the pages flip
+# once a frame (120 and 121). The values follow from the presses at frames 40 and 60:
+# drawing the menu drops 9 ticks and the board 6 more (dropped), and the tick's 60.3 Hz
+# drops one more by frame 180 (two ticks due in one frame). A change to how long a screen
+# takes to draw, the title's and the menu's included, moves frames, dropped and play_ticks.
+# A new game mixes the frame count into the seed's low word, when the menu starts the
+# level, before level 1's schedule is drawn: rng after that is fixed by the press frame.
+description = "A goes to the level menu and A there starts level 1; the tick and the page flip keep time"
 source = "src/main.s"
 open_bios = true
-frames = 160
-press = ["40:a:3"]
+frames = 180
+press = ["40:a:3", "60:a:3"]
 
 [[check]]
 frame = 39
 ram = ["@game_state=00"]
 
 [[check]]
-frame = 100
+frame = 59
+ram = ["@game_state=05", "@screen=05", "@menu_pick=01", "@dropped=00", "@dropped+1=09"]
+
+[[check]]
+frame = 120
 ram = ["@game_state=01", "@screen=02", "@level=01", "@play_ticks=00", "@play_ticks+1=38",
-       "@frames=00", "@frames+1=56", "@rng=D6", "@rng+1=BC", "@rng+2=BE", "@rng+3=43"]
+       "@frames=00", "@frames+1=62", "@rng=B9", "@rng+1=B0", "@rng+2=0B", "@rng+3=B9"]
 
 [[check]]
-frame = 101
-ram = ["@frames+1=57"]
+frame = 121
+ram = ["@frames+1=63"]
 
 [[check]]
-frame = 160
-ram = ["@play_ticks=00", "@play_ticks+1=75", "@dropped=00", "@dropped+1=07", "@error=00"]
+frame = 180
+ram = ["@play_ticks=00", "@play_ticks+1=75", "@dropped=00", "@dropped+1=10", "@error=00"]

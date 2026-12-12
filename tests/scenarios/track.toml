@@ -7,7 +7,9 @@
 # - Lane 1: a Steel at 95, 5 px above a boost (more than D_TRIGGER, 4.27), is 4.63 px above
 #   after tick 1 and 4.22 after tick 2: it meets the boost on tick 2 (M_PIECE 2): vy V_BOOST
 #   ($033333), falling and boosted (flags 3), its fall 0.78 + 66.67 (D_BOOST_BONUS) = $43.71
-#   px; tick 3 keeps V_BOOST (the boosted top speed) and adds 3.2 px.
+#   px; tick 3 keeps V_BOOST (the boosted top speed) and adds 3.2 px: $46.A4, checked at
+#   tick 3 (frame 10; frame 8 runs long and frame 9 still shows tick 1, so tick 2 is not
+#   seen).
 # - Lane 2: a Steel at 50 meets a right ramp at 60 on tick 11 (4.63 px above after 10 ticks,
 #   3.89 after 11): in lane 3 at once (M_PIECE 3), drawn from lane 2's centre, 16 px left
 #   (M_XOFF $F000), easing V_SLIDE ($B7) a tick: $F0B7 on tick 12, when it re-arms (another
@@ -26,14 +28,9 @@ ram = ["@play_ticks+1=01", "@n_pieces=05", "@error=00", "@pieces+20=0B", "@piece
        "@marbles+46=00", "@marbles+40=01"]
 
 [[check]]
-frame = 9
-ram = ["@play_ticks+1=02", "@marbles+40=03", "@marbles+46=02", "@marbles+31=03",
-       "@marbles+32=33", "@marbles+33=33", "@marbles+37=00", "@marbles+38=43", "@marbles+39=71"]
-
-[[check]]
 frame = 10
-ram = ["@play_ticks+1=03", "@marbles+31=03", "@marbles+32=33", "@marbles+33=33",
-       "@marbles+38=46", "@marbles+39=A4"]
+ram = ["@play_ticks+1=03", "@marbles+40=03", "@marbles+46=02", "@marbles+31=03",
+       "@marbles+32=33", "@marbles+33=33", "@marbles+37=00", "@marbles+38=46", "@marbles+39=A4"]
 
 [[check]]
 frame = 17

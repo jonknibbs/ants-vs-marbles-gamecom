@@ -66,6 +66,11 @@ ARROW_DOWN = 36                 ; '$': its down arrow
 HUD_X = 4
 HUD_CRUMBS_Y = 36               ; the number; its label 8 above
 HUD_LEFT_Y = 60
+HUD_NAME_Y = 84                 ; the selected item's name, two lines of 7 characters
+; The level menu (draw_menu): "LEVEL n" in touch row n - 1, '>' before the one picked.
+MENU_X = 76
+MENU_MARK_X = MENU_X - 2 * CHAR_W
+MENU_HELP_X = 148
 
 ; --- game states (status block: game_state)
 ST_TITLE = 0
@@ -73,6 +78,7 @@ ST_PLAY = 1
 ST_PAUSED = 2
 ST_WON = 3
 ST_LOST = 4
+ST_MENU = 5
 
 ; --- screens (status block: screen): the last one drawn in full
 SCR_NONE = 0
@@ -80,6 +86,7 @@ SCR_TITLE = 1
 SCR_BOARD = 2
 SCR_WON = 3
 SCR_LOST = 4
+SCR_MENU = 5
 
 ; --- error codes (status block: error); 0 = none
 ERR_NONE = 0
@@ -94,7 +101,6 @@ ERR_PIECES_FULL = 5             ; a track piece could not be placed: the table w
 SCREEN_DY = 16
 TAP_COL0 = 3                    ; the touch grid column of lane 0
 CURSOR_START = $6400            ; the cursor's first y, stored 8.8 (100 px)
-CURSOR_STEP = $0100             ; 8.8 px a tick while Up or Down is held
 
 ; The schedule (SC_*): SCS bytes an ant, in spawn order, made when the level starts.
 SC_T = 0                        ; word: it spawns on the first tick after this one
@@ -238,8 +244,8 @@ SHEET_BANK = bank(sheet) / 2    ; DMBR counts 16 KiB image banks: two 8 KiB memo
 ; the release cart. The release cart must have 0, and a scenario checks that.
 BUILD_FLAGS = (TEST_STATE != ST_TITLE) | ((TEST_LEVEL != 1) << 1) | ((TEST_SCRIPT != 0) << 2) | ((DEV_CASH != 0) << 3)
 DEV_CRUMBS = 9999                ; DEV_CASH: the crumbs each level starts with
-        .if (TEST_STATE == ST_PAUSED) | (TEST_STATE > ST_LOST)
-        .error "TEST_STATE: ST_TITLE, ST_PLAY, ST_WON or ST_LOST"
+        .if (TEST_STATE == ST_PAUSED) | (TEST_STATE > ST_MENU)
+        .error "TEST_STATE: ST_TITLE, ST_PLAY, ST_WON, ST_LOST or ST_MENU"
         .endif
         .if (TEST_LEVEL < 1) | (TEST_LEVEL > 10)
         .error "TEST_LEVEL: 1-10"
@@ -318,7 +324,8 @@ rng:         .ds 4              ; the random number generator's seed
 cursor_lane: .ds 1
 cursor_y:    .ds 2              ; stored y, 8.8
 selected:    .ds 1              ; the item A or a tap places (SEL_NONE: nothing)
-last_sel:    .ds 1              ; the item last placed, which C or D picks first
+last_sel:    .ds 1              ; the item last placed, which C, D, Up or Down picks first
+menu_pick:   .ds 1              ; the level menu's level, 1-10
 unlocked:    .ds 2              ; this level's items, a bit for each IT_* (CP_ITEMS)
 cooldowns:   .ds 2 * N_BAR_ITEMS ; ticks until each item can be placed again, then the
                                 ; glove's and the Ant Eater's (the bar's tools)
@@ -335,6 +342,8 @@ bar_items:   .ds N_BAR_ITEMS
 bar_top:     .ds 1              ; the item in the bar's first row (scrolled past BAR_ROWS)
 hud_crumbs:  .ds 2              ; what the HUD shows now ($FF..: redraw), to draw changes only
 hud_left:    .ds 1
+hud_name:    .ds 1              ; the item whose name the HUD shows (SEL_NONE: none)
+name_pos:    .ds 1              ; its next character to draw, 0-13 (14: all drawn)
 hud_dim:     .ds BAR_ROWS       ; each bar row: its cost drawn light (2) or not (0), a tool (4),
 hud_mark:    .ds BAR_ROWS       ; selected (1) or not,
 hud_cd:      .ds BAR_ROWS       ; its cooldown bar's width
@@ -449,8 +458,9 @@ start:  di
         mov r0, #TEST_LEVEL
         call start_level
         .else
-        mov r0, #TEST_LEVEL     ; the won screen moves on from this level
-        mov level, r0
+        mov r0, #TEST_LEVEL     ; the won screen moves on from this level, the menu
+        mov level, r0           ; starts at it
+        mov menu_pick, r0
         mov r0, #TEST_STATE
         call show_state
         .endif
@@ -542,19 +552,20 @@ update: call read_input
         br z, play_tick
         cmp r0, #ST_PAUSED
         jmp z, paused_tick
+        cmp r0, #ST_MENU
+        jmp z, menu_tick
         call a_or_tap           ; title, won or lost: A or a tap moves on
         br z, .done
         mov r0, game_state
         cmp r0, #ST_TITLE
         br nz, .next
-        movw rr0, rng + 2       ; a new game: the frame count mixed into the seed, so that
-        mov r2, frames          ; the schedule, the lanes and the crumbs differ each time
-        mov r3, frames + 1
-        xor r0, r2
-        xor r1, r3
-        movw rng + 2, rr0
-        mov r0, #1              ; the title starts level 1
-        jmp start_level
+        mov r0, level           ; the title: the level menu, at the last level played
+        cmp r0, #0              ; (level 1 after power-on)
+        br nz, .menu
+        inc r0
+.menu:  mov menu_pick, r0
+        mov r0, #ST_MENU
+        jmp show_state
 .next:  cmp r0, #ST_WON         ; won: the next level, the title after the last
         br nz, .title
         mov r0, level
@@ -622,9 +633,66 @@ start_level:
         mov game_state, r0
         jmp draw_board
 
-; Go to state r0 (ST_TITLE, ST_WON or ST_LOST) and draw its screen.
+; The level menu: Up and Down move the '>' (wrapping), A starts its level, a tap starts
+; the level of the touch row tapped (row n - 1: level n), B goes back to the title.
+menu_tick:
+        mov r0, pad2_new
+        bbc r0, #PAD2_B, .tap
+        mov r0, #ST_TITLE
+        jmp show_state
+.tap:   bbc r0, #PAD2_TAP, .a
+        mov r0, touch_row
+        inc r0
+        mov menu_pick, r0
+        br .go
+.a:     mov r0, pad_new
+        bbc r0, #PAD_A, .move
+.go:    movw rr0, rng + 2       ; a new game: the frame count mixed into the seed, so that
+        mov r2, frames          ; the schedule, the lanes and the crumbs differ each time
+        mov r3, frames + 1
+        xor r0, r2
+        xor r1, r3
+        movw rng + 2, rr0
+        mov r0, menu_pick
+        jmp start_level
+.move:  mov r2, menu_pick
+        bbc r0, #PAD_UP, .dn
+        dec r2
+        br nz, .dn
+        mov r2, #CAMPAIGN_LEVELS
+.dn:    bbc r0, #PAD_DOWN, .set
+        inc r2
+        cmp r2, #CAMPAIGN_LEVELS + 1
+        br c, .set
+        mov r2, #1
+.set:   mov r1, menu_pick
+        cmp r1, r2
+        br z, .done
+        mov hud_item, r2        ; the new level, kept over the drawing
+        mov r0, #' '
+        call menu_mark
+        mov r0, hud_item
+        mov menu_pick, r0
+        mov r0, #'>'
+        jmp menu_mark
+.done:  ret
+
+; Draw character r0 before menu_pick's row. Uses r0-r9, r12, r13.
+menu_mark:
+        mov r1, menu_pick
+        dec r1
+        clr r12
+        mov r13, r1
+        sll r13
+        sll r13
+        addw rr12, #VRAM0 + MENU_MARK_X * COLUMN + 4 / 4
+        jmp put_char
+
+; Go to state r0 (ST_TITLE, ST_MENU, ST_WON or ST_LOST) and draw its screen.
 show_state:
         mov game_state, r0
+        cmp r0, #ST_MENU
+        jmp z, draw_menu
         cmp r0, #ST_WON
         jmp z, draw_won
         cmp r0, #ST_LOST
@@ -719,11 +787,78 @@ touch_cols:                     ; P1, P2 for each column
         call put_string
         .endm
 
+TITLE_GROUND = 114              ; the title scene's ground line, a row of pen 2
+        .if TITLE_GROUND % 4 != 2
+        .error "draw_title draws the ground in pixels 2-3 of a VRAM byte"
+        .endif
+
+; The title: the logo (ANTS, VS on a marble, MARBLES), an ant and a marble facing off over
+; two crumbs on a dotted ground line, and the prompt. It stays still (boot-open-bios's hash).
 draw_title:
         call clear_screen
-        text 55, 40, s_title    ; 15 characters, centred
-        text 58, 100, s_press   ; 14
+        movw rr8, #VRAM0 + TITLE_GROUND / 4     ; the ground first (whole bytes): pen 2
+        clr r1                                  ; in its row, every third px below
+.g:     mov r2, #%00001000
+        cmp r1, #0
+        br nz, .one
+        mov r2, #%00001010
+.one:   mov @rr8, r2
+        mov PAGE1(rr8), r2
+        inc r1
+        cmp r1, #3
+        br nz, .next
+        clr r1
+.next:  addw rr8, #COLUMN
+        cmpw rr8, #VRAM0 + SCREEN_W * COLUMN
+        br c, .g
+        movw rr10, #title_pics  ; the pictures, see-through, on both pages
+        mov r6, #TITLE_PICS     ; blit_both keeps r5, r6, r10-r15
+.p:     mov r0, (rr10)+         ; sheet x, y, w, h, then screen x, y (loads take r0-r7)
+        mov r8, r0
+        mov r0, (rr10)+
+        mov r9, r0
+        mov r2, (rr10)+
+        mov r3, (rr10)+
+        mov r0, (rr10)+
+        mov r1, (rr10)+
+        mov r7, #DMC_TRANSPARENT
+        call blit_both
+        dbnz r6, .p
+        text 58, 132, s_press   ; 14 characters, centred
         mov r0, #SCR_TITLE
+        mov screen, r0
+        ret
+
+; The level menu: "CHOOSE A LEVEL" on the left, "LEVEL 1" to "LEVEL 10" a touch row
+; each, '>' at menu_pick, and the buttons' help on the right.
+draw_menu:
+        call clear_screen
+        text 4, 4, s_choose
+        text 4, 20, s_a_level
+        text MENU_HELP_X, 68, s_a_play
+        text MENU_HELP_X, 84, s_b_back
+        clr r0
+        mov hud_row, r0
+.l:     mov r0, hud_row         ; row r0: "LEVEL r0 + 1"
+        clr r12
+        mov r13, r0
+        sll r13
+        sll r13
+        addw rr12, #VRAM0 + MENU_X * COLUMN + 4 / 4
+        movw rr10, #s_level
+        call put_string
+        mov r0, #' '
+        call put_char
+        mov r0, hud_row
+        inc r0
+        mov hud_row, r0
+        call put_num
+        mov r0, hud_row
+        cmp r0, #CAMPAIGN_LEVELS
+        br c, .l
+        mov r0, #'>'
+        call menu_mark
+        mov r0, #SCR_MENU
         mov screen, r0
         ret
 
@@ -744,6 +879,10 @@ draw_board:
         mov bar_top, r0         ; a clear screen
         mov r15, #1
         call bar_draw
+        mov r0, selected        ; the selected item's name, drawn a character a frame
+        mov hud_name, r0
+        clr r0
+        mov name_pos, r0
         movw rr2, #hud_crumbs   ; the HUD's numbers on the first frame: nothing shown yet
         mov r4, #3
         mov r0, #$FF
@@ -776,12 +915,58 @@ draw_paused:
         text PAUSED_X, PAUSED_Y, s_paused
         ret
 
+; Draw the next character (name_pos, 0-13: line 1's 7, then line 2's) of hud_name's name
+; (SEL_NONE: blanks) under the ants count, on both pages: a character a frame, so a new
+; selection costs no frame more than that. Each line is padded to 7 to cover the last
+; name. Uses r0-r13.
+name_step:
+        mov r0, hud_name
+        movw rr10, #s_no_name
+        cmp r0, #SEL_NONE
+        br z, .nm
+        clr r2
+        mov r3, r0
+        sll r3
+        addw rr2, #item_names
+        movw rr10, @rr2
+.nm:    mov r1, name_pos
+        movw rr12, #VRAM0 + HUD_X * COLUMN + HUD_NAME_Y / 4
+        cmp r1, #7
+        br c, .l1
+        sub r1, #7              ; line 2: past line 1's 7 and its 0, 8 rows down
+        addw rr10, #8
+        addw rr12, #8 / 4
+.l1:    clr r2                  ; the character, and its column
+        mov r3, r1
+        addw rr10, rr2
+        clr r4
+        mov r5, r1
+        mult rr4, #CHAR_W * COLUMN
+        addw rr12, rr4
+        mov r0, @rr10
+        call put_char
+        mov r0, name_pos
+        inc r0
+        mov name_pos, r0
+        ret
+
 ; Each frame in play, before the sprites: scroll the bar to the selected item (bar_scroll),
 ; then redraw the HUD's numbers and the bar's rows where they changed, on both pages with
 ; the CPU (no sprite reaches them). Uses r0-r15.
 hud_update:
         call bar_scroll
-        movw rr0, crumbs
+        mov r0, selected        ; the selected item's name, when it changes
+        mov r1, hud_name
+        cmp r0, r1
+        br z, .step
+        mov hud_name, r0        ; a new name: from its first character
+        clr r0
+        mov name_pos, r0
+.step:  mov r0, name_pos
+        cmp r0, #2 * 7
+        br nc, .crumb
+        call name_step
+.crumb: movw rr0, crumbs
         movw rr2, hud_crumbs
         cmpw rr0, rr2
         br z, .left
@@ -951,9 +1136,9 @@ clear_paused:
         ret
 
 ; ----------------------------------------------------------------- play: the player
-; Before each tick in play: B puts a held marble back or deselects, C and D pick the
-; previous and next item (or tool), the D-pad moves the cursor (Left and Right a lane, Up
-; and Down CURSOR_STEP a tick), A acts there (act: put the held marble down, pick one up
+; Before each tick in play: B puts a held marble back or deselects, C or Up and D or Down
+; pick the previous and next item (or tool), Left and Right move the cursor a lane (only a
+; tap moves it up or down the lane), A acts there (act: put the held marble down, pick one up
 ; with the glove selected, or buy the selected item), and a tap on the chute moves the
 ; cursor to the tapped cell and picks up a marble or piece in it (tap_item) or acts there. A tap
 ; on a crumb collects it, and the cursor collects those it passes. A tap on the bar selects
@@ -968,7 +1153,15 @@ play_input:
         mov r1, #$FF
         call pick
 .d:     mov r0, pad2_new
-        bbc r0, #PAD2_D, .move
+        bbc r0, #PAD2_D, .up
+        mov r1, #1
+        call pick
+.up:    mov r0, pad_new         ; Up and Down step through the bar as C and D do
+        bbc r0, #PAD_UP, .dn
+        mov r1, #$FF
+        call pick
+        mov r0, pad_new
+.dn:    bbc r0, #PAD_DOWN, .move
         mov r1, #1
         call pick
 .move:  mov r0, pad_new
@@ -982,19 +1175,6 @@ play_input:
         br nc, .lane
         inc r1
 .lane:  mov cursor_lane, r1
-        movw rr2, cursor_y
-        mov r0, pad
-        bbc r0, #PAD_UP, .down
-        subw rr2, #CURSOR_STEP
-        cmpw rr2, #Y_DROP_MIN
-        br nc, .down
-        movw rr2, #Y_DROP_MIN
-.down:  bbc r0, #PAD_DOWN, .y
-        addw rr2, #CURSOR_STEP
-        cmpw rr2, #Y_DROP_MAX + 1
-        br c, .y
-        movw rr2, #Y_DROP_MAX
-.y:     movw cursor_y, rr2
         mov r0, pad2_new
         bbs r0, #PAD2_TAP, .tap
         jmp .pass
@@ -1023,7 +1203,7 @@ play_input:
         addw rr2, #8 + SCREEN_DY
         mov r2, r3              ; stored y, whole px: the 8.8's high byte
         clr r3
-        cmpw rr2, #Y_DROP_MIN   ; clamped to the drop range, as the D-pad keeps it
+        cmpw rr2, #Y_DROP_MIN   ; clamped to the drop range
         br nc, .tlo
         movw rr2, #Y_DROP_MIN
 .tlo:   cmpw rr2, #Y_DROP_MAX + 1
@@ -1582,7 +1762,16 @@ code20_end:                     ; play.s's code goes on from here, in bank $20
         .bank $21
         .org $6000
 
-s_title:  .db "ANTS VS MARBLES", 0
+; The title's pictures (draw_title): sheet x, y, w, h, screen x, y.
+title_pics:
+        .db T_ANTS_X, T_ANTS_Y, T_ANTS_W, T_ANTS_H, 46, 6
+        .db T_VS_X, T_VS_Y, T_VS_W, T_VS_H, 125, 4
+        .db T_MARBLES_X, T_MARBLES_Y, T_MARBLES_W, T_MARBLES_H, 36, 36
+        .db T_ANT_X, T_ANT_Y, T_ANT_W, T_ANT_H, 30, TITLE_GROUND - T_ANT_H + 1
+        .db T_MARBLE_X, T_MARBLE_Y, T_MARBLE_W, T_MARBLE_H, 140, TITLE_GROUND - T_MARBLE_H + 1
+        .db CRUMB_X, CRUMB_Y, CRUMB_W, CRUMB_H, 93, TITLE_GROUND - CRUMB_H
+        .db CRUMB_X, CRUMB_Y, CRUMB_W, CRUMB_H, 105, TITLE_GROUND - CRUMB_H
+TITLE_PICS = ($ - title_pics) / 6
 s_press:  .db "PRESS A OR TAP", 0
 s_level:  .db "LEVEL", 0
 s_paused: .db "PAUSED", 0
@@ -1591,6 +1780,33 @@ s_lost:   .db "GAME OVER", 0
 s_again:  .db "PRESS A", 0
 s_crumbs: .db "CRUMBS", 0
 s_ants:   .db "ANTS", 0
+s_choose: .db "CHOOSE", 0
+s_a_level: .db "A LEVEL", 0
+s_a_play: .db "A PLAY", 0
+s_b_back: .db "B BACK", 0
+; Each item's and tool's name (IT_*) for the HUD: two lines of 7 characters, each ending in 0.
+item_names:
+        .dw n_gold, n_shooter, n_frost, n_twin, n_steel, n_bomb, n_glass, n_spring
+        .dw n_ramp_l, n_ramp_r, n_boost, n_ring, n_glove, n_eater
+item_names_end:
+        .if item_names_end - item_names != 2 * N_BAR_ITEMS
+        .error "item_names: a name for each IT_*"
+        .endif
+s_no_name: .db "       ", 0, "       ", 0
+n_gold:    .db "GOLD   ", 0, "       ", 0
+n_shooter: .db "SHOOTER", 0, "       ", 0
+n_frost:   .db "FROST  ", 0, "       ", 0
+n_twin:    .db "TWIN   ", 0, "       ", 0
+n_steel:   .db "STEEL  ", 0, "       ", 0
+n_bomb:    .db "BOMB   ", 0, "       ", 0
+n_glass:   .db "GLASS  ", 0, "       ", 0
+n_spring:  .db "SPRING ", 0, "       ", 0
+n_ramp_l:  .db "LEFT   ", 0, "RAMP   ", 0
+n_ramp_r:  .db "RIGHT  ", 0, "RAMP   ", 0
+n_boost:   .db "BOOST  ", 0, "       ", 0
+n_ring:    .db "RING   ", 0, "       ", 0
+n_glove:   .db "GLOVE  ", 0, "       ", 0
+n_eater:   .db "ANT    ", 0, "EATER  ", 0
 
 ; The bar's icons in the sheet, by item, then the tools: x, y (each I_GOLD_W x I_GOLD_H).
 spr_icon:
@@ -1667,7 +1883,8 @@ font:
         .db %00000, %01100, %01100, %00000, %01100, %01100, %00000  ; :
         .ds 7, 0                                                    ; ;
         .db %00010, %00100, %01000, %10000, %01000, %00100, %00010  ; < (ours: the bar's mark)
-        .ds 7 * 2, 0                                                ; = >
+        .ds 7, 0                                                    ; =
+        .db %01000, %00100, %00010, %00001, %00010, %00100, %01000  ; > (ours: the menu's mark)
         .db %01110, %10001, %00001, %00010, %00100, %00000, %00100  ; ?
         .ds 7, 0                                                    ; @
         .db %01110, %10001, %10001, %11111, %10001, %10001, %10001  ; A

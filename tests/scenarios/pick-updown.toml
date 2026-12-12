@@ -1,0 +1,50 @@
+# Up and Down pick the previous and next item or tool in the bar, as C and D do (the user's
+# choice, milestone 6.5); only a tap moves the cursor up or down a lane. Level 8: all 14
+# items and tools in the bar, the Shooter (1) selected to start, the cursor in lane 2 at
+# y 100 ($64).
+# - Up held 10 frames: one step, to Gold (0); the cursor stays at y 100.
+# - Up again wraps to the Ant Eater (13), the bar scrolling to its last ten (top 4); Down
+#   wraps back to Gold, the bar to 0; Down again, the Shooter.
+# - B deselects; Down then picks the item last placed (the Shooter, as the level started).
+# - Left still moves the cursor a lane.
+description = "Up and Down step through the bar as C and D do, and leave the cursor's height"
+source = "tests/carts/level8.s"
+open_bios = true
+frames = 61
+press = ["20:up:10", "35:up:3", "40:down:3", "45:down:3", "50:b:3", "55:down:3", "60:left:3"]
+
+[[check]]
+frame = 20
+ram = ["@selected=01", "@cursor_y=64", "@cursor_lane=02"]
+
+[[check]]
+frame = 21
+ram = ["@selected=00", "@cursor_y=64"]
+
+[[check]]
+frame = 30
+ram = ["@selected=00", "@cursor_y=64", "@bar_top=00"]
+
+[[check]]
+frame = 36
+ram = ["@selected=0D", "@bar_top=04"]
+
+[[check]]
+frame = 41
+ram = ["@selected=00", "@bar_top=00"]
+
+[[check]]
+frame = 46
+ram = ["@selected=01"]
+
+[[check]]
+frame = 51
+ram = ["@selected=FF"]
+
+[[check]]
+frame = 56
+ram = ["@selected=01", "@cursor_y=64", "@cursor_lane=02"]
+
+[[check]]
+frame = 61
+ram = ["@selected=01", "@cursor_y=64", "@cursor_lane=01"]

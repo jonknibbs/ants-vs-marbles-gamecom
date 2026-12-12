@@ -11,8 +11,8 @@ scenario uses it:** add fields in the spare bytes, never in between. Words are b
 
 | Address | Label | Bytes | Holds |
 |---|---|---|---|
-| `E000` | `game_state` | 1 | 0 title, 1 play, 2 paused, 3 won, 4 lost (`ST_*`) |
-| `E001` | `screen` | 1 | the last screen drawn in full: 0 none, 1 title, 2 board, 3 won, 4 lost (`SCR_*`) |
+| `E000` | `game_state` | 1 | 0 title, 1 play, 2 paused, 3 won, 4 lost, 5 the level menu (`ST_*`) |
+| `E001` | `screen` | 1 | the last screen drawn in full: 0 none, 1 title, 2 board, 3 won, 4 lost, 5 the level menu (`SCR_*`) |
 | `E002` | `level` | 1 | campaign level, 1-10 |
 | `E003` | `crumbs` | 2 | crumbs, binary (milestone 4) |
 | `E005` | `ants_alive` | 1 | ants on the board (milestone 3) |
@@ -44,12 +44,12 @@ from the `.sym` file, so scenarios name them by label. The big tables, at the en
 | `ants` | 56 x 26 | the ants, in spawn order (`A_*` in `game.s`); `n_ants` in use |
 | `marbles` | 40 x 26 | the marbles, in placement order (`M_*`); `n_marbles` |
 | `shots` | 32 x 4 | shots (`S_*`); `n_shots` |
-| `cooldowns` | 14 x 2 | ticks until each item (by `IT_*`) can be bought again, then the glove's (`IT_GLOVE`) and the Ant Eater's (`IT_EATER`), the bar's tools; `unlocked` holds the level's items as bits, `selected` the item A or a tap buys (`SEL_NONE`, $FF: nothing) and `last_sel` the one C or D picks first |
+| `cooldowns` | 14 x 2 | ticks until each item (by `IT_*`) can be bought again, then the glove's (`IT_GLOVE`) and the Ant Eater's (`IT_EATER`), the bar's tools; `unlocked` holds the level's items as bits, `selected` the item A or a tap buys (`SEL_NONE`, $FF: nothing) and `last_sel` the one C, D, Up or Down picks first; `menu_pick` is the level menu's level (1-10) |
 | `sched` | 20 x 4 | the level's schedule (`SC_*`): the whole tick after which each ant comes, its type, and its lane ($FF until it spawns); `n_sched` in it, `sched_i` the next to come (`ants_left` is the difference), `sched_done` once all have come. `sched_t`, `sched_seen`, `sched_rec` are `build_sched`'s |
 | `eater_y` | 2 | the Ant Eater's stored y (8.8) while it sweeps; 0 when it is not out |
 | `ant_max`, `listed`, `bar_f` | 24, 1, 1 | health bars: each ant type's whole HP at spawn in this level (`level_init`, from `ant_hp`); `put_sprite` sets `listed` when it lists what it drew; `bar_f` is the last bar's filled px, for tests |
 | `held`, `held_rec`, `held_k` | 1, 26, 1 | `held` is 1 while the player holds a marble picked up with the glove, 2 a track piece; the marble's record (as `marbles`), off the board until it is put down or back; the piece's index in `pieces` (it keeps its slot, marked `P_HELD`) |
-| `bar_items` | 14 | the item bar's items: the unlocked ones in `IT_*` order, then the tools; `n_bar` of them, `BAR_ROWS` (10) shown from `bar_top`, one a touch row. The `hud_*` bytes hold what the HUD and the bar's rows show now (`hud_crumbs`, `hud_left`, and each row's `hud_dim` 0 or 2, 4 for a tool, `hud_mark` and `hud_cd`, the cooldown bar's width), so that only changes are drawn; $FF means not drawn yet |
+| `bar_items` | 14 | the item bar's items: the unlocked ones in `IT_*` order, then the tools; `n_bar` of them, `BAR_ROWS` (10) shown from `bar_top`, one a touch row. The `hud_*` bytes hold what the HUD and the bar's rows show now (`hud_crumbs`, `hud_left`, `hud_name` the item whose name is shown and `name_pos` its next character to draw, 14 when done, and each row's `hud_dim` 0 or 2, 4 for a tool, `hud_mark` and `hud_cd`, the cooldown bar's width), so that only changes are drawn; $FF means not drawn yet |
 | `drops` | 20 x 12 | crumbs, falling or landed, oldest first (`DR_*`); `n_drops`. `next_crumb` counts the ticks to the next falling one; `dr_new` is where a new one is built |
 | `shards` | 32 x 9 | Glass shards (`SH_*`): lane, x from the lane's centre (8.8), y (8.8), life in ticks, wear (8.8); `n_shards`. `sh_k` and `sh_x` are `shatter`'s |
 | `pieces` | 24 x 5 | track pieces, in placement order (`P_*`): type (`IT_SPRING`-`IT_RING`, bit 7 `P_HELD` while held), lane, y (8.8), spring strength; `n_pieces`. Drawn opaque each frame, under everything else, never listed in `dirty`. A marble's `M_PIECE` is the index + 1 of the piece it last met (0: re-armed), `M_XOFF` its drawn offset after a ramp (8.8, signed) |

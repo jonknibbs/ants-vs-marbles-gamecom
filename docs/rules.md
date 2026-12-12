@@ -431,7 +431,7 @@ gap is `CP_GAP80 + rand x CP_GAP40` (each in 1/256 ticks), and each record keeps
 ticks. An ant spawns on the first tick whose count is past its time (time 300.0: tick 301,
 as the original's float timer). Its lane is drawn as it spawns. The schedule holds up to 20
 (`SCHED_SLOTS`); level 10's longest is 18 with the Queen. The release cart's generator starts
-from `RNG_TEST_SEED` at boot and, when the title starts a game, mixes the frame count into
+from `RNG_TEST_SEED` at boot and, when the level menu starts a game, mixes the frame count into
 its low word, so that each game's schedule, lanes and crumbs differ.
 
 Unlocks (cumulative):
@@ -570,9 +570,10 @@ The port follows the code. `rules-checker` should not report these as drift.
 - **Selection:** a level starts with the Shooter selected (or, without it, the first
   unlocked item), where the original starts with nothing, so that A works at once with the
   buttons. After a placement the item stays selected, where the original deselects it, so the
-  same item can be placed again (the user's choice, 2026-12-12). C and D step through the
-  unlocked items in `ITEM_ORDER`, wrapping; with nothing selected they pick the item last
-  placed first. B deselects. A tap with nothing selected moves the cursor and places nothing.
+  same item can be placed again (the user's choice, 2026-12-12). C and D, and Up and Down,
+  step through the unlocked items in `ITEM_ORDER`, wrapping; with nothing selected they pick
+  the item last placed first. The cursor's height is moved only by a tap (the user's choice,
+  2026-12-12, milestone 6.5). B deselects. A tap with nothing selected moves the cursor and places nothing.
 - **The glove and the Ant Eater are rows of the item bar** (`IT_GLOVE`, `IT_EATER`, after the
   items; no cost), where the original has buttons of their own. A tap on the Ant Eater's row
   calls it, as the original's button does, and keeps the selection; C and D also step onto
@@ -616,11 +617,15 @@ The port follows the code. `rules-checker` should not report these as drift.
   through the player's path on the next tick's input and, like the player's, leaves its item
   selected.
 - **Between levels:** the original shows an intro screen before each level, unlocks the
-  next level on a win and offers a level select. The port starts play at once; on the won
-  screen A or a tap starts the next level, and after level 10 goes back to the title.
-  Saving progress comes in milestone 7.
+  next level on a win and offers a level select. The port's title goes to a level menu
+  (milestone 6.5) that offers all ten levels, none locked, as there are no saves yet (the
+  user's choice, 2026-12-12): Up and Down pick, A or a tap on a level's row starts it, B
+  goes back. A level starts at once, with no intro; on the won screen A or a tap starts
+  the next level, and after level 10 goes back to the title. Saving progress comes later.
 - **A new game's seed:** the release cart mixes the frame count into the generator when
-  the title starts a game (Campaign), so games differ; test carts keep the fixed seed.
+  the level menu starts a game, so games differ; test carts keep the fixed seed.
+- **The selected item's name** shows in the HUD under the ants count (the user's request,
+  milestone 6.5), two lines of 7 characters (LEFT / RAMP, ANT / EATER).
 - **The item bar scrolls:** it shows `BAR_ROWS` (10) rows from `bar_top`, with arrows at
   its ends when there are more (levels 7 on), and scrolls to keep the selected item in view
   with one row past it. A tap selects the item in the tapped row.

@@ -1,10 +1,10 @@
 # The release cart under the console's BIOS: launched from the menu, it shows the title
-# with every test constant off, and A starts level 1.
-description = "Release cart boots to the title under the console BIOS; A starts a game"
+# with every test constant off; A goes to the level menu, and A there starts level 1.
+description = "Release cart boots to the title under the console BIOS; A, then A on the level menu, starts a game"
 source = "src/main.s"
-frames = 1110
+frames = 1130
 tap = ["700:30:40:30"]
-press = ["1100:a:3"]
+press = ["1100:a:3", "1115:a:3"]
 
 [[check]]
 frame = 1099
@@ -12,5 +12,9 @@ not_blank = true
 ram = ["@game_state=00", "@screen=01", "@build_flags=00", "@error=00"]
 
 [[check]]
-frame = 1110
+frame = 1114
+ram = ["@game_state=05", "@screen=05", "@menu_pick=01"]
+
+[[check]]
+frame = 1130
 ram = ["@game_state=01", "@screen=02", "@level=01"]

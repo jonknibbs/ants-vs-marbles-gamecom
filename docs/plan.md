@@ -104,9 +104,9 @@ board, the simulation stays at 60 Hz and the screen draws every second tick.
 
 **Controls.** The stylus does what the mouse does: tap an item, tap a lane at a height (the
 touch cell's lane, at the middle of its row),
-tap a crumb, tap a spring to set its strength. With buttons: the D-pad moves a cursor (left
-and right by lane, up and down by height), A drops or collects, B cancels, C and D select the
-previous and next item, and Pause pauses. The glove and the Ant Eater are items at the end
+tap a crumb, tap a spring to set its strength. With buttons: Left and Right move a cursor a
+lane (a tap sets its height), Up and Down (and C and D) select the previous and next item, A
+drops or collects, B cancels, and Pause pauses. The glove and the Ant Eater are items at the end
 of the bar, so they need no buttons of their own. The cursor collects crumbs it passes over.
 
 **Look.** New pixel art, drawn for 4 shades at this size, in `art/` (PNG or Aseprite). The
@@ -395,6 +395,27 @@ Each one ends with its scenarios passing and a review.
      opaque every frame, one blit each, up to 24 more blits (not yet measured with a
      crowd). After a ramp the lane lists are rebuilt only at the end of the marble phase, so
      marbles later that tick still see the moved marble in its old lane's list.
+6.5. **Up and Down select.** (the user's request) Up and Down step through the bar's items
+   and tools as C and D do; the cursor's height is moved only by a tap (the user's choice
+   over B + Up/Down or C/D for height). Its first height stays 100 px.
+   - Done: `play_input`; `CURSOR_STEP` gone. Scenario `pick-updown` (one step for a held
+     Up, both wraps and the bar's scroll, B then Down picking the item last placed, the
+     cursor's height kept); `crumbs` now brings the cursor onto crumbs by lane (one 8 px
+     off collected, one 9 px off left).
+   - Done: a level menu (the user's request): the title goes to `ST_MENU` (`menu_tick`,
+     `draw_menu`), "LEVEL 1" to "LEVEL 10" a touch row each with '>' at `menu_pick`; all
+     ten open (no saves yet). Up and Down wrap, A or a tap on a row starts that level (the
+     seed's mix moved here from the title), B goes back; it opens at the last level played.
+     The font gained '>'. Test cart `menu.s` (`TEST_STATE` 5); scenario `menu`;
+     `start-a`, `start-tap` and `boot-console-bios` go through it. Drawing the menu drops 9
+     ticks (about 120 characters through `put_char`); harmless on a still screen.
+   - Done: the selected item's name in the HUD under the ants count (`item_names`,
+     `hud_name`, `name_step`), two lines of 7, drawn a character a frame (`name_pos`) after
+     the selection changes: all 14 in one frame cost a frame on busy boards. Scenario
+     `item-name`; `bar`'s hash re-blessed with SHOOTER. VRAM reads as 0 to scenario checks
+     (the emulator's peek), so both are checked by RAM and one hash each. Re-timed: `track`
+     (frame 8 runs long, so tick 2 is checked at tick 3), `glove-full` (the slow full board
+     takes a frame more to pick up); `glove-many`'s list heads are RAM addresses, 3 bytes on.
 7. **Ants and waves.** Fast, tank, jumper, armored, spitter, red, swarm, boss; the wave
    schedule; the ten campaign levels with intro screens; saving progress.
 8. **Free play.** Mite, digger, the Queen spanning all lanes; the tutorial; sound effects.

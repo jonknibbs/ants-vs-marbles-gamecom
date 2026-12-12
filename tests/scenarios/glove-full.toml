@@ -3,7 +3,8 @@
 # left, its record held); the script fills the table again on tick 130. Then neither B nor
 # a tap on the chute can put it on the board: B sets ERR_MARBLES_FULL (2) and the marble
 # stays held; the tap moves the cursor (lane 1, y $28) but puts nothing down, and the
-# glove's cooldown does not start.
+# glove's cooldown does not start. The board is slow (40 marbles: ticks dropped), so the
+# checks after a tap leave it a few frames.
 description = "Glove: with the marble table full, B and a put-down are refused and the marble stays held"
 source = "tests/carts/glove-full.s"
 open_bios = true
@@ -16,7 +17,7 @@ frame = 120
 ram = ["@held=00", "@n_marbles=28", "@error=00"]
 
 [[check]]
-frame = 121
+frame = 123
 ram = ["@held=01", "@n_marbles=27", "@held_rec=01", "@held_rec+1=00", "@held_rec+2=A8",
        "@error=00"]
 
