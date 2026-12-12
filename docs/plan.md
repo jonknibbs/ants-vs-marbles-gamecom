@@ -269,7 +269,20 @@ Each one ends with its scenarios passing and a review.
      and `econ_bomb` (level 6) match; scenario `bomb`. Not yet tested: the fuse (in the
      original the 1 HP Bomb is always chewed away first, except by an ant that does not
      chew: the spitter's run, milestone 7), and the Queen and digging cases (milestone 7).
-   - Next: Glass.
+   - Done: Glass (`shatter`, `update_shards`). It shatters as it lands (on the rest line or
+     on an ant) into 8 shards that age, cut every ant in reach by DPT_SHARD a tick (the Queen
+     in any lane) and wear by as much; a shard goes when its life or wear runs out. The
+     drop, board and economy runs now record the generator's state after their setup, and
+     the port's carts start from it, so the shards fall where the original's do: `drop_glass`,
+     `glass_rest` and `econ_glass` (level 7) match shard for shard; scenario `glass`. The
+     shatter is checked in `ability` (only a Glass pays for it): checked before every move,
+     it cost `crowd` 20 lost ticks. Not yet tested: a shard worn out before its life ends, the
+     Queen cut in any lane, emerging and traversing ants skipped (milestones 7 and 8), and a
+     full shard table (`ERR_SHARDS_FULL`). `crowd` has no shards: a board full of them is
+     milestone 9's to measure.
+   - Bank `$20` ran out with Glass: the code run once a level (`level_init`, `build_sched`,
+     `copy_bytes`) and the test carts' script moved to bank `$21`, which stays mapped.
+   - Next: the glove and the Ant Eater, then health bars.
 6. **Track pieces.** Ramps, spring (four strengths), boost, ring, the spacing rule.
 7. **Ants and waves.** Fast, tank, jumper, armored, spitter, red, swarm, boss; the wave
    schedule; the ten campaign levels with intro screens; saving progress.
@@ -292,11 +305,12 @@ Each one ends with its scenarios passing and a review.
   next draw instead of after the flip if the page switch latches at vblank (the wait is
   14% of a busy run), and fewer pair tests (ants and marbles sorted by y in each lane).
   Every milestone adds work to the tick: re-run `crowd` and the profiler at each one.
-- **Code space.** All the code (`game.s`, then `play.s`) is in bank `$20`, mapped for good
-  at `4000-5FFF`; it ends at about `5490` after milestone 3 (2.9 KiB left; `play.s` fails the
-  build past `5FFF`). The data (strings, font, sprite tables, `tables.s`) is in bank `$21`
-  at `6000-7FFF`, ending at `6D9D` (4.6 KiB left). When code runs out, screens and level
-  setup that run outside the tick move to banks of their own, called with `farcall`.
+- **Code space.** The code run every frame (`game.s`, then `play.s`) is in bank `$20`, mapped
+  for good at `4000-5FFF`; it ends at about `5C7A` with Glass (0.9 KiB left; the build fails
+  past `5FFF`). The data (strings, font, sprite tables, `tables.s`) and the code run once a
+  level are in bank `$21` at `6000-7FFF`, also mapped for good, ending at about `6FE7` in the
+  release cart (4 KiB left). Next to move there: screens that run outside the tick. After
+  that, banks of their own, called with `farcall`.
 
 - **DMA budget.** About 120 sprites plus their erases per frame may not fit in a 60 Hz
   frame. Measure in milestone 3 with `gc-cli profile`; the fallbacks are drawing at 30 Hz,

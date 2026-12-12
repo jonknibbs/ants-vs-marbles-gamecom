@@ -1,0 +1,34 @@
+# The Glass (docs/rules.md, Abilities; golden run glass_rest): dropped in lane 3 at stored y
+# 128 onto a basic ant at 160 with 200 HP, from the trace's seed. It lands on tick 25 (the
+# landing's damage leaves the ant 197 HP) and shatters: 8 shards, each with T_SHARD life and
+# SHARD_WEAR wear, shard 0 at x -4.22 px. One shard is in the climbing ant's reach from
+# then on: DPT_SHARD (60/256) a tick leaves 197 - 35 x 60/256 = 188.797 HP by tick 60, and
+# shard 0's life is 1800 - 35. All 8 go together on tick 25 + T_SHARD = 1825 (the ticks run
+# a little ahead of the frames by then).
+description = "Glass: shatters on landing into 8 shards that cut the ant climbing through"
+source = "tests/carts/glass.s"
+open_bios = true
+frames = 1815
+
+[[check]]
+frame = 31
+ram = ["@play_ticks+1=18", "@n_marbles=01", "@n_shards=00"]
+
+[[check]]
+frame = 32
+ram = ["@play_ticks+1=19", "@n_marbles=00", "@n_shards=08", "@shards+1=FB", "@shards+2=C7",
+       "@shards+5=07", "@shards+6=08", "@shards+7=5A", "@shards+8=00", "@ants+7=00",
+       "@ants+8=C5", "@ants+9=00"]
+
+[[check]]
+frame = 66
+ram = ["@play_ticks+1=3C", "@n_shards=08", "@shards+5=06", "@shards+6=E5", "@ants+7=00",
+       "@ants+8=BC", "@ants+9=CC"]
+
+[[check]]
+frame = 1814
+ram = ["@play_ticks=07", "@play_ticks+1=20", "@n_shards=08", "@shards+5=00", "@shards+6=01"]
+
+[[check]]
+frame = 1815
+ram = ["@play_ticks+1=21", "@n_shards=00"]

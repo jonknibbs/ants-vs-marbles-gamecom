@@ -68,11 +68,17 @@ function snap(game: any) {
     })),
     shots: s.projectiles.map((p: any) => ({ lane: p.lane, y: p.y, ice: p.ice })),
     crumbs: s.crumbDrops.map((c: any) => ({ x: c.x, y: c.y, targetY: c.targetY, life: c.lifeRemaining })),
+    shards: s.shards.map((h: any) => ({ lane: h.lane, x: h.x, y: h.y, life: h.lifeRemaining,
+      wear: h.durability })),
   };
 }
 
+// The generator's state once the last run's setup is done: its test cart starts from it
+// (OP_SEED after the setup's entries), so that shards fall where the original's do.
+let runSeed = 0;
 function run(setup: (game: any) => void, at: number[], game = campaignGame()) {
   setup(game);
+  runSeed = game.random.state();
   const out: Record<string, unknown> = {};
   const last = Math.max(...at);
   for (let tick = 1; tick <= last; tick++) {
@@ -95,9 +101,9 @@ for (const type of ['basic', 'fast', 'tank', 'armored', 'red', 'swarm']) {
 // 84 pin the first shot's tick through the ant's HP instead.
 const drop: Record<string, unknown> = {};
 // The Twin's run adds ticks 93-95 around its second shot (10 updates after the first).
-for (const name of ['gold', 'red', 'blue', 'steel', 'steel_armored', 'twin', 'bomb']) {
+for (const name of ['gold', 'red', 'blue', 'steel', 'steel_armored', 'twin', 'bomb', 'glass']) {
   const [item, target = 'basic'] = name.split('_');
-  drop[name] = run(
+  const snaps = run(
     (game) => {
       spawnAnt(game, target, 0);
       const ant = game.state.ants[0];
@@ -108,6 +114,7 @@ for (const name of ['gold', 'red', 'blue', 'steel', 'steel_armored', 'twin', 'bo
     },
     name === 'twin' ? [1, 60, 83, 84, 93, 94, 95, 180, 360, 720] : [1, 60, 83, 84, 180, 360, 720],
   );
+  drop[name] = { seed: runSeed, snaps };
 }
 
 // A board set up by hand: ants out of the hill [type, lane, y, HP] and items placed the
@@ -130,7 +137,7 @@ function boardRun(ants: AntSpec[], items: ItemSpec[], at: number[]) {
       if (!placeItem(game, item, lane, y)) throw new Error(`could not place ${item}`);
     }
   }, at);
-  return { ants, items, snaps };
+  return { ants, items, seed: runSeed, snaps };
 }
 
 // The Bomb's reach: dropped in lane 2 onto an ant at 455; ants at 455 in lanes 1 and 3 are
@@ -145,6 +152,10 @@ const board: Record<string, unknown> = {
     [['bomb', 2, 155]],
     [1, 40, 50, 54, 55, 56, 60, 80, 120],
   ),
+  // A Glass in lane 3 at 470 falls onto a basic ant at 590 (200 HP) and shatters; the ant
+  // climbs on through the shards and is cut.
+  glass_rest: boardRun([['basic', 3, 590, 200]], [['glass', 3, 470]],
+    [1, 20, 30, 31, 32, 60, 200, 400, 800, 1200]),
 };
 
 // The falling-crumb timer on (as a campaign level starts it), a Gold marble alone in lane 4
@@ -207,6 +218,7 @@ function econRun(level: number, buys: [number, string, number][], at: number[]) 
   game.state.screen = 'play';
   game.state.spawnQueue = [[1e9, 'basic']];
   game.state.nextCrumbIn = 1e9;
+  const seed = game.random.state();
   const snaps: Record<string, unknown> = {};
   const bought: boolean[] = [];
   for (let tick = 1; tick <= Math.max(...at); tick++) {
@@ -220,7 +232,7 @@ function econRun(level: number, buys: [number, string, number][], at: number[]) 
         cooldowns: ITEMS.map((item) => s.cooldowns[item]) };
     }
   }
-  return { level, buys: buys.map(([t, item, lane], k) => [t, item, lane, bought[k]]), snaps };
+  return { level, buys: buys.map(([t, item, lane], k) => [t, item, lane, bought[k]]), seed, snaps };
 }
 const econ = econRun(3, [[2, 'red', 0], [3, 'red', 1], [4, 'steel', 1], [303, 'red', 2],
   [310, 'steel', 3], [604, 'red', 3], [905, 'steel', 4], [906, 'red', 4]],
@@ -240,6 +252,11 @@ const econFrost = econRun(4, [[2, 'blue', 0], [3, 'blue', 1], [200, 'red', 1],
 // short of 200).
 const econTwin = econRun(8, [[2, 'twin', 0], [3, 'twin', 1], [301, 'twin', 1],
   [303, 'twin', 1], [604, 'twin', 2], [907, 'twin', 3]], [1, 2, 3, 301, 303, 604, 907]);
+// Glass, level 7 (640 crumbs): bought; refused (cooling down); refused at 481 and bought at
+// 483, either side of its 8 s cooldown's end (the original's takes 481 updates, the port's
+// 480).
+const econGlass = econRun(7, [[2, 'glass', 0], [3, 'glass', 1], [481, 'glass', 1],
+  [483, 'glass', 1]], [1, 2, 3, 481, 483]);
 // Bomb, level 6 (600 crumbs): bought; refused (cooling down); refused at 1501 and bought at
 // 1503, either side of its 25 s cooldown's end (the original's takes 1501 updates, the
 // port's 1500).
@@ -270,6 +287,7 @@ console.log(
       econ_frost: econFrost,
       econ_twin: econTwin,
       econ_bomb: econBomb,
+      econ_glass: econGlass,
       start,
     },
     null,

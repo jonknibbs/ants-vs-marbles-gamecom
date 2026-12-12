@@ -40,8 +40,9 @@
         .endm
 
 ; ================================================================= one tick
-; Phases 4-10 of the original's updateGame; game.s has counted play_ticks (phase 1).
+; Phases 2 and 4-10 of the original's updateGame; game.s has counted play_ticks (phase 1).
 sim_tick:
+        call update_shards      ; 2
         call cool_down          ; 4: item cooldowns, the falling-crumb timer, then spawns
         call crumb_timer        ; whose time has come
         call run_script
@@ -74,399 +75,6 @@ sim_tick:
         .else
         ret
         .endif
-
-; Reset the board for a new level (game.s's start_level has set level and the counts).
-level_init:
-        mov r0, #3              ; both lane lists: made from nothing on the first tick
-        mov lanes_stale, r0
-        clr r0
-        mov n_ants, r0
-        mov n_marbles, r0
-        mov n_shots, r0
-        mov n_drops, r0
-        mov lost_flag, r0
-        mov won_flag, r0
-        mov sched_done, r0
-        mov r0, #2              ; the cursor starts mid-board
-        mov cursor_lane, r0
-        movw rr0, #CURSOR_START
-        movw cursor_y, rr0
-        mov r0, level           ; the level's record: CAMPAIGN + (level - 1) x CP_SIZE
-        dec r0
-        clr r2
-        mov r3, r0
-        mult rr2, #CP_SIZE
-        addw rr2, #CAMPAIGN
-        movw rr0, CP_CRUMBS(rr2)
-        movw crumbs, rr0
-        movw rr0, CP_ITEMS(rr2) ; the marbles only, until the track pieces (7-11) exist
-        clr r0                  ; (milestone 6)
-        and r1, #UNLOCK_NOW
-        movw unlocked, rr0
-        movw rr2, #cooldowns    ; every item ready
-        mov r4, #2 * N_ITEMS
-        clr r0
-.cd:    mov (rr2)+, r0
-        dbnz r4, .cd
-        mov r2, #IT_SHOOTER     ; selected: the Shooter if unlocked, else the first item
-        call item_bit
-        br nz, .sel
-        clr r2
-.first: call item_bit
-        br nz, .sel
-        inc r2
-        cmp r2, #N_ITEMS
-        br c, .first
-        mov r2, #SEL_NONE       ; nothing unlocked
-.sel:   mov selected, r2
-        mov last_sel, r2
-        clr r2                  ; the bar: the unlocked items in order
-        mov n_bar, r2
-.bar:   call item_bit
-        br z, .bn
-        mov r0, n_bar
-        cmp r0, #BAR_ROWS
-        br nc, .bn
-        clr r4
-        mov r5, r0
-        addw rr4, #bar_items
-        mov @rr4, r2
-        inc r0
-        mov n_bar, r0
-.bn:    inc r2
-        cmp r2, #N_ITEMS
-        br c, .bar
-        movw rr0, #T_CRUMB_FIRST
-        movw next_crumb, rr0
-        clr r0
-        mov n_sched, r0
-        mov sched_i, r0
-        .if TEST_SCRIPT
-        mov snap_n, r0
-        mov script_buy, r0      ; no OP_BUY left over from a level before
-        movw rr0, #test_script  ; a test script instead of the schedule (OP_SCHED makes it)
-        movw script_ptr, rr0
-        ret
-        .else
-        movw rr0, #0
-        movw script_ptr, rr0
-        jmp build_sched
-        .endif
-
-; ----------------------------------------------------------------- the test script
-; Entries of 6 bytes: tick (word), op, three arguments. Each runs on the tick play_ticks
-; reaches its tick. OP_ANT's third argument, if not 0, puts the ants straight on the board
-; at that stored y, out of the hill. OP_END marks the schedule done (the level can then be won).
-run_script:
-.if TEST_SCRIPT == 0
-        ret                     ; the release cart has no script
-.else
-        movw rr2, script_ptr
-        cmpw rr2, #0
-        jmp z, .done
-.next:  mov r0, 2(rr2)          ; the op
-        cmp r0, #OP_END
-        jmp z, .end
-        cmp r0, #OP_SNAP        ; a snapshot waits for the end of its tick (run_snaps)
-        jmp z, .done
-        movw rr0, @rr2          ; its tick
-        movw rr4, play_ticks
-        cmpw rr4, rr0
-        jmp c, .done             ; not yet
-        pushw rr2
-        mov r0, 2(rr2)
-        mov r1, 3(rr2)          ; arguments
-        mov r4, 4(rr2)
-        mov r5, 5(rr2)
-        cmp r0, #OP_ANT
-        br nz, .marble
-        mov r0, n_ants          ; the first new ant
-        mov script_k, r0
-        mov script_y, r5
-        mov r0, r1              ; type, lane
-        mov r1, r4
-        call spawn_ant
-        mov r0, script_y        ; a y given: out of the hill already, at that y
-        cmp r0, #0
-        jmp z, .done1
-        mov r0, script_k
-        call ant_at
-.out:   mov r0, script_k
-        mov r1, n_ants
-        cmp r0, r1
-        jmp nc, .done1
-        inc r0
-        mov script_k, r0
-        mov r0, script_y
-        mov A_Y(rr12), r0
-        clr r0
-        mov A_Y + 1(rr12), r0
-        mov A_Y + 2(rr12), r0
-        mov A_FLAGS(rr12), r0
-        addw rr12, #AS
-        br .out
-.marble:
-        cmp r0, #OP_HP
-        br nz, .place
-        mov r0, r1              ; ant r1's HP = r4:r5, whole (16.8)
-        call ant_at
-        mov A_HP(rr12), r4
-        mov A_HP + 1(rr12), r5
-        clr r0
-        mov A_HP + 2(rr12), r0
-        jmp .done1
-.place: cmp r0, #OP_SEED_H
-        br nz, .seedl
-        mov rng, r1
-        mov rng + 1, r4
-        jmp .done1
-.seedl: cmp r0, #OP_SEED_L
-        br nz, .crumb
-        mov rng + 2, r1
-        mov rng + 3, r4
-        jmp .done1
-.crumb: cmp r0, #OP_CRUMB_T
-        br nz, .crumb1
-        mov next_crumb, r1
-        mov next_crumb + 1, r4
-        jmp .done1
-.crumb1:
-        cmp r0, #OP_CRUMBS
-        br nz, .crumb2
-        mov crumbs, r1
-        mov crumbs + 1, r4
-        jmp .done1
-.crumb2:
-        cmp r0, #OP_SCHED
-        br nz, .crumb3
-        call build_sched
-        jmp .done1
-.crumb3:
-        cmp r0, #OP_SCHED_N
-        br nz, .crumb4
-        mov n_sched, r1
-        jmp .done1
-.crumb4:
-        cmp r0, #OP_CRUMB
-        br nz, .buy
-        mov dr_new + DR_LANE, r1 ; lane, stored y: landed there (DR_TY = DR_Y), still
-        mov r0, r1
-        call lane_x
-        mov dr_new + DR_X, r0
-        mov dr_new + DR_Y, r4
-        mov dr_new + DR_TY, r4
-        clr r0
-        mov dr_new + DR_Y + 1, r0
-        mov dr_new + DR_Y + 2, r0
-        mov dr_new + DR_TY + 1, r0
-        mov dr_new + DR_TY + 2, r0
-        mov dr_new + DR_V, r0
-        mov dr_new + DR_V + 1, r0
-        call add_drop
-        jmp .done1
-.buy:   cmp r0, #OP_BUY
-        br nz, .item
-        mov selected, r1        ; item, lane, stored y (whole px); play_input buys it
-        mov cursor_lane, r4     ; next tick, before the tick's cooldowns count down
-        mov cursor_y, r5
-        clr r0
-        mov cursor_y + 1, r0
-        mov r0, #1
-        mov script_buy, r0
-        jmp .done1
-.item:  mov arg_item, r1        ; item, lane, stored y (whole px)
-        mov arg_lane, r4
-        mov arg_y, r5
-        clr r0
-        mov arg_y + 1, r0
-        call place_item
-        jmp .done1
-.done1: popw rr2
-        addw rr2, #6
-        movw script_ptr, rr2
-        jmp .next
-.end:   movw rr0, @rr2          ; the end, once its tick comes
-        movw rr4, play_ticks
-        cmpw rr4, rr0
-        br c, .done
-        mov r0, #1
-        mov sched_done, r0
-.done:  ret
-
-; After phase 10 (sim_tick's end): each OP_SNAP whose tick has come copies the board as this
-; tick left it, so snapshot t is the state after t updates, as tools/golden.mts records.
-run_snaps:
-        movw rr2, script_ptr
-        cmpw rr2, #0
-        br z, .done
-.next:  mov r0, 2(rr2)
-        cmp r0, #OP_SNAP
-        br nz, .done
-        movw rr0, @rr2
-        movw rr4, play_ticks
-        cmpw rr4, rr0
-        br c, .done
-        pushw rr2
-        mov r0, snap_n          ; snaps[snap_n++] = the board's first records
-        cmp r0, #SNAP_SLOTS
-        br nc, .skip
-        clr r4
-        mov r5, r0
-        mult rr4, #SNAP_SIZE
-        addw rr4, #snaps
-        inc r0
-        mov snap_n, r0
-        mov r0, n_ants
-        mov (rr4)+, r0
-        mov r0, n_marbles
-        mov (rr4)+, r0
-        movw rr6, #ants
-        mov r1, #SNAP_ANTS * AS
-        call copy_bytes
-        movw rr6, #marbles
-        mov r1, #MS
-        call copy_bytes
-        movw rr6, #shots
-        mov r1, #2 * SS
-        call copy_bytes
-        mov r0, n_drops
-        mov (rr4)+, r0
-        movw rr6, #drops
-        mov r1, #SNAP_DROPS * DRS
-        call copy_bytes
-        movw rr6, #crumbs
-        mov r1, #2
-        call copy_bytes
-        movw rr6, #cooldowns
-        mov r1, #2 * N_ITEMS
-        call copy_bytes
-.skip:  popw rr2
-        addw rr2, #6
-        movw script_ptr, rr2
-        jmp .next
-.done:  ret
-.endif
-
-; ================================================================= the schedule
-; Make the level's schedule as the original's buildCampaignSchedule: the first ant at tick
-; 300, then each next one gap x (0.8 + rand x 0.4) later, while the time is before the
-; level's end. Each ant's type: the level's new type if it has not come yet and this is
-; ant CP_FORCED or later (no draw), else a pick from the level's weighted pool (one draw);
-; then the gap's draw, the last ant's too. With LV_BOSS, the boss 240 ticks after that.
-; level must be 1-10. Clobbers r0-r9.
-build_sched:
-        clr r0
-        mov n_sched, r0
-        mov sched_i, r0
-        mov sched_seen, r0
-        mov r0, level           ; the record: CAMPAIGN + (level - 1) x CP_SIZE
-        dec r0
-        clr r2
-        mov r3, r0
-        mult rr2, #CP_SIZE
-        addw rr2, #CAMPAIGN
-        movw sched_rec, rr2
-        movw rr0, #300          ; 16.8 ticks: 300.0
-        movw sched_t, rr0
-        clr r0
-        mov sched_t + 2, r0
-.ant:   movw rr2, sched_rec     ; before the end, and room: another ant
-        movw rr0, sched_t
-        movw rr4, CP_END(rr2)
-        cmpw rr0, rr4
-        jmp nc, .boss
-        mov r0, n_sched
-        cmp r0, #SCHED_SLOTS
-        jmp nc, .boss
-        mov r0, sched_seen      ; its type: the new type, forced?
-        cmp r0, #0
-        br nz, .pick
-        mov r4, CP_NEW(rr2)
-        cmp r4, #$FF
-        br z, .pick
-        mov r0, n_sched
-        mov r1, CP_FORCED(rr2)
-        cmp r0, r1
-        br c, .pick
-        mov r0, r4
-        br .type
-.pick:  mov r0, level           ; a weighted pick: CAMPAIGN_POOL + (level - 1) x
-        dec r0                  ; (POOL_MAX + 1): the count, then the types
-        clr r2
-        mov r3, r0
-        mult rr2, #POOL_MAX + 1
-        addw rr2, #CAMPAIGN_POOL
-        pushw rr2
-        mov r0, @rr2
-        call rand_n
-        popw rr2
-        inc r0
-        add r3, r0
-        adc r2, #0
-        mov r0, @rr2
-.type:  movw rr2, sched_rec     ; the level's new type: seen
-        mov r1, CP_NEW(rr2)
-        cmp r0, r1
-        br nz, .put
-        mov r1, #1
-        mov sched_seen, r1
-.put:   mov r4, r0              ; sched[n] = time, type, no lane yet
-        mov r0, n_sched
-        clr r2
-        mov r3, r0
-        sll r3
-        sll r3
-        addw rr2, #sched
-        inc r0
-        mov n_sched, r0
-        movw rr0, sched_t
-        movw SC_T(rr2), rr0
-        mov SC_TYPE(rr2), r4
-        mov r0, #$FF
-        mov SC_LANE(rr2), r0
-        movw rr2, sched_rec     ; time += gap x 0.8 + rand x gap x 0.4 (1/256 ticks)
-        movw rr0, CP_GAP40(rr2)
-        call rand16
-        movw rr2, sched_rec
-        movw rr4, CP_GAP80(rr2)
-        addw rr0, rr4
-        mov r2, #0
-        adc r2, #0              ; the sum's carry: 17 bits
-        mov r4, sched_t + 1     ; t (24 bits) += r2:r0:r1
-        mov r5, sched_t + 2
-        add r5, r1
-        adc r4, r0
-        mov r3, sched_t
-        adc r3, r2
-        mov sched_t, r3
-        mov sched_t + 1, r4
-        mov sched_t + 2, r5
-        jmp .ant
-.boss:  movw rr2, sched_rec
-        mov r0, CP_FLAGS(rr2)
-        and r0, #LV_BOSS
-        br z, .done
-        mov r0, n_sched
-        cmp r0, #SCHED_SLOTS
-        br nc, .done
-        movw rr0, sched_t
-        addw rr0, #240
-        movw sched_t, rr0
-        mov r4, #AT_BOSS
-        mov r0, n_sched
-        clr r2
-        mov r3, r0
-        sll r3
-        sll r3
-        addw rr2, #sched
-        inc r0
-        mov n_sched, r0
-        movw rr0, sched_t
-        movw SC_T(rr2), rr0
-        mov SC_TYPE(rr2), r4
-        mov r0, #$FF
-        mov SC_LANE(rr2), r0
-.done:  ret
 
 ; Phase 4, after the falling-crumb timer: each scheduled ant whose time has passed spawns
 ; in a lane drawn now (one draw, then spawn_ant's). The last one done, the schedule is.
@@ -1457,7 +1065,7 @@ drop_damage:
 
 ; Move the marble at rr10: blocked (r14), it rolls at V_ROLL and stops falling; else it
 ; speeds up by GRAVITY to its top speed and moves, no lower than Y_REST, adding what it
-; falls to its fall distance. Keeps rr10, r15.
+; falls to its fall distance. Keeps rr10, r14, r15.
 move_marble:
         cmp r14, #0
         br z, .free
@@ -1550,7 +1158,12 @@ ability:
         br z, .twin
         cmp r0, #IT_BOMB
         br z, .bomb
+        cmp r0, #IT_GLASS
+        br z, .glass
         ret
+.glass: cmp r14, #0             ; blocked this tick (never while rising): it shatters. The
+        br z, .no               ; original shatters before moving, but a blocked marble's
+        jmp shatter             ; move leaves its y alone, so the shards land the same
 .bomb:  mov r0, M_FLAGS(rr10)   ; the fuse burns only while it touches an ant
         bbc r0, #MF_TOUCH, .no
         mov r0, M_FUSE(rr10)
@@ -1657,6 +1270,147 @@ fire:   mov r0, n_shots
         inc r0
 .ice:   mov S_ICE(rr2), r0
         ret
+
+; The Glass at rr10 shatters, as the original's shatterMarble: SHARDS shards about it, each
+; drawing its x, its y, then a rotation and a size (the original draws those; here they are
+; drawn and dropped, keeping the generator in step). A full table loses the shard and says
+; so (ERR_SHARDS_FULL). The Glass's HP goes to 0. Keeps rr10, r14, r15; uses r0-r9.
+shatter:
+        mov r0, #SHARDS
+        mov sh_k, r0
+.s:     movw rr0, #2 * SHARD_DX         ; x: -SHARD_DX up to SHARD_DX
+        call rand16
+        subw rr0, #SHARD_DX
+        movw sh_x, rr0
+        movw rr0, #SHARD_DY1 - SHARD_DY0        ; y: the Glass's, SHARD_DY0 up to SHARD_DY1
+        call rand16
+        addw rr0, #SHARD_DY0 & $FFFF
+        mov r2, M_Y(rr10)
+        mov r3, M_Y + 1(rr10)
+        addw rr0, rr2
+        pushw rr0
+        call random                     ; rotation and size: drawn only
+        call random
+        popw rr6
+        mov r0, n_shards
+        cmp r0, #SHARD_SLOTS
+        br c, .room
+        mov r0, #ERR_SHARDS_FULL
+        mov error, r0
+        br .next
+.room:  clr r2
+        mov r3, r0
+        mult rr2, #SHS
+        addw rr2, #shards
+        inc r0
+        mov n_shards, r0
+        mov r0, M_LANE(rr10)
+        mov SH_LANE(rr2), r0
+        movw rr0, sh_x
+        movw SH_X(rr2), rr0
+        movw SH_Y(rr2), rr6
+        movw rr0, #T_SHARD
+        movw SH_LIFE(rr2), rr0
+        movw rr0, #SHARD_WEAR * 256
+        movw SH_WEAR(rr2), rr0
+.next:  mov r0, sh_k
+        dec r0
+        mov sh_k, r0
+        jmp nz, .s
+        clr r0
+        mov M_HP(rr10), r0
+        mov M_HP + 1(rr10), r0
+        mov M_HP + 2(rr10), r0
+        ret
+
+; ================================================================= shards
+; Phase 2, as the original's updateShards: each shard ages a tick, then cuts every ant out of
+; the hill and not traversing within SHARD_RX across and SHARD_RY up or down (the Queen in
+; any lane), DPT_SHARD a tick off its HP and as much off the shard's wear, dead or not, as
+; the original does. A shard out of life or wear goes. Across lanes no ant is in reach
+; (lanes are 15 px apart, shards and ants at most 6 and 2.4 px off their centres), so only
+; the shard's own lane is tested, first, since it rules out most ants (r8: the lane).
+update_shards:
+        movw rr10, #shards
+        mov r0, n_shards
+        mov r15, r0
+        clr r14                 ; any gone?
+.sh:    cmp r15, #0
+        jmp z, .go
+        movw rr0, SH_LIFE(rr10)
+        decw rr0
+        movw SH_LIFE(rr10), rr0
+        mov r0, SH_LANE(rr10)
+        mov r8, r0
+        movw rr12, #ants
+        mov r0, n_ants
+        mov r9, r0
+.a:     cmp r9, #0
+        jmp z, .end
+        mov r0, A_LANE(rr12)
+        cmp r0, r8
+        br z, .lane
+        mov r0, A_TYPE(rr12)    ; another lane: only the Queen
+        cmp r0, #AT_QUEEN
+        br nz, .next
+.lane:  mov r0, A_FLAGS(rr12)
+        and r0, #(1 << AF_EMERGE) | (1 << AF_TRAVERSE)
+        br nz, .next
+        movw rr0, A_Y(rr12)     ; |dy| < SHARD_RY (8.8)
+        movw rr2, SH_Y(rr10)
+        subw rr0, rr2
+        bbc r0, #7, .dy
+        movw rr2, rr0
+        movw rr0, #0
+        subw rr0, rr2
+.dy:    cmpw rr0, #SHARD_RY
+        br nc, .next
+        mov r0, A_TYPE(rr12)
+        cmp r0, #AT_QUEEN
+        br z, .cut
+        movw rr0, A_X(rr12)     ; |dx| < SHARD_RX (8.8, both from the lane's centre)
+        movw rr2, SH_X(rr10)
+        subw rr0, rr2
+        bbc r0, #7, .dx
+        movw rr2, rr0
+        movw rr0, #0
+        subw rr0, rr2
+.dx:    cmpw rr0, #SHARD_RX
+        br nc, .next
+.cut:   movw rr6, rr12          ; ant HP (16.8) -= DPT_SHARD / 256
+        addw rr6, #A_HP
+        clr r0
+        clr r1
+        mov r2, #DPT_SHARD
+        call sub_hp
+        movw rr0, SH_WEAR(rr10) ; wear -= the same, stopping at 0
+        subw rr0, #DPT_SHARD
+        br nc, .w
+        movw rr0, #0
+.w:     movw SH_WEAR(rr10), rr0
+.next:  addw rr12, #AS
+        dec r9
+        jmp .a
+.end:   movw rr0, SH_LIFE(rr10) ; out of life or wear: gone
+        cmpw rr0, #0
+        br z, .gone
+        movw rr0, SH_WEAR(rr10)
+        cmpw rr0, #0
+        br nz, .keep
+.gone:  mov r0, #$FF
+        mov SH_LANE(rr10), r0
+        inc r14
+.keep:  addw rr10, #SHS
+        dec r15
+        jmp .sh
+.go:    cmp r14, #0
+        br z, .done
+        movw rr2, #shards
+        mov r0, n_shards
+        mov r1, #SHS
+        call compact
+        mov n_shards, r0
+.done:  ret
 
 ; The Bomb at rr10 explodes, as the original's explodeMarble: every ant out of the hill
 ; within D_BOMB_Y of it (strictly) is hit. The Queen takes DMG_QUEEN_BOMB in any lane;
@@ -2092,6 +1846,417 @@ rand_n: push r0
         mov r0, r6
         ret
 
+code20_top:                     ; the end of bank $20's code
+        .if code20_top > $6000
+        .error "bank $20 code is past 5FFF"
+        .endif
+
+; Back to bank $21 after game.s's data. Bank $21 stays mapped at 6000-7FFF for the whole run
+; (start maps it; the game makes no BIOS call that remaps MMU3), so the code that runs once
+; a level or only in tests lives here, after the data: level_init, the schedule's build
+; and the test script. tables.s (and a test cart's script) follow it.
+        .bank $21
+        .org data21_end
+
+; Reset the board for a new level (game.s's start_level has set level and the counts).
+level_init:
+        mov r0, #3              ; both lane lists: made from nothing on the first tick
+        mov lanes_stale, r0
+        clr r0
+        mov n_ants, r0
+        mov n_marbles, r0
+        mov n_shots, r0
+        mov n_drops, r0
+        mov n_shards, r0
+        mov lost_flag, r0
+        mov won_flag, r0
+        mov sched_done, r0
+        mov r0, #2              ; the cursor starts mid-board
+        mov cursor_lane, r0
+        movw rr0, #CURSOR_START
+        movw cursor_y, rr0
+        mov r0, level           ; the level's record: CAMPAIGN + (level - 1) x CP_SIZE
+        dec r0
+        clr r2
+        mov r3, r0
+        mult rr2, #CP_SIZE
+        addw rr2, #CAMPAIGN
+        movw rr0, CP_CRUMBS(rr2)
+        movw crumbs, rr0
+        movw rr0, CP_ITEMS(rr2) ; the marbles only, until the track pieces (7-11) exist
+        clr r0                  ; (milestone 6)
+        and r1, #UNLOCK_NOW
+        movw unlocked, rr0
+        movw rr2, #cooldowns    ; every item ready
+        mov r4, #2 * N_ITEMS
+        clr r0
+.cd:    mov (rr2)+, r0
+        dbnz r4, .cd
+        mov r2, #IT_SHOOTER     ; selected: the Shooter if unlocked, else the first item
+        call item_bit
+        br nz, .sel
+        clr r2
+.first: call item_bit
+        br nz, .sel
+        inc r2
+        cmp r2, #N_ITEMS
+        br c, .first
+        mov r2, #SEL_NONE       ; nothing unlocked
+.sel:   mov selected, r2
+        mov last_sel, r2
+        clr r2                  ; the bar: the unlocked items in order
+        mov n_bar, r2
+.bar:   call item_bit
+        br z, .bn
+        mov r0, n_bar
+        cmp r0, #BAR_ROWS
+        br nc, .bn
+        clr r4
+        mov r5, r0
+        addw rr4, #bar_items
+        mov @rr4, r2
+        inc r0
+        mov n_bar, r0
+.bn:    inc r2
+        cmp r2, #N_ITEMS
+        br c, .bar
+        movw rr0, #T_CRUMB_FIRST
+        movw next_crumb, rr0
+        clr r0
+        mov n_sched, r0
+        mov sched_i, r0
+        .if TEST_SCRIPT
+        mov snap_n, r0
+        mov script_buy, r0      ; no OP_BUY left over from a level before
+        movw rr0, #test_script  ; a test script instead of the schedule (OP_SCHED makes it)
+        movw script_ptr, rr0
+        ret
+        .else
+        movw rr0, #0
+        movw script_ptr, rr0
+        jmp build_sched
+        .endif
+
+; ----------------------------------------------------------------- the test script
+; Entries of 6 bytes: tick (word), op, three arguments. Each runs on the tick play_ticks
+; reaches its tick. OP_ANT's third argument, if not 0, puts the ants straight on the board
+; at that stored y, out of the hill. OP_END marks the schedule done (the level can then be won).
+run_script:
+.if TEST_SCRIPT == 0
+        ret                     ; the release cart has no script
+.else
+        movw rr2, script_ptr
+        cmpw rr2, #0
+        jmp z, .done
+.next:  mov r0, 2(rr2)          ; the op
+        cmp r0, #OP_END
+        jmp z, .end
+        cmp r0, #OP_SNAP        ; a snapshot waits for the end of its tick (run_snaps)
+        jmp z, .done
+        movw rr0, @rr2          ; its tick
+        movw rr4, play_ticks
+        cmpw rr4, rr0
+        jmp c, .done             ; not yet
+        pushw rr2
+        mov r0, 2(rr2)
+        mov r1, 3(rr2)          ; arguments
+        mov r4, 4(rr2)
+        mov r5, 5(rr2)
+        cmp r0, #OP_ANT
+        br nz, .marble
+        mov r0, n_ants          ; the first new ant
+        mov script_k, r0
+        mov script_y, r5
+        mov r0, r1              ; type, lane
+        mov r1, r4
+        call spawn_ant
+        mov r0, script_y        ; a y given: out of the hill already, at that y
+        cmp r0, #0
+        jmp z, .done1
+        mov r0, script_k
+        call ant_at
+.out:   mov r0, script_k
+        mov r1, n_ants
+        cmp r0, r1
+        jmp nc, .done1
+        inc r0
+        mov script_k, r0
+        mov r0, script_y
+        mov A_Y(rr12), r0
+        clr r0
+        mov A_Y + 1(rr12), r0
+        mov A_Y + 2(rr12), r0
+        mov A_FLAGS(rr12), r0
+        addw rr12, #AS
+        br .out
+.marble:
+        cmp r0, #OP_HP
+        br nz, .place
+        mov r0, r1              ; ant r1's HP = r4:r5, whole (16.8)
+        call ant_at
+        mov A_HP(rr12), r4
+        mov A_HP + 1(rr12), r5
+        clr r0
+        mov A_HP + 2(rr12), r0
+        jmp .done1
+.place: cmp r0, #OP_SEED_H
+        br nz, .seedl
+        mov rng, r1
+        mov rng + 1, r4
+        jmp .done1
+.seedl: cmp r0, #OP_SEED_L
+        br nz, .crumb
+        mov rng + 2, r1
+        mov rng + 3, r4
+        jmp .done1
+.crumb: cmp r0, #OP_CRUMB_T
+        br nz, .crumb1
+        mov next_crumb, r1
+        mov next_crumb + 1, r4
+        jmp .done1
+.crumb1:
+        cmp r0, #OP_CRUMBS
+        br nz, .crumb2
+        mov crumbs, r1
+        mov crumbs + 1, r4
+        jmp .done1
+.crumb2:
+        cmp r0, #OP_SCHED
+        br nz, .crumb3
+        call build_sched
+        jmp .done1
+.crumb3:
+        cmp r0, #OP_SCHED_N
+        br nz, .crumb4
+        mov n_sched, r1
+        jmp .done1
+.crumb4:
+        cmp r0, #OP_CRUMB
+        br nz, .buy
+        mov dr_new + DR_LANE, r1 ; lane, stored y: landed there (DR_TY = DR_Y), still
+        mov r0, r1
+        call lane_x
+        mov dr_new + DR_X, r0
+        mov dr_new + DR_Y, r4
+        mov dr_new + DR_TY, r4
+        clr r0
+        mov dr_new + DR_Y + 1, r0
+        mov dr_new + DR_Y + 2, r0
+        mov dr_new + DR_TY + 1, r0
+        mov dr_new + DR_TY + 2, r0
+        mov dr_new + DR_V, r0
+        mov dr_new + DR_V + 1, r0
+        call add_drop
+        jmp .done1
+.buy:   cmp r0, #OP_BUY
+        br nz, .item
+        mov selected, r1        ; item, lane, stored y (whole px); play_input buys it
+        mov cursor_lane, r4     ; next tick, before the tick's cooldowns count down
+        mov cursor_y, r5
+        clr r0
+        mov cursor_y + 1, r0
+        mov r0, #1
+        mov script_buy, r0
+        jmp .done1
+.item:  mov arg_item, r1        ; item, lane, stored y (whole px)
+        mov arg_lane, r4
+        mov arg_y, r5
+        clr r0
+        mov arg_y + 1, r0
+        call place_item
+        jmp .done1
+.done1: popw rr2
+        addw rr2, #6
+        movw script_ptr, rr2
+        jmp .next
+.end:   movw rr0, @rr2          ; the end, once its tick comes
+        movw rr4, play_ticks
+        cmpw rr4, rr0
+        br c, .done
+        mov r0, #1
+        mov sched_done, r0
+.done:  ret
+
+; After phase 10 (sim_tick's end): each OP_SNAP whose tick has come copies the board as this
+; tick left it, so snapshot t is the state after t updates, as tools/golden.mts records.
+run_snaps:
+        movw rr2, script_ptr
+        cmpw rr2, #0
+        jmp z, .done
+.next:  mov r0, 2(rr2)
+        cmp r0, #OP_SNAP
+        jmp nz, .done
+        movw rr0, @rr2
+        movw rr4, play_ticks
+        cmpw rr4, rr0
+        br c, .done
+        pushw rr2
+        mov r0, snap_n          ; snaps[snap_n++] = the board's first records
+        cmp r0, #SNAP_SLOTS
+        br nc, .skip
+        clr r4
+        mov r5, r0
+        mult rr4, #SNAP_SIZE
+        addw rr4, #snaps
+        inc r0
+        mov snap_n, r0
+        mov r0, n_ants
+        mov (rr4)+, r0
+        mov r0, n_marbles
+        mov (rr4)+, r0
+        movw rr6, #ants
+        mov r1, #SNAP_ANTS * AS
+        call copy_bytes
+        movw rr6, #marbles
+        mov r1, #MS
+        call copy_bytes
+        movw rr6, #shots
+        mov r1, #2 * SS
+        call copy_bytes
+        mov r0, n_drops
+        mov (rr4)+, r0
+        movw rr6, #drops
+        mov r1, #SNAP_DROPS * DRS
+        call copy_bytes
+        movw rr6, #crumbs
+        mov r1, #2
+        call copy_bytes
+        movw rr6, #cooldowns
+        mov r1, #2 * N_ITEMS
+        call copy_bytes
+        mov r0, n_shards
+        mov (rr4)+, r0
+        movw rr6, #shards
+        mov r1, #SNAP_SHARDS * SHS
+        call copy_bytes
+.skip:  popw rr2
+        addw rr2, #6
+        movw script_ptr, rr2
+        jmp .next
+.done:  ret
+.endif
+
+; ================================================================= the schedule
+; Make the level's schedule as the original's buildCampaignSchedule: the first ant at tick
+; 300, then each next one gap x (0.8 + rand x 0.4) later, while the time is before the
+; level's end. Each ant's type: the level's new type if it has not come yet and this is
+; ant CP_FORCED or later (no draw), else a pick from the level's weighted pool (one draw);
+; then the gap's draw, the last ant's too. With LV_BOSS, the boss 240 ticks after that.
+; level must be 1-10. Clobbers r0-r9.
+build_sched:
+        clr r0
+        mov n_sched, r0
+        mov sched_i, r0
+        mov sched_seen, r0
+        mov r0, level           ; the record: CAMPAIGN + (level - 1) x CP_SIZE
+        dec r0
+        clr r2
+        mov r3, r0
+        mult rr2, #CP_SIZE
+        addw rr2, #CAMPAIGN
+        movw sched_rec, rr2
+        movw rr0, #300          ; 16.8 ticks: 300.0
+        movw sched_t, rr0
+        clr r0
+        mov sched_t + 2, r0
+.ant:   movw rr2, sched_rec     ; before the end, and room: another ant
+        movw rr0, sched_t
+        movw rr4, CP_END(rr2)
+        cmpw rr0, rr4
+        jmp nc, .boss
+        mov r0, n_sched
+        cmp r0, #SCHED_SLOTS
+        jmp nc, .boss
+        mov r0, sched_seen      ; its type: the new type, forced?
+        cmp r0, #0
+        br nz, .pick
+        mov r4, CP_NEW(rr2)
+        cmp r4, #$FF
+        br z, .pick
+        mov r0, n_sched
+        mov r1, CP_FORCED(rr2)
+        cmp r0, r1
+        br c, .pick
+        mov r0, r4
+        br .type
+.pick:  mov r0, level           ; a weighted pick: CAMPAIGN_POOL + (level - 1) x
+        dec r0                  ; (POOL_MAX + 1): the count, then the types
+        clr r2
+        mov r3, r0
+        mult rr2, #POOL_MAX + 1
+        addw rr2, #CAMPAIGN_POOL
+        pushw rr2
+        mov r0, @rr2
+        call rand_n
+        popw rr2
+        inc r0
+        add r3, r0
+        adc r2, #0
+        mov r0, @rr2
+.type:  movw rr2, sched_rec     ; the level's new type: seen
+        mov r1, CP_NEW(rr2)
+        cmp r0, r1
+        br nz, .put
+        mov r1, #1
+        mov sched_seen, r1
+.put:   mov r4, r0              ; sched[n] = time, type, no lane yet
+        mov r0, n_sched
+        clr r2
+        mov r3, r0
+        sll r3
+        sll r3
+        addw rr2, #sched
+        inc r0
+        mov n_sched, r0
+        movw rr0, sched_t
+        movw SC_T(rr2), rr0
+        mov SC_TYPE(rr2), r4
+        mov r0, #$FF
+        mov SC_LANE(rr2), r0
+        movw rr2, sched_rec     ; time += gap x 0.8 + rand x gap x 0.4 (1/256 ticks)
+        movw rr0, CP_GAP40(rr2)
+        call rand16
+        movw rr2, sched_rec
+        movw rr4, CP_GAP80(rr2)
+        addw rr0, rr4
+        mov r2, #0
+        adc r2, #0              ; the sum's carry: 17 bits
+        mov r4, sched_t + 1     ; t (24 bits) += r2:r0:r1
+        mov r5, sched_t + 2
+        add r5, r1
+        adc r4, r0
+        mov r3, sched_t
+        adc r3, r2
+        mov sched_t, r3
+        mov sched_t + 1, r4
+        mov sched_t + 2, r5
+        jmp .ant
+.boss:  movw rr2, sched_rec
+        mov r0, CP_FLAGS(rr2)
+        and r0, #LV_BOSS
+        br z, .done
+        mov r0, n_sched
+        cmp r0, #SCHED_SLOTS
+        br nc, .done
+        movw rr0, sched_t
+        addw rr0, #240
+        movw sched_t, rr0
+        mov r4, #AT_BOSS
+        mov r0, n_sched
+        clr r2
+        mov r3, r0
+        sll r3
+        sll r3
+        addw rr2, #sched
+        inc r0
+        mov n_sched, r0
+        movw rr0, sched_t
+        movw SC_T(rr2), rr0
+        mov SC_TYPE(rr2), r4
+        mov r0, #$FF
+        mov SC_LANE(rr2), r0
+.done:  ret
+
         .if TEST_SCRIPT
 ; Copy r1 bytes (1-255) from rr6 to rr4; both move on. Uses r0; leaves r1 0.
 copy_bytes:
@@ -2101,11 +2266,4 @@ copy_bytes:
         ret
         .endif
 
-code20_top:                     ; the end of bank $20's code
-        .if code20_top > $6000
-        .error "bank $20 code is past 5FFF"
-        .endif
-
-; Back to bank $21 for tables.s (and a test cart's script) after game.s's data.
-        .bank $21
-        .org data21_end
+code21_top:                     ; the end of bank $21's code; tables.s follows

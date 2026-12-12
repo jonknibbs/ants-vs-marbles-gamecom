@@ -606,9 +606,9 @@ against the code it ships with, so it holds for `b7ae664` as long as that test p
 frames). Run the original's tests at `b7ae664` once before generating `golden-60hz.json`.
 
 `golden-60hz.json` (`tools/golden.mts`, compared by `tools/golden.py`) holds: each ant type's
-climb; Gold, Shooter, Frost, Steel, Twin and Bomb dropped on a 3000 HP ant, boards set up
-by hand (`board`: the Bomb's reach), and Steel on an armored one
-(the impact ignores armor); and a crumb run, the falling-crumb
+climb; Gold, Shooter, Frost, Steel, Twin, Bomb and Glass dropped on a 3000 HP ant, and Steel
+on an armored one (the impact ignores armor); boards set up by hand (`board`: the Bomb's
+reach, and a Glass shattering on an ant that climbs through its shards); and a crumb run, the falling-crumb
 timer on with a Gold alone in lane 4, which records the generator's state when play starts
 so that the port's cart can start from it (`OP_SEED_H`, `OP_SEED_L`). Snapshot t is the state
 after t updates; the port takes it at the end of play tick t. And the campaign schedules of
@@ -618,7 +618,9 @@ tick, type and lane, compared exactly with the port's `sched` table. And an econ
 while cooling down and refused when short (`OP_BUY`), the crumbs, marbles and cooldowns
 compared at each step (cooldowns as `round(s x 60)`, so the float residue's tick above is
 not counted), and one more for each new marble in the first level that has it (`econ_frost`:
-level 4, Frost and the Shooter; `econ_twin`: level 8; `econ_bomb`: level 6); and every level's starting crumbs, items, glove and Ant Eater against the
+level 4, Frost and the Shooter; `econ_twin`: level 8; `econ_bomb`: level 6; `econ_glass`:
+level 7). The drop, board and economy runs record the generator's state once their setup is
+done, and the port's carts start from it, so the Glass's shards match one for one; and every level's starting crumbs, items, glove and Ant Eater against the
 port's `CAMPAIGN` records. A level the original
 loses before its last spawn (no defence) is recorded from the next starting seed instead.
 

@@ -77,6 +77,7 @@ ERR_NONE = 0
 ERR_ANTS_FULL = 1               ; an ant could not spawn: the table was full
 ERR_MARBLES_FULL = 2            ; a marble could not be placed: the table was full
 ERR_DROPS_FULL = 3              ; a crumb could not fall: the table was full
+ERR_SHARDS_FULL = 4             ; a shard could not fly: the table was full
 
 ; --- the board on screen: screen y = stored y - SCREEN_DY (the chute's top at row 16, touch
 ; row 1's top; the exit at row 160, the screen's bottom edge)
@@ -166,9 +167,18 @@ DR_LIFE = 10                    ; word: ticks left once landed
 DRS = 12
 DROP_SLOTS = 20
 CRUMB_REACH = 8                 ; the cursor collects a crumb in its lane within this many px
+; Glass shards (SH_*): SHS bytes each, oldest first (play.s, shatter and update_shards).
+SH_LANE = 0                     ; $FF: worn out, waiting to be removed
+SH_X = 1                        ; 8.8, signed: across from the lane's centre
+SH_Y = 3                        ; 8.8 stored y
+SH_LIFE = 5                     ; word: ticks left
+SH_WEAR = 7                     ; word: HP it may still deal, in 1/256 HP
+SHS = 9
+SHARD_SLOTS = 32                ; four Glasses' shards: one shatters at most every CD_GLASS
 ; Rectangles drawn on each page, to erase two frames later: x, y, w, h. Room for every
-; sprite at once (each ant, marble, shot and crumb, and the cursor), so none is ever dropped.
-DIRTY_MAX = ANT_SLOTS + MARBLE_SLOTS + SHOT_SLOTS + DROP_SLOTS + 1
+; sprite at once (each ant, marble, shot, crumb and shard, and the cursor), so none is
+; ever dropped.
+DIRTY_MAX = ANT_SLOTS + MARBLE_SLOTS + SHOT_SLOTS + DROP_SLOTS + SHARD_SLOTS + 1
 .if DIRTY_MAX > 255
         .error "DIRTY_MAX must fit a byte"
 .endif
@@ -311,8 +321,11 @@ n_ants:      .ds 1
 n_marbles:   .ds 1
 n_shots:     .ds 1
 n_drops:     .ds 1
+n_shards:    .ds 1
 next_crumb:  .ds 2              ; ticks to the next falling crumb
 dr_new:      .ds DRS            ; add_drop's new crumb, built here
+sh_k:        .ds 1              ; shatter: shards still to make
+sh_x:        .ds 2              ; shatter: the shard's x, drawn before its y
 n_sched:     .ds 1              ; ants in this level's schedule
 sched_i:     .ds 1              ; the next to spawn
 sched_t:     .ds 3              ; build_sched: the spawn time, 16.8 ticks
@@ -323,6 +336,7 @@ ants:        .ds ANT_SLOTS * AS
 marbles:     .ds MARBLE_SLOTS * MS
 shots:       .ds SHOT_SLOTS * SS
 drops:       .ds DROP_SLOTS * DRS
+shards:      .ds SHARD_SLOTS * SHS
 sched:       .ds SCHED_SLOTS * SCS
 order:       .ds MARBLE_SLOTS   ; marble indexes, lowest first (play.s, sort_marbles)
 lanes_stale: .ds 1              ; bit 0: the ants' lane lists need making again; bit 1: the marbles'
@@ -335,12 +349,14 @@ ram_end:                        ; boot clears ram_start..ram_end
         .if TEST_SCRIPT
 ; OP_SNAP's copies, for comparing with the original's trace: n_ants, n_marbles, the first
 ; SNAP_ANTS ants, the first marble, the first two shots, n_drops, the first SNAP_DROPS
-; crumbs, then the crumb count and every item's cooldown. Past ram_end, so a test cart boots in the same time as the release cart;
+; crumbs, the crumb count, every item's cooldown, then n_shards and the first SNAP_SHARDS
+; shards. SNAP_SLOTS a run: tools/golden.py runs a cart again for more. Past ram_end, so a test cart boots in the same time as the release cart;
 ; level_init zeroes snap_n.
 SNAP_ANTS = 2
 SNAP_DROPS = 4
-SNAP_SIZE = 2 + SNAP_ANTS * AS + MS + 2 * SS + 1 + SNAP_DROPS * DRS + 2 + 2 * N_ITEMS
-SNAP_SLOTS = 10
+SNAP_SHARDS = 2
+SNAP_SIZE = 2 + SNAP_ANTS * AS + MS + 2 * SS + 1 + SNAP_DROPS * DRS + 2 + 2 * N_ITEMS + 1 + SNAP_SHARDS * SHS
+SNAP_SLOTS = 6
         .if SNAP_SIZE > 255
         .error "SNAP_SIZE must fit a byte"
         .endif
@@ -1099,6 +1115,7 @@ render: mov r0, game_state
         call draw_marbles
         call draw_ants
         call draw_drops
+        call draw_shards
         jmp draw_cursor
 
 ; rr10 -> the back page's rectangle list, rr12 -> its count. Uses r4.
@@ -1209,6 +1226,25 @@ draw_drops:
         addw rr10, #DRS
         dec r15
         br .d
+.done:  ret
+
+; Shards, after draw_drops, which leaves walk_frame 0 (one frame): keep that order, or clear it.
+draw_shards:
+        movw rr10, #shards
+        mov r0, n_shards
+        mov r15, r0
+.s:     cmp r15, #0
+        br z, .done
+        movw rr12, #spr_shard
+        mov r0, SH_LANE(rr10)
+        call lane_x
+        mov r1, SH_X(rr10)      ; the whole px of the signed offset
+        add r0, r1
+        mov r1, SH_Y(rr10)
+        call put_centred
+        addw rr10, #SHS
+        dec r15
+        br .s
 .done:  ret
 
 draw_cursor:
@@ -1517,6 +1553,8 @@ lane_edge:
         .db 62, 77, 93, 108
 spr_crumb:
         .db CRUMB_X, CRUMB_Y, CRUMB_W, CRUMB_H
+spr_shard:
+        .db GLASS_SHARD_X, GLASS_SHARD_Y, GLASS_SHARD_W, GLASS_SHARD_H
 
 ; Sprites in the sheet: x, y, w, h. Marbles by item (0-6); ants by type, frame 0 (frame 1
 ; is w further along). Ant types without art yet use the basic ant's.

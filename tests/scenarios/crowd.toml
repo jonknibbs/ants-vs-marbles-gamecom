@@ -10,4 +10,4 @@ frames = 300
 
 [[check]]
 frame = 300
-ram = ["@lost=00", "@lost+1=2E"]
+ram = ["@lost=00", "@lost+1=2D"]

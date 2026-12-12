@@ -5,7 +5,7 @@
 description = "Full tables: 56 ants, 40 marbles, 20 crumbs, and the error code for each"
 source = "tests/carts/full.s"
 open_bios = true
-frames = 14
+frames = 15
 
 [[check]]
 frame = 10
@@ -16,5 +16,5 @@ frame = 13
 ram = ["@play_ticks+1=02", "@n_ants=38", "@n_marbles=28", "@n_drops=00", "@error=02"]
 
 [[check]]
-frame = 14
+frame = 15
 ram = ["@play_ticks+1=03", "@n_drops=14", "@error=03"]

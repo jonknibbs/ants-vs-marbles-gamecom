@@ -37,11 +37,13 @@ ROOT = Path(__file__).resolve().parent.parent
 TRACE = ROOT / "tests" / "fixtures" / "golden-60hz.json"
 OUT = ROOT / "out" / "golden"
 
-AS, MS, SS, DRS = 26, 26, 4, 12                # game.s: record sizes
-SNAP_ANTS, SNAP_DROPS, SNAP_SLOTS = 2, 4, 10    # game.s: what OP_SNAP copies, and how often
+AS, MS, SS, DRS, SHS = 26, 26, 4, 12, 9        # game.s: record sizes
+SNAP_ANTS, SNAP_DROPS, SNAP_SHARDS = 2, 4, 2    # game.s: what OP_SNAP copies
+SNAP_SLOTS = 6                                  # game.s: snapshots a run (more: run again)
 SCS = 4                                         # game.s: a schedule record
 N_ITEMS = 12                                    # rules.s
-SNAP_SIZE = 2 + SNAP_ANTS * AS + MS + 2 * SS + 1 + SNAP_DROPS * DRS + 2 + 2 * N_ITEMS
+SNAP_SIZE = (2 + SNAP_ANTS * AS + MS + 2 * SS + 1 + SNAP_DROPS * DRS + 2 + 2 * N_ITEMS
+             + 1 + SNAP_SHARDS * SHS)
 BOARD_X = 47                                    # game.s: the chute's first column
 ANT_TYPE = {"basic": "AT_BASIC", "fast": "AT_FAST", "tank": "AT_TANK", "jumper": "AT_JUMPER",
             "armored": "AT_ARMORED", "spitter": "AT_SPITTER", "red": "AT_RED",
@@ -74,6 +76,12 @@ def stored_y(y: int) -> int:
     return (y - 110) * 4 // 15 + 32
 
 
+def seeded(seed: int) -> list[str]:
+    """The generator's state as the original's run starts (after the setup's entries)."""
+    return [f"        .dw 1\n        .db OP_SEED_H, {seed >> 24}, {(seed >> 16) & 255}, 0",
+            f"        .dw 1\n        .db OP_SEED_L, {(seed >> 8) & 255}, {seed & 255}, 0"]
+
+
 def setup(kind: str, what, seed: int = 0) -> list[str]:
     if kind == "climb":
         return [CRUMBS_OFF, f"        .dw 1\n        .db OP_ANT, {ANT_TYPE[what]}, 2, 0"]
@@ -82,26 +90,21 @@ def setup(kind: str, what, seed: int = 0) -> list[str]:
         return [CRUMBS_OFF,
                 f"        .dw 1\n        .db OP_ANT, {ANT_TYPE[target or 'basic']}, 0, 124",
                 "        .dw 1\n        .db OP_HP, 0, 3000 >> 8, 3000 & 255",
-                f"        .dw 1\n        .db OP_MARBLE, {ITEM[what]}, 0, 44"]
+                f"        .dw 1\n        .db OP_MARBLE, {ITEM[what]}, 0, 44"] + seeded(seed)
     if kind == "sched":                      # the level-start seed, then the schedule
-        return [CRUMBS_OFF,
-                f"        .dw 1\n        .db OP_SEED_H, {seed >> 24}, {(seed >> 16) & 255}, 0",
-                f"        .dw 1\n        .db OP_SEED_L, {(seed >> 8) & 255}, {seed & 255}, 0",
-                "        .dw 1\n        .db OP_SCHED, 0, 0, 0"]
+        return [CRUMBS_OFF] + seeded(seed) + ["        .dw 1\n        .db OP_SCHED, 0, 0, 0"]
     if kind == "econ":                       # each buy the tick before the original's
-        return [CRUMBS_OFF] + [f"        .dw {t - 1}\n        .db OP_BUY, {ITEM[item]}, {lane}, 44"
-                               for t, item, lane, _ in what]
+        return [CRUMBS_OFF] + seeded(seed) + [
+            f"        .dw {t - 1}\n        .db OP_BUY, {ITEM[item]}, {lane}, 44" for t, item, lane, _ in what]
     if kind == "board":                      # ants out of the hill, then items, at tick 1
         lines = [CRUMBS_OFF]
         for k, (typ, lane, y, hp) in enumerate(what["ants"]):
             lines += [f"        .dw 1\n        .db OP_ANT, {ANT_TYPE[typ]}, {lane}, {stored_y(y)}",
                       f"        .dw 1\n        .db OP_HP, {k}, {hp >> 8}, {hp & 255}"]
         return lines + [f"        .dw 1\n        .db OP_MARBLE, {ITEM[item]}, {lane}, {stored_y(y)}"
-                        for item, lane, y in what["items"]]
+                        for item, lane, y in what["items"]] + seeded(seed)
     if kind == "crumbs":                     # the play-start seed; Gold alone in lane 4 at 155
-        return [f"        .dw 1\n        .db OP_SEED_H, {seed >> 24}, {(seed >> 16) & 255}, 0",
-                f"        .dw 1\n        .db OP_SEED_L, {(seed >> 8) & 255}, {seed & 255}, 0",
-                "        .dw 1\n        .db OP_MARBLE, IT_GOLD, 4, 44"]
+        return seeded(seed) + ["        .dw 1\n        .db OP_MARBLE, IT_GOLD, 4, 44"]
     raise ValueError(kind)
 
 
@@ -180,13 +183,36 @@ def decode(snap: bytes) -> dict:
                         "fallDistance": u(m[11:14]) / 256, "falling": bool(m[14] & 1)})
     at += 1 + SNAP_DROPS * DRS
     cooldowns = [u(snap[at + 2 + 2 * k: at + 4 + 2 * k]) for k in range(N_ITEMS)]
+    at += 2 + 2 * N_ITEMS
+    n_shards = snap[at]
+    shards = []
+    for k in range(min(n_shards, SNAP_SHARDS)):
+        h = snap[at + 1 + k * SHS: at + 1 + (k + 1) * SHS]
+        shards.append({"lane": h[0], "x": u(h[1:3], True) / 256, "y": u(h[3:5]) / 256,
+                       "life": u(h[5:7]), "wear": u(h[7:9]) / 256})
     return {"n_ants": n_ants, "n_marbles": n_marbles, "ants": ants, "marbles": marbles,
-            "n_drops": n_drops, "drops": drops, "crumbs": u(snap[at:at + 2]),
-            "cooldowns": cooldowns}
+            "n_drops": n_drops, "drops": drops, "crumbs": u(snap[at - 2 - 2 * N_ITEMS:
+                                                               at - 2 * N_ITEMS]),
+            "cooldowns": cooldowns, "n_shards": n_shards, "shards": shards}
 
 
-def compare(name: str, tick: str, orig: dict, port: dict) -> list[str]:
+SHARD_CUT = 14 / 60                             # the original's cut a tick (14 HP/s)
+SHARD_CUTS = 386                                # its cuts before 90 HP of wear runs out
+SHARD_DRIFT = 60 / 256 - SHARD_CUT              # the port's DPT_SHARD is this much more
+
+
+def shard_cuts(orig: dict, gone: int) -> float:
+    """Cuts the original's shards have made: from the wear of those left, and SHARD_CUTS for
+    each of the gone ones."""
+    return sum((90 - h["wear"]) / SHARD_CUT for h in orig.get("shards", [])) + gone * SHARD_CUTS
+
+
+def compare(name: str, tick: str, orig: dict, port: dict, shards_gone: int = 0) -> list[str]:
     bad = []
+    cut_drift = shard_cuts(orig, shards_gone) * SHARD_DRIFT * 1.1   # HP the port's cuts add
+    # The port's ant y is on its pixel grid, so it may enter or leave a shard's reach a tick
+    # off the original's: one cut a shard either way.
+    cut_drift += (len(orig.get("shards", [])) + shards_gone) * SHARD_CUT
 
     def off(what, p, o, tol):
         if abs(p - o) > tol:
@@ -203,7 +229,7 @@ def compare(name: str, tick: str, orig: dict, port: dict) -> list[str]:
         centre = 200 + o["lane"] * 100 + 50
         off(f"{w} x", p["x"], (o["x"] - centre) * 0.15, 0.5)   # x LANE_W / 100
         off(f"{w} y", p["y"], port_y(o["y"]), 1.0)
-        off(f"{w} HP", p["health"], o["health"], 0.01)
+        off(f"{w} HP", p["health"], o["health"], 0.01 + cut_drift)
         off(f"{w} armor", p["armor"], o["armor"], 0)
         # The port stores T_SLOW + 1 and counts down before its test: N is the original's
         # N - 1 ticks, and 0 and 1 both mean not slowed.
@@ -233,6 +259,18 @@ def compare(name: str, tick: str, orig: dict, port: dict) -> list[str]:
         # range), and Gold's D_GOLD_FALL is rounded down by 0.0026 px on purpose.
         off(f"{w} landing y", p["targetY"], port_y(o["targetY"]), 0.005)
         off(f"{w} life (ticks)", p["life"], round(o["life"] * 60), 0)
+    o_shards = orig.get("shards", [])
+    if port["n_shards"] != len(o_shards):
+        bad.append(f"{name} t{tick} shards: port {port['n_shards']}, original {len(o_shards)}")
+    for k, (o, p) in enumerate(zip(o_shards, port["shards"])):
+        w = f"shard {k}"
+        if p["lane"] != o["lane"]:
+            bad.append(f"{name} t{tick} {w} lane: port {p['lane']}, original {o['lane']}")
+        off(f"{w} x", p["x"], (o["x"] - (200 + o["lane"] * 100 + 50)) * 0.15, 0.01)
+        off(f"{w} y", p["y"], port_y(o["y"]), 1.0)
+        # T_SHARD is 1800; the original's float 30 s takes 1801 updates.
+        off(f"{w} life (ticks)", p["life"], round(o["life"] * 60), 1)
+        off(f"{w} wear", p["wear"], o["wear"], 0.01 + (90 - o["wear"]) / SHARD_CUT * SHARD_DRIFT * 1.1)
     if "crumbCount" in orig:                  # the econ run
         off("crumbs", port["crumbs"], orig["crumbCount"], 0)
         want = [round(o * 60) for o in orig["cooldowns"]]
@@ -277,27 +315,35 @@ def differences(want: set[str] = frozenset()) -> tuple[int, int, list[str]]:
     OUT.mkdir(parents=True, exist_ok=True)
     runs = checks = 0
     bad: list[str] = []
-    runs_list = [(f"{kind}_{what}", kind, what, snaps, 0, 1) for kind in ("climb", "drop")
-                 for what, snaps in trace[kind].items()]
-    runs_list += [(name, "board", b, b["snaps"], 0, 1) for name, b in trace["board"].items()]
+    runs_list = [(f"climb_{what}", "climb", what, snaps, 0, 1) for what, snaps in trace["climb"].items()]
+    runs_list += [(f"drop_{what}", "drop", what, d["snaps"], d["seed"], 1)
+                  for what, d in trace["drop"].items()]
+    runs_list += [(name, "board", b, b["snaps"], b["seed"], 1) for name, b in trace["board"].items()]
     runs_list.append(("crumbs_gold", "crumbs", "gold", trace["crumbs"]["snaps"],
                       trace["crumbs"]["seed"], 1))
     for key in (k for k in trace if k.startswith("econ")):   # econ (level 3), econ_frost, ...
         e = trace[key]
-        runs_list.append((key, "econ", e["buys"], e["snaps"], 0, e["level"]))
+        runs_list.append((key, "econ", e["buys"], e["snaps"], e["seed"], e["level"]))
     for name, kind, what, snaps, seed, level in runs_list:
             if want and name not in want:
                 continue
-            ticks = sorted(int(t) for t in snaps)
-            data, = run(cart(name, kind, what, ticks, seed, level), max(ticks) + 60)
-            if data[0] != len(ticks):
-                bad.append(f"{name}: {data[0]} snapshots taken, {len(ticks)} wanted")
-                continue
+            all_ticks = sorted(int(t) for t in snaps)
+            made, gone = 0, {}                # the original's shards: most seen, and gone by t
+            for t in all_ticks:
+                made = max(made, len(snaps[str(t)].get("shards", [])))
+                gone[t] = made - len(snaps[str(t)].get("shards", []))
             runs += 1
-            for i, t in enumerate(ticks):
-                port = decode(data[1 + i * SNAP_SIZE: 1 + (i + 1) * SNAP_SIZE])
-                checks += 1
-                bad += compare(name, str(t), snaps[str(t)], port)
+            for c in range(0, len(all_ticks), SNAP_SLOTS):   # SNAP_SLOTS snapshots a cart run
+                ticks = all_ticks[c:c + SNAP_SLOTS]
+                part = name if c == 0 else f"{name}_{c // SNAP_SLOTS}"
+                data, = run(cart(part, kind, what, ticks, seed, level), max(ticks) + 60)
+                if data[0] != len(ticks):
+                    bad.append(f"{part}: {data[0]} snapshots taken, {len(ticks)} wanted")
+                    continue
+                for i, t in enumerate(ticks):
+                    port = decode(data[1 + i * SNAP_SIZE: 1 + (i + 1) * SNAP_SIZE])
+                    checks += 1
+                    bad += compare(name, str(t), snaps[str(t)], port, gone[t])
     for level, run_ in trace["sched"].items():
         name = f"sched_{level}"
         if want and name not in want:
