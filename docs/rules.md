@@ -213,7 +213,12 @@ fall distance reset to 0, falling again. In port px, with `y` stored:
 This is a lookup table, built by a tool (not by hand): for each strength 1..4 and each integer
 stored y of the marble (not the piece) from 36 to 168, `|vy|` in 8.16 (the code negates it).
 A marble moving down meets a piece at 36.27 at the highest and 168 (`Y_REST`) at the lowest. The scale works out exactly: port `vy` = original `vy`
-x 4/15 / 60.
+x 4/15 / 60. The port looks the table up at the marble's y rounded to a whole px (the
+original uses its exact y): the speed differs by under one row's step.
+
+**Ramp.** The marble changes lane at once, as in the original; it is drawn from the old
+lane's centre (`M_XOFF`, the lanes' difference) easing back `V_SLIDE` a tick, and snaps
+to the new lane's centre at 0.
 
 ## Ants
 
@@ -557,9 +562,10 @@ The port follows the code. `rules-checker` should not report these as drift.
 - **Fall distance** adds the whole 1/256 px of each step and drops the rest (under 1/256 px a
   tick, about 0.2% over a long drop). Damage moves only when a total sits on a rounding edge.
 - **Table limits:** 56 ants, 40 marbles, 32 shots (`ANT_SLOTS`, `MARBLE_SLOTS`, `SHOT_SLOTS` in
-  `game.s`), 20 crumbs (`DROP_SLOTS`) and 32 shards (`SHARD_SLOTS`: four Glasses' worth). The
-  original has none. A spawn, placement, crumb or shard past a limit is dropped and sets the
-  status block's `error` (1 ants, 2 marbles, 3 crumbs, 4 shards); a shot past it is lost. Free play's biggest
+  `game.s`), 20 crumbs (`DROP_SLOTS`), 32 shards (`SHARD_SLOTS`: four Glasses' worth) and 24
+  track pieces (`PIECE_SLOTS`). The original has none. A spawn, placement, crumb or shard past
+  a limit is dropped and sets the status block's `error` (1 ants, 2 marbles, 3 crumbs, 4
+  shards, 5 pieces); a shot past it is lost. Free play's biggest
   waves can pass 56 ants on the board at once; the Queen's brood stops at 45.
 - **Selection:** a level starts with the Shooter selected (or, without it, the first
   unlocked item), where the original starts with nothing, so that A works at once with the
@@ -580,7 +586,19 @@ The port follows the code. `rules-checker` should not report these as drift.
   it deals drop damage where the original's rolls in harmlessly. It keeps its HP, ability
   timer, fuse and poison; `T_GLOVE` starts. B puts it back as it was, with no cooldown. The
   glove's row on the bar shows its cooldown; with it selected, A picks up the marble nearest
-  the cursor. Track pieces are not picked up yet (milestone 6).
+  the cursor.
+- **Taps on track pieces** (the user's choice, 2026-12-12): the original taps a spring to
+  cycle it only with nothing selected and the glove off. In the port a tap on a spring
+  always cycles its strength, unless the glove is selected; a tap on a ramp, boost or ring
+  picks it up, as a tap on a marble does. To move a spring, select the glove's row and tap
+  it. With the buttons: A with nothing selected cycles the spring at the cursor; A with the
+  glove selected picks up the marble or piece nearest the cursor (the original's
+  `findNearestItem`: a piece only if strictly nearer than the marble). A held piece is drawn
+  on the cursor; it goes down at the cursor if the placing rules allow it there (else it
+  stays held), with `T_GLOVE`; B puts it back where it was. It keeps its slot in the piece
+  table while held, where the original moves it to the end: only the order in which two
+  pieces in reach of one marble are tried could differ, and pieces are `D_PIECE_GAP` apart.
+- **Track piece pulses** (the original's flash when a piece triggers) are not drawn.
 - **Health bars** are drawn only over damaged ants (whole HP below the type's whole HP
   at spawn in this level), where the original draws one over every ant out of the hill: on
   a 200 x 160 screen a bar over each ant is clutter, and each costs drawing time. An ant
@@ -601,10 +619,9 @@ The port follows the code. `rules-checker` should not report these as drift.
   Saving progress comes in milestone 7.
 - **A new game's seed:** the release cart mixes the frame count into the generator when
   the title starts a game (Campaign), so games differ; test carts keep the fixed seed.
-- **For now (until their milestones):** the track pieces (items 7-11) are masked out of
-  every level's unlocks (`UNLOCK_NOW` in `game.s`), so levels 5 and on show fewer items
-  than the original (milestone 6); the item bar holds `BAR_ROWS` (10) items and will scroll
-  once the track pieces make more (milestone 6).
+- **The item bar scrolls:** it shows `BAR_ROWS` (10) rows from `bar_top`, with arrows at
+  its ends when there are more (levels 7 on), and scrolls to keep the selected item in view
+  with one row past it. A tap selects the item in the tapped row.
 
 ## Arithmetic traps for the code
 
@@ -662,7 +679,12 @@ while cooling down and refused when short (`OP_BUY`), the crumbs, marbles and co
 compared at each step (cooldowns as `round(s x 60)`, so the float residue's tick above is
 not counted), and one more for each new marble in the first level that has it (`econ_frost`:
 level 4, Frost and the Shooter; `econ_twin`: level 8; `econ_bomb`: level 6; `econ_glass`:
-level 7). The drop, board and economy runs record the generator's state once their setup is
+level 7). Track pieces: board runs for a boost, springs of strength 4, 2 and 1 (one placed
+near the top), both ramps in turn, and a ring then a spring of strength 3 (`track_*`),
+checked against the port's carts each snapshot (crumbs too in the ring's); and economy runs
+placing each piece in turn, refused by the spacing rule, at the board's edge (ramps) and
+while cooling down (`econ_spring`: level 5; `econ_boost`: level 7; `econ_ring`: level 8).
+The drop, board and economy runs record the generator's state once their setup is
 done, and the port's carts start from it, so the Glass's shards match one for one; and every level's starting crumbs, items, glove and Ant Eater against the
 port's `CAMPAIGN` records. Every snapshot also compares the Ant Eater's y and the glove's and
 Ant Eater's cooldowns (the Ant Eater's first 20 s counts down in every level). Every run has

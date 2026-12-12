@@ -56,7 +56,10 @@ ANT_TYPE = {"basic": "AT_BASIC", "fast": "AT_FAST", "tank": "AT_TANK", "jumper":
             "armored": "AT_ARMORED", "spitter": "AT_SPITTER", "red": "AT_RED",
             "swarm": "AT_SWARM", "boss": "AT_BOSS"}
 ITEM = {"gold": "IT_GOLD", "red": "IT_SHOOTER", "blue": "IT_FROST", "twin": "IT_TWIN",
-        "steel": "IT_STEEL", "bomb": "IT_BOMB", "glass": "IT_GLASS", "eater": "IT_EATER"}
+        "steel": "IT_STEEL", "bomb": "IT_BOMB", "glass": "IT_GLASS", "spring": "IT_SPRING",
+        "rampL": "IT_RAMP_L", "rampR": "IT_RAMP_R", "boost": "IT_BOOST", "ring": "IT_RING",
+        "eater": "IT_EATER"}
+PIECES = {"spring", "rampL", "rampR", "boost", "ring"}
 TYPE_NAMES = list(ANT_TYPE)                   # AT_* order: basic 0 .. boss 10 (rules.s)
 AT_INDEX = {"basic": 0, "fast": 1, "tank": 2, "jumper": 3, "armored": 4, "spitter": 5,
             "red": 6, "swarm": 7, "boss": 10}
@@ -104,6 +107,8 @@ def setup(kind: str, what, seed: int = 0) -> list[str]:
         return [CRUMBS_OFF] + seeded(seed) + [
             f"        .dw {t - 1}\n        .db OP_BUY, {ITEM[item]}, {lane}, 44" for t, item, lane, _ in what]
     if kind == "board":                      # ants out of the hill, then items, at tick 1
+        # (OP_MARBLE places a track piece too; OP_STR sets a spring's strength), then the
+        # crumb count if the run sets it
         lines = [CRUMBS_OFF]
         if what.get("calls"):                # the Ant Eater ready; called the tick before
             lines.append("        .dw 1\n        .db OP_COOL, IT_EATER, 0, 0")
@@ -112,8 +117,17 @@ def setup(kind: str, what, seed: int = 0) -> list[str]:
         for k, (typ, lane, y, hp) in enumerate(what["ants"]):
             lines += [f"        .dw 1\n        .db OP_ANT, {ANT_TYPE[typ]}, {lane}, {stored_y(y)}",
                       f"        .dw 1\n        .db OP_HP, {k}, {hp >> 8}, {hp & 255}"]
-        return lines + [f"        .dw 1\n        .db OP_MARBLE, {ITEM[item]}, {lane}, {stored_y(y)}"
-                        for item, lane, y in what["items"]] + seeded(seed)
+        pieces = 0
+        for item, lane, y, *strength in what["items"]:
+            lines.append(f"        .dw 1\n        .db OP_MARBLE, {ITEM[item]}, {lane}, {stored_y(y)}")
+            if item in PIECES:
+                if strength:
+                    lines.append(f"        .dw 1\n        .db OP_STR, {pieces}, {strength[0]}, 0")
+                pieces += 1
+        if "crumbs" in what:
+            c = what["crumbs"]
+            lines.append(f"        .dw 1\n        .db OP_CRUMBS, {c >> 8}, {c & 255}, 0")
+        return lines + seeded(seed)
     if kind == "crumbs":                     # the play-start seed; Gold alone in lane 4 at 155
         return seeded(seed) + ["        .dw 1\n        .db OP_MARBLE, IT_GOLD, 4, 44"]
     raise ValueError(kind)
@@ -293,8 +307,9 @@ def compare(name: str, tick: str, orig: dict, port: dict, shards_gone: int = 0) 
         off("Ant Eater y", port["eater_y"], port_y(orig["eater"]), 1.0)
     off("Ant Eater cooldown (ticks)", port["cooldowns"][IT_EATER], round(orig["eaterCooldown"] * 60), 0)
     off("glove cooldown (ticks)", port["cooldowns"][IT_GLOVE], round(orig["gloveCooldown"] * 60), 0)
-    if "crumbCount" in orig:                  # the econ run
+    if "crumbCount" in orig:                  # the econ runs, and a board run that sets crumbs
         off("crumbs", port["crumbs"], orig["crumbCount"], 0)
+    if "cooldowns" in orig:                   # the econ runs
         want = [round(o * 60) for o in orig["cooldowns"]]
         if port["cooldowns"][:N_ITEMS] != want:
             bad.append(f"{name} t{tick} cooldowns (ticks, IT_* order): port {port['cooldowns'][:N_ITEMS]},"

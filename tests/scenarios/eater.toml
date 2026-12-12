@@ -8,7 +8,8 @@
 # - The ant spawned into the hill in lane 2 on tick 36 is eaten on tick 49, still emerging.
 # - D, D, D select Steel, the glove, then the Ant Eater; A on tick 65 is refused while it sweeps: it goes
 #   on up, not back to its start.
-# - The basic ant in lane 0 (from stored y 100) is eaten on tick 137.
+# - The basic ant in lane 0 (from stored y 100) is eaten on tick 137: the snapshots after
+#   ticks 136 and 137 hold 1 and 0 ants (snaps, SNAP_SIZE 188 apart).
 # - An ant spawned into the hill in lane 4 on tick 235 is eaten on tick 236, with the Ant
 #   Eater at stored y 11.5, less than D_EATER_REACH (18.67): eater_y - reach would be below
 #   0 there (docs/rules.md, Arithmetic traps).
@@ -54,12 +55,8 @@ ram = ["@play_ticks+1=41", "@eater_y=BA", "@eater_y+1=82", "@cooldowns+26=15",
        "@cooldowns+27=18"]
 
 [[check]]
-frame = 142
-ram = ["@play_ticks+1=88", "@n_ants=01", "@ants_killed=01"]
-
-[[check]]
-frame = 143
-ram = ["@play_ticks+1=89", "@n_ants=00", "@ants_killed=02"]
+frame = 145
+ram = ["@snap_n=02", "@snaps=01", "@snaps+188=00", "@n_ants=00", "@ants_killed=02"]
 
 [[check]]
 frame = 240

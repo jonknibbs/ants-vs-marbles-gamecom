@@ -13,7 +13,7 @@
 # - Tick 195: A and D healed to 55 on tick 150 have no bars; the Gold at 48 HP ($30) has
 #   ceil(48 x 10 / 100) = 5 px.
 # - Tick 200: B cut to 1 HP has a bar of the least fill, ceil(1 x 8 / 55) = 1 px, drawn
-#   after the Gold's.
+#   after the Gold's, on page 1 that frame (dirty1, page 1's list in the same order).
 # A bar above the screen is skipped (draw_bar), but no sprite gets there: an ant at a
 # stored y under 25 has passed Y_LOSE (30.7), and marbles stay below Y_DROP_MIN.
 description = "Health bars: over damaged ants out of the hill and damaged marbles, filled to the HP"
@@ -43,4 +43,4 @@ ram = ["@play_ticks+1=C3", "@marbles+8=00", "@marbles+9=30", "@dirty+3=0F", "@di
 
 [[check]]
 frame = 205
-ram = ["@play_ticks+1=C8", "@ants+33=00", "@ants+34=01", "@dirty+11=0F", "@bar_f=01"]
+ram = ["@play_ticks+1=C8", "@ants+33=00", "@ants+34=01", "@dirty1+11=0F", "@bar_f=01"]

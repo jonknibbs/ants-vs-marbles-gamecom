@@ -1,7 +1,8 @@
 ; The Ant Eater (scenario eater), level 3: its bar row is the fifth (Gold, Shooter, Steel,
 ; the glove, the Ant Eater). Ready 30 ticks after tick 1; a basic ant out of the hill in lane 0 at
 ; stored y 100, one in the hill in lane 2 shortly before the call, and one in the hill in
-; lane 4 in the sweep's last ticks, when its y less D_EATER_REACH is below 0.
+; lane 4 in the sweep's last ticks, when its y less D_EATER_REACH is below 0. Snapshots at
+; the end of ticks 136 and 137 (n_ants first) pin the tick the lane 0 ant is eaten on.
 TEST_STATE = 1                  ; ST_PLAY
 TEST_LEVEL = 3
 TEST_SCRIPT = 1
@@ -20,6 +21,10 @@ test_script:                    ; tick, op, arguments (game.s, OP_*)
         .db OP_ANT, AT_BASIC, 0, 100
         .dw 36
         .db OP_ANT, AT_BASIC, 2, 0
+        .dw 136
+        .db OP_SNAP, 0, 0, 0
+        .dw 137
+        .db OP_SNAP, 0, 0, 0
         .dw 235
         .db OP_ANT, AT_BASIC, 4, 0
         .dw 30000

@@ -5,13 +5,13 @@
 description = "Buying with the marble table full: refused, nothing charged, no cooldown"
 source = "tests/carts/full-buy.s"
 open_bios = true
-frames = 13
-
-[[check]]
-frame = 12
-ram = ["@play_ticks+1=03", "@n_marbles=28", "@error=00", "@crumbs=01", "@crumbs+1=90"]
+frames = 14
 
 [[check]]
 frame = 13
+ram = ["@play_ticks+1=03", "@n_marbles=28", "@error=00", "@crumbs=01", "@crumbs+1=90"]
+
+[[check]]
+frame = 14
 ram = ["@play_ticks+1=04", "@n_marbles=28", "@error=02", "@crumbs=01", "@crumbs+1=90",
        "@cooldowns+2=00", "@cooldowns+3=00"]

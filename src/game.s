@@ -48,15 +48,20 @@ PAUSED_X = BOARD_X + (BOARD_W - 6 * CHAR_W) / 2   ; "PAUSED", centred in the chu
 PAUSED_Y = 76
 ; The item bar: a column right of the chute, one item a touch row (y = row x 16), in IT_*
 ; order. Each row: the icon, the cost (light when the crumbs are short), '<' if selected,
-; and under the cost a bar that shrinks as the cooldown runs out.
+; and under the cost a bar that shrinks as the cooldown runs out. With more items than
+; rows, the bar scrolls (bar_top) to keep the selected item in view, with a row to spare
+; past it, and an arrow at the top or bottom row's end says there is more that way.
 BAR_COL0 = 8                    ; the bar's first touch column (columns 8-12)
-BAR_ROWS = 10                   ; items shown: every touch row (scrolling: milestone 6)
+BAR_ROWS = 10                   ; items shown at once: every touch row
 BAR_ICON_X = BAR_X + 2
 BAR_COST_X = BAR_X + 23         ; 3 digits
 BAR_MARK_X = BAR_COST_X + 3 * CHAR_W + 2
 BAR_CD_X = BAR_COST_X
 BAR_CD_W = 48                   ; the cooldown bar's full width
 BAR_CD_BYTE = %00101000         ; rows 13 and 14 of the row's last byte, pen 2
+BAR_ARROW_X = BAR_X + 66        ; the scroll arrows, at the first and last rows' ends
+ARROW_UP = 35                   ; '#' in the font: the bar's up arrow
+ARROW_DOWN = 36                 ; '$': its down arrow
 ; The HUD, left of the chute: the level, the crumbs and the ants still to come.
 HUD_X = 4
 HUD_CRUMBS_Y = 36               ; the number; its label 8 above
@@ -82,6 +87,7 @@ ERR_ANTS_FULL = 1               ; an ant could not spawn: the table was full
 ERR_MARBLES_FULL = 2            ; a marble could not be placed: the table was full
 ERR_DROPS_FULL = 3              ; a crumb could not fall: the table was full
 ERR_SHARDS_FULL = 4             ; a shard could not fly: the table was full
+ERR_PIECES_FULL = 5             ; a track piece could not be placed: the table was full
 
 ; --- the board on screen: screen y = stored y - SCREEN_DY (the chute's top at row 16, touch
 ; row 1's top; the exit at row 160, the screen's bottom edge)
@@ -108,7 +114,6 @@ CP_NEW = 10                     ; the level's new type (AT_*), $FF none
 CP_FLAGS = 11                   ; LV_*
 CP_ITEMS = 12                   ; word: unlocked items, a bit for each IT_*
 CP_SIZE = 14
-UNLOCK_NOW = $7F                ; the items that can be placed yet: the marbles (IT_GOLD-IT_GLASS)
 
 ; --- the tables in RAM. Each record's first byte is $FF while it waits to be removed.
 ; Ants (A_*): AS bytes each, in spawn order.
@@ -147,8 +152,10 @@ M_T = 15                        ; word: ticks since it last fired (or made a cru
 M_TWIN = 17
 M_FUSE = 18
 M_POISON = 19
-M_PIECE = 20
-M_XOFF = 21                     ; 8.8, signed: sliding across from the lane's centre
+M_PIECE = 20                    ; the track piece it last met (index + 1; 0: none), which it
+                                ; does not meet again until it re-arms (play.s, track_tick)
+M_XOFF = 21                     ; word, 8.8 signed: sliding across from the lane's centre
+                                ; after a ramp (drawn only)
 M_NEXT = 24                     ; word: the next marble in its lane (lane_marbles), 0: none
 MS = 26
 MF_FALL = 0                     ; falling: it deals drop damage when it lands on an ant
@@ -182,6 +189,15 @@ SH_LIFE = 5                     ; word: ticks left
 SH_WEAR = 7                     ; word: HP it may still deal, in 1/256 HP
 SHS = 9
 SHARD_SLOTS = 32                ; four Glasses' shards: one shatters at most every CD_GLASS
+; Track pieces (P_*): PSZ bytes each, in placement order. None is ever taken off the table:
+; the glove holds one where it is (P_HELD set), so an index names a piece all level long.
+P_TYPE = 0                      ; IT_SPRING..IT_RING; bit P_HELD: held by the glove (off the
+P_LANE = 1                      ; board; its lane and y stay as they were until put down)
+P_Y = 2                         ; word: 8.8 stored y
+P_STR = 4                       ; a spring's strength, 1-4 (placed at 4)
+PSZ = 5
+P_HELD = 7
+PIECE_SLOTS = 24
 ; Rectangles drawn on each page, to erase two frames later: x, y, w, h. Room for every
 ; sprite at once (each ant, marble, shot, crumb and shard, the Ant Eater in each lane, and
 ; the cursor, and the held marble: a buy can fill the table while one is held), so none is
@@ -208,6 +224,8 @@ OP_BUY = 12                     ; item, lane, stored y (whole px): selected and 
                                 ; set now, A pressed for the next tick's input (buy)
 OP_COOL = 13                    ; item (IT_GLOVE, IT_EATER too), high byte, low byte: its
                                 ; cooldown set to that many ticks
+OP_STR = 14                     ; piece index, strength: a spring's strength set (OP_MARBLE
+                                ; places a track piece as it does a marble)
 OP_END = $FF                    ; the schedule is done once its tick comes
 
 ; --- drawing
@@ -305,17 +323,19 @@ unlocked:    .ds 2              ; this level's items, a bit for each IT_* (CP_IT
 cooldowns:   .ds 2 * N_BAR_ITEMS ; ticks until each item can be placed again, then the
                                 ; glove's and the Ant Eater's (the bar's tools)
 eater_y:     .ds 2              ; the Ant Eater's stored y, 8.8, while it sweeps; 0: not out
-held:        .ds 1              ; 1: a marble picked up (the glove) is held, in held_rec
-held_rec:    .ds MS             ; the held marble's record, off the board
+held:        .ds 1              ; the glove holds: 0 nothing, 1 a marble (in held_rec), 2 a
+held_rec:    .ds MS             ; track piece (held_k); the held marble's record, off the board
+held_k:      .ds 1              ; the held piece's index
 ant_max:     .ds 2 * (AT_QUEEN + 1) ; each ant type's whole HP at spawn in this level (health
                                 ; bars), from ant_hp: right while spawn_ant's HP all comes from it
 listed:      .ds 1              ; put_sprite: not 0 once it has listed what it drew
 bar_f:       .ds 1              ; the last health bar's filled px (for tests)
 n_bar:       .ds 1              ; the item bar: its items, the unlocked ones in IT_* order
-bar_items:   .ds BAR_ROWS
+bar_items:   .ds N_BAR_ITEMS
+bar_top:     .ds 1              ; the item in the bar's first row (scrolled past BAR_ROWS)
 hud_crumbs:  .ds 2              ; what the HUD shows now ($FF..: redraw), to draw changes only
 hud_left:    .ds 1
-hud_dim:     .ds BAR_ROWS       ; each bar row: its cost drawn light (2) or not (0),
+hud_dim:     .ds BAR_ROWS       ; each bar row: its cost drawn light (2) or not (0), a tool (4),
 hud_mark:    .ds BAR_ROWS       ; selected (1) or not,
 hud_cd:      .ds BAR_ROWS       ; its cooldown bar's width
 hud_row:     .ds 1              ; hud_update's row and item
@@ -341,6 +361,7 @@ n_marbles:   .ds 1
 n_shots:     .ds 1
 n_drops:     .ds 1
 n_shards:    .ds 1
+n_pieces:    .ds 1
 next_crumb:  .ds 2              ; ticks to the next falling crumb
 dr_new:      .ds DRS            ; add_drop's new crumb, built here
 sh_k:        .ds 1              ; shatter: shards still to make
@@ -356,6 +377,7 @@ marbles:     .ds MARBLE_SLOTS * MS
 shots:       .ds SHOT_SLOTS * SS
 drops:       .ds DROP_SLOTS * DRS
 shards:      .ds SHARD_SLOTS * SHS
+pieces:      .ds PIECE_SLOTS * PSZ
 sched:       .ds SCHED_SLOTS * SCS
 order:       .ds MARBLE_SLOTS   ; marble indexes, lowest first (play.s, sort_marbles)
 lanes_stale: .ds 1              ; bit 0: the ants' lane lists need making again; bit 1: the marbles'
@@ -718,33 +740,12 @@ draw_board:
         call put_num
         text HUD_X, HUD_CRUMBS_Y - 8, s_crumbs
         text HUD_X, HUD_LEFT_Y - 8, s_ants
-        clr r14                 ; the bar's icons, on both pages
-.icon:  mov r0, n_bar
-        cmp r14, r0
-        br nc, .hud
-        clr r2
-        mov r3, r14
-        addw rr2, #bar_items
-        mov r0, @rr2
-        clr r2
-        mov r3, r0
-        sll r3
-        addw rr2, #spr_icon
-        mov r0, (rr2)+
-        mov r8, r0
-        mov r0, @rr2
-        mov r9, r0
-        mov r0, #BAR_ICON_X
-        mov r1, r14
-        swap r1                 ; y = row x 16
-        mov r2, #I_GOLD_W
-        mov r3, #I_GOLD_H
-        mov r7, #DMC_OPAQUE
-        call blit_both
-        inc r14
-        br .icon
-.hud:   movw rr2, #hud_crumbs   ; the rest on the first frame: nothing shown yet
-        mov r4, #3 + 3 * BAR_ROWS
+        clr r0                  ; the bar's icons, on both pages, from its first item, on
+        mov bar_top, r0         ; a clear screen
+        mov r15, #1
+        call bar_draw
+        movw rr2, #hud_crumbs   ; the HUD's numbers on the first frame: nothing shown yet
+        mov r4, #3
         mov r0, #$FF
 .h:     mov (rr2)+, r0
         dbnz r4, .h
@@ -775,9 +776,11 @@ draw_paused:
         text PAUSED_X, PAUSED_Y, s_paused
         ret
 
-; Each frame in play, before the sprites: redraw the HUD's numbers and the bar's rows where
-; they changed, on both pages with the CPU (no sprite reaches them). Uses r0-r15.
+; Each frame in play, before the sprites: scroll the bar to the selected item (bar_scroll),
+; then redraw the HUD's numbers and the bar's rows where they changed, on both pages with
+; the CPU (no sprite reaches them). Uses r0-r15.
 hud_update:
+        call bar_scroll
         movw rr0, crumbs
         movw rr2, hud_crumbs
         cmpw rr0, rr2
@@ -797,18 +800,23 @@ hud_update:
         call put_u16
 .rows:  clr r0
         mov hud_row, r0
-.row:   mov r0, hud_row
+.row:   mov r0, hud_row         ; row r14 shows item bar_top + r14, if there is one
         mov r14, r0
-        mov r0, n_bar
-        cmp r14, r0
+        cmp r14, #BAR_ROWS
+        jmp nc, .done
+        mov r1, bar_top
+        add r0, r1
+        mov r1, n_bar
+        cmp r0, r1
         jmp nc, .done
         clr r2
-        mov r3, r14
+        mov r3, r0
         addw rr2, #bar_items
         mov r0, @rr2
         mov hud_item, r0
-        cmp r0, #N_ITEMS        ; a tool (the glove, the Ant Eater): no cost
-        br nc, .mark
+        mov r8, #4              ; a tool (the glove, the Ant Eater): no cost, blank
+        cmp r0, #N_ITEMS
+        br nc, .dim
         clr r2                  ; its cost: light when the crumbs are short of it
         mov r3, r0
         sll r3
@@ -827,12 +835,22 @@ hud_update:
         br z, .mark
         mov r0, r8
         mov @rr4, r0
-        mov text_dim, r0
         clr r12
         mov r13, r14
         sll r13
         sll r13
         addw rr12, #VRAM0 + BAR_COST_X * COLUMN + 4 / 4
+        cmp r8, #4
+        br nz, .cost
+        mov r0, #' '
+        call put_char
+        mov r0, #' '
+        call put_char
+        mov r0, #' '
+        call put_char
+        br .mark
+.cost:  mov r0, r8
+        mov text_dim, r0
         movw rr0, rr6
         mov r15, #3
         call put_u16
@@ -937,7 +955,7 @@ clear_paused:
 ; previous and next item (or tool), the D-pad moves the cursor (Left and Right a lane, Up
 ; and Down CURSOR_STEP a tick), A acts there (act: put the held marble down, pick one up
 ; with the glove selected, or buy the selected item), and a tap on the chute moves the
-; cursor to the tapped cell and picks up a marble in it (tap_marble) or acts there. A tap
+; cursor to the tapped cell and picks up a marble or piece in it (tap_item) or acts there. A tap
 ; on a crumb collects it, and the cursor collects those it passes. A tap on the bar selects
 ; its row's item, or calls the Ant Eater on its row; A or a tap on the chute calls it too
 ; while it is selected (buy).
@@ -1012,13 +1030,16 @@ play_input:
         br c, .thi
         movw rr2, #Y_DROP_MAX
 .thi:   movw cursor_y, rr2
-        call tap_marble         ; a marble in the cell: picked up (or not: the glove cools)
+        call tap_item           ; a marble or piece in the cell: picked up (or not: the
+                                ; glove cools), or a spring cycled
         br nz, .done
         br .place
 .bar:   mov r0, touch_col       ; a tap on the bar (columns 8-12): its row's item is
         cmp r0, #BAR_COL0       ; selected, or deselected if it was
         br c, .pass
-        mov r0, touch_row
+        mov r0, touch_row       ; the row's item: bar_top on
+        mov r1, bar_top
+        add r0, r1
         mov r1, n_bar
         cmp r0, r1
         br nc, .pass
@@ -1142,7 +1163,8 @@ render: mov r0, game_state
         call blit
         dec r5
         br .e
-.draw:  call draw_shots
+.draw:  call draw_pieces         ; first: they are drawn opaque, under every sprite
+        call draw_shots
         call draw_marbles
         call draw_ants
         call draw_eater
@@ -1619,7 +1641,10 @@ spr_ant:
 font:
         .db %00000, %00000, %00000, %00000, %00000, %00000, %00000  ; ' '
         .db %00100, %00100, %00100, %00100, %00100, %00000, %00100  ; !
-        .ds 7 * 5, 0                                                ; " # $ % &
+        .ds 7, 0                                                    ; "
+        .db %00100, %01110, %11111, %00100, %00100, %00100, %00000  ; # (ours: the bar's up arrow)
+        .db %00000, %00100, %00100, %00100, %11111, %01110, %00100  ; $ (ours: the bar's down arrow)
+        .ds 7 * 2, 0                                                ; % &
         .db %00100, %00100, %00000, %00000, %00000, %00000, %00000  ; '
         .db %00010, %00100, %01000, %01000, %01000, %00100, %00010  ; (
         .db %01000, %00100, %00010, %00010, %00010, %00100, %01000  ; )

@@ -201,8 +201,8 @@ cool_down:
         ret
 
 ; ================================================================= placing
-; Place item arg_item in lane arg_lane at stored y arg_y (8.8), clamped to the drop range.
-; Milestone 3: marbles only, and free. Sets Z clear if placed.
+; Place item arg_item in lane arg_lane at stored y arg_y (8.8), clamped to the drop range:
+; a marble, or a track piece (place_piece). Free: buy charges for it. Sets Z clear if placed.
 place_item:
         movw rr0, arg_y         ; clamp to Y_DROP_MIN..Y_DROP_MAX
         cmpw rr0, #Y_DROP_MIN
@@ -212,6 +212,9 @@ place_item:
         br c, .hi
         movw rr0, #Y_DROP_MAX
 .hi:    movw arg_y, rr0
+        mov r0, arg_item
+        cmp r0, #N_MARBLES
+        jmp nc, place_piece
         mov r0, n_marbles
         cmp r0, #MARBLE_SLOTS
         br c, .room
@@ -258,6 +261,7 @@ place_item:
         mov M_FLAGS(rr10), r0
         mov r0, #T_FUSE
         mov M_FUSE(rr10), r0
+        call on_piece           ; on a piece already: it does not meet it until it re-arms
         mov r0, #1              ; Z clear: placed
         cmp r0, #0
         ret
@@ -700,7 +704,10 @@ update_marbles:
         br .d
 .go:    cmp r14, #0
         br nz, purge_marbles
+        mov r0, lanes_stale     ; a ramp moved a marble: the ants' phase needs the lanes
+        bbs r0, #1, .ramp       ; as they are now
         ret
+.ramp:  jmp lane_marbles
 
 ; Take every marble whose M_TYPE is $FF off the table: order[] keeps its order, renumbered,
 ; and the lane lists are made again. Uses r0-r9.
@@ -930,7 +937,11 @@ marble_tick:
         bbs r0, #MF_HELD, .move
         call contact_queue
 .move:  call move_marble
-        jmp ability
+        mov r0, n_pieces        ; track pieces: with none, not even the call
+        cmp r0, #0
+        br z, .ab
+        call track_tick
+.ab:    jmp ability
 
 ; Every ant this marble rests on: blocked, touching and held up, and the first one it
 ; falls onto takes the drop damage. Sets r14. Keeps rr10, r15.
@@ -1879,6 +1890,8 @@ level_init:
         mov n_shots, r0
         mov n_drops, r0
         mov n_shards, r0
+        mov n_pieces, r0
+        mov bar_top, r0
         mov lost_flag, r0
         mov won_flag, r0
         mov sched_done, r0
@@ -1898,9 +1911,7 @@ level_init:
         .endif
         movw crumbs, rr0
         mov r4, CP_FLAGS(rr2)
-        movw rr0, CP_ITEMS(rr2) ; the marbles only, until the track pieces (7-11) exist
-        clr r0                  ; (milestone 6)
-        and r1, #UNLOCK_NOW
+        movw rr0, CP_ITEMS(rr2) ; the level's items, then the tools
         mov r5, r4              ; the glove's bit
         and r5, #LV_GLOVE
         br z, .ng
@@ -1935,8 +1946,6 @@ level_init:
 .bar:   call item_bit
         br z, .bn
         mov r0, n_bar
-        cmp r0, #BAR_ROWS
-        br nc, .bn
         clr r4
         mov r5, r0
         addw rr4, #bar_items
@@ -1980,12 +1989,17 @@ level_init:
         .endif
 
 ; ----------------------------------------------------------------- the glove
-; The port's glove (docs/rules.md, Where the port differs): a tap on a marble picks it up,
-; and the next tap on the chute, or A, puts it down at the cursor, falling as a new marble
-; does, so it deals drop damage. B puts it back as it was. With the glove's row selected,
-; A picks up the marble nearest the cursor.
+; The port's glove (docs/rules.md, Where the port differs): a tap on a marble or a track
+; piece picks it up (a tap on a spring cycles its strength instead, unless the glove is
+; selected), and the next tap on the chute, or A, puts it down at the cursor: a marble
+; falling as a new marble does, so it deals drop damage; a piece where the placing rules
+; allow it. B puts it back as it was. With the glove's row selected, A picks up the marble
+; or piece nearest the cursor; with nothing selected, A cycles the spring there.
+        .if D_TAP_SPRING != D_GLOVE_PIECE
+        .error "tap_item finds a spring to cycle with the glove's reach for a piece"
+        .endif
 
-; Phase 1: the glove's cooldown counts down, but not while a marble is held. Uses r0, r1.
+; Phase 1: the glove's cooldown counts down, but not while something is held. Uses r0, r1.
 glove_tick:
         mov r0, held
         cmp r0, #0
@@ -1998,7 +2012,8 @@ glove_tick:
 .done:  ret
 
 ; rr12 -> the marble in lane cursor_lane whose stored y is nearest rr6 (8.8), within
-; D_GLOVE_MARBLE; Z set and rr12 = 0 if none. The first of equals. Uses r0-r3, r5, r8-r11.
+; D_GLOVE_MARBLE; Z set and rr12 = 0 if none. The first of equals. rr8 = its distance
+; (D_GLOVE_MARBLE + 1 if none). Uses r0-r3, r5, r8-r11.
 near_marble:
         movw rr12, #0
         movw rr8, #D_GLOVE_MARBLE + 1   ; the nearest so far
@@ -2027,17 +2042,59 @@ near_marble:
 .done:  cmpw rr12, #0
         ret
 
-; A tap on the chute, the cursor moved to its cell (play_input). With no marble held and the
-; glove unlocked, a marble within D_GLOVE_MARBLE of the cell's middle (not clamped to the
-; drop range, so a marble at rest is in reach) is picked up if the glove is ready, and the
-; tap does nothing else either way: Z clear. Else Z set, and the tap acts (act). Uses r0-r13.
-tap_marble:
+; What the glove would take at y rr6 (8.8) in lane cursor_lane, as the original's
+; findNearestItem: the nearest marble within D_GLOVE_MARBLE (rr12, or 0), unless a piece
+; on the board within D_GLOVE_PIECE is nearer still (r9 = its index + 1, rr4 -> it, Z
+; clear; else r9 = 0, Z set). Uses r0-r13.
+near_item:
+        call near_marble
+        cmpw rr8, #D_GLOVE_PIECE        ; a piece must be nearer than both
+        br c, near_piece
+        movw rr8, #D_GLOVE_PIECE
+; r9 = the index + 1 of the piece on the board in lane cursor_lane whose y is nearest rr6
+; (8.8) and nearer than rr8, the first of equals: rr4 -> it, Z clear. None: r9 = 0, Z set.
+; Keeps rr6, rr12. Uses r0-r5, r8-r11.
+near_piece:
+        movw rr4, #pieces
+        clr r10                 ; the nearest's index + 1 (0: none yet)
+        clr r11                 ; this piece's index
+.p:     mov r0, n_pieces
+        cmp r11, r0
+        br nc, .done
+        mov r0, P_TYPE(rr4)
+        bbs r0, #P_HELD, .next
+        mov r0, P_LANE(rr4)
+        mov r1, cursor_lane
+        cmp r0, r1
+        br nz, .next
+        call piece_dy
+        cmpw rr0, rr8
+        br nc, .next
+        movw rr8, rr0
+        mov r10, r11
+        inc r10
+.next:  addw rr4, #PSZ
+        inc r11
+        br .p
+.done:  mov r9, r10
+        cmp r9, #0
+        br z, .none
+        mov r0, r9
+        dec r0
+        call piece_at
+        cmp r9, #0              ; Z clear
+.none:  ret
+
+; A tap on the chute, the cursor moved to its cell (play_input). With nothing held: what
+; the glove would take within reach of the cell's middle (near_item; not clamped to the
+; drop range, so a marble at rest is in reach): a spring has its strength cycled, unless the
+; glove is selected; anything else, with the glove unlocked, is picked up if the glove is
+; ready. Either way the tap does nothing else: Z clear. Else Z set, and the tap acts (act).
+; Uses r0-r13.
+tap_item:
         mov r0, held
         cmp r0, #0
         br nz, .no
-        mov r2, #IT_GLOVE
-        call item_bit
-        br z, .no
         mov r0, touch_row       ; the cell's middle: y = row x 16 + 8 on screen, 8.8
         clr r6
         mov r7, r0
@@ -2045,10 +2102,27 @@ tap_marble:
         addw rr6, #8 + SCREEN_DY
         mov r6, r7
         clr r7
-        call near_marble
+        call near_item
+        br z, .marble
+        mov r0, P_TYPE(rr4)     ; a spring, the glove not selected: cycled
+        cmp r0, #IT_SPRING
+        br nz, .glove
+        mov r0, selected
+        cmp r0, #IT_GLOVE
+        br z, .glove
+        call cycle
+        br .yes
+.marble: cmpw rr12, #0
         br z, .no
-        call take
-        mov r0, #1
+.glove: mov r2, #IT_GLOVE       ; keeps r9 and rr12
+        call item_bit
+        br z, .no
+        cmp r9, #0
+        br z, .take
+        call take_piece
+        br .yes
+.take:  call take
+.yes:   mov r0, #1
         cmp r0, #0
         ret
 .no:    clr r0
@@ -2073,27 +2147,81 @@ take:   movw rr0, cooldowns + 2 * IT_GLOVE
         jmp purge_marbles
 .no:    ret
 
-; A, or a tap on the chute that tap_marble left, at the cursor: put the held marble down;
-; or, with the glove selected, pick up the marble nearest the cursor; or buy.
+; Pick up piece r9 - 1 if the glove is ready: held where it is (P_HELD), off the board,
+; and its picture blanked on both pages. Uses r0-r9.
+take_piece:
+        movw rr0, cooldowns + 2 * IT_GLOVE
+        cmpw rr0, #0
+        br nz, .no
+        mov r0, r9
+        dec r0
+        mov held_k, r0
+        call piece_at
+        mov r0, P_TYPE(rr4)
+        or r0, #1 << P_HELD
+        mov P_TYPE(rr4), r0
+        mov r0, #2
+        mov held, r0
+        call piece_spot         ; blank where it was: drawn opaque, it is never listed
+        mov r2, #PIECE_W
+        mov r3, #PIECE_H
+        mov r8, #BLANK_X
+        mov r9, #BLANK_Y
+        mov r7, #DMC_OPAQUE
+        jmp blit_both
+.no:    ret
+
+; Spring rr4's strength goes 4, 1, 2, 3, 4 (the original's tap on a spring). Uses r0.
+cycle:  mov r0, P_STR(rr4)
+        and r0, #3
+        inc r0
+        mov P_STR(rr4), r0
+        ret
+
+; A, or a tap on the chute that tap_item left, at the cursor: put down what is held; or,
+; with the glove selected, pick up the marble or piece nearest the cursor; or, with
+; nothing selected, cycle the spring there; or buy.
 act:    mov r0, held
         cmp r0, #0
         jmp nz, put_down
         mov r0, selected
+        cmp r0, #SEL_NONE
+        br z, .spring
         cmp r0, #IT_GLOVE
         jmp nz, buy
         movw rr6, cursor_y
-        call near_marble
+        call near_item
+        jmp nz, take_piece
+        cmpw rr12, #0
         jmp nz, take
         ret
+.spring: movw rr6, cursor_y
+        movw rr8, #D_TAP_SPRING
+        call near_piece
+        br z, .no
+        mov r0, P_TYPE(rr4)
+        cmp r0, #IT_SPRING
+        jmp z, cycle
+.no:    ret
 
-; B: a held marble goes back as it was, where it was, and the glove's cooldown does not
+; B: what is held goes back as it was, where it was, and the glove's cooldown does not
 ; start (the original's cancel); else B deselects.
 press_b:
         mov r0, held
+        cmp r0, #2
+        br z, .piece
         cmp r0, #0
         jmp nz, unhold
         mov r0, #SEL_NONE
         mov selected, r0
+        ret
+.piece: mov r0, held_k          ; the piece: on the board again, where it was
+        call piece_at
+        mov r0, P_TYPE(rr4)
+        and r0, #$FF ^ (1 << P_HELD)
+        mov P_TYPE(rr4), r0
+        clr r0
+        mov held, r0
         ret
 
 ; Put the held marble back on the board as held_rec has it: rr10 -> it, Z clear. Refused
@@ -2131,7 +2259,12 @@ unhold: mov r0, n_marbles
 ; Put the held marble down at the cursor, falling from there at V_ROLL with no fall yet, as
 ; place_item places a new marble: it deals drop damage. It keeps its HP, ability timer, fuse
 ; and poison, and the glove's cooldown (T_GLOVE) starts. Refused while the table is full.
+; A held piece goes down at the cursor if the placing rules allow it there (piece_ok; it is
+; not on the board meanwhile), else it stays held.
 put_down:
+        mov r0, held
+        cmp r0, #2
+        br z, .piece
         call unhold
         br z, .no
         mov r0, cursor_lane
@@ -2147,24 +2280,47 @@ put_down:
         mov M_DIST + 2(rr10), r0
         mov M_XOFF(rr10), r0
         mov M_XOFF + 1(rr10), r0
-        mov M_XOFF + 2(rr10), r0
-        mov M_PIECE(rr10), r0
         mov r0, #hi(V_ROLL)
         mov M_VY + 1(rr10), r0
         mov r0, #lo(V_ROLL)
         mov M_VY + 2(rr10), r0
         mov r0, #1 << MF_FALL
         mov M_FLAGS(rr10), r0
-        movw rr0, #T_GLOVE
+        call on_piece
+.cool:  movw rr0, #T_GLOVE
         movw cooldowns + 2 * IT_GLOVE, rr0
 .no:    ret
+.piece: mov r0, held_k
+        call piece_at
+        mov r0, P_TYPE(rr4)
+        and r0, #$FF ^ (1 << P_HELD)
+        mov arg_item, r0
+        mov r0, cursor_lane
+        mov arg_lane, r0
+        movw rr0, cursor_y
+        movw arg_y, rr0
+        call piece_ok
+        br z, .no
+        mov r0, held_k
+        call piece_at
+        mov r0, arg_item        ; on the board again, there
+        mov P_TYPE(rr4), r0
+        mov r0, arg_lane
+        mov P_LANE(rr4), r0
+        movw rr0, arg_y
+        movw P_Y(rr4), rr0
+        clr r0
+        mov held, r0
+        br .cool
 
-; The held marble, drawn on the cursor, then the cursor: play's drawing ends here
+; What is held, drawn on the cursor, then the cursor: play's drawing ends here
 ; (walk_frame is 0 after draw_shards).
 draw_held:
         mov r0, held
         cmp r0, #0
         jmp z, draw_cursor
+        cmp r0, #2
+        br z, .piece
         mov r0, held_rec + M_TYPE
         clr r12
         mov r13, r0
@@ -2176,6 +2332,468 @@ draw_held:
         mov r1, cursor_y
         call put_centred
         jmp draw_cursor
+.piece: mov r0, held_k
+        call piece_at
+        call piece_sheet
+        mov r0, cursor_lane
+        call lane_x
+        sub r0, #PIECE_W / 2
+        clr r6
+        mov r7, cursor_y
+        subw rr6, #SCREEN_DY + PIECE_H / 2
+        mov r2, #PIECE_W
+        mov r3, #PIECE_H
+        call put_sprite
+        jmp draw_cursor
+
+; ----------------------------------------------------------------- track pieces
+; docs/rules.md, Track pieces. The table (P_*) only grows: the glove holds a piece in place.
+        .if PIECE_X + (PIECE_FRAMES - 1) * PIECE_W > 255
+        .error "piece_sheet: the pieces' pictures must start before sheet x 256"
+        .endif
+
+; After the marble at rr10 moves (r14: blocked), as the original's updateTrackInteraction:
+; its slide across after a ramp (drawn only) eases back by V_SLIDE; the piece it last met
+; re-arms once the marble is in another lane or more than D_REARM away; then, not blocked,
+; moving down and on no piece, it meets the first piece in its lane within D_TRIGGER (table
+; order): a boost (V_BOOST at once, boosted, falling, D_BOOST_BONUS more fall), a ring
+; (RING_PAY crumbs), a spring (launched up at SPRING_V for its strength and the marble's y,
+; falling again from no fall) or a ramp (in the next lane that way at once, sliding across
+; from the old one). Only with pieces on the board (marble_tick tests n_pieces). Keeps rr10,
+; r14, r15; uses r0-r9, rr12.
+track_tick:
+        movw rr0, M_XOFF(rr10)
+        cmpw rr0, #0
+        br z, .rearm
+        bbs r0, #7, .left
+        subw rr0, #V_SLIDE
+        br nc, .x
+        movw rr0, #0
+        br .x
+.left:  addw rr0, #V_SLIDE
+        br nc, .x
+        movw rr0, #0
+.x:     movw M_XOFF(rr10), rr0
+.rearm: mov r0, M_PIECE(rr10)
+        cmp r0, #0
+        br z, .meet
+        dec r0
+        call piece_at
+        mov r0, P_LANE(rr4)
+        mov r1, M_LANE(rr10)
+        cmp r0, r1
+        br nz, .free
+        mov r6, M_Y(rr10)
+        mov r7, M_Y + 1(rr10)
+        call piece_dy
+        cmpw rr0, #D_REARM         ; > 40 is 2730.67: 2731 re-arms
+        jmp c, .done            ; still on it: it meets nothing
+.free:  clr r0
+        mov M_PIECE(rr10), r0
+.meet:  cmp r14, #0             ; blocked: nothing
+        jmp nz, .done
+        mov r0, M_VY(rr10)      ; moving down: vy > 0
+        bbs r0, #7, .up
+        mov r1, M_VY + 1(rr10)
+        or r0, r1
+        mov r1, M_VY + 2(rr10)
+        or r0, r1
+        br nz, .down
+.up:    jmp .done
+.down:  mov r0, M_LANE(rr10)
+        mov r8, r0
+        mov r6, M_Y(rr10)
+        mov r7, M_Y + 1(rr10)
+        movw rr12, #D_TRIGGER + 1
+        call find_piece         ; rr4 -> it, r9 = its index
+        jmp z, .done
+        mov r0, P_TYPE(rr4)
+        cmp r0, #IT_SPRING
+        jmp z, .spring
+        cmp r0, #IT_BOOST
+        br c, .ramp
+        br z, .boost
+        movw rr0, crumbs        ; the ring: RING_PAY crumbs, straight onto the count
+        addw rr0, #RING_PAY
+        br nc, .sum
+        movw rr0, #$FFFF
+.sum:   movw crumbs, rr0
+        br .met
+.boost: movw rr0, #V_BOOST >> 8 ; vy = V_BOOST (3 bytes)
+        mov M_VY(rr10), r0
+        mov M_VY + 1(rr10), r1
+        mov r0, #V_BOOST & $FF
+        mov M_VY + 2(rr10), r0
+        mov r0, M_FLAGS(rr10)   ; boosted, and falling again
+        or r0, #(1 << MF_FALL) | (1 << MF_BOOST)
+        mov M_FLAGS(rr10), r0
+        mov r0, M_DIST + 1(rr10) ; fall distance (16.8) += D_BOOST_BONUS (8.8), carried
+        mov r1, M_DIST + 2(rr10)
+        addw rr0, #D_BOOST_BONUS
+        mov M_DIST + 1(rr10), r0
+        mov M_DIST + 2(rr10), r1
+        mov r0, M_DIST(rr10)
+        adc r0, #0
+        mov M_DIST(rr10), r0
+        br .met
+.ramp:  mov r1, M_LANE(rr10)    ; the next lane that way
+        mov r8, r1
+        dec r8
+        cmp r0, #IT_RAMP_L
+        br z, .way
+        add r8, #2
+.way:   cmp r8, #LANES          ; none (a ramp is never placed so): nothing
+        br nc, .done
+        mov r0, r8
+        mov M_LANE(rr10), r0
+        mov r0, r1              ; drawn sliding across from the old lane's centre
+        call lane_x
+        mov r1, r0
+        mov r0, r8
+        call lane_x
+        sub r1, r0
+        mov M_XOFF(rr10), r1
+        clr r0
+        mov M_XOFF + 1(rr10), r0
+        mov r0, lanes_stale     ; the lane lists change (update_marbles makes them again)
+        or r0, #2
+        mov lanes_stale, r0
+.met:   mov r0, r9              ; on this piece now
+        inc r0
+        mov M_PIECE(rr10), r0
+.done:  ret
+.spring: mov r0, M_Y(rr10)      ; the launch for the marble's y, to the nearest px, and the
+        mov r1, M_Y + 1(rr10)   ; spring's strength: SPRING_V's row
+        bbc r1, #7, .round
+        inc r0
+.round: sub r0, #SPRING_Y0
+        br nc, .low
+        clr r0
+.low:   cmp r0, #SPRING_N
+        br c, .row
+        mov r0, #SPRING_N - 1
+.row:   mov r3, P_STR(rr4)      ; ((strength - 1) x SPRING_N + row) x 3
+        dec r3
+        clr r2
+        mult rr2, #SPRING_N
+        add r3, r0
+        adc r2, #0
+        movw rr0, rr2
+        addw rr0, rr2
+        addw rr0, rr2
+        addw rr0, #SPRING_V
+        mov r4, (rr0)+          ; vy = -it
+        mov r5, (rr0)+
+        mov r6, @rr0
+        com r4
+        com r5
+        com r6
+        add r6, #1
+        adc r5, #0
+        adc r4, #0
+        mov M_VY(rr10), r4
+        mov M_VY + 1(rr10), r5
+        mov M_VY + 2(rr10), r6
+        clr r0                  ; falling again, from no fall
+        mov M_DIST(rr10), r0
+        mov M_DIST + 1(rr10), r0
+        mov M_DIST + 2(rr10), r0
+        mov r0, M_FLAGS(rr10)
+        or r0, #1 << MF_FALL
+        mov M_FLAGS(rr10), r0
+        br .met
+
+; rr4 -> piece r0. Keeps r0.
+piece_at:
+        clr r4
+        mov r5, r0
+        mult rr4, #PSZ
+        addw rr4, #pieces
+        ret
+
+; rr0 = |the y of piece rr4 - rr6|, 8.8. Uses r0-r3.
+piece_dy:
+        movw rr0, P_Y(rr4)
+        subw rr0, rr6
+        br nc, .pos
+        movw rr2, #0
+        subw rr2, rr0
+        movw rr0, rr2
+.pos:   ret
+
+; The first piece on the board (not held), in table order, in lane r8 whose y is less than
+; rr12 (8.8) from rr6: rr4 -> it, r9 = its index, Z clear; none: Z set. Uses r0-r5, r9.
+find_piece:
+        movw rr4, #pieces
+        clr r9
+.p:     mov r0, n_pieces
+        cmp r9, r0
+        br nc, .none
+        mov r0, P_TYPE(rr4)
+        bbs r0, #P_HELD, .next
+        mov r0, P_LANE(rr4)
+        cmp r0, r8
+        br nz, .next
+        call piece_dy
+        cmpw rr0, rr12
+        br c, .yes
+.next:  addw rr4, #PSZ
+        inc r9
+        br .p
+.none:  clr r0
+        cmp r0, #0
+        ret
+.yes:   mov r0, #1
+        cmp r0, #0
+        ret
+
+; The marble just placed or put down at rr10 starts on the first piece in its lane within
+; D_TRIGGER (M_PIECE), as the original's placeItem and dropHeldItem: it does not meet that
+; piece until it re-arms. Keeps rr10. Uses r0-r9, rr12.
+on_piece:
+        mov r0, n_pieces        ; none on the board (often): quick
+        cmp r0, #0
+        br nz, .look
+        mov M_PIECE(rr10), r0
+        ret
+.look:  mov r0, M_LANE(rr10)
+        mov r8, r0
+        mov r6, M_Y(rr10)
+        mov r7, M_Y + 1(rr10)
+        movw rr12, #D_TRIGGER + 1
+        call find_piece
+        br nz, .on
+        mov r9, #$FF            ; none: M_PIECE 0
+.on:    mov r0, r9
+        inc r0
+        mov M_PIECE(rr10), r0
+        ret
+
+; Place piece arg_item at arg_lane, arg_y (place_item has clamped it), as the original's
+; placeItem: refused (Z set) where piece_ok says no, or with the table full
+; (ERR_PIECES_FULL). A spring starts at strength 4. Z clear if placed. Uses r0-r9, rr12.
+place_piece:
+        call piece_ok
+        br z, .no
+        mov r0, n_pieces
+        cmp r0, #PIECE_SLOTS
+        br c, .room
+        mov r0, #ERR_PIECES_FULL
+        mov error, r0
+.no:    clr r0
+        cmp r0, #0
+        ret
+.room:  call piece_at
+        inc r0
+        mov n_pieces, r0
+        mov r0, arg_item
+        mov P_TYPE(rr4), r0
+        mov r0, arg_lane
+        mov P_LANE(rr4), r0
+        movw rr0, arg_y
+        movw P_Y(rr4), rr0
+        mov r0, #4
+        mov P_STR(rr4), r0
+        mov r0, #1
+        cmp r0, #0
+        ret
+
+; Z clear if piece arg_item may go at arg_lane, arg_y, as the original's validatePlacement:
+; a ramp needs a lane that way, and no piece on the board (a held one is not) may be within
+; D_PIECE_GAP in the lane. Uses r0-r9, rr12.
+piece_ok:
+        mov r0, arg_lane
+        mov r8, r0
+        mov r0, arg_item
+        cmp r0, #IT_RAMP_L
+        br nz, .r
+        cmp r8, #0
+        br z, .no
+.r:     cmp r0, #IT_RAMP_R
+        br nz, .gap
+        cmp r8, #LANES - 1
+        br z, .no
+.gap:   movw rr6, arg_y
+        movw rr12, #D_PIECE_GAP + 1     ; < 44 is 3004.4: 3004 is refused
+        call find_piece
+        br nz, .no
+        mov r0, #1
+        cmp r0, #0
+        ret
+.no:    clr r0
+        cmp r0, #0
+        ret
+
+; r8, r9 = piece rr4's picture in the sheet (art/piece.txt): the spring's by its strength
+; (frames 0-3), then the left ramp, the right ramp, the boost and the ring (4-7). Uses r2, r3.
+piece_sheet:
+        mov r3, P_TYPE(rr4)
+        and r3, #$FF ^ (1 << P_HELD)
+        sub r3, #IT_RAMP_L - 4
+        cmp r3, #4
+        br nc, .f
+        mov r3, P_STR(rr4)
+        dec r3
+.f:     clr r2
+        mult rr2, #PIECE_W
+        add r3, #PIECE_X
+        mov r8, r3
+        mov r9, #PIECE_Y
+        ret
+
+; r0, r1 = piece rr4's top left on screen: centred on its lane and y. Uses r2, r3.
+piece_spot:
+        mov r0, P_LANE(rr4)
+        call lane_x
+        sub r0, #PIECE_W / 2
+        mov r1, P_Y(rr4)        ; whole px
+        sub r1, #SCREEN_DY + PIECE_H / 2
+        ret
+
+; Every piece on the board, drawn opaque on the back page first thing after the erases
+; (render), so a piece is never listed: it is drawn again every frame where it is, and the
+; sprites go over it. Keeps r10-r14.
+draw_pieces:
+        pushw rr10
+        movw rr10, #pieces
+        mov r0, n_pieces
+        mov r15, r0
+.p:     cmp r15, #0
+        br z, .done
+        mov r0, P_TYPE(rr10)
+        bbs r0, #P_HELD, .next
+        movw rr4, rr10
+        call piece_sheet
+        call piece_spot
+        mov r2, #PIECE_W
+        mov r3, #PIECE_H
+        mov r7, #DMC_OPAQUE
+        call blit
+.next:  addw rr10, #PSZ
+        dec r15
+        br .p
+.done:  popw rr10
+        ret
+
+; ----------------------------------------------------------------- the item bar's scroll
+; With more items than BAR_ROWS, keep the selected one in view with a row to spare past it
+; when there is more that way: bar_top moves, and the rows are drawn again (bar_draw).
+; hud_update calls it every frame. Uses r0-r9, r12-r14.
+bar_scroll:
+        mov r0, n_bar
+        cmp r0, #BAR_ROWS + 1
+        br c, .done             ; all in view
+        mov r1, selected        ; r2 = the selected item's place on the bar
+        clr r2
+.f:     cmp r2, r0
+        br nc, .done            ; not on the bar (nothing selected)
+        clr r4
+        mov r5, r2
+        addw rr4, #bar_items
+        mov r3, @rr4
+        cmp r3, r1
+        br z, .got
+        inc r2
+        br .f
+.got:   mov r3, bar_top         ; r3 = the new first row's item
+        mov r4, r3
+        inc r4
+        cmp r2, r4
+        br nc, .below
+        mov r3, r2              ; in the first row or above: one row above it, if any
+        cmp r3, #0
+        br z, .set
+        dec r3
+        br .set
+.below: mov r4, r3              ; in the last row or below: one row below it, if any
+        add r4, #BAR_ROWS - 2
+        cmp r4, r2
+        br nc, .set
+        mov r3, r2
+        sub r3, #BAR_ROWS - 2
+.set:   mov r4, n_bar           ; no further than the last full window
+        sub r4, #BAR_ROWS
+        cmp r4, r3
+        br nc, .ok
+        mov r3, r4
+.ok:    mov r0, bar_top
+        cmp r0, r3
+        br z, .done
+        mov bar_top, r3
+        clr r15                 ; the rows as they were: a tool's cost blanked
+        jmp bar_draw
+.done:  ret
+
+; The bar's rows from bar_top on: each icon, on both pages, and with more items than rows
+; an arrow at the first row's end if there are items above, and at the last row's if there
+; are items below. Each row's cost, mark and cooldown bar are drawn again by hud_update,
+; but on a clear screen (r15 not 0) a tool's blank cost is there already. Uses r0-r9,
+; r12-r14.
+bar_draw:
+        clr r14
+.icon:  cmp r14, #BAR_ROWS
+        br nc, .arrows
+        mov r0, bar_top
+        add r0, r14
+        mov r1, n_bar
+        cmp r0, r1
+        br nc, .arrows
+        clr r2
+        mov r3, r0
+        addw rr2, #bar_items
+        mov r0, @rr2
+        mov r1, #$FF            ; its cost: drawn again,
+        cmp r15, #0
+        br z, .dim
+        cmp r0, #N_ITEMS        ; unless it is a tool's, on a clear screen
+        br c, .dim
+        mov r1, #4
+.dim:   clr r4
+        mov r5, r14
+        addw rr4, #hud_dim
+        mov @rr4, r1
+        clr r2
+        mov r3, r0
+        sll r3
+        addw rr2, #spr_icon
+        mov r0, (rr2)+
+        mov r8, r0
+        mov r0, @rr2
+        mov r9, r0
+        mov r0, #BAR_ICON_X
+        mov r1, r14
+        swap r1                 ; y = row x 16
+        mov r2, #I_GOLD_W
+        mov r3, #I_GOLD_H
+        mov r7, #DMC_OPAQUE
+        call blit_both
+        inc r14
+        br .icon
+.arrows: mov r0, n_bar
+        cmp r0, #BAR_ROWS + 1
+        br c, .reset
+        mov r0, #' '
+        mov r1, bar_top
+        cmp r1, #0
+        br z, .up
+        mov r0, #ARROW_UP
+.up:    movw rr12, #VRAM0 + BAR_ARROW_X * COLUMN + 4 / 4
+        call put_char
+        mov r0, #' '
+        mov r1, bar_top
+        add r1, #BAR_ROWS
+        mov r2, n_bar
+        cmp r1, r2
+        br nc, .down
+        mov r0, #ARROW_DOWN
+.down:  movw rr12, #VRAM0 + BAR_ARROW_X * COLUMN + ((BAR_ROWS - 1) * 16 + 4) / 4
+        call put_char
+.reset: movw rr2, #hud_mark     ; each row's mark and cooldown: drawn again
+        mov r4, #2 * BAR_ROWS
+        mov r0, #$FF
+.h:     mov (rr2)+, r0
+        dbnz r4, .h
+        ret
 
 ; ----------------------------------------------------------------- health bars
 ; As the original draws them (docs/rules.md, Health bars): over a damaged ant out of the
@@ -2580,13 +3198,20 @@ run_script:
         mov script_buy, r0
         jmp .done1
 .cool:  cmp r0, #OP_COOL
-        br nz, .item
+        br nz, .str
         clr r2                  ; cooldowns[item] = r4:r5
         mov r3, r1
         sll r3
         addw rr2, #cooldowns
         mov @rr2, r4
         mov 1(rr2), r5
+        jmp .done1
+.str:   cmp r0, #OP_STR
+        br nz, .item
+        mov r0, r1              ; piece r1's strength = r4
+        mov r6, r4
+        call piece_at
+        mov P_STR(rr4), r6
         jmp .done1
 .item:  mov arg_item, r1        ; item, lane, stored y (whole px)
         mov arg_lane, r4

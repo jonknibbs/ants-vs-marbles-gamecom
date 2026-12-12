@@ -340,6 +340,30 @@ Each one ends with its scenarios passing and a review.
      glove's reach exactly at `D_GLOVE_MARBLE` and a crumb under a marble's tap, and a
      Steel's bar (no bar on a 1 HP marble).
 6. **Track pieces.** Ramps, spring (four strengths), boost, ring, the spacing rule.
+   - Done: the pieces (`pieces`, 24 of 5 bytes; `place_piece`, `piece_ok`, `track_tick`,
+     `on_piece`, `draw_pieces` in `play.s`), unlocked as the campaign gives them
+     (`UNLOCK_NOW` gone), drawn from `art/piece.txt` opaque under everything each frame. A
+     marble meets the first piece in its lane within `D_TRIGGER` while moving down and not
+     blocked, and re-arms past `D_REARM` or in another lane; the spring's speed comes from
+     the `SPRING_V` table, a ramp moves the marble a lane at once and its picture eases
+     back (`M_XOFF`). Golden runs (`track_*`: a boost, springs of strength 4, 2 and 1, both
+     ramps, a ring then a spring of strength 3; `econ_spring`, `econ_boost`, `econ_ring`)
+     match the original at every snapshot; scenarios `track` (placed on a piece, the
+     trigger's edge, the boost's speed and fall bonus, the ramp's slide, spacing),
+     `track-full` (`ERR_PIECES_FULL`) and `track-glove`. Taps on pieces are the user's
+     choice (docs/rules.md, Where the port differs): a tap cycles a spring, or picks up any
+     other piece; the glove's row picks up a spring; A with nothing selected cycles the
+     spring at the cursor. The item bar scrolls (`bar_top`, arrows at its ends; levels 7 on
+     have more than 10 items and tools): scenario `bar-scroll`. Cost: `crowd`'s lost ticks
+     from 67 to 70 (the marble tick tests `n_pieces`; the bar's scroll check). Space: bank
+     `$20` ends at `5CD5`; bank `$21` at `7A0A` (release) and `7C78` (test carts); a test
+     cart's RAM ends at `F7F4`, 12 bytes under the BIOS's `F800`. Not yet tested: a spring
+     at strength 3 from its own golden alone (the ring run uses one), a boosted marble
+     meeting a second boost, the glove's reach for a piece exactly at `D_GLOVE_PIECE`, and
+     a held piece's slot in the order two pieces are tried. Worst case: pieces are drawn
+     opaque every frame, one blit each, up to 24 more blits (not yet measured with a
+     crowd). After a ramp the lane lists are rebuilt only at the end of the marble phase, so
+     marbles later that tick still see the moved marble in its old lane's list.
 7. **Ants and waves.** Fast, tank, jumper, armored, spitter, red, swarm, boss; the wave
    schedule; the ten campaign levels with intro screens; saving progress.
 8. **Free play.** Mite, digger, the Queen spanning all lanes; the tutorial; sound effects.
@@ -362,10 +386,10 @@ Each one ends with its scenarios passing and a review.
   14% of a busy run), and fewer pair tests (ants and marbles sorted by y in each lane).
   Every milestone adds work to the tick: re-run `crowd` and the profiler at each one.
 - **Code space.** The code run every frame (`game.s`, then `play.s`) is in bank `$20`, mapped
-  for good at `4000-5FFF`; it ends at about `5CA1` with the Ant Eater (0.85 KiB left; the
+  for good at `4000-5FFF`; it ends at about `5CD5` with the track pieces (0.8 KiB left; the
   build fails past `5FFF`). The data (strings, font, sprite tables, `tables.s`) and the code run once a
-  level are in bank `$21` at `6000-7FFF`, also mapped for good, ending at about `7122` in the
-  release cart (3.7 KiB left); new code that need not be in bank `$20` goes there (the Ant
+  level are in bank `$21` at `6000-7FFF`, also mapped for good, ending at about `7A0A` in the
+  release cart (1.5 KiB left; test carts' scripts take it to `7C78`); new code that need not be in bank `$20` goes there (the Ant
   Eater's). Next to move there: screens that run outside the tick. After
   that, banks of their own, called with `farcall`.
 

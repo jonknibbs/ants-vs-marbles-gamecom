@@ -48,10 +48,11 @@ from the `.sym` file, so scenarios name them by label. The big tables, at the en
 | `sched` | 20 x 4 | the level's schedule (`SC_*`): the whole tick after which each ant comes, its type, and its lane ($FF until it spawns); `n_sched` in it, `sched_i` the next to come (`ants_left` is the difference), `sched_done` once all have come. `sched_t`, `sched_seen`, `sched_rec` are `build_sched`'s |
 | `eater_y` | 2 | the Ant Eater's stored y (8.8) while it sweeps; 0 when it is not out |
 | `ant_max`, `listed`, `bar_f` | 24, 1, 1 | health bars: each ant type's whole HP at spawn in this level (`level_init`, from `ant_hp`); `put_sprite` sets `listed` when it lists what it drew; `bar_f` is the last bar's filled px, for tests |
-| `held`, `held_rec` | 1, 26 | 1 while the player holds a marble picked up with the glove; its record (as `marbles`), off the board until it is put down or back |
-| `bar_items` | 10 | the item bar's items, one a touch row: the unlocked ones in `IT_*` order, then the tools; `n_bar` of them. The `hud_*` bytes hold what the HUD and the bar show now (`hud_crumbs`, `hud_left`, and each row's `hud_dim` 0 or 2, `hud_mark` and `hud_cd`, the cooldown bar's width), so that only changes are drawn; $FF means not drawn yet |
+| `held`, `held_rec`, `held_k` | 1, 26, 1 | `held` is 1 while the player holds a marble picked up with the glove, 2 a track piece; the marble's record (as `marbles`), off the board until it is put down or back; the piece's index in `pieces` (it keeps its slot, marked `P_HELD`) |
+| `bar_items` | 14 | the item bar's items: the unlocked ones in `IT_*` order, then the tools; `n_bar` of them, `BAR_ROWS` (10) shown from `bar_top`, one a touch row. The `hud_*` bytes hold what the HUD and the bar's rows show now (`hud_crumbs`, `hud_left`, and each row's `hud_dim` 0 or 2, 4 for a tool, `hud_mark` and `hud_cd`, the cooldown bar's width), so that only changes are drawn; $FF means not drawn yet |
 | `drops` | 20 x 12 | crumbs, falling or landed, oldest first (`DR_*`); `n_drops`. `next_crumb` counts the ticks to the next falling one; `dr_new` is where a new one is built |
 | `shards` | 32 x 9 | Glass shards (`SH_*`): lane, x from the lane's centre (8.8), y (8.8), life in ticks, wear (8.8); `n_shards`. `sh_k` and `sh_x` are `shatter`'s |
+| `pieces` | 24 x 5 | track pieces, in placement order (`P_*`): type (`IT_SPRING`-`IT_RING`, bit 7 `P_HELD` while held), lane, y (8.8), spring strength; `n_pieces`. Drawn opaque each frame, under everything else, never listed in `dirty`. A marble's `M_PIECE` is the index + 1 of the piece it last met (0: re-armed), `M_XOFF` its drawn offset after a ramp (8.8, signed) |
 | `order` | 40 | marble indexes, lowest first (largest y; equal y by index). Kept from tick to tick and re-sorted in place, so it costs about one compare a marble |
 | `a_head`, `m_head` | 10 each | each lane's first ant and marble: lists linked through each record's `A_NEXT` / `M_NEXT` word (24-25), so a check walks one lane. Made again only when they change (`lanes_stale`) |
 | `remap` | 40 | old marble index to new while dead marbles are removed |
@@ -60,7 +61,8 @@ from the `.sym` file, so scenarios name them by label. The big tables, at the en
 
 A table keeps its records packed: one that dies gets $FF in its first byte and the table is
 compacted, so the order is the original's (spawn and placement order matter: a drop or a shot
-hits the first ant in table order). Check the `.sym` file's `ram_end` for the space used (about 3.7 KiB of the 6 KiB `E000-F7FF` in milestone 3).
+hits the first ant in table order). Check the `.sym` file's `ram_end` for the space used (about 5.2 KiB of the 6 KiB `E000-F7FF` in milestone 6: `ram_end` `F446`; a test cart's
+`snaps` end at `ram_top` `F7F4`, 12 bytes short of the BIOS's `F800`).
 
 Scenarios read a record's fields by label and offset, such as `@ants+7` for the first ant's
 HP (16.8: `+7`, `+8`, `+9`) and `@marbles+2` for the first marble's y (8.16). Records are 26

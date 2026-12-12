@@ -1,0 +1,11 @@
+# The track piece table's limit (docs/rules.md, Where the port differs: Table limits): 25
+# rings placed free on tick 1, 12 px apart, fill its PIECE_SLOTS (24, $18) and the 25th is
+# refused: error 5 (ERR_PIECES_FULL).
+description = "Track pieces past the table's limit: refused, ERR_PIECES_FULL"
+source = "tests/carts/track-full.s"
+open_bios = true
+frames = 8
+
+[[check]]
+frame = 8
+ram = ["@play_ticks+1=01", "@n_pieces=18", "@error=05"]

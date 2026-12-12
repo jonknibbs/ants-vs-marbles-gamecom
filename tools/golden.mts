@@ -45,9 +45,11 @@ function campaignGame() {
   return game;
 }
 
+let recordCrumbs = false; // boardRun with crumbs: each snapshot has the crumb count too
 function snap(game: any) {
   const s = game.state;
   return {
+    ...(recordCrumbs ? { crumbCount: s.crumbs } : {}),
     ants: s.ants.map((a: any) => ({
       type: a.type,
       lane: a.lane,
@@ -125,14 +127,20 @@ for (const name of ['gold', 'red', 'blue', 'steel', 'steel_armored', 'twin', 'bo
 }
 
 // A board set up by hand: ants out of the hill [type, lane, y, HP] and items placed the
-// same tick [item, lane, y] (each item's cooldown cleared first). The port builds the same
+// same tick [item, lane, y], a track piece's with a spring strength after them if not 4
+// (each item's cooldown cleared first). The port builds the same
 // board from the list (tools/golden.py); OP_SNAP copies the first two ants in full, so the
-// ants meant to survive come first. calls [tick, 'eater']: the Ant Eater, ready from the
+// ants meant to survive come first, and the first marble, so a run has one. calls [tick,
+// 'eater']: the Ant Eater, ready from the
 // start, called before update tick (2 or later: the port's OP_BUY presses A a tick ahead).
+// crumbs: the crumb count once the items are placed, and each snapshot records it
+// (crumbCount), for the ring.
 type AntSpec = [string, number, number, number];
-type ItemSpec = [string, number, number];
+type ItemSpec = [string, number, number] | [string, number, number, number];
 type CallSpec = [number, 'eater'];
-function boardRun(ants: AntSpec[], items: ItemSpec[], at: number[], calls: CallSpec[] = []) {
+function boardRun(ants: AntSpec[], items: ItemSpec[], at: number[], calls: CallSpec[] = [],
+  crumbs?: number) {
+  recordCrumbs = crumbs !== undefined;
   const snaps = run((game) => {
     if (calls.length) {
       game.state.abilities.eater = true;
@@ -145,14 +153,20 @@ function boardRun(ants: AntSpec[], items: ItemSpec[], at: number[], calls: CallS
       ant.y = y;
       ant.health = hp;
     }
-    for (const [item, lane, y] of items) {
+    for (const [item, lane, y, strength] of items) {
       game.state.cooldowns[item] = 0;
       if (!placeItem(game, item, lane, y)) throw new Error(`could not place ${item}`);
+      if (strength) game.state.trackPieces[game.state.trackPieces.length - 1].strength = strength;
     }
+    if (crumbs !== undefined) game.state.crumbs = crumbs;
   }, at, campaignGame(), (game, tick) => {
     for (const [t] of calls) if (t === tick) callAnteater(game);
   });
-  return calls.length ? { ants, items, calls, seed: runSeed, snaps } : { ants, items, seed: runSeed, snaps };
+  recordCrumbs = false;
+  const out: Record<string, unknown> = { ants, items };
+  if (calls.length) out.calls = calls;
+  if (crumbs !== undefined) out.crumbs = crumbs;
+  return { ...out, seed: runSeed, snaps };
 }
 
 // The Bomb's reach: dropped in lane 2 onto an ant at 455; ants at 455 in lanes 1 and 3 are
@@ -182,6 +196,31 @@ const board: Record<string, unknown> = {
     [1, 2, 30, 31, 67, 68, 82, 83, 120, 121, 136, 137, 201, 202, 203, 210],
     [[2, 'eater']],
   ),
+  // Track pieces: a marble placed at 155 above a piece meets it on its way down. Boost: a
+  // Steel meets a boost in lane 0 at 230 (update 22: 720 px/s, boosted, 250 more fall) and
+  // lands on the ant at 455 (update 39: x1.5 damage), the boost re-armed at update 27.
+  track_boost: boardRun([['basic', 0, 455, 3000]], [['boost', 0, 230], ['steel', 0, 155]],
+    [1, 21, 22, 26, 27, 38, 39, 60]),
+  // Springs bounce a Gold back up (fall distance 0, falling again), over and over: strength
+  // 4 and 2 at 470 (updates 60, 199 and 60, 156), and two that meet the launch's floors:
+  // strength 1 at 200 (40 px high at least) and 4 at 185 (from 60 px below MIN_DROP_Y).
+  track_spring4: boardRun([], [['spring', 1, 470], ['gold', 1, 155]],
+    [59, 60, 63, 64, 128, 129, 198, 199, 202]),
+  track_spring2: boardRun([], [['spring', 1, 470, 2], ['gold', 1, 155]],
+    [59, 60, 64, 65, 108, 109, 155, 156]),
+  track_spring1: boardRun([], [['spring', 1, 200, 1], ['gold', 1, 155]],
+    [1, 10, 20, 40, 80, 120, 160]),
+  track_spring_top: boardRun([], [['spring', 2, 185], ['gold', 2, 155]],
+    [1, 10, 20, 40, 80, 120, 160]),
+  // Ramps: a Steel in lane 1 meets a right ramp at 230 (update 22, lane 2) and a left one in
+  // lane 2 at 350 (update 43, lane 1), then lands on the ant at 455 in lane 1 (update 53).
+  track_ramps: boardRun([['basic', 1, 455, 3000]],
+    [['rampR', 1, 230], ['rampL', 2, 350], ['steel', 1, 155]],
+    [21, 22, 23, 42, 43, 44, 52, 53]),
+  // A ring at 290 over a strength-3 spring at 470 in lane 3: the Gold pays 2 crumbs each time
+  // it falls through the ring (updates 33, 148, 266), not while it rises through it.
+  track_ring: boardRun([], [['ring', 3, 290], ['spring', 3, 470, 3], ['gold', 3, 155]],
+    [32, 33, 42, 60, 120, 147, 148, 160, 266], [], 500),
 };
 
 // The falling-crumb timer on (as a campaign level starts it), a Gold marble alone in lane 4
@@ -289,6 +328,22 @@ const econGlass = econRun(7, [[2, 'glass', 0], [3, 'glass', 1], [481, 'glass', 1
 const econBomb = econRun(6, [[2, 'bomb', 0], [3, 'bomb', 1], [1501, 'bomb', 1],
   [1503, 'bomb', 1]], [1, 2, 3, 1501, 1503]);
 
+// The track pieces' costs and cooldowns and placing rules, bought in the first level that
+// has each. Spring and ramps, level 5 (560 crumbs): a spring bought; a spring refused
+// (cooling down); a left ramp bought in lane 1; a right ramp refused in lane 4 (no lane
+// that way) and in lane 1 (within 44 of the left ramp), then bought in lane 2; a left ramp
+// refused in lane 0 (no lane that way) once its 1 s is over, then bought in lane 3; a
+// spring bought in lane 4 after its 2 s (121 updates in the original, 120 in the port).
+const econSpring = econRun(5, [[2, 'spring', 0], [3, 'spring', 1], [4, 'rampL', 1],
+  [5, 'rampR', 4], [6, 'rampR', 1], [7, 'rampR', 2], [66, 'rampL', 0], [67, 'rampL', 3],
+  [125, 'spring', 4]], [1, 2, 3, 4, 5, 6, 7, 66, 67, 125]);
+// Boost, level 7 (640 crumbs), and ring, level 8 (680): bought; refused (cooling down);
+// bought again after the 2 s.
+const econBoost = econRun(7, [[2, 'boost', 0], [3, 'boost', 1], [125, 'boost', 1]],
+  [1, 2, 3, 125]);
+const econRing = econRun(8, [[2, 'ring', 0], [3, 'ring', 1], [125, 'ring', 1]],
+  [1, 2, 3, 125]);
+
 // Each campaign level's start: crumbs, items, the glove and the Ant Eater.
 const start = CAMPAIGN_LEVELS.map((_: unknown, index: number) => {
   const game = createGame({ random: seededRandom() });
@@ -314,6 +369,9 @@ console.log(
       econ_twin: econTwin,
       econ_bomb: econBomb,
       econ_glass: econGlass,
+      econ_spring: econSpring,
+      econ_boost: econBoost,
+      econ_ring: econRing,
       start,
     },
     null,

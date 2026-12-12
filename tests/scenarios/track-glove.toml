@@ -1,0 +1,70 @@
+# Taps and the glove on track pieces (docs/rules.md, Track pieces; Where the port differs),
+# level 5, 560 crumbs ($230), the Shooter selected; a spring (strength 4) in lane 1, a right
+# ramp in lane 2 and a ring in lane 3, all at stored y 88 ($58), the cell middle of row 4.
+# No tap below buys anything: no marble, crumbs kept.
+# - Taps on the spring cycle its strength: 4 -> 1 -> 2.
+# - A tap on the ramp picks it up (held 2, piece 1, its type marked held, $89); a tap in
+#   lane 3 row 4, by the ring (within D_PIECE_GAP), cannot put it down there: still held.
+#   A tap on row 7 puts it down in lane 3 at y 136 ($88), and the glove's cooldown T_GLOVE
+#   (480) is 479 ($1DF) after that tick.
+# - With the glove cooling, a tap still cycles the spring (2 -> 3).
+# - The script cuts the cooldown to 0 on tick 50; C three times selects the glove (12); a
+#   tap on the spring then picks it up (piece 0, $87); B puts it back as it was, and B again
+#   deselects ($FF); A with nothing selected cycles the spring at the cursor (3 -> 4).
+description = "Track pieces: a tap cycles a spring or picks a piece up; spacing on put-down; the glove row"
+source = "tests/carts/track-glove.s"
+open_bios = true
+frames = 95
+tap = ["20:72:72:3", "26:72:72:3", "32:88:72:3", "38:104:72:3", "44:104:120:3", "50:72:72:3",
+       "76:72:72:3"]
+press = ["60:c:3", "65:c:3", "70:c:3", "82:b:3", "88:b:3", "94:a:3"]
+
+[[check]]
+frame = 19
+ram = ["@n_pieces=03", "@pieces=07", "@pieces+4=04", "@pieces+5=09", "@held=00",
+       "@selected=01", "@crumbs=02", "@crumbs+1=30"]
+
+[[check]]
+frame = 21
+ram = ["@pieces+4=01", "@held=00", "@n_marbles=00", "@crumbs+1=30"]
+
+[[check]]
+frame = 27
+ram = ["@pieces+4=02", "@held=00"]
+
+[[check]]
+frame = 33
+ram = ["@held=02", "@held_k=01", "@pieces+5=89", "@pieces+6=02", "@cooldowns+25=00"]
+
+[[check]]
+frame = 39
+ram = ["@held=02", "@cursor_lane=03", "@pieces+5=89", "@pieces+6=02", "@error=00"]
+
+[[check]]
+frame = 45
+ram = ["@held=00", "@pieces+5=09", "@pieces+6=03", "@pieces+7=88", "@pieces+8=00",
+       "@cooldowns+24=01", "@cooldowns+25=DF", "@n_marbles=00", "@crumbs=02", "@crumbs+1=30"]
+
+[[check]]
+frame = 51
+ram = ["@pieces+4=03", "@held=00", "@cooldowns+24=01", "@cooldowns+25=D9"]
+
+[[check]]
+frame = 71
+ram = ["@selected=0C", "@cooldowns+24=00", "@cooldowns+25=00"]
+
+[[check]]
+frame = 77
+ram = ["@held=02", "@held_k=00", "@pieces=87", "@pieces+4=03"]
+
+[[check]]
+frame = 83
+ram = ["@held=00", "@pieces=07", "@pieces+1=01", "@pieces+2=58", "@selected=0C"]
+
+[[check]]
+frame = 89
+ram = ["@selected=FF", "@pieces+4=03"]
+
+[[check]]
+frame = 95
+ram = ["@pieces+4=04", "@held=00", "@n_marbles=00", "@crumbs=02", "@crumbs+1=30"]

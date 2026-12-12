@@ -1,0 +1,65 @@
+# Track pieces (docs/rules.md, Track pieces), level 1, no ants; tests/carts/track.s. The
+# golden runs (track_*) check each piece against the original; this checks the edges.
+# - Lane 0: a Steel placed on a boost (both at stored y 100) starts on it (M_PIECE 1) and
+#   never meets it: falling (flags 1), not boosted. It re-arms (M_PIECE 0) on tick 17, the
+#   first tick it is more than D_REARM (10.67 px) below: 10.37 px after 16 ticks of V_ROLL
+#   plus GRAVITY, 11.33 after 17.
+# - Lane 1: a Steel at 95, 5 px above a boost (more than D_TRIGGER, 4.27), is 4.63 px above
+#   after tick 1 and 4.22 after tick 2: it meets the boost on tick 2 (M_PIECE 2): vy V_BOOST
+#   ($033333), falling and boosted (flags 3), its fall 0.78 + 66.67 (D_BOOST_BONUS) = $43.71
+#   px; tick 3 keeps V_BOOST (the boosted top speed) and adds 3.2 px.
+# - Lane 2: a Steel at 50 meets a right ramp at 60 on tick 11 (4.63 px above after 10 ticks,
+#   3.89 after 11): in lane 3 at once (M_PIECE 3), drawn from lane 2's centre, 16 px left
+#   (M_XOFF $F000), easing V_SLIDE ($B7) a tick: $F0B7 on tick 12, when it re-arms (another
+#   lane); $FFBA on tick 33 and 0 on tick 34.
+# - Lane 4: rings at 100 and 112 placed; one at 111, within D_PIECE_GAP (11.73 px) of the
+#   first, refused with no error: five pieces, the fifth the ring at 112 ($7000), strength 4.
+description = "Track pieces: placed on a piece, meeting one, a ramp's lane and slide, spacing"
+source = "tests/carts/track.s"
+open_bios = true
+frames = 40
+
+[[check]]
+frame = 8
+ram = ["@play_ticks+1=01", "@n_pieces=05", "@error=00", "@pieces+20=0B", "@pieces+21=04",
+       "@pieces+22=70", "@pieces+23=00", "@pieces+24=04", "@marbles+20=01", "@marbles+14=01",
+       "@marbles+46=00", "@marbles+40=01"]
+
+[[check]]
+frame = 9
+ram = ["@play_ticks+1=02", "@marbles+40=03", "@marbles+46=02", "@marbles+31=03",
+       "@marbles+32=33", "@marbles+33=33", "@marbles+37=00", "@marbles+38=43", "@marbles+39=71"]
+
+[[check]]
+frame = 10
+ram = ["@play_ticks+1=03", "@marbles+31=03", "@marbles+32=33", "@marbles+33=33",
+       "@marbles+38=46", "@marbles+39=A4"]
+
+[[check]]
+frame = 17
+ram = ["@play_ticks+1=0A", "@marbles+53=02", "@marbles+72=00", "@marbles+73=00"]
+
+[[check]]
+frame = 18
+ram = ["@play_ticks+1=0B", "@marbles+53=03", "@marbles+72=03", "@marbles+73=F0",
+       "@marbles+74=00"]
+
+[[check]]
+frame = 19
+ram = ["@play_ticks+1=0C", "@marbles+72=00", "@marbles+73=F0", "@marbles+74=B7"]
+
+[[check]]
+frame = 23
+ram = ["@play_ticks+1=10", "@marbles+20=01", "@marbles+14=01"]
+
+[[check]]
+frame = 24
+ram = ["@play_ticks+1=11", "@marbles+20=00", "@marbles+14=01"]
+
+[[check]]
+frame = 39
+ram = ["@play_ticks+1=21", "@marbles+73=FF", "@marbles+74=BA"]
+
+[[check]]
+frame = 40
+ram = ["@play_ticks+1=22", "@marbles+73=00", "@marbles+74=00", "@marbles+53=03"]
