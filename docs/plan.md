@@ -293,7 +293,10 @@ Each one ends with its scenarios passing and a review.
      Scenario `eater`: calls refused while cooling and while out, the bar and button paths,
      an ant eaten while emerging, and the reach trap at the sweep's end. Not yet tested:
      the Queen's bite once a sweep (milestone 8).
-   - Next: the glove, then health bars.
+   - Next: the glove, then health bars, then a developer switch for infinite crumbs: a
+     `DEV_CASH` constant (off in `main.s` and every test cart unless a scenario turns it on)
+     that keeps the crumbs full so any item can be tried in the emulator. Buying still
+     checks cooldowns. It gets a scenario: with it on, a buy leaves the crumbs unchanged.
 6. **Track pieces.** Ramps, spring (four strengths), boost, ring, the spacing rule.
 7. **Ants and waves.** Fast, tank, jumper, armored, spitter, red, swarm, boss; the wave
    schedule; the ten campaign levels with intro screens; saving progress.

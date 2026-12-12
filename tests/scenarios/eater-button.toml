@@ -1,0 +1,19 @@
+# The Ant Eater called with the buttons (docs/rules.md, Selection), on the eater cart: D, D
+# step from the Shooter past Steel onto its row, and A on tick 41, once it is ready, calls
+# it: it moves V_EATER (262) from Y_EATER_START on that tick ($CEFA) and its cooldown is
+# T_EATER (5400, $1518). The `eater` scenario only presses A while it is out (refused).
+description = "Ant Eater: D, D, then A calls it"
+source = "tests/carts/eater.s"
+open_bios = true
+frames = 47
+press = ["30:d:3", "35:d:3", "46:a:3"]
+
+[[check]]
+frame = 46
+ram = ["@play_ticks+1=28", "@selected=0D", "@eater_y=00", "@cooldowns+26=00",
+       "@cooldowns+27=00"]
+
+[[check]]
+frame = 47
+ram = ["@play_ticks+1=29", "@eater_y=CE", "@eater_y+1=FA", "@cooldowns+26=15",
+       "@cooldowns+27=18", "@selected=0D"]
