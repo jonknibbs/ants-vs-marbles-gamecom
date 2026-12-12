@@ -5,16 +5,18 @@
 # - A with nothing selected does nothing; D picks the item last bought (the Shooter);
 # - A again is refused while the Shooter's cooldown runs: crumbs and marbles unchanged;
 # - D steps through the unlocked items, wrapping: Steel, Gold; C back: Steel, Shooter, Gold;
-# - A buys Gold: 50 crumbs ($14A left); a tap with nothing selected only moves the cursor;
+# - A buys Gold: 50 crumbs ($14A left), its own cooldown 299 ($12B) after it; a tap with
+#   nothing selected only moves the cursor;
 # - D picks Gold again and B deselects;
-# - the Shooter's cooldown is 1 after tick 322 and 0 after tick 323, so on tick 324 (D, D:
-#   Gold, then the Shooter) A buys it: 100 more ($E6 left) and its cooldown starts again.
+# - D, D pick Gold (the last bought), then the Shooter. Its cooldown is 1 after tick 322
+#   and 0 after tick 323: A read on tick 323 (pressed at frame 326) is refused, and one on
+#   tick 341 (frame 345) buys it: 100 more ($E6 left), its cooldown started again.
 description = "Buying: costs, cooldowns, deselecting, and C, D and B choosing the item"
 source = "tests/carts/play.s"
 open_bios = true
 frames = 346
 press = ["30:a:3", "40:a:3", "45:d:3", "50:a:3", "55:d:3", "60:d:3", "65:c:3", "70:c:3",
-         "75:c:3", "80:a:3", "90:d:3", "95:b:3", "335:d:3", "340:d:3", "345:a:3"]
+         "75:c:3", "80:a:3", "90:d:3", "95:b:3", "315:d:3", "320:d:3", "326:a:3", "345:a:3"]
 tap = ["85:69:40:3"]
 
 [[check]]
@@ -58,7 +60,7 @@ ram = ["@selected=00"]
 [[check]]
 frame = 81
 ram = ["@n_marbles=02", "@marbles+26=00", "@crumbs=01", "@crumbs+1=4A", "@selected=FF",
-       "@last_sel=00"]
+       "@last_sel=00", "@cooldowns=01", "@cooldowns+1=2B"]
 
 [[check]]
 frame = 86
@@ -78,7 +80,7 @@ ram = ["@play_ticks=01", "@play_ticks+1=42", "@cooldowns+2=00", "@cooldowns+3=01
 
 [[check]]
 frame = 327
-ram = ["@cooldowns+3=00"]
+ram = ["@play_ticks+1=43", "@cooldowns+3=00", "@n_marbles=02", "@crumbs+1=4A", "@selected=01"]
 
 [[check]]
 frame = 346
