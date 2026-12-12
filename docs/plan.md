@@ -360,7 +360,10 @@ Each one ends with its scenarios passing and a review.
      cart's RAM ends at `F7F4`, 12 bytes under the BIOS's `F800`. Not yet tested: a spring
      at strength 3 from its own golden alone (the ring run uses one), a boosted marble
      meeting a second boost, the glove's reach for a piece exactly at `D_GLOVE_PIECE`, and
-     a held piece's slot in the order two pieces are tried. Worst case: pieces are drawn
+     a held piece's slot in the order two pieces are tried, a boosted marble through a
+     spring or ring (it stays boosted), a marble put down by the glove on a piece, a
+     blocked marble beside one, ramps sending a marble back and forth, the spring table's
+     ends, and a rising marble over a boost or ramp. Worst case: pieces are drawn
      opaque every frame, one blit each, up to 24 more blits (not yet measured with a
      crowd). After a ramp the lane lists are rebuilt only at the end of the marble phase, so
      marbles later that tick still see the moved marble in its old lane's list.

@@ -1,6 +1,7 @@
 ; Taps and the glove on track pieces (scenario track-glove), level 5, no ants: a spring in
 ; lane 1, a right ramp in lane 2 and a ring in lane 3, all at stored y 88 (a tap on row 4's
-; middle). On tick 50 the glove's cooldown is cut to 0.
+; middle), and a boost in lane 4 at 160 (Y_DROP_MAX, the lowest a piece goes). On tick 50
+; the glove's cooldown is cut to 0.
 TEST_STATE = 1                  ; ST_PLAY
 TEST_LEVEL = 5
 TEST_SCRIPT = 1
@@ -19,6 +20,8 @@ test_script:                    ; tick, op, arguments (game.s, OP_*)
         .db OP_MARBLE, IT_RAMP_R, 2, 88
         .dw 1
         .db OP_MARBLE, IT_RING, 3, 88
+        .dw 1
+        .db OP_MARBLE, IT_BOOST, 4, 160
         .dw 50
         .db OP_COOL, IT_GLOVE, 0, 0
         .dw 30000

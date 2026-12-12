@@ -1,6 +1,7 @@
 # Taps and the glove on track pieces (docs/rules.md, Track pieces; Where the port differs),
 # level 5, 560 crumbs ($230), the Shooter selected; a spring (strength 4) in lane 1, a right
-# ramp in lane 2 and a ring in lane 3, all at stored y 88 ($58), the cell middle of row 4.
+# ramp in lane 2 and a ring in lane 3, all at stored y 88 ($58), the cell middle of row 4;
+# a boost in lane 4 at 160 ($A0, Y_DROP_MAX).
 # No tap below buys anything: no marble, crumbs kept.
 # - Taps on the spring cycle its strength: 4 -> 1 -> 2.
 # - A tap on the ramp picks it up (held 2, piece 1, its type marked held, $89); a tap in
@@ -11,17 +12,19 @@
 # - The script cuts the cooldown to 0 on tick 50; C three times selects the glove (12); a
 #   tap on the spring then picks it up (piece 0, $87); B puts it back as it was, and B again
 #   deselects ($FF); A with nothing selected cycles the spring at the cursor (3 -> 4).
+# - A tap on row 9 (middle 168, 8 px below the boost: past D_GLOVE_PIECE) reaches it: the
+#   tap's y is clamped to the drop range for pieces. Picked up: piece 3, $8A.
 description = "Track pieces: a tap cycles a spring or picks a piece up; spacing on put-down; the glove row"
 source = "tests/carts/track-glove.s"
 open_bios = true
-frames = 95
+frames = 101
 tap = ["20:72:72:3", "26:72:72:3", "32:88:72:3", "38:104:72:3", "44:104:120:3", "50:72:72:3",
-       "76:72:72:3"]
+       "76:72:72:3", "100:120:152:3"]
 press = ["60:c:3", "65:c:3", "70:c:3", "82:b:3", "88:b:3", "94:a:3"]
 
 [[check]]
 frame = 19
-ram = ["@n_pieces=03", "@pieces=07", "@pieces+4=04", "@pieces+5=09", "@held=00",
+ram = ["@n_pieces=04", "@pieces=07", "@pieces+4=04", "@pieces+5=09", "@held=00",
        "@selected=01", "@crumbs=02", "@crumbs+1=30"]
 
 [[check]]
@@ -68,3 +71,7 @@ ram = ["@selected=FF", "@pieces+4=03"]
 [[check]]
 frame = 95
 ram = ["@pieces+4=04", "@held=00", "@n_marbles=00", "@crumbs=02", "@crumbs+1=30"]
+
+[[check]]
+frame = 101
+ram = ["@held=02", "@held_k=03", "@pieces+15=8A", "@pieces+16=04", "@pieces+17=A0"]

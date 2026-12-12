@@ -593,7 +593,9 @@ The port follows the code. `rules-checker` should not report these as drift.
   picks it up, as a tap on a marble does. To move a spring, select the glove's row and tap
   it. With the buttons: A with nothing selected cycles the spring at the cursor; A with the
   glove selected picks up the marble or piece nearest the cursor (the original's
-  `findNearestItem`: a piece only if strictly nearer than the marble). A held piece is drawn
+  `findNearestItem`: a piece only if strictly nearer than the marble). A tap reaches for a
+  piece from its cell's middle clamped to the drop range, so row 9 (168) reaches a piece at
+  `Y_DROP_MAX` (160). A held piece is drawn
   on the cursor; it goes down at the cursor if the placing rules allow it there (else it
   stays held), with `T_GLOVE`; B puts it back where it was. It keeps its slot in the piece
   table while held, where the original moves it to the end: only the order in which two

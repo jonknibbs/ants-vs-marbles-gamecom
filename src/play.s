@@ -2045,10 +2045,17 @@ near_marble:
 ; What the glove would take at y rr6 (8.8) in lane cursor_lane, as the original's
 ; findNearestItem: the nearest marble within D_GLOVE_MARBLE (rr12, or 0), unless a piece
 ; on the board within D_GLOVE_PIECE is nearer still (r9 = its index + 1, rr4 -> it, Z
-; clear; else r9 = 0, Z set). Uses r0-r13.
+; clear; else r9 = 0, Z set). Pieces lie in the drop range: rr6 is clamped to it for them,
+; so a tap on row 9 (168) reaches one at Y_DROP_MAX. Uses r0-r13.
 near_item:
         call near_marble
-        cmpw rr8, #D_GLOVE_PIECE        ; a piece must be nearer than both
+        cmpw rr6, #Y_DROP_MIN
+        br nc, .lo
+        movw rr6, #Y_DROP_MIN
+.lo:    cmpw rr6, #Y_DROP_MAX + 1
+        br c, .hi
+        movw rr6, #Y_DROP_MAX
+.hi:    cmpw rr8, #D_GLOVE_PIECE        ; a piece must be nearer than both
         br c, near_piece
         movw rr8, #D_GLOVE_PIECE
 ; r9 = the index + 1 of the piece on the board in lane cursor_lane whose y is nearest rr6
@@ -2086,8 +2093,8 @@ near_piece:
 .none:  ret
 
 ; A tap on the chute, the cursor moved to its cell (play_input). With nothing held: what
-; the glove would take within reach of the cell's middle (near_item; not clamped to the
-; drop range, so a marble at rest is in reach): a spring has its strength cycled, unless the
+; the glove would take within reach of the cell's middle (near_item; for marbles not
+; clamped to the drop range, so a marble at rest is in reach; for pieces clamped): a spring has its strength cycled, unless the
 ; glove is selected; anything else, with the glove unlocked, is picked up if the glove is
 ; ready. Either way the tap does nothing else: Z clear. Else Z set, and the tap acts (act).
 ; Uses r0-r13.
@@ -2386,7 +2393,8 @@ track_tick:
         mov r6, M_Y(rr10)
         mov r7, M_Y + 1(rr10)
         call piece_dy
-        cmpw rr0, #D_REARM         ; > 40 is 2730.67: 2731 re-arms
+        cmpw rr0, #D_REARM         ; > 40 is 2730.67: 2731 re-arms (a whole-px
+                                ; start never lands on it: untested at the edge)
         jmp c, .done            ; still on it: it meets nothing
 .free:  clr r0
         mov M_PIECE(rr10), r0
@@ -2614,7 +2622,8 @@ piece_ok:
         cmp r8, #LANES - 1
         br z, .no
 .gap:   movw rr6, arg_y
-        movw rr12, #D_PIECE_GAP + 1     ; < 44 is 3004.4: 3004 is refused
+        movw rr12, #D_PIECE_GAP ; < 44 is 3003.73: 3004 is allowed (pieces sit
+                                ; whole px apart, so only 11 px vs 12 is tested)
         call find_piece
         br nz, .no
         mov r0, #1
