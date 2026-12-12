@@ -616,7 +616,8 @@ tick, type and lane, compared exactly with the port's `sched` table. And an econ
 `startGame` leaves it (480 crumbs, Gold, Shooter and Steel), Shooter and Steel bought, refused
 while cooling down and refused when short (`OP_BUY`), the crumbs, marbles and cooldowns
 compared at each step (cooldowns as `round(s x 60)`, so the float residue's tick above is
-not counted); and every level's starting crumbs, items, glove and Ant Eater against the
+not counted), and one more for each new marble in the first level that has it (`econ_frost`:
+level 4, Frost and the Shooter); and every level's starting crumbs, items, glove and Ant Eater against the
 port's `CAMPAIGN` records. A level the original
 loses before its last spawn (no defence) is recorded from the next starting seed instead.
 

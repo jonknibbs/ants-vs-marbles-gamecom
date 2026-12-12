@@ -18,8 +18,8 @@ The sched runs build a campaign level's schedule from the original's seed (OP_SE
 and compare sched[] once every ant has come: each spawn's tick, type and lane, exactly, and
 sched_done set.
 
-The econ run buys through the player's path (OP_BUY, the tick before the original's
-placeItem) in level 3 and compares the crumbs and every cooldown (round(s x 60): the
+The econ runs buy through the player's path (OP_BUY, the tick before the original's
+placeItem): econ in level 3, and econ_<marble> in the first level that has each new marble, and compares the crumbs and every cooldown (round(s x 60): the
 original's float residue tick is not counted) as well as the board. The start check compares
 each level's starting crumbs, items, glove and Ant Eater with the CAMPAIGN records in
 src/tables.s (no cart).
@@ -263,16 +263,17 @@ def differences(want: set[str] = frozenset()) -> tuple[int, int, list[str]]:
     OUT.mkdir(parents=True, exist_ok=True)
     runs = checks = 0
     bad: list[str] = []
-    runs_list = [(kind, what, snaps, 0) for kind in ("climb", "drop")
+    runs_list = [(f"{kind}_{what}", kind, what, snaps, 0, 1) for kind in ("climb", "drop")
                  for what, snaps in trace[kind].items()]
-    runs_list.append(("crumbs", "gold", trace["crumbs"]["snaps"], trace["crumbs"]["seed"]))
-    runs_list.append(("econ", trace["econ"]["buys"], trace["econ"]["snaps"], 0))
-    for kind, what, snaps, seed in runs_list:
-            name = kind if kind == "econ" else f"{kind}_{what}"
+    runs_list.append(("crumbs_gold", "crumbs", "gold", trace["crumbs"]["snaps"],
+                      trace["crumbs"]["seed"], 1))
+    for key in (k for k in trace if k.startswith("econ")):   # econ (level 3), econ_frost, ...
+        e = trace[key]
+        runs_list.append((key, "econ", e["buys"], e["snaps"], 0, e.get("level", ECON_LEVEL)))
+    for name, kind, what, snaps, seed, level in runs_list:
             if want and name not in want:
                 continue
             ticks = sorted(int(t) for t in snaps)
-            level = ECON_LEVEL if kind == "econ" else 1
             data, = run(cart(name, kind, what, ticks, seed, level), max(ticks) + 60)
             if data[0] != len(ticks):
                 bad.append(f"{name}: {data[0]} snapshots taken, {len(ticks)} wanted")

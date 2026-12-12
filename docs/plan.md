@@ -252,7 +252,11 @@ Each one ends with its scenarios passing and a review.
      impact goes to HP and the armor stays 150 (only shots shed armor). Steel's long chew
      shows the basic ant's rounded bite (85/256 HP a tick, 0.0013 short): `golden.py`
      allows 0.002 HP a tick on marble HP. Queueing was done in milestone 3 (`queue`).
-   - Next: Frost.
+   - Done: Frost. Its shots and slow came in milestone 3 (`frost`) and its drop run in
+     milestone 4; `econ_frost` buys it in level 4 through the player's path and matches
+     the original's crumbs and cooldowns. `golden.mts` builds an economy run for any level
+     (`econRun`), so each new marble adds one.
+   - Next: the Twin.
 6. **Track pieces.** Ramps, spring (four strengths), boost, ring, the spacing rule.
 7. **Ants and waves.** Fast, tank, jumper, armored, spitter, red, swarm, boss; the wave
    schedule; the ten campaign levels with intro screens; saving progress.

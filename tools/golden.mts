@@ -163,27 +163,37 @@ for (const level of [1, 2, 5, 10]) {
 // bought; refused (80 crumbs, short of 100). Snapshots add the crumbs and the cooldowns.
 const ITEMS = ['gold', 'red', 'blue', 'twin', 'steel', 'bomb', 'glass', 'spring', 'rampL',
   'rampR', 'boost', 'ring']; // the port's IT_* order
-const econGame = createGame({ random: seededRandom() });
-startGame(econGame, 'campaign', 2);
-econGame.state.screen = 'play';
-econGame.state.spawnQueue = [[1e9, 'basic']];
-econGame.state.nextCrumbIn = 1e9;
-const buys: [number, string, number][] = [[2, 'red', 0], [3, 'red', 1], [4, 'steel', 1],
-  [303, 'red', 2], [310, 'steel', 3], [604, 'red', 3], [905, 'steel', 4], [906, 'red', 4]];
-const econAt = [1, 2, 3, 4, 302, 303, 310, 604, 905, 906];
-const econ: Record<string, unknown> = {};
-const bought: boolean[] = [];
-for (let tick = 1; tick <= Math.max(...econAt); tick++) {
-  for (const [t, item, lane] of buys) {
-    if (t === tick) bought.push(placeItem(econGame, item, lane, 155));
+function econRun(level: number, buys: [number, string, number][], at: number[]) {
+  const game = createGame({ random: seededRandom() });
+  startGame(game, 'campaign', level - 1);
+  game.state.screen = 'play';
+  game.state.spawnQueue = [[1e9, 'basic']];
+  game.state.nextCrumbIn = 1e9;
+  const snaps: Record<string, unknown> = {};
+  const bought: boolean[] = [];
+  for (let tick = 1; tick <= Math.max(...at); tick++) {
+    for (const [t, item, lane] of buys) {
+      if (t === tick) bought.push(placeItem(game, item, lane, 155));
+    }
+    updateGame(game, STEP);
+    if (at.includes(tick)) {
+      const s = game.state;
+      snaps[tick] = { ...snap(game), crumbCount: s.crumbs,
+        cooldowns: ITEMS.map((item) => s.cooldowns[item]) };
+    }
   }
-  updateGame(econGame, STEP);
-  if (econAt.includes(tick)) {
-    const s = econGame.state;
-    econ[tick] = { ...snap(econGame), crumbCount: s.crumbs,
-      cooldowns: ITEMS.map((item) => s.cooldowns[item]) };
-  }
+  return { level, buys: buys.map(([t, item, lane], k) => [t, item, lane, bought[k]]), snaps };
 }
+const econ = econRun(3, [[2, 'red', 0], [3, 'red', 1], [4, 'steel', 1], [303, 'red', 2],
+  [310, 'steel', 3], [604, 'red', 3], [905, 'steel', 4], [906, 'red', 4]],
+  [1, 2, 3, 4, 302, 303, 310, 604, 905, 906]);
+
+// Each new marble's cost and cooldown, bought in the first level that has it (the same
+// setup). Frost, level 4 (520 crumbs): bought; refused (cooling down); a Shooter bought;
+// Frost bought again past its 301-update cooldown; a Shooter refused (cooling down); Frost
+// refused (70 crumbs, short of 175).
+const econFrost = econRun(4, [[2, 'blue', 0], [3, 'blue', 1], [200, 'red', 1],
+  [305, 'blue', 2], [310, 'red', 3], [606, 'blue', 3]], [1, 2, 3, 200, 305, 310, 606]);
 
 // Each campaign level's start: crumbs, items, the glove and the Ant Eater.
 const start = CAMPAIGN_LEVELS.map((_: unknown, index: number) => {
@@ -204,7 +214,8 @@ console.log(
       drop,
       crumbs: { seed: crumbSeed, snaps: crumbs },
       sched,
-      econ: { buys: buys.map(([t, item, lane], k) => [t, item, lane, bought[k]]), snaps: econ },
+      econ,
+      econ_frost: econFrost,
       start,
     },
     null,
