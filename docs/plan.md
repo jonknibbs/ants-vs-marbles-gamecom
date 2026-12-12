@@ -244,9 +244,15 @@ Each one ends with its scenarios passing and a review.
      refused by a full marble table charges nothing: `full-buy`.
 5. **Marbles.** Steel, Frost (slow), Twin, Bomb (blast area), Glass (shards); queueing
    behind a blocked marble; the glove; the Ant Eater. Health bars over damaged ants and
-   marbles, as the original draws them (a thin bar at this size; `crowd` checks the cost). Each new marble gets a golden run (`tools/golden.mts`
-   drops it on the 3000 HP ant; Steel's is the first to check armor shedding), and the
-   jumper, spitter and boss get climbs when they arrive.
+   marbles, as the original draws them (a thin bar at this size; `crowd` checks the cost).
+   Each new marble gets a golden run (`tools/golden.mts` drops it on the 3000 HP ant), and
+   the jumper, spitter and boss get climbs when they arrive.
+   - Done: Steel. The original gives it no code of its own (50 crumbs, 900 HP, 15 s, mass
+     8), so its golden runs drop it on the 3000 HP basic ant and on an armored ant: the
+     impact goes to HP and the armor stays 150 (only shots shed armor). Steel's long chew
+     shows the basic ant's rounded bite (85/256 HP a tick, 0.0013 short): `golden.py`
+     allows 0.002 HP a tick on marble HP. Queueing was done in milestone 3 (`queue`).
+   - Next: Frost.
 6. **Track pieces.** Ramps, spring (four strengths), boost, ring, the spacing rule.
 7. **Ants and waves.** Fast, tank, jumper, armored, spitter, red, swarm, boss; the wave
    schedule; the ten campaign levels with intro screens; saving progress.

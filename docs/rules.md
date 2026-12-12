@@ -606,7 +606,8 @@ against the code it ships with, so it holds for `b7ae664` as long as that test p
 frames). Run the original's tests at `b7ae664` once before generating `golden-60hz.json`.
 
 `golden-60hz.json` (`tools/golden.mts`, compared by `tools/golden.py`) holds: each ant type's
-climb; Gold, Shooter and Frost dropped on a 3000 HP ant; and a crumb run, the falling-crumb
+climb; Gold, Shooter, Frost and Steel dropped on a 3000 HP ant, and Steel on an armored one
+(the impact ignores armor); and a crumb run, the falling-crumb
 timer on with a Gold alone in lane 4, which records the generator's state when play starts
 so that the port's cart can start from it (`OP_SEED_H`, `OP_SEED_L`). Snapshot t is the state
 after t updates; the port takes it at the end of play tick t. And the campaign schedules of

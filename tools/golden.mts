@@ -88,14 +88,16 @@ for (const type of ['basic', 'fast', 'tank', 'armored', 'red', 'swarm']) {
 }
 
 // A basic ant out of the hill at y 455 (port stored y 124) with 3000 HP in lane 0, and an
-// item placed at y 155 (port 44) the same tick. A shot spawns within reach of the ant and
+// item placed at y 155 (port 44) the same tick. ITEM_TYPE (steel_armored) drops it on that
+// ant type instead: an armored ant's armor stays whole, since a drop's damage ignores it. A shot spawns within reach of the ant and
 // hits it in the update that fires it, so no shot is ever seen in flight here: ticks 83 and
 // 84 pin the first shot's tick through the ant's HP instead.
 const drop: Record<string, unknown> = {};
-for (const item of ['gold', 'red', 'blue']) {
-  drop[item] = run(
+for (const name of ['gold', 'red', 'blue', 'steel', 'steel_armored']) {
+  const [item, target = 'basic'] = name.split('_');
+  drop[name] = run(
     (game) => {
-      spawnAnt(game, 'basic', 0);
+      spawnAnt(game, target, 0);
       const ant = game.state.ants[0];
       ant.emergence = null;
       ant.y = 455;

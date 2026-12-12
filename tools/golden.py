@@ -10,7 +10,8 @@ BIOS, reads snaps[] and compares field by field after converting the original's 
 (positions in original px, speeds in px/s, timers in s). Tolerances: positions to a pixel,
 ant HP exact, crumbs exact but landing y (0.005 px),
 marble HP to one tick's chewing
-(ANT_DPT rounds a third of an HP a tick to 85/256), slow timers exact. Prints nothing for a run that matches.
+plus 0.002 HP for each tick run (ANT_DPT rounds a basic ant's third of an HP a tick to 85/256,
+0.0013 short, which adds up over a long chew such as Steel's), slow timers exact. Prints nothing for a run that matches.
 
 The sched runs build a campaign level's schedule from the original's seed (OP_SEED, OP_SCHED)
 and compare sched[] once every ant has come: each spawn's tick, type and lane, exactly, and
@@ -61,8 +62,9 @@ def setup(kind: str, what, seed: int = 0) -> list[str]:
     if kind == "climb":
         return [CRUMBS_OFF, f"        .dw 1\n        .db OP_ANT, {ANT_TYPE[what]}, 2, 0"]
     if kind == "drop":                       # ant at y 455 (stored 124), 3000 HP; item at 155 (44)
+        what, _, target = what.partition("_")  # steel_armored: dropped on an armored ant
         return [CRUMBS_OFF,
-                "        .dw 1\n        .db OP_ANT, AT_BASIC, 0, 124",
+                f"        .dw 1\n        .db OP_ANT, {ANT_TYPE[target or 'basic']}, 0, 124",
                 "        .dw 1\n        .db OP_HP, 0, 3000 >> 8, 3000 & 255",
                 f"        .dw 1\n        .db OP_MARBLE, {ITEM[what]}, 0, 44"]
     if kind == "sched":                      # the level-start seed, then the schedule
@@ -194,7 +196,7 @@ def compare(name: str, tick: str, orig: dict, port: dict) -> list[str]:
         off(f"{w} y", p["y"], port_y(o["y"]), 1.0)
         off(f"{w} vy (px/tick)", p["velocityY"], o["velocityY"] * 4 / 15 / 60, 0.02)
         off(f"{w} fall distance", p["fallDistance"], o["fallDistance"] * 4 / 15, 1.0)
-        off(f"{w} HP", p["health"], o["health"], 0.5)
+        off(f"{w} HP", p["health"], o["health"], 0.5 + 0.002 * int(tick))   # DPT rounding
         if p["falling"] != o["falling"]:
             bad.append(f"{name} t{tick} {w} falling: port {p['falling']}, original {o['falling']}")
     if port["n_drops"] != len(orig["crumbs"]):
