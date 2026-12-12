@@ -1,14 +1,21 @@
-# The won screen shows, and A goes back to the title.
-description = "Won screen; A returns to the title"
+# The won screen after level 1, and A starts level 2 (docs/rules.md, Campaign): its 440
+# crumbs ($1B8), Gold and the Shooter unlocked ($0003), the Shooter selected, the board
+# drawn. The press that left the won screen buys nothing in the new level.
+description = "Won screen; A starts the next level"
 source = "tests/carts/won.s"
 open_bios = true
-frames = 80
+frames = 60
 press = ["40:a:3"]
 
 [[check]]
 frame = 30
-ram = ["@game_state=03", "@screen=03", "@build_flags=01"]
+ram = ["@game_state=03", "@screen=03", "@level=01", "@build_flags=01"]
 
 [[check]]
-frame = 80
-ram = ["@game_state=00", "@screen=01"]
+frame = 41
+ram = ["@game_state=01", "@level=02", "@crumbs=01", "@crumbs+1=B8",
+       "@unlocked=00", "@unlocked+1=03", "@selected=01"]
+
+[[check]]
+frame = 60
+ram = ["@game_state=01", "@screen=02", "@n_marbles=00", "@crumbs+1=B8"]

@@ -1,0 +1,18 @@
+# The won screen after level 10, the last: A goes back to the title.
+description = "Won screen after the last level; A returns to the title"
+source = "tests/carts/won10.s"
+open_bios = true
+frames = 60
+press = ["40:a:3"]
+
+[[check]]
+frame = 30
+ram = ["@game_state=03", "@screen=03", "@level=0A", "@build_flags=03"]
+
+[[check]]
+frame = 41
+ram = ["@game_state=00"]
+
+[[check]]
+frame = 60
+ram = ["@game_state=00", "@screen=01"]

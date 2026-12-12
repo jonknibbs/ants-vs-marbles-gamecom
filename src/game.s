@@ -392,6 +392,8 @@ start:  di
         mov r0, #TEST_LEVEL
         call start_level
         .else
+        mov r0, #TEST_LEVEL     ; the won screen moves on from this level
+        mov level, r0
         mov r0, #TEST_STATE
         call show_state
         .endif
@@ -482,12 +484,12 @@ update: call read_input
         cmp r0, #ST_PLAY
         br z, play_tick
         cmp r0, #ST_PAUSED
-        br z, paused_tick
+        jmp z, paused_tick
         call a_or_tap           ; title, won or lost: A or a tap moves on
         br z, .done
         mov r0, game_state
         cmp r0, #ST_TITLE
-        br nz, .title
+        br nz, .next
         movw rr0, rng + 2       ; a new game: the frame count mixed into the seed, so that
         mov r2, frames          ; the schedule, the lanes and the crumbs differ each time
         mov r3, frames + 1
@@ -496,7 +498,14 @@ update: call read_input
         movw rng + 2, rr0
         mov r0, #1              ; the title starts level 1
         jmp start_level
-.title: mov r0, #ST_TITLE       ; won or lost: back to the title
+.next:  cmp r0, #ST_WON         ; won: the next level, the title after the last
+        br nz, .title
+        mov r0, level
+        cmp r0, #CAMPAIGN_LEVELS
+        br nc, .title
+        inc r0
+        jmp start_level
+.title: mov r0, #ST_TITLE       ; lost, or the last level won: back to the title
         jmp show_state
 .done:  ret
 

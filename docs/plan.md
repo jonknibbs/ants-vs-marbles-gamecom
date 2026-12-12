@@ -231,7 +231,13 @@ Each one ends with its scenarios passing and a review.
      Ant Eater with the `CAMPAIGN` records. The original's float countdown makes 5 s, 8 s,
      2 s and 25 s cooldowns a tick longer (301, 481, 121, 1501); the port keeps whole ticks
      (docs/rules.md, Where the port differs).
-   - Next: levels 1 and 2 played through, and `rules-checker` for the milestone.
+   - Done: the won screen moves on: A or a tap starts the next level, and after level 10
+     goes back to the title (a lost game goes back to the title). Scenarios `won-next`,
+     `won-ninth`, `won-last`.
+   - Done: levels 1 and 2 played through on taps alone, from the fixed seed (`level1`,
+     `level2`): Shooters dropped onto climbing ants, crumbs collected to pay for them, and
+     the win's tick, kills and crumbs left checked exactly.
+   - Next: `rules-checker` for the milestone.
 5. **Marbles.** Steel, Frost (slow), Twin, Bomb (blast area), Glass (shards); queueing
    behind a blocked marble; the glove; the Ant Eater. Health bars over damaged ants and
    marbles, as the original draws them (a thin bar at this size; `crowd` checks the cost). Each new marble gets a golden run (`tools/golden.mts`
