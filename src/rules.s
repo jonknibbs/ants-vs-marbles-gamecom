@@ -5,7 +5,7 @@
 ;; Time and board
 TICKS_PER_S        = 60              ; Timer1 ticks a second
 LANES              = 5
-LANE_W             = 24              ; px (original 100)
+LANE_W             = 15              ; px (original 100)
 LANE_LEN           = 144             ; px (original 540)
 Y_BIAS             = 32              ; stored y = board y + Y_BIAS
 
@@ -86,7 +86,7 @@ V_BOOST            = 209715          ; $33333, 720 px/s
 D_CONTACT          = 3140            ; $C44
 D_SPACING          = 3686            ; $E66
 T_SLIDE            = 21              ; 0.35 s across one lane
-V_SLIDE            = 293             ; $125, 8.8 px per tick across
+V_SLIDE            = 183             ; 8.8 px per tick across
 
 ;; Drop damage = round(mass x d x NUM / DEN), d = fall distance in port px
 DROP_NUM           = 3
@@ -114,10 +114,10 @@ T_FUSE             = 48              ; 0.8 s, only while touching an ant
 D_BOMB_Y           = 8875            ; $22AB, and lanes within 1
 DMG_QUEEN_BOMB     = 500
 SHARDS             = 8
-SHARD_DX           = 2458            ; $99A, 8.8, spread x within +-
+SHARD_DX           = 1536            ; $600, 8.8, spread x within +-
 SHARD_DY0          = -1024           ; 8.8, spread y from
 SHARD_DY1          = 2389            ; $955, 8.8, to
-SHARD_RX           = 1352            ; $548, 8.8
+SHARD_RX           = 845             ; $34D, 8.8
 SHARD_RY           = 1502            ; $5DE, 8.8
 DPT_SHARD          = 60              ; 14 HP/s
 T_SHARD            = 1800            ; 30 s
@@ -212,8 +212,8 @@ T_EMERGE           = 57              ; 0.95 s
 T_EMERGE_Q         = 108             ; 1.8 s
 T_PACK             = 13              ; 0.22 s between pack members
 T_PACK_5           = 66              ; the gap in fifths of a tick (13.2 t)
-PACK_DX2           = 614             ; $266, 8.8, packs of 2..5: +-
-PACK_DX3           = 983             ; $3D7, 8.8, packs of 6+: -, 0, +
+PACK_DX2           = 384             ; $180, 8.8, packs of 2..5: +-
+PACK_DX3           = 614             ; $266, 8.8, packs of 6+: -, 0, +
 
 ;; Special ants
 D_JUMP             = 5898            ; $170A
@@ -232,7 +232,7 @@ T_BROOD            = 300
 ANTS_MAX           = 45
 D_BROOD_OFF        = 8124            ; $1FBC, 8.8 below the Queen
 D_BROOD_JIT        = 2048            ; $800, 8.8, plus rand x this
-BROOD_DX           = 922             ; $39A, 8.8, x within +-
+BROOD_DX           = 576             ; $240, 8.8, x within +-
 
 ;; Economy
 CRUMBS_FREE        = 150
@@ -247,8 +247,8 @@ T_CRUMB_LIFE       = 600
 V_CRUMB            = 46              ; 8.8 px per tick, 40 px/s
 Y_CRUMB_LAND       = 12288           ; $3000, stored y 8.8, plus rand x D_CRUMB_LAND
 D_CRUMB_LAND       = 29491           ; $7333
-X_CRUMB            = 1843            ; $733, 8.8 from the board's left, plus rand x D_CRUMB_X
-D_CRUMB_X          = 27034           ; $699A
+X_CRUMB            = 1152            ; $480, 8.8 from the board's left, plus rand x D_CRUMB_X
+D_CRUMB_X          = 16896           ; $4200
 
 ;; Glove and Ant Eater
 T_GLOVE            = 480
@@ -262,7 +262,7 @@ DMG_QUEEN_EATER    = 1200
 
 ;; Taps
 D_TAP_CRUMB        = 1638            ; $666, 8.8 along
-X_TAP_CRUMB        = 1475            ; $5C3, 8.8 across
+X_TAP_CRUMB        = 922             ; $39A, 8.8 across
 D_TAP_SPRING       = 1638            ; $666
 
 ;; Wave schedules

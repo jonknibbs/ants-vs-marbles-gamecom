@@ -37,9 +37,9 @@ LINE_BYTE = %10101010           ; four pixels of pen 2: the board's edges
 CHAR_W = 6                      ; a character's cell: 5 columns and a gap, 8 rows
 
 ; --- the layout (docs/plan.md): crumbs and HUD, the chute's 5 lanes, the item bar
-BOARD_X = 40                    ; the chute's first column
-BOARD_W = LANES * LANE_W        ; 120
-BAR_X = BOARD_X + BOARD_W       ; the item bar's first column (160)
+BOARD_X = 47                    ; the chute's first column: touch column 3's first
+BOARD_W = 77                    ; touch columns 3-7 (docs/plan.md, Lanes on the touch grid)
+BAR_X = BOARD_X + BOARD_W       ; the item bar's first column (124)
 PAUSED_X = BOARD_X + (BOARD_W - 6 * CHAR_W) / 2   ; "PAUSED", centred in the chute
 PAUSED_Y = 76
 
@@ -62,9 +62,10 @@ ERR_NONE = 0
 ERR_ANTS_FULL = 1               ; an ant could not spawn: the table was full
 ERR_MARBLES_FULL = 2            ; a marble could not be placed: the table was full
 
-; --- the board on screen: screen y = stored y - SCREEN_DY (the chute's top at row 8)
-SCREEN_DY = 24
-LANE_X0 = BOARD_X + LANE_W / 2  ; lane 0's centre
+; --- the board on screen: screen y = stored y - SCREEN_DY (the chute's top at row 16, touch
+; row 1's top; the exit at row 160, the screen's bottom edge)
+SCREEN_DY = 16
+TAP_COL0 = 3                    ; the touch grid column of lane 0
 CURSOR_START = $6400            ; the cursor's first y, stored 8.8 (100 px)
 CURSOR_STEP = $0100             ; 8.8 px a tick while Up or Down is held
 
@@ -642,13 +643,13 @@ play_input:
 .y:     movw cursor_y, rr2
         mov r0, pad2_new
         bbc r0, #PAD2_TAP, .a
-        mov r0, touch_col       ; a tap on a lane: the cursor goes there
-        clr r2
-        mov r3, r0
-        addw rr2, #tap_lane
-        mov r0, @rr2
-        cmp r0, #$FF
+        mov r0, touch_row       ; row 0 is above the chute: nothing
+        cmp r0, #0
         br z, .a
+        mov r0, touch_col       ; a tap on a lane (touch column 3-7): the cursor goes there
+        sub r0, #TAP_COL0
+        cmp r0, #LANES
+        br nc, .a               ; columns 0-2 wrap past LANES too
         mov cursor_lane, r0
         mov r0, touch_row       ; the row's middle: y = row x 16 + 8 on screen
         clr r2
@@ -812,9 +813,8 @@ draw_cursor:
 ; r0 = the screen x of lane r0's centre. Uses r2, r3.
 lane_x: clr r2
         mov r3, r0
-        mult rr2, #LANE_W
-        mov r0, r3
-        add r0, #LANE_X0
+        addw rr2, #lane_cx
+        mov r0, @rr2
         ret
 
 ; Draw the sprite at rr12 (x, y, w, h in the sheet) centred on screen x r0 and stored y
@@ -1032,10 +1032,10 @@ s_won:    .db "LEVEL CLEAR", 0
 s_lost:   .db "GAME OVER", 0
 s_again:  .db "PRESS A", 0
 
-; The lane a tap in each touch grid column lands in (its centre x = column x 15 + 7), $FF
-; off the chute.
-tap_lane:
-        .db $FF, $FF, $FF, 0, 1, 1, 2, 3, 3, 4, 4, $FF, $FF
+; Each lane's centre on screen: the middle of its touch column, whose pixels are those with
+; x x 13 / 200 = the column (docs/plan.md, Lanes on the touch grid).
+lane_cx:
+        .db 54, 69, 84, 100, 115
 
 ; Sprites in the sheet: x, y, w, h. Marbles by item (0-6); ants by type, frame 0 (frame 1
 ; is w further along). Ant types without art yet use the basic ant's.

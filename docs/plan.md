@@ -191,15 +191,11 @@ Each one ends with its scenarios passing and a review.
      reports the differences beyond the tolerances (positions to a pixel, HP to one tick's
      chewing); `check.py` runs it as the check `golden`. All 9 runs (39 snapshots) match:
      positions within 0.05 px, slow timers within a tick.
-   - Next: lanes on the touch grid (see the screen above), before the HUD and item bar are
-     built on the old layout: `LANE_W` 24 to 15 in `tools/rules_gen.py` (which regenerates
-     the across-lane constants: `V_SLIDE`, `X_TAP_CRUMB`, the pack offsets) and
-     `docs/rules.md`, `BOARD_SCREEN_Y` 8 to 16, a lane-centre table in place of
-     `LANE_X0 + lane x LANE_W`, `tap_lane` as column - 3, and the board's lines moved. The
-     golden trace's across-lane tolerances scale with it. Test: a tap on each touch column
-     and row puts the cursor in that lane at that row's middle, and a tap off the board or
-     in row 0 does nothing.
-   - Then the economy itself.
+   - Done: lanes on the touch grid (see the screen above). `LANE_W` 15 (`tools/rules_gen.py`
+     regenerates the across-lane constants), `SCREEN_DY` 16, `BOARD_X` 47 and `BOARD_W` 77,
+     a lane-centre table (`lane_cx`), a tap's lane as its column - 3 and nothing for row 0.
+     `tap-grid` taps each lane's edge pixels and five rows.
+   - Next: the economy itself.
 5. **Marbles.** Steel, Frost (slow), Twin, Bomb (blast area), Glass (shards); queueing
    behind a blocked marble; the glove; the Ant Eater. Each new marble gets a golden run (`tools/golden.mts`
    drops it on the 3000 HP ant; Steel's is the first to check armor shedding), and the

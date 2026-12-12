@@ -16,7 +16,7 @@ are stale.
 |---|---|---|---|
 | Time | seconds (float) | ticks, 60 a second (Timer1) | `ticks = round(s x 60)` (see Where the port differs) |
 | Along a lane (y) | px, lane 540 long | px, lane 144 long | `x 4/15` |
-| Across lanes (x) | px, lane 100 wide | px, lane 24 wide | `x 24/100` (only offsets within a lane) |
+| Across lanes (x) | px, lane 100 wide | px, lane 15 wide | `x 15/100` (only offsets within a lane) |
 | Ant and marble y | float | **8.16**: 3 bytes, pixel byte + 16-bit fraction | `round(px x 65536)` for the fraction |
 | Marble fall speed | px/s | 8.16 px per tick, signed | `px/s x 4/15 / 60 x 65536` |
 | Ant speed | px/s | 0.16 px per tick (16 bits) | as above |
@@ -36,8 +36,9 @@ crumbs' spawn line above the board to the Ant Eater's start below it fits in a b
 
 `stored_y = (original_y - BOARD_Y) x 4/15 + 32`, with `BOARD_Y = 110` in the original.
 
-Screen position: `screen_y = stored_y - 32 + BOARD_SCREEN_Y`, with `BOARD_SCREEN_Y = 8`: the
-chute runs from row 8 to the exit at row 152 (`SCREEN_DY = 24` in `game.s`). Layout, not a
+Screen position: `screen_y = stored_y - 32 + BOARD_SCREEN_Y`, with `BOARD_SCREEN_Y = 16`: the
+chute runs from row 16 to the exit at row 160, the screen's bottom edge (`SCREEN_DY = 16` in
+`game.s`; docs/plan.md, Lanes on the touch grid). Layout, not a
 rule.
 
 | Line | Original y (board-local) | Stored y px | 8.8 | Constant |
@@ -63,7 +64,7 @@ A tap's y is clamped to `Y_DROP_MIN..Y_DROP_MAX` for every placement.
 | Rule | Original | Port | Constant |
 |---|---|---|---|
 | Lanes | 5 | 5 | `LANES` |
-| Lane width | 100 | 24 px | `LANE_W` |
+| Lane width | 100 | 15 px (one touch column) | `LANE_W` |
 | Lane length (chute to exit) | 540 | 144 px | `LANE_LEN` |
 
 ## Marbles
@@ -91,7 +92,7 @@ glass, spring, ramp left, ramp right, boost, ring. Constants: `COST_*`, `HP_*`, 
 | Boosted top speed | 720 px/s | 3.2 px/t, 8.16 `$033333` | `V_BOOST` |
 | Contact with an ant below | < 46 | < 12.267 px, 8.8 `3140` | `D_CONTACT` |
 | Queue spacing behind a blocked marble | < 54 | < 14.4 px, 8.8 `3686` | `D_SPACING` |
-| Ramp slide across one lane | 0.35 s | 21 t, 24 px: 8.8 `293` a tick | `T_SLIDE`, `V_SLIDE` |
+| Ramp slide across one lane | 0.35 s | 21 t, 15 px: 8.8 `183` a tick | `T_SLIDE`, `V_SLIDE` |
 
 Each tick, a marble that is not blocked does `vy = min(top, vy + GRAVITY)`, then
 `y = min(Y_REST, y + vy)`. Fall distance grows by the y moved while the marble `isFalling`. A
@@ -133,8 +134,8 @@ Fall distance is tracked in port px (16.8: a boost can push it past 255), so:
 | Bomb reach | lanes within 1.6, y within 130 | own lane and both neighbours, y within 34.667 px `8875` | `D_BOMB_Y` |
 | Bomb on the Queen | 500 | 500 | `DMG_QUEEN_BOMB` |
 | Glass shards | 8 | 8 | `SHARDS` |
-| Shard spread | x ±40, y -15..+35 | x ±9.6 px, y -4..+9.333 px | `SHARD_DX`, `SHARD_DY0`, `SHARD_DY1` |
-| Shard reach | 22 both ways | x 5.28 px, y 5.867 px `1502` | `SHARD_RX`, `SHARD_RY` |
+| Shard spread | x ±40, y -15..+35 | x ±6 px, y -4..+9.333 px | `SHARD_DX`, `SHARD_DY0`, `SHARD_DY1` |
+| Shard reach | 22 both ways | x 3.3 px, y 5.867 px `1502` | `SHARD_RX`, `SHARD_RY` |
 | Shard cut | 14 HP/s, ignores armor | 60/256 HP a tick | `DPT_SHARD` |
 | Shard life, wear | 30 s, 90 HP dealt | 1800 t, 90 | `T_SHARD`, `SHARD_WEAR` |
 
@@ -243,7 +244,7 @@ Digger appear only in free play, so they have no campaign speed.
 | Queen's path | hill + 75 to hill - 218 | 198.667 to 120.533 | |
 | Easing | smoothstep `p²(3 - 2p)` | table of 57 (and 108) fractions | `EASE57`, `EASE108` |
 | Pack members follow | 0.22 s apart | member k waits round(13.2 k) t: `(k x 66 + 2) / 5` | `T_PACK`, `T_PACK_5` |
-| Pack x offsets | 2 to 5: ±10; 6 or more: -16, 0, +16 | ±2.4 px; -3.84, 0, +3.84 px | |
+| Pack x offsets | 2 to 5: ±10; 6 or more: -16, 0, +16 | ±1.5 px; -2.4, 0, +2.4 px | |
 
 Emergence start and end, stored y (8.8 in brackets):
 
@@ -275,7 +276,7 @@ shards; the Ant Eater still eats it. It climbs on from where emergence ends.
 | Spitter's first spit | 1 + rand s | 60 + rand(60) t | `T_SPIT_FIRST` |
 | Queen's length | 170 | 45.333 px `11605` | `D_QUEEN_LEN` |
 | Queen's brood | 3 swarm every 5 s while under 45 ants | 3, 300 t, 45 | `BROOD`, `T_BROOD`, `ANTS_MAX` |
-| Brood placement | y = min(hill+30, queen y + 119) + rand x 30; x ±15 | min(186.667, y + 31.733) + rand x 8 px; x ±3.6 px | |
+| Brood placement | y = min(hill+30, queen y + 119) + rand x 30; x ±15 | min(186.667, y + 31.733) + rand x 8 px; x ±2.25 px | |
 
 A jump and a dig move linearly from start to end. While doing either the ant does not block
 marbles and shards do not cut it. Shots and bombs skip only digging ants, so they still hit
@@ -296,7 +297,7 @@ the brood comes on the first tick the ants number under 45.
 | Crumb life after landing | 10 s = 600 t | 600 t | | `T_CRUMB_LIFE` |
 | Crumb fall speed | 40 px/s: 8.8 `46` a tick (1.1% fast) | | | `V_CRUMB` |
 | Crumb lands at | board y 60 + rand x 432: stored 48 + rand x 115.2 | | | |
-| Crumb x | 30 + rand x 440 of 500: 7.2 + rand x 105.6 px from the board's left | | | |
+| Crumb x | 30 + rand x 440 of 500: 4.5 + rand x 66 px from the board's left | | | |
 
 A crumb counts down its life only once it has landed. Gold's crumbs are the same objects as
 falling crumbs (they fall 6.667 px). The ring's 2 crumbs go straight onto the count; there is
@@ -322,7 +323,7 @@ feed the same actions.
 
 | Rule | Original | Port | Constant |
 |---|---|---|---|
-| Collect a crumb within (falling or landed), before anything else | 24, round | 6.4 px; across 24 x 24/100 = 5.76 px | `D_TAP_CRUMB` |
+| Collect a crumb within (falling or landed), before anything else | 24, round | 6.4 px; across 24 x 15/100 = 3.6 px | `D_TAP_CRUMB` |
 | Tap a spring to cycle its strength (no tool selected) | 24 | 6.4 px `1638` | `D_TAP_SPRING` |
 
 Tap order: a crumb; else, with the glove on, put the held item down or pick one up; else,
@@ -537,7 +538,7 @@ Found in review of the generated files; each needs a scenario when its mechanic 
 - **Wide constants:** `V_MAX`, `V_BOOST` and the `SPRING_V` entries are 3 bytes; load them a
   byte at a time. A constant of 255 or less used without `#` is a register address, not a
   number. `SHARD_DY0` is negative: sign-extend it before adding to a 3-byte y.
-- **Ramp slide:** `V_SLIDE x T_SLIDE` is 24.04 px. Snap to the lane's centre at the end.
+- **Ramp slide:** `V_SLIDE x T_SLIDE` is 15.01 px. Snap to the lane's centre at the end.
 
 ## Golden traces: what can be compared
 

@@ -123,7 +123,7 @@ def compare(name: str, tick: str, orig: dict, port: dict) -> list[str]:
         if p["type"] != AT_INDEX[o["type"]] or p["lane"] != o["lane"]:
             bad.append(f"{name} t{tick} {w} type/lane: port {p['type']}/{p['lane']}, original {o['type']}/{o['lane']}")
         centre = 200 + o["lane"] * 100 + 50
-        off(f"{w} x", p["x"], (o["x"] - centre) * 0.24, 0.5)
+        off(f"{w} x", p["x"], (o["x"] - centre) * 0.15, 0.5)   # x LANE_W / 100
         off(f"{w} y", p["y"], port_y(o["y"]), 1.0)
         off(f"{w} HP", p["health"], o["health"], 0.01)
         off(f"{w} armor", p["armor"], o["armor"], 0)

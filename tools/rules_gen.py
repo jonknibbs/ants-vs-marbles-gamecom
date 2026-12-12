@@ -19,7 +19,8 @@ TABLES = ROOT / "src" / "tables.s"
 # ---- conversions (docs/rules.md, Units) ----
 FPS = 60
 S = 4 / 15          # along a lane
-X = 24 / 100        # across a lane
+LANE = 15           # a lane's width in px: one touch grid column (docs/plan.md)
+X = LANE / 100      # across a lane
 BIAS = 32           # stored y = board y in port px + 32
 ORIG_BOARD_Y = 110
 
@@ -134,7 +135,7 @@ def constants() -> list[tuple[str, int, str] | str]:
     c.append("Time and board")
     k("TICKS_PER_S", FPS, "Timer1 ticks a second")
     k("LANES", 5)
-    k("LANE_W", 24, "px (original 100)")
+    k("LANE_W", LANE, "px (original 100)")
     k("LANE_LEN", 144, "px (original 540)")
     k("Y_BIAS", BIAS, "stored y = board y + Y_BIAS")
 
@@ -165,7 +166,7 @@ def constants() -> list[tuple[str, int, str] | str]:
     k("D_CONTACT", d88(46))
     k("D_SPACING", d88(54))
     k("T_SLIDE", ticks(0.35), "0.35 s across one lane")
-    k("V_SLIDE", rnd(24 / ticks(0.35) * 256), "8.8 px per tick across")
+    k("V_SLIDE", rnd(LANE / ticks(0.35) * 256), "8.8 px per tick across")
 
     c.append("Drop damage = round(mass x d x NUM / DEN), d = fall distance in port px")
     k("DROP_NUM", 3)
