@@ -1,8 +1,10 @@
-; ANTS VS MARBLES for the Game.com: the release cart (out/avm.tgc). Every TEST_* is off;
+; ANTS VS MARBLES for the Game.com: the release cart (out/avm.tgc). Every TEST_* is off,
+; and DEV_CASH;
 ; tests/carts/*.s set them otherwise. src/game.s is the game, and says what each one does.
 TEST_STATE = 0                  ; ST_TITLE: boot into the title
 TEST_LEVEL = 1
 TEST_SCRIPT = 0
+DEV_CASH = 0                    ; no infinite crumbs
         .include "rules.s"
         .include "sheet.s"
         .include "game.s"

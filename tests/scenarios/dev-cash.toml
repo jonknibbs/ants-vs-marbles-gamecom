@@ -1,0 +1,20 @@
+# The developers' switch (src/game.s, DEV_CASH) on the dev cart, the release game with it
+# on: build_flags bit 3 ($08, so the release cart's 0 proves it off there). A on the title
+# starts level 1 with DEV_CRUMBS (9999, $270F) crumbs, shown in the HUD; A on frame 150
+# buys the Shooter: it is placed and its cooldown starts (290, $122, ten ticks later), but
+# the crumbs stay 9999.
+description = "DEV_CASH: levels start with 9999 crumbs and buying costs nothing"
+source = "tests/carts/dev.s"
+open_bios = true
+frames = 160
+press = ["40:a:3", "150:a:3"]
+
+[[check]]
+frame = 100
+ram = ["@game_state=01", "@level=01", "@build_flags=08", "@crumbs=27", "@crumbs+1=0F",
+       "@hud_crumbs=27", "@hud_crumbs+1=0F", "@n_marbles=00"]
+
+[[check]]
+frame = 160
+ram = ["@n_marbles=01", "@marbles=01", "@crumbs=27", "@crumbs+1=0F", "@cooldowns+2=01",
+       "@cooldowns+3=22", "@selected=01"]

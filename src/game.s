@@ -13,6 +13,10 @@
 ;   TEST_SCRIPT  1: the entry file defines `test_script` (after tables.s), a list of timed
 ;                spawns and drops that replaces the level's schedule (play.s, run_script)
 ;
+; and DEV_CASH, the developers' switch: 1 starts each level with DEV_CRUMBS crumbs and buying
+; costs nothing (cooldowns still run), to try any item in the emulator. 0 in the release
+; cart and the test carts; tests/carts/dev.s is the release game with it on (out/carts/dev.tgc).
+;
 ; The boilerplate (header, launch messages, Timer1 tick, page flip, DMA, text, input) follows
 ; the studio's Starfall example (docs/assembly.md in the studio repo).
 ;
@@ -214,7 +218,8 @@ SHEET_BANK = bank(sheet) / 2    ; DMBR counts 16 KiB image banks: two 8 KiB memo
 
 ; --- build flags (status block: build_flags): one bit for each TEST_* that differs from
 ; the release cart. The release cart must have 0, and a scenario checks that.
-BUILD_FLAGS = (TEST_STATE != ST_TITLE) | ((TEST_LEVEL != 1) << 1) | ((TEST_SCRIPT != 0) << 2)
+BUILD_FLAGS = (TEST_STATE != ST_TITLE) | ((TEST_LEVEL != 1) << 1) | ((TEST_SCRIPT != 0) << 2) | ((DEV_CASH != 0) << 3)
+DEV_CRUMBS = 9999                ; DEV_CASH: the crumbs each level starts with
         .if (TEST_STATE == ST_PAUSED) | (TEST_STATE > ST_LOST)
         .error "TEST_STATE: ST_TITLE, ST_PLAY, ST_WON or ST_LOST"
         .endif

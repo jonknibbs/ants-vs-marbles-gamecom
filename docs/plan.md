@@ -321,10 +321,12 @@ Each one ends with its scenarios passing and a review.
      their frame-timed taps landing a tick sooner. Milestone 9 owes `crowd` its 0. Worst case: a
      bar is one more blit for each damaged sprite, up to 96 (56 ants, 40 marbles) on top of
      the listed ones.
-   - Next: a developer switch for infinite crumbs: a `DEV_CASH` constant (off in `main.s`
-     and every test cart unless a scenario turns it on) that keeps the crumbs full so any
-     item can be tried in the emulator. Buying still checks cooldowns. It gets a scenario:
-     with it on, a buy leaves the crumbs unchanged.
+   - Done: the developers' switch, `DEV_CASH` (the user's request): set in every entry
+     file, 0 in `main.s` and the test carts, and bit 3 of `BUILD_FLAGS`, so the release
+     cart's `build_flags` check proves it off. On, each level starts with `DEV_CRUMBS`
+     (9999) and buying costs nothing; cooldowns still run. `tests/carts/dev.s` is the
+     release game with it on (`out/carts/dev.tgc`); scenario `dev-cash`. The original added
+     a sandbox mode with infinite crumbs after `b7ae664` (v1.1.0): not ported.
    - Then: `rules-checker` closes the milestone.
 6. **Track pieces.** Ramps, spring (four strengths), boost, ring, the spacing rule.
 7. **Ants and waves.** Fast, tank, jumper, armored, spitter, red, swarm, boss; the wave

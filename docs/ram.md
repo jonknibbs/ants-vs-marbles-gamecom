@@ -20,7 +20,7 @@ scenario uses it:** add fields in the spare bytes, never in between. Words are b
 | `E007` | `ants_killed` | 1 | (milestone 3) |
 | `E008` | `last_damage` | 2 | the last impact's damage, in the original's HP (milestone 3) |
 | `E00A` | `error` | 1 | 0, or an `ERR_*` code for a state the game should never reach |
-| `E00B` | `build_flags` | 1 | a bit for each `TEST_*` constant not at its release value: bit 0 `TEST_STATE`, bit 1 `TEST_LEVEL`, bit 2 `TEST_SCRIPT`. 0 in the release cart |
+| `E00B` | `build_flags` | 1 | a bit for each `TEST_*` constant not at its release value: bit 0 `TEST_STATE`, bit 1 `TEST_LEVEL`, bit 2 `TEST_SCRIPT`, bit 3 `DEV_CASH`. 0 in the release cart |
 | `E00C` | `play_ticks` | 2 | ticks run in play this level; stops while paused |
 | `E00E` | `frames` | 2 | pages shown, one per frame drawn; wraps |
 | `E010` | `dropped` | 2 | ticks run with no frame drawn after them (the main loop catching up); stops at `FFFF` |

@@ -144,10 +144,12 @@ buy:    mov r0, selected
         br z, .no               ; no room
         movw rr0, arg_y
         movw cursor_y, rr0
+        .if DEV_CASH == 0       ; paid for (DEV_CASH: free)
         call item_cost
         movw rr0, crumbs
         subw rr0, rr6
         movw crumbs, rr0
+        .endif
         mov r0, selected        ; its cooldown starts
         clr r2
         mov r3, r0
@@ -1891,6 +1893,9 @@ level_init:
         mult rr2, #CP_SIZE
         addw rr2, #CAMPAIGN
         movw rr0, CP_CRUMBS(rr2)
+        .if DEV_CASH
+        movw rr0, #DEV_CRUMBS
+        .endif
         movw crumbs, rr0
         mov r4, CP_FLAGS(rr2)
         movw rr0, CP_ITEMS(rr2) ; the marbles only, until the track pieces (7-11) exist
