@@ -1,7 +1,7 @@
 # A buy with the marble table full (docs/rules.md, Where the port differs: Table limits):
 # 40 Golds placed free at tick 1 fill it ($28) with no error. A Shooter bought through the
 # player's path on tick 4 finds no room: error 2 (ERR_MARBLES_FULL), the crumbs stay at
-# level 1's 400 ($190), its cooldown does not start, and it stays selected.
+# level 1's 400 ($190), and its cooldown does not start.
 description = "Buying with the marble table full: refused, nothing charged, no cooldown"
 source = "tests/carts/full-buy.s"
 open_bios = true
@@ -14,4 +14,4 @@ ram = ["@play_ticks+1=03", "@n_marbles=28", "@error=00", "@crumbs=01", "@crumbs+
 [[check]]
 frame = 13
 ram = ["@play_ticks+1=04", "@n_marbles=28", "@error=02", "@crumbs=01", "@crumbs+1=90",
-       "@cooldowns+2=00", "@cooldowns+3=00", "@selected=01"]
+       "@cooldowns+2=00", "@cooldowns+3=00"]

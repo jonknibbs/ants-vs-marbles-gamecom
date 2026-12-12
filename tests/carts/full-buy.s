@@ -1,5 +1,5 @@
-; Forty Golds placed free at tick 1 fill the marble table (MARBLE_SLOTS); at tick 3 a
-; Shooter is bought through the player's path (OP_BUY): refused, so nothing is charged.
+; Forty Golds placed free at tick 1 fill the marble table (MARBLE_SLOTS). OP_BUY at tick 3
+; buys a Shooter through the player's path on tick 4: refused, so nothing is charged.
 TEST_STATE = 1                  ; ST_PLAY
 TEST_LEVEL = 1
 TEST_SCRIPT = 1
