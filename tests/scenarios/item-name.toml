@@ -25,7 +25,7 @@ ram = ["@hud_name=00", "@name_pos=03"]
 
 [[check]]
 frame = 27
-hash = "08ECED68"
+hash = "02A1EA38"
 ram = ["@hud_name=00", "@name_pos=0E"]
 
 [[check]]
@@ -42,7 +42,7 @@ ram = ["@hud_name=0D", "@name_pos=03"]
 
 [[check]]
 frame = 63
-hash = "8B36C1FF"
+hash = "817BC6AF"
 ram = ["@hud_name=0D", "@name_pos=0E"]
 
 [[check]]

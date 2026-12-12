@@ -572,10 +572,12 @@ The port follows the code. `rules-checker` should not report these as drift.
   buttons. After a placement the item stays selected, where the original deselects it, so the
   same item can be placed again (the user's choice, 2026-12-12). C and D, and Up and Down,
   step through the unlocked items in `ITEM_ORDER`, wrapping; with nothing selected they pick
-  the item last placed first. The cursor's height is moved only by a tap (the user's choice,
-  2026-12-12, milestone 6.5), to the middle of the touch row tapped, clamped to the drop
-  range: ten heights, where the original drops at the clicked y. A level's cursor starts at
-  y 100, so with the buttons alone every drop is from there. B deselects. A tap with nothing selected moves the cursor and places nothing.
+  the item last placed first. A tap moves the cursor to the middle of the touch row tapped,
+  clamped to the drop range: ten heights, where the original drops at the clicked y. Left and
+  Right move it a lane and up to the highest drop, `Y_DROP_MIN`, where a tap on touch row 1
+  puts it (the user's choice, 2026-12-12), so button drops start from the top, on the grid.
+  A level's cursor starts there too, in lane 2. (The golden crumbs run parks it at lane 2,
+  y 100 with `OP_CURSOR`, where it collects none: the original has no cursor.) B deselects. A tap with nothing selected moves the cursor and places nothing.
 - **The glove and the Ant Eater are rows of the item bar** (`IT_GLOVE`, `IT_EATER`, after the
   items; no cost), where the original has buttons of their own. A tap on the Ant Eater's row
   calls it, as the original's button does, and keeps the selection; C and D also step onto

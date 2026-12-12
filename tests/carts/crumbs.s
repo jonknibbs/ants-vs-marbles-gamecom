@@ -1,5 +1,5 @@
 ; No crumbs to start with, and five crumbs landed at tick 1 (the falling-crumb timer off): one under the
-; cursor (lane 2), one in a tap's cell (lane 0, row 2), one in row 0 (lane 4), and two
+; cursor (lane 2, at the highest drop), one in a tap's cell (lane 0, row 2), one in row 0 (lane 4), and two
 ; the cursor reaches by moving a lane (lanes 4 and 2). At tick 100 the count is set to 100,
 ; exactly a Shooter's cost.
 TEST_STATE = 1                  ; ST_PLAY
@@ -17,7 +17,7 @@ test_script:                    ; tick, op, arguments (game.s, OP_*)
         .dw 1
         .db OP_CRUMBS, 0, 0, 0
         .dw 1
-        .db OP_CRUMB, 2, 104, 0
+        .db OP_CRUMB, 2, 44, 0
         .dw 1
         .db OP_CRUMB, 0, 60, 0
         .dw 1

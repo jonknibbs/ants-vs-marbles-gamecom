@@ -26,7 +26,7 @@ tap = ["40:160:40:3", "45:160:40:3", "50:195:88:3", "55:195:8:3"]
 
 [[check]]
 frame = 29
-hash = "F458C643"
+hash = "FE15C113"
 ram = ["@n_bar=05", "@bar_items=00", "@bar_items+1=01", "@bar_items+2=04", "@bar_items+3=0C",
        "@bar_items+4=0D", "@selected=01", "@hud_dim+3=04", "@hud_mark+3=00", "@hud_cd+3=00",
        "@hud_dim+4=04", "@hud_mark+4=00", "@hud_cd+4=0B",

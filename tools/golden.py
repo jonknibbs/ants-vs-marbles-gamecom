@@ -128,8 +128,10 @@ def setup(kind: str, what, seed: int = 0) -> list[str]:
             c = what["crumbs"]
             lines.append(f"        .dw 1\n        .db OP_CRUMBS, {c >> 8}, {c & 255}, 0")
         return lines + seeded(seed)
-    if kind == "crumbs":                     # the play-start seed; Gold alone in lane 4 at 155
-        return seeded(seed) + ["        .dw 1\n        .db OP_MARBLE, IT_GOLD, 4, 44"]
+    if kind == "crumbs":                     # the play-start seed; Gold alone in lane 4 at 155;
+        # the cursor (the original has none) parked at lane 2, y 100, where it collects none
+        return seeded(seed) + ["        .dw 1\n        .db OP_MARBLE, IT_GOLD, 4, 44",
+                               "        .dw 1\n        .db OP_CURSOR, 2, 100, 0"]
     raise ValueError(kind)
 
 

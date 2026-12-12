@@ -1,0 +1,39 @@
+# Left and Right move the cursor a lane and up to the highest drop, Y_DROP_MIN ($2889:
+# touch row 1's middle, where a tap on row 1 puts it), even at the chute's edge where the
+# lane stays; the level starts there too. Taps move it down (stored y = row x 16 + 24):
+# row 6 in lane 2 ($78, buying the selected Shooter), row 9 in lane 0 (clamped to $A0),
+# row 4 in lane 4 ($58).
+description = "Left and Right put the cursor at the highest drop, on touch row 1"
+source = "tests/carts/play.s"
+open_bios = true
+frames = 85
+tap = ["30:84:100:3", "50:47:150:3", "70:115:70:3"]
+press = ["40:left:2", "60:left:2", "80:right:2"]
+
+[[check]]
+frame = 15
+ram = ["@cursor_lane=02", "@cursor_y=28", "@cursor_y+1=89"]
+
+[[check]]
+frame = 35
+ram = ["@cursor_lane=02", "@cursor_y=78", "@n_marbles=01"]
+
+[[check]]
+frame = 45
+ram = ["@cursor_lane=01", "@cursor_y=28", "@cursor_y+1=89"]
+
+[[check]]
+frame = 55
+ram = ["@cursor_lane=00", "@cursor_y=A0"]
+
+[[check]]
+frame = 65
+ram = ["@cursor_lane=00", "@cursor_y=28", "@cursor_y+1=89"]
+
+[[check]]
+frame = 75
+ram = ["@cursor_lane=04", "@cursor_y=58"]
+
+[[check]]
+frame = 85
+ram = ["@cursor_lane=04", "@cursor_y=28", "@cursor_y+1=89", "@n_marbles=01"]

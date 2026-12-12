@@ -3216,11 +3216,18 @@ run_script:
         mov 1(rr2), r5
         jmp .done1
 .str:   cmp r0, #OP_STR
-        br nz, .item
+        br nz, .cur
         mov r0, r1              ; piece r1's strength = r4
         mov r6, r4
         call piece_at
         mov P_STR(rr4), r6
+        jmp .done1
+.cur:   cmp r0, #OP_CURSOR
+        br nz, .item
+        mov cursor_lane, r1     ; lane, stored y (whole px)
+        mov cursor_y, r4
+        clr r0
+        mov cursor_y + 1, r0
         jmp .done1
 .item:  mov arg_item, r1        ; item, lane, stored y (whole px)
         mov arg_lane, r4

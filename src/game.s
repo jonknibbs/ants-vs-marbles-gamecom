@@ -100,7 +100,8 @@ ERR_PIECES_FULL = 5             ; a track piece could not be placed: the table w
 ; row 1's top; the exit at row 160, the screen's bottom edge)
 SCREEN_DY = 16
 TAP_COL0 = 3                    ; the touch grid column of lane 0
-CURSOR_START = $6400            ; the cursor's first y, stored 8.8 (100 px)
+CURSOR_START = Y_DROP_MIN       ; the cursor's first y, stored 8.8: the highest drop, where
+                                ; a tap on touch row 1 and Left and Right put it
 
 ; The schedule (SC_*): SCS bytes an ant, in spawn order, made when the level starts.
 SC_T = 0                        ; word: it spawns on the first tick after this one
@@ -232,6 +233,7 @@ OP_COOL = 13                    ; item (IT_GLOVE, IT_EATER too), high byte, low 
                                 ; cooldown set to that many ticks
 OP_STR = 14                     ; piece index, strength: a spring's strength set (OP_MARBLE
                                 ; places a track piece as it does a marble)
+OP_CURSOR = 15                  ; lane, stored y (whole px): the cursor moved there
 OP_END = $FF                    ; the schedule is done once its tick comes
 
 ; --- drawing
@@ -1137,9 +1139,10 @@ clear_paused:
 
 ; ----------------------------------------------------------------- play: the player
 ; Before each tick in play: B puts a held marble back or deselects, C or Up and D or Down
-; pick the previous and next item (or tool), Left and Right move the cursor a lane (only a
-; tap moves it up or down the lane), A acts there (act: put the held marble down, pick one up
-; with the glove selected, or buy the selected item), and a tap on the chute moves the
+; pick the previous and next item (or tool), Left and Right move the cursor a lane and up to
+; the highest drop (Y_DROP_MIN, where a tap on touch row 1 puts it: only a tap moves it down
+; the lane), A acts there (act: put the held marble down, pick one up with the glove
+; selected, or buy the selected item), and a tap on the chute moves the
 ; cursor to the tapped cell and picks up a marble or piece in it (tap_item) or acts there. A tap
 ; on a crumb collects it, and the cursor collects those it passes. A tap on the bar selects
 ; its row's item, or calls the Ant Eater on its row; A or a tap on the chute calls it too
@@ -1165,7 +1168,12 @@ play_input:
         mov r1, #1
         call pick
 .move:  mov r0, pad_new
-        mov r1, cursor_lane
+        mov r1, r0              ; Left or Right: the cursor goes up to the highest drop
+        and r1, #(1 << PAD_LEFT) | (1 << PAD_RIGHT)
+        br z, .lr
+        movw rr2, #Y_DROP_MIN
+        movw cursor_y, rr2
+.lr:    mov r1, cursor_lane
         bbc r0, #PAD_LEFT, .r
         cmp r1, #0
         br z, .r

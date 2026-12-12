@@ -105,7 +105,7 @@ board, the simulation stays at 60 Hz and the screen draws every second tick.
 **Controls.** The stylus does what the mouse does: tap an item, tap a lane at a height (the
 touch cell's lane, at the middle of its row),
 tap a crumb, tap a spring to set its strength. With buttons: Left and Right move a cursor a
-lane (a tap sets its height), Up and Down (and C and D) select the previous and next item, A
+lane and up to the highest drop, on touch row 1 (a tap moves it down), Up and Down (and C and D) select the previous and next item, A
 drops or collects, B cancels, and Pause pauses. The glove and the Ant Eater are items at the end
 of the bar, so they need no buttons of their own. The cursor collects crumbs it passes over.
 
@@ -416,6 +416,12 @@ Each one ends with its scenarios passing and a review.
      (the emulator's peek), so both are checked by RAM and one hash each. Re-timed: `track`
      (frame 8 runs long, so tick 2 is checked at tick 3), `glove-full` (the slow full board
      takes a frame more to pick up); `glove-many`'s list heads are RAM addresses, 3 bytes on.
+   - Done: Left and Right move the cursor up to the highest drop (`Y_DROP_MIN`, where a tap
+     on touch row 1 puts it), and a level starts there (the user's request), so button drops
+     start from the top, on the grid. Script op `OP_CURSOR` parks it for the golden crumbs
+     run at lane 2, y 100, where it was. Scenario `lr-top`; `crumbs`' last crumb now comes
+     to the cursor by a tap; `bar`'s and `item-name`'s hashes re-blessed (the cursor at the
+     top).
 7. **Ants and waves.** Fast, tank, jumper, armored, spitter, red, swarm, boss; the wave
    schedule; the ten campaign levels with intro screens; saving progress.
 8. **Free play.** Mite, digger, the Queen spanning all lanes; the tutorial; sound effects.
