@@ -573,7 +573,9 @@ The port follows the code. `rules-checker` should not report these as drift.
   same item can be placed again (the user's choice, 2026-12-12). C and D, and Up and Down,
   step through the unlocked items in `ITEM_ORDER`, wrapping; with nothing selected they pick
   the item last placed first. The cursor's height is moved only by a tap (the user's choice,
-  2026-12-12, milestone 6.5). B deselects. A tap with nothing selected moves the cursor and places nothing.
+  2026-12-12, milestone 6.5), to the middle of the touch row tapped, clamped to the drop
+  range: ten heights, where the original drops at the clicked y. A level's cursor starts at
+  y 100, so with the buttons alone every drop is from there. B deselects. A tap with nothing selected moves the cursor and places nothing.
 - **The glove and the Ant Eater are rows of the item bar** (`IT_GLOVE`, `IT_EATER`, after the
   items; no cost), where the original has buttons of their own. A tap on the Ant Eater's row
   calls it, as the original's button does, and keeps the selection; C and D also step onto
@@ -621,7 +623,10 @@ The port follows the code. `rules-checker` should not report these as drift.
   (milestone 6.5) that offers all ten levels, none locked, as there are no saves yet (the
   user's choice, 2026-12-12): Up and Down pick, A or a tap on a level's row starts it, B
   goes back. A level starts at once, with no intro; on the won screen A or a tap starts
-  the next level, and after level 10 goes back to the title. Saving progress comes later.
+  the next level, and after level 10 goes back to the title. The lost screen goes back to
+  the title (and the menu opens at the level lost), where the original's "Try Again"
+  restarts the level. Free play, the sandbox and How to Play are not reachable yet (free
+  play: milestone 8). Saving progress comes later.
 - **A new game's seed:** the release cart mixes the frame count into the generator when
   the level menu starts a game, so games differ; test carts keep the fixed seed.
 - **The selected item's name** shows in the HUD under the ants count (the user's request,

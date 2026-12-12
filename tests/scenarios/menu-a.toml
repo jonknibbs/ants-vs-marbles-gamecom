@@ -1,0 +1,15 @@
+# The level menu's A starts the level picked (milestone 6.5): the test cart opens it at
+# level 4; Down picks 5 and A starts level 5 (start-a covers A at level 1, menu a tap).
+description = "Level menu: A starts the level picked"
+source = "tests/carts/menu.s"
+open_bios = true
+frames = 50
+press = ["20:down:3", "30:a:3"]
+
+[[check]]
+frame = 25
+ram = ["@game_state=05", "@menu_pick=05", "@level=04"]
+
+[[check]]
+frame = 50
+ram = ["@game_state=01", "@screen=02", "@level=05"]
