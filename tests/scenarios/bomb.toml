@@ -1,0 +1,24 @@
+# The Bomb (docs/rules.md, Abilities; golden run bomb_reach): dropped in lane 2 onto a basic
+# ant at stored y 124, with basic ants at 124 in lanes 1, 3 and 4 and one in lane 3 at 72,
+# each 3000 HP. The ant below chews its 1 HP: 85/256 a bite leaves 1/256 after three (tick
+# 54) and none after the fourth (tick 55). On tick 56 it explodes before it goes: the ants
+# within one lane and D_BOMB_Y die (lanes 1, 2 and 3 at 124), and the two out of reach are
+# left in table order with full HP: lane 4, and lane 3 at 72.
+description = "Bomb: chewed to death, it explodes: ants within a lane and D_BOMB_Y die"
+source = "tests/carts/bomb.s"
+open_bios = true
+frames = 62
+
+[[check]]
+frame = 60
+ram = ["@play_ticks+1=36", "@n_ants=05", "@n_marbles=01", "@marbles+8=00", "@marbles+9=00",
+       "@marbles+10=01"]
+
+[[check]]
+frame = 61
+ram = ["@play_ticks+1=37", "@n_ants=05", "@n_marbles=01", "@marbles+10=00"]
+
+[[check]]
+frame = 62
+ram = ["@play_ticks+1=38", "@n_ants=02", "@n_marbles=00", "@ants+1=04", "@ants+7=0B",
+       "@ants+8=B8", "@ants+27=03", "@ants+33=0B", "@ants+34=B8"]

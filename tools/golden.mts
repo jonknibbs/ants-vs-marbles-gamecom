@@ -95,7 +95,7 @@ for (const type of ['basic', 'fast', 'tank', 'armored', 'red', 'swarm']) {
 // 84 pin the first shot's tick through the ant's HP instead.
 const drop: Record<string, unknown> = {};
 // The Twin's run adds ticks 93-95 around its second shot (10 updates after the first).
-for (const name of ['gold', 'red', 'blue', 'steel', 'steel_armored', 'twin']) {
+for (const name of ['gold', 'red', 'blue', 'steel', 'steel_armored', 'twin', 'bomb']) {
   const [item, target = 'basic'] = name.split('_');
   drop[name] = run(
     (game) => {
@@ -109,6 +109,43 @@ for (const name of ['gold', 'red', 'blue', 'steel', 'steel_armored', 'twin']) {
     name === 'twin' ? [1, 60, 83, 84, 93, 94, 95, 180, 360, 720] : [1, 60, 83, 84, 180, 360, 720],
   );
 }
+
+// A board set up by hand: ants out of the hill [type, lane, y, HP] and items placed the
+// same tick [item, lane, y] (each item's cooldown cleared first). The port builds the same
+// board from the list (tools/golden.py); OP_SNAP copies the first two ants in full, so the
+// ants meant to survive come first.
+type AntSpec = [string, number, number, number];
+type ItemSpec = [string, number, number];
+function boardRun(ants: AntSpec[], items: ItemSpec[], at: number[]) {
+  const snaps = run((game) => {
+    for (const [type, lane, y, hp] of ants) {
+      spawnAnt(game, type, lane);
+      const ant = game.state.ants[game.state.ants.length - 1];
+      ant.emergence = null;
+      ant.y = y;
+      ant.health = hp;
+    }
+    for (const [item, lane, y] of items) {
+      game.state.cooldowns[item] = 0;
+      if (!placeItem(game, item, lane, y)) throw new Error(`could not place ${item}`);
+    }
+  }, at);
+  return { ants, items, snaps };
+}
+
+// The Bomb's reach: dropped in lane 2 onto an ant at 455; ants at 455 in lanes 1 and 3 are
+// within 1.6 lanes and 130 px, one in lane 4 is not, nor one in lane 3 at 260. The ant
+// below chews the Bomb's 1 HP away within a few ticks, and it explodes as it dies. (Its
+// fuse burns only while it touches an ant that does not chew it away first: the spitter's
+// run, milestone 7.)
+const board: Record<string, unknown> = {
+  bomb_reach: boardRun(
+    [['basic', 4, 455, 3000], ['basic', 3, 260, 3000], ['basic', 1, 455, 3000],
+      ['basic', 2, 455, 3000], ['basic', 3, 455, 3000]],
+    [['bomb', 2, 155]],
+    [1, 40, 50, 54, 55, 56, 60, 80, 120],
+  ),
+};
 
 // The falling-crumb timer on (as a campaign level starts it), a Gold marble alone in lane 4
 // at y 155, and one spawn far off so that the level is not won. Ticks either side of the
@@ -203,6 +240,11 @@ const econFrost = econRun(4, [[2, 'blue', 0], [3, 'blue', 1], [200, 'red', 1],
 // short of 200).
 const econTwin = econRun(8, [[2, 'twin', 0], [3, 'twin', 1], [301, 'twin', 1],
   [303, 'twin', 1], [604, 'twin', 2], [907, 'twin', 3]], [1, 2, 3, 301, 303, 604, 907]);
+// Bomb, level 6 (600 crumbs): bought; refused (cooling down); refused at 1501 and bought at
+// 1503, either side of its 25 s cooldown's end (the original's takes 1501 updates, the
+// port's 1500).
+const econBomb = econRun(6, [[2, 'bomb', 0], [3, 'bomb', 1], [1501, 'bomb', 1],
+  [1503, 'bomb', 1]], [1, 2, 3, 1501, 1503]);
 
 // Each campaign level's start: crumbs, items, the glove and the Ant Eater.
 const start = CAMPAIGN_LEVELS.map((_: unknown, index: number) => {
@@ -221,11 +263,13 @@ console.log(
       mode: 'campaign level 1, schedule and crumbs off, seed 123456',
       climb,
       drop,
+      board,
       crumbs: { seed: crumbSeed, snaps: crumbs },
       sched,
       econ,
       econ_frost: econFrost,
       econ_twin: econTwin,
+      econ_bomb: econBomb,
       start,
     },
     null,

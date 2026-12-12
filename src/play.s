@@ -1059,7 +1059,7 @@ update_marbles:
         call marble_tick
         dec r15
         br .loop
-.dead:  movw rr10, #marbles     ; no HP left: gone (bombs explode first: milestone 5)
+.dead:  movw rr10, #marbles     ; no HP left: gone, a Bomb not yet exploded exploding first
         mov r0, n_marbles
         mov r15, r0
         clr r14
@@ -1071,7 +1071,14 @@ update_marbles:
         mov r1, M_HP + 2(rr10)
         or r0, r1
         br nz, .n
-        mov r0, #$FF
+        mov r0, M_TYPE(rr10)
+        cmp r0, #IT_BOMB
+        br nz, .kill
+        mov r0, M_FUSE(rr10)
+        cmp r0, #0
+        br z, .kill
+        call explode
+.kill:  mov r0, #$FF
         mov M_TYPE(rr10), r0
         inc r14
 .n:     addw rr10, #MS
@@ -1541,7 +1548,16 @@ ability:
         br z, .shoot
         cmp r0, #IT_TWIN
         br z, .twin
+        cmp r0, #IT_BOMB
+        br z, .bomb
         ret
+.bomb:  mov r0, M_FLAGS(rr10)   ; the fuse burns only while it touches an ant
+        bbc r0, #MF_TOUCH, .no
+        mov r0, M_FUSE(rr10)
+        dec r0
+        mov M_FUSE(rr10), r0
+        br nz, .no
+        jmp explode
 .twin:  mov r0, M_TWIN(rr10)    ; its second shot due (only a Twin sets M_TWIN)
         cmp r0, #0
         br z, .shoot
@@ -1641,6 +1657,69 @@ fire:   mov r0, n_shots
         inc r0
 .ice:   mov S_ICE(rr2), r0
         ret
+
+; The Bomb at rr10 explodes, as the original's explodeMarble: every ant out of the hill
+; within D_BOMB_Y of it (strictly) is hit. The Queen takes DMG_QUEEN_BOMB in any lane;
+; any other ant in its lane or either neighbour (within 1.6 lanes) dies, unless digging.
+; The Bomb's HP and fuse go to 0: a fuse of 0 marks it as exploded. Keeps rr10, r14, r15;
+; uses r0-r6, r9, rr12.
+explode:
+        clr r0
+        mov M_FUSE(rr10), r0
+        mov M_HP(rr10), r0
+        mov M_HP + 1(rr10), r0
+        mov M_HP + 2(rr10), r0
+        movw rr12, #ants
+        mov r0, n_ants
+        mov r9, r0
+.a:     cmp r9, #0
+        br z, .done
+        mov r0, A_FLAGS(rr12)
+        bbs r0, #AF_EMERGE, .next
+        movw rr2, rr10
+        call ant_minus_marble   ; r4:r5:r6 = dy, C if negative
+        br nc, .abs
+        clr r0                  ; dy = -dy
+        sub r0, r6
+        mov r6, r0
+        clr r0
+        sbc r0, r5
+        mov r5, r0
+        clr r0
+        sbc r0, r4
+        mov r4, r0
+.abs:   cmp r4, #hi(D_BOMB_Y)   ; |dy| < D_BOMB_Y (8.8; a fraction past it is not less)
+        br c, .near
+        br nz, .next
+        cmp r5, #lo(D_BOMB_Y)
+        br nc, .next
+.near:  mov r0, A_TYPE(rr12)
+        cmp r0, #AT_QUEEN
+        br z, .queen
+        mov r0, A_FLAGS(rr12)   ; digging: out of reach (as the shots test it)
+        bbs r0, #AF_DIG, .next
+        mov r0, A_LANE(rr12)    ; lane difference -1, 0 or 1
+        mov r1, M_LANE(rr10)
+        sub r0, r1
+        inc r0
+        cmp r0, #3
+        br nc, .next
+        clr r0                  ; the original's 99999: no HP left
+        mov A_HP(rr12), r0
+        mov A_HP + 1(rr12), r0
+        mov A_HP + 2(rr12), r0
+        br .hit
+.queen: movw rr6, rr12
+        addw rr6, #A_HP
+        movw rr0, #DMG_QUEEN_BOMB
+        clr r2
+        call sub_hp
+.hit:   mov r0, #T_FLASH
+        mov A_FLASH(rr12), r0
+.next:  addw rr12, #AS
+        dec r9
+        jmp .a
+.done:  ret
 
 ; ================================================================= shots
 ; Phase 6: each shot moves V_SHOT down and hits the first ant (in table order) within

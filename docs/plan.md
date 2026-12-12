@@ -261,7 +261,15 @@ Each one ends with its scenarios passing and a review.
      `drop_twin` (snapshots 93-95 around the second shot) and `econ_twin` (level 8)
      match; `twin` fires the second shot into an emptied lane. `crowd` is at the edge of the frame budget: the countdown checked on every
      marble, not only Twins, cost 20 lost ticks there, so it sits behind the type test.
-   - Next: the Bomb.
+   - Done: the Bomb (`explode`). Its fuse burns while it touches an ant; chewed to death
+     first, it explodes before it goes (a fuse of 0 marks it as exploded). The blast kills
+     every ant out of the hill within one lane and D_BOMB_Y, not digging, and takes
+     DMG_QUEEN_BOMB off the Queen in any lane. Golden runs `drop_bomb`, `bomb_reach` (a new
+     kind, `board`: ants and items listed in the trace, built the same way by both tools)
+     and `econ_bomb` (level 6) match; scenario `bomb`. Not yet tested: the fuse (in the
+     original the 1 HP Bomb is always chewed away first, except by an ant that does not
+     chew: the spitter's run, milestone 7), and the Queen and digging cases (milestone 7).
+   - Next: Glass.
 6. **Track pieces.** Ramps, spring (four strengths), boost, ring, the spacing rule.
 7. **Ants and waves.** Fast, tank, jumper, armored, spitter, red, swarm, boss; the wave
    schedule; the ten campaign levels with intro screens; saving progress.

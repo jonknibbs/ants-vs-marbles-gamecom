@@ -67,6 +67,13 @@ def bite_drift(ant_type: str) -> float:
 CRUMBS_OFF = "        .dw 1\n        .db OP_CRUMB_T, $FF, $FF, 0"   # the original's runs: none
 
 
+def stored_y(y: int) -> int:
+    """The port's stored y for an original y (docs/rules.md, Stored y), which must be whole."""
+    if (y - 110) * 4 % 15:
+        raise ValueError(f"original y {y} is not a whole stored y")
+    return (y - 110) * 4 // 15 + 32
+
+
 def setup(kind: str, what, seed: int = 0) -> list[str]:
     if kind == "climb":
         return [CRUMBS_OFF, f"        .dw 1\n        .db OP_ANT, {ANT_TYPE[what]}, 2, 0"]
@@ -84,6 +91,13 @@ def setup(kind: str, what, seed: int = 0) -> list[str]:
     if kind == "econ":                       # each buy the tick before the original's
         return [CRUMBS_OFF] + [f"        .dw {t - 1}\n        .db OP_BUY, {ITEM[item]}, {lane}, 44"
                                for t, item, lane, _ in what]
+    if kind == "board":                      # ants out of the hill, then items, at tick 1
+        lines = [CRUMBS_OFF]
+        for k, (typ, lane, y, hp) in enumerate(what["ants"]):
+            lines += [f"        .dw 1\n        .db OP_ANT, {ANT_TYPE[typ]}, {lane}, {stored_y(y)}",
+                      f"        .dw 1\n        .db OP_HP, {k}, {hp >> 8}, {hp & 255}"]
+        return lines + [f"        .dw 1\n        .db OP_MARBLE, {ITEM[item]}, {lane}, {stored_y(y)}"
+                        for item, lane, y in what["items"]]
     if kind == "crumbs":                     # the play-start seed; Gold alone in lane 4 at 155
         return [f"        .dw 1\n        .db OP_SEED_H, {seed >> 24}, {(seed >> 16) & 255}, 0",
                 f"        .dw 1\n        .db OP_SEED_L, {(seed >> 8) & 255}, {seed & 255}, 0",
@@ -265,6 +279,7 @@ def differences(want: set[str] = frozenset()) -> tuple[int, int, list[str]]:
     bad: list[str] = []
     runs_list = [(f"{kind}_{what}", kind, what, snaps, 0, 1) for kind in ("climb", "drop")
                  for what, snaps in trace[kind].items()]
+    runs_list += [(name, "board", b, b["snaps"], 0, 1) for name, b in trace["board"].items()]
     runs_list.append(("crumbs_gold", "crumbs", "gold", trace["crumbs"]["snaps"],
                       trace["crumbs"]["seed"], 1))
     for key in (k for k in trace if k.startswith("econ")):   # econ (level 3), econ_frost, ...
