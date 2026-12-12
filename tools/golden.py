@@ -19,8 +19,9 @@ and compare sched[] once every ant has come: each spawn's tick, type and lane, e
 sched_done set.
 
 The econ runs buy through the player's path (OP_BUY, the tick before the original's
-placeItem): econ in level 3, and econ_<marble> in the first level that has each new marble, and compares the crumbs and every cooldown (round(s x 60): the
-original's float residue tick is not counted) as well as the board. The start check compares
+placeItem): econ in level 3, and econ_<marble> in the first level that has each new marble. Each
+compares the crumbs and every cooldown (round(s x 60): the original's float residue tick is
+not counted) as well as the board. The start check compares
 each level's starting crumbs, items, glove and Ant Eater with the CAMPAIGN records in
 src/tables.s (no cart).
 """
@@ -61,7 +62,6 @@ def bite_drift(ant_type: str) -> float:
     """HP a tick between the original's bite and the port's DPT_* (rounded to 1/256)."""
     exact = DPS[ant_type] / 60
     return abs(round(exact * 256) / 256 - exact)
-ECON_LEVEL = 3
 
 # The port's setup for each kind of run (tools/golden.mts says what the original's does).
 CRUMBS_OFF = "        .dw 1\n        .db OP_CRUMB_T, $FF, $FF, 0"   # the original's runs: none
@@ -269,7 +269,7 @@ def differences(want: set[str] = frozenset()) -> tuple[int, int, list[str]]:
                       trace["crumbs"]["seed"], 1))
     for key in (k for k in trace if k.startswith("econ")):   # econ (level 3), econ_frost, ...
         e = trace[key]
-        runs_list.append((key, "econ", e["buys"], e["snaps"], 0, e.get("level", ECON_LEVEL)))
+        runs_list.append((key, "econ", e["buys"], e["snaps"], 0, e["level"]))
     for name, kind, what, snaps, seed, level in runs_list:
             if want and name not in want:
                 continue

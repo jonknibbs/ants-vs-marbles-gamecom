@@ -2557,10 +2557,22 @@
     true
    ],
    [
-    305,
+    301,
+    "blue",
+    2,
+    false
+   ],
+   [
+    303,
     "blue",
     2,
     true
+   ],
+   [
+    305,
+    "blue",
+    3,
+    false
    ],
    [
     310,
@@ -2699,7 +2711,47 @@
      0
     ]
    },
-   "305": {
+   "301": {
+    "ants": [],
+    "marbles": [
+     {
+      "type": "blue",
+      "lane": 0,
+      "y": 620,
+      "health": 100,
+      "velocityY": 75,
+      "fallDistance": 465,
+      "falling": false
+     },
+     {
+      "type": "red",
+      "lane": 1,
+      "y": 620,
+      "health": 100,
+      "velocityY": 75,
+      "fallDistance": 465,
+      "falling": false
+     }
+    ],
+    "shots": [],
+    "crumbs": [],
+    "crumbCount": 245,
+    "cooldowns": [
+     0,
+     3.300000000000006,
+     1.2760625889285393e-14,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "303": {
     "ants": [],
     "marbles": [
      {
@@ -2735,8 +2787,57 @@
     "crumbCount": 70,
     "cooldowns": [
      0,
-     3.2333333333333396,
+     3.266666666666673,
      4.983333333333333,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "305": {
+    "ants": [],
+    "marbles": [
+     {
+      "type": "blue",
+      "lane": 0,
+      "y": 620,
+      "health": 100,
+      "velocityY": 75,
+      "fallDistance": 465,
+      "falling": false
+     },
+     {
+      "type": "red",
+      "lane": 1,
+      "y": 620,
+      "health": 100,
+      "velocityY": 75,
+      "fallDistance": 465,
+      "falling": false
+     },
+     {
+      "type": "blue",
+      "lane": 2,
+      "y": 159.58333333333331,
+      "health": 100,
+      "velocityY": 99.99999999999999,
+      "fallDistance": 4.583333333333314,
+      "falling": true
+     }
+    ],
+    "shots": [],
+    "crumbs": [],
+    "crumbCount": 70,
+    "cooldowns": [
+     0,
+     3.2333333333333396,
+     4.95,
      0,
      0,
      0,
@@ -2772,10 +2873,10 @@
      {
       "type": "blue",
       "lane": 2,
-      "y": 165.41666666666666,
+      "y": 170,
       "health": 100,
-      "velocityY": 124.99999999999997,
-      "fallDistance": 10.416666666666657,
+      "velocityY": 141.66666666666666,
+      "fallDistance": 15,
       "falling": true
      }
     ],
@@ -2785,7 +2886,7 @@
     "cooldowns": [
      0,
      3.1500000000000066,
-     4.9,
+     4.866666666666667,
      0,
      0,
      0,

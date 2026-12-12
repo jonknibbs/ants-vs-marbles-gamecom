@@ -190,10 +190,13 @@ const econ = econRun(3, [[2, 'red', 0], [3, 'red', 1], [4, 'steel', 1], [303, 'r
 
 // Each new marble's cost and cooldown, bought in the first level that has it (the same
 // setup). Frost, level 4 (520 crumbs): bought; refused (cooling down); a Shooter bought;
-// Frost bought again past its 301-update cooldown; a Shooter refused (cooling down); Frost
-// refused (70 crumbs, short of 175).
+// Frost refused at 301 and bought at 303, either side of the cooldown's end (the
+// original's 5 s takes 301 updates and the port's 300, so a buy at 302 is the one tick
+// they part: docs/rules.md, Where the port differs); refused again (cooling down); a
+// Shooter refused (cooling down); Frost refused (70 crumbs, short of 175).
 const econFrost = econRun(4, [[2, 'blue', 0], [3, 'blue', 1], [200, 'red', 1],
-  [305, 'blue', 2], [310, 'red', 3], [606, 'blue', 3]], [1, 2, 3, 200, 305, 310, 606]);
+  [301, 'blue', 2], [303, 'blue', 2], [305, 'blue', 3], [310, 'red', 3], [606, 'blue', 3]],
+  [1, 2, 3, 200, 301, 303, 305, 310, 606]);
 
 // Each campaign level's start: crumbs, items, the glove and the Ant Eater.
 const start = CAMPAIGN_LEVELS.map((_: unknown, index: number) => {
