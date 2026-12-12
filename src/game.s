@@ -129,6 +129,7 @@ AF_EMERGE = 0
 AF_TRAVERSE = 1
 AF_DIG = 2                      ; the traversal is a dig
 AF_JUMPED = 3
+AF_EATEN = 4                    ; the Queen: bitten by this sweep of the Ant Eater
 ANT_SLOTS = 56
 ; Marbles (M_*): MS bytes each, in placement order.
 M_TYPE = 0                      ; IT_* (0-6)
@@ -176,9 +177,10 @@ SH_WEAR = 7                     ; word: HP it may still deal, in 1/256 HP
 SHS = 9
 SHARD_SLOTS = 32                ; four Glasses' shards: one shatters at most every CD_GLASS
 ; Rectangles drawn on each page, to erase two frames later: x, y, w, h. Room for every
-; sprite at once (each ant, marble, shot, crumb and shard, and the cursor), so none is
+; sprite at once (each ant, marble, shot, crumb and shard, the Ant Eater in each lane, and
+; the cursor), so none is
 ; ever dropped.
-DIRTY_MAX = ANT_SLOTS + MARBLE_SLOTS + SHOT_SLOTS + DROP_SLOTS + SHARD_SLOTS + 1
+DIRTY_MAX = ANT_SLOTS + MARBLE_SLOTS + SHOT_SLOTS + DROP_SLOTS + SHARD_SLOTS + LANES + 1
 .if DIRTY_MAX > 255
         .error "DIRTY_MAX must fit a byte"
 .endif
@@ -198,6 +200,8 @@ OP_SCHED = 10                   ; build the level's schedule now, from the gener
 OP_SCHED_N = 11                 ; keep only the schedule's first n ants (n <= n_sched)
 OP_BUY = 12                     ; item, lane, stored y (whole px): selected and the cursor
                                 ; set now, A pressed for the next tick's input (buy)
+OP_COOL = 13                    ; item (IT_GLOVE, IT_EATER too), high byte, low byte: its
+                                ; cooldown set to that many ticks
 OP_END = $FF                    ; the schedule is done once its tick comes
 
 ; --- drawing
@@ -291,7 +295,9 @@ cursor_y:    .ds 2              ; stored y, 8.8
 selected:    .ds 1              ; the item A or a tap places (SEL_NONE: nothing)
 last_sel:    .ds 1              ; the item last placed, which C or D picks first
 unlocked:    .ds 2              ; this level's items, a bit for each IT_* (CP_ITEMS)
-cooldowns:   .ds 2 * N_ITEMS    ; ticks until each item can be placed again
+cooldowns:   .ds 2 * N_BAR_ITEMS ; ticks until each item can be placed again, then the
+                                ; glove's and the Ant Eater's (the bar's tools)
+eater_y:     .ds 2              ; the Ant Eater's stored y, 8.8, while it sweeps; 0: not out
 n_bar:       .ds 1              ; the item bar: its items, the unlocked ones in IT_* order
 bar_items:   .ds BAR_ROWS
 hud_crumbs:  .ds 2              ; what the HUD shows now ($FF..: redraw), to draw changes only
@@ -349,13 +355,13 @@ ram_end:                        ; boot clears ram_start..ram_end
         .if TEST_SCRIPT
 ; OP_SNAP's copies, for comparing with the original's trace: n_ants, n_marbles, the first
 ; SNAP_ANTS ants, the first marble, the first two shots, n_drops, the first SNAP_DROPS
-; crumbs, the crumb count, every item's cooldown, then n_shards and the first SNAP_SHARDS
-; shards. SNAP_SLOTS a run: tools/golden.py runs a cart again for more. Past ram_end, so a test cart boots in the same time as the release cart;
+; crumbs, the crumb count, every item's and tool's cooldown, n_shards and the first
+; SNAP_SHARDS shards, then eater_y. SNAP_SLOTS a run: tools/golden.py runs a cart again for more. Past ram_end, so a test cart boots in the same time as the release cart;
 ; level_init zeroes snap_n.
 SNAP_ANTS = 2
 SNAP_DROPS = 4
 SNAP_SHARDS = 2
-SNAP_SIZE = 2 + SNAP_ANTS * AS + MS + 2 * SS + 1 + SNAP_DROPS * DRS + 2 + 2 * N_ITEMS + 1 + SNAP_SHARDS * SHS
+SNAP_SIZE = 2 + SNAP_ANTS * AS + MS + 2 * SS + 1 + SNAP_DROPS * DRS + 2 + 2 * N_BAR_ITEMS + 1 + SNAP_SHARDS * SHS + 2
 SNAP_SLOTS = 6
         .if SNAP_SIZE > 255
         .error "SNAP_SIZE must fit a byte"
@@ -788,6 +794,8 @@ hud_update:
         addw rr2, #bar_items
         mov r0, @rr2
         mov hud_item, r0
+        cmp r0, #N_ITEMS        ; a tool (the glove, the Ant Eater): no cost
+        br nc, .mark
         clr r2                  ; its cost: light when the crumbs are short of it
         mov r3, r0
         sll r3
@@ -912,10 +920,12 @@ clear_paused:
         ret
 
 ; ----------------------------------------------------------------- play: the player
-; Before each tick in play: B deselects, C and D pick the previous and next item, the
-; D-pad moves the cursor (Left and Right a lane, Up and Down CURSOR_STEP a tick), A buys
+; Before each tick in play: B deselects, C and D pick the previous and next item (or tool),
+; the D-pad moves the cursor (Left and Right a lane, Up and Down CURSOR_STEP a tick), A buys
 ; the selected item there, and a tap on the chute moves the cursor to the tapped cell and
-; buys it there. A tap on a crumb collects it, and the cursor collects those it passes.
+; buys it there. A tap on a crumb collects it, and the cursor collects those it passes. A
+; tap on the bar selects its row's item, or calls the Ant Eater on its row; A or a tap on
+; the chute calls it too while it is selected (buy).
 play_input:
         mov r0, pad2_new
         bbc r0, #PAD2_B, .c
@@ -999,7 +1009,11 @@ play_input:
         mov r3, r0
         addw rr2, #bar_items
         mov r0, @rr2
-        mov r1, selected
+        cmp r0, #IT_EATER       ; the Ant Eater's row calls it, the selection kept
+        br nz, .bitem
+        call call_eater
+        br .pass
+.bitem: mov r1, selected
         cmp r0, r1
         br nz, .bsel
         mov r0, #SEL_NONE
@@ -1026,21 +1040,21 @@ play_input:
 .done:  ret
 
 ; C (r1 = $FF) or D (r1 = 1): with nothing selected, the item last placed; else the next
-; unlocked item that way, wrapping round. Uses r1-r5.
+; unlocked item or tool that way, wrapping round. Uses r1-r5.
 pick:   mov r2, selected
         cmp r2, #SEL_NONE
         br nz, .step
         mov r2, last_sel
         mov selected, r2
         ret
-.step:  mov r5, #N_ITEMS
+.step:  mov r5, #N_BAR_ITEMS
 .s:     add r2, r1
-        cmp r2, #N_ITEMS
+        cmp r2, #N_BAR_ITEMS
         br c, .in
         clr r2                  ; past the last (D)
         cmp r1, #1
         br z, .in
-        mov r2, #N_ITEMS - 1    ; before the first (C)
+        mov r2, #N_BAR_ITEMS - 1 ; before the first (C)
 .in:    call item_bit
         br nz, .got
         dbnz r5, .s
@@ -1114,6 +1128,7 @@ render: mov r0, game_state
 .draw:  call draw_shots
         call draw_marbles
         call draw_ants
+        call draw_eater
         call draw_drops
         call draw_shards
         jmp draw_cursor
@@ -1537,12 +1552,13 @@ s_again:  .db "PRESS A", 0
 s_crumbs: .db "CRUMBS", 0
 s_ants:   .db "ANTS", 0
 
-; The bar's icons in the sheet, by item: x, y (each I_GOLD_W x I_GOLD_H).
+; The bar's icons in the sheet, by item, then the tools: x, y (each I_GOLD_W x I_GOLD_H).
 spr_icon:
         .db I_GOLD_X, I_GOLD_Y, I_SHOOTER_X, I_SHOOTER_Y, I_FROST_X, I_FROST_Y
         .db I_TWIN_X, I_TWIN_Y, I_STEEL_X, I_STEEL_Y, I_BOMB_X, I_BOMB_Y
         .db I_GLASS_X, I_GLASS_Y, I_SPRING_X, I_SPRING_Y, I_RAMP_L_X, I_RAMP_L_Y
         .db I_RAMP_R_X, I_RAMP_R_Y, I_BOOST_X, I_BOOST_Y, I_RING_X, I_RING_Y
+        .db I_GLOVE_X, I_GLOVE_Y, I_EATER_X, I_EATER_Y
 
 ; Each lane's centre on screen: the middle of its touch column, whose pixels are those with
 ; x x 13 / 200 = the column (docs/plan.md, Lanes on the touch grid).

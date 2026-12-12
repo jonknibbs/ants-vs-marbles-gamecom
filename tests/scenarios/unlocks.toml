@@ -1,7 +1,9 @@
 # Level 5's record (CAMPAIGN) gives 560 crumbs ($230) and unlocks Gold, Shooter, Frost and
 # Steel ($17) and the spring and both ramps ($0397); the track pieces cannot be placed until
-# milestone 6, so `unlocked` keeps the marbles only (UNLOCK_NOW). C steps back from the
-# Shooter through the unlocked items, wrapping past them: Gold, Steel, Frost, Shooter, Gold.
+# milestone 6, so `unlocked` keeps the marbles only (UNLOCK_NOW), and the Ant Eater (13,
+# $20 in the high byte; LV_EATER from level 3 on). C steps back from the Shooter through
+# the unlocked items and tools, wrapping past them: Gold, the Ant Eater, Steel, Frost,
+# Shooter.
 description = "A level's crumbs and unlocks; C and D pass over what is not unlocked"
 source = "tests/carts/level5.s"
 open_bios = true
@@ -10,7 +12,7 @@ press = ["20:c:3", "25:c:3", "30:c:3", "35:c:3", "40:c:3"]
 
 [[check]]
 frame = 10
-ram = ["@crumbs=02", "@crumbs+1=30", "@unlocked=00", "@unlocked+1=17", "@selected=01"]
+ram = ["@crumbs=02", "@crumbs+1=30", "@unlocked=20", "@unlocked+1=17", "@selected=01"]
 
 [[check]]
 frame = 21
@@ -18,16 +20,16 @@ ram = ["@selected=00"]
 
 [[check]]
 frame = 26
-ram = ["@selected=04"]
+ram = ["@selected=0D"]
 
 [[check]]
 frame = 31
-ram = ["@selected=02"]
+ram = ["@selected=04"]
 
 [[check]]
 frame = 36
-ram = ["@selected=01"]
+ram = ["@selected=02"]
 
 [[check]]
 frame = 41
-ram = ["@selected=00"]
+ram = ["@selected=01"]

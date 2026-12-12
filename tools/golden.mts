@@ -5,7 +5,8 @@
 //   npx tsx tools/golden.mts PATH-TO-PVZ-CLONE > tests/fixtures/golden-60hz.json
 //
 // Every run is a campaign level 1 game (the port climbs at campaign speed), seeded as the
-// original's tests seed it, with the schedule and falling crumbs switched off. Snapshot n
+// original's tests seed it, with the schedule and falling crumbs switched off (one spawn
+// far off, so that a run is never won and stopped early). Snapshot n
 // is the state after n updates: the port's play tick n (its script spawns before the tick).
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
@@ -20,7 +21,7 @@ const { createGame, startGame, buildCampaignSchedule } = await load('game.ts');
 const { CAMPAIGN_LEVELS } = await load('definitions.ts');
 const { updateGame } = await load('simulation.ts');
 const { spawnAnt } = await load('combat.ts');
-const { placeItem } = await load('actions.ts');
+const { placeItem, callAnteater } = await load('actions.ts');
 
 const STEP = 1 / 60;
 
@@ -38,7 +39,7 @@ function campaignGame() {
   const game = createGame({ random: seededRandom() });
   startGame(game, 'campaign', 0);
   game.state.screen = 'play'; // the level intro's Start button
-  game.state.spawnQueue = [];
+  game.state.spawnQueue = [[1e9, 'basic']]; // never won, as the port's runs (OP_END at 30000)
   game.state.nextCrumbIn = 1e9;
   game.state.crumbs = 99999;
   return game;
@@ -70,18 +71,24 @@ function snap(game: any) {
     crumbs: s.crumbDrops.map((c: any) => ({ x: c.x, y: c.y, targetY: c.targetY, life: c.lifeRemaining })),
     shards: s.shards.map((h: any) => ({ lane: h.lane, x: h.x, y: h.y, life: h.lifeRemaining,
       wear: h.durability })),
+    eater: s.anteater ? s.anteater.y : null,
+    eaterCooldown: s.anteaterCooldown,
+    gloveCooldown: s.gloveCooldown,
   };
 }
 
 // The generator's state once the last run's setup is done: its test cart starts from it
 // (OP_SEED after the setup's entries), so that shards fall where the original's do.
+// before(game, tick), if given, runs before each update: the player's moves.
 let runSeed = 0;
-function run(setup: (game: any) => void, at: number[], game = campaignGame()) {
+function run(setup: (game: any) => void, at: number[], game = campaignGame(),
+  before?: (game: any, tick: number) => void) {
   setup(game);
   runSeed = game.random.state();
   const out: Record<string, unknown> = {};
   const last = Math.max(...at);
   for (let tick = 1; tick <= last; tick++) {
+    before?.(game, tick);
     updateGame(game, STEP);
     if (at.includes(tick)) out[tick] = snap(game);
   }
@@ -120,11 +127,17 @@ for (const name of ['gold', 'red', 'blue', 'steel', 'steel_armored', 'twin', 'bo
 // A board set up by hand: ants out of the hill [type, lane, y, HP] and items placed the
 // same tick [item, lane, y] (each item's cooldown cleared first). The port builds the same
 // board from the list (tools/golden.py); OP_SNAP copies the first two ants in full, so the
-// ants meant to survive come first.
+// ants meant to survive come first. calls [tick, 'eater']: the Ant Eater, ready from the
+// start, called before update tick (2 or later: the port's OP_BUY presses A a tick ahead).
 type AntSpec = [string, number, number, number];
 type ItemSpec = [string, number, number];
-function boardRun(ants: AntSpec[], items: ItemSpec[], at: number[]) {
+type CallSpec = [number, 'eater'];
+function boardRun(ants: AntSpec[], items: ItemSpec[], at: number[], calls: CallSpec[] = []) {
   const snaps = run((game) => {
+    if (calls.length) {
+      game.state.abilities.eater = true;
+      game.state.anteaterCooldown = 0;
+    }
     for (const [type, lane, y, hp] of ants) {
       spawnAnt(game, type, lane);
       const ant = game.state.ants[game.state.ants.length - 1];
@@ -136,8 +149,10 @@ function boardRun(ants: AntSpec[], items: ItemSpec[], at: number[]) {
       game.state.cooldowns[item] = 0;
       if (!placeItem(game, item, lane, y)) throw new Error(`could not place ${item}`);
     }
-  }, at);
-  return { ants, items, seed: runSeed, snaps };
+  }, at, campaignGame(), (game, tick) => {
+    for (const [t] of calls) if (t === tick) callAnteater(game);
+  });
+  return calls.length ? { ants, items, calls, seed: runSeed, snaps } : { ants, items, seed: runSeed, snaps };
 }
 
 // The Bomb's reach: dropped in lane 2 onto an ant at 455; ants at 455 in lanes 1 and 3 are
@@ -156,6 +171,17 @@ const board: Record<string, unknown> = {
   // climbs on through the shards and is cut. Ticks 24 and 25 either side of the shatter.
   glass_rest: boardRun([['basic', 3, 590, 200]], [['glass', 3, 470]],
     [1, 24, 25, 60, 400, 1200]),
+  // The Ant Eater called before update 2 (the port's OP_BUY at tick 1) from its start 120
+  // below the exit: it eats each ant as its y less 70 passes the ant's (lane 1 at 590, lane 2
+  // at 455, the tank at 395, lane 4 at 260, lane 0 at 200: ticks either side of each), leaves
+  // after update 202, and its 90 s cooldown counts down from update 203.
+  eater_sweep: boardRun(
+    [['basic', 0, 200, 3000], ['basic', 4, 260, 3000], ['tank', 3, 395, 3000],
+      ['basic', 2, 455, 3000], ['basic', 1, 590, 3000]],
+    [],
+    [1, 2, 30, 31, 67, 68, 82, 83, 120, 121, 136, 137, 201, 202, 203, 210],
+    [[2, 'eater']],
+  ),
 };
 
 // The falling-crumb timer on (as a campaign level starts it), a Gold marble alone in lane 4

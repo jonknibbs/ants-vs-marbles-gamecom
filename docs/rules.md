@@ -549,6 +549,10 @@ The port follows the code. `rules-checker` should not report these as drift.
   same item can be placed again (the user's choice, 2026-12-12). C and D step through the
   unlocked items in `ITEM_ORDER`, wrapping; with nothing selected they pick the item last
   placed first. B deselects. A tap with nothing selected moves the cursor and places nothing.
+- **The glove and the Ant Eater are rows of the item bar** (`IT_GLOVE`, `IT_EATER`, after the
+  items; no cost), where the original has buttons of their own. A tap on the Ant Eater's row
+  calls it, as the original's button does, and keeps the selection; C and D also step onto
+  it, and A (or a tap on the chute) with it selected calls it.
 - **Test scripts** place marbles free, with no cooldown (`OP_MARBLE`); the player's
   placements cost crumbs and start cooldowns, and so does a script's `OP_BUY`, which buys
   through the player's path on the next tick's input and, like the player's, leaves its item
@@ -561,8 +565,8 @@ The port follows the code. `rules-checker` should not report these as drift.
   the title starts a game (Campaign), so games differ; test carts keep the fixed seed.
 - **For now (until their milestones):** the track pieces (items 7-11) are masked out of
   every level's unlocks (`UNLOCK_NOW` in `game.s`), so levels 5 and on show fewer items
-  than the original (milestone 6); the glove and the Ant Eater are flagged in `CAMPAIGN`
-  but not built (milestone 5); the item bar holds `BAR_ROWS` (10) items and will scroll
+  than the original (milestone 6); the glove is flagged in `CAMPAIGN` but not built
+  (milestone 5); the item bar holds `BAR_ROWS` (10) items and will scroll
   once the track pieces make more (milestone 6).
 
 ## Arithmetic traps for the code
@@ -571,7 +575,8 @@ Found in review of the generated files; each needs a scenario when its mechanic 
 
 - **Ant Eater reach:** `eater_y - D_EATER_REACH` goes below 0 in the last 18.667 px of the
   sweep, and an unsigned compare would then eat nothing. Compare
-  `ant_y + D_EATER_REACH > eater_y` instead.
+  `ant_y + D_EATER_REACH > eater_y` instead (`eater_tick`; scenario `eater` eats an ant
+  spawned into the hill there).
 - **Drop damage:** `mass x d x 9` with `d` in 8.8 overflows 24 bits above `d` = 910 px. A Steel
   marble through 11 boosts reaches about 860 px, so use a 32-bit product (or divide first).
   Adding `D_BOOST_BONUS` (16 bits) to the 16.8 fall distance needs the carry into its top byte.
@@ -608,7 +613,8 @@ frames). Run the original's tests at `b7ae664` once before generating `golden-60
 `golden-60hz.json` (`tools/golden.mts`, compared by `tools/golden.py`) holds: each ant type's
 climb; Gold, Shooter, Frost, Steel, Twin, Bomb and Glass dropped on a 3000 HP ant, and Steel
 on an armored one (the impact ignores armor); boards set up by hand (`board`: the Bomb's
-reach, and a Glass shattering on an ant that climbs through its shards); and a crumb run, the falling-crumb
+reach, a Glass shattering on an ant that climbs through its shards, and the Ant Eater's
+sweep, called through `OP_BUY`, eating five ants in turn, leaving, then cooling down); and a crumb run, the falling-crumb
 timer on with a Gold alone in lane 4, which records the generator's state when play starts
 so that the port's cart can start from it (`OP_SEED_H`, `OP_SEED_L`). Snapshot t is the state
 after t updates; the port takes it at the end of play tick t. And the campaign schedules of
@@ -621,7 +627,10 @@ not counted), and one more for each new marble in the first level that has it (`
 level 4, Frost and the Shooter; `econ_twin`: level 8; `econ_bomb`: level 6; `econ_glass`:
 level 7). The drop, board and economy runs record the generator's state once their setup is
 done, and the port's carts start from it, so the Glass's shards match one for one; and every level's starting crumbs, items, glove and Ant Eater against the
-port's `CAMPAIGN` records. A level the original
+port's `CAMPAIGN` records. Every snapshot also compares the Ant Eater's y and the glove's and
+Ant Eater's cooldowns (the Ant Eater's first 20 s counts down in every level). Every run has
+one spawn far off, so that the original, like the port's carts, is never won and stopped
+early. A level the original
 loses before its last spawn (no defence) is recorded from the next starting seed instead.
 
 ## Not yet converted

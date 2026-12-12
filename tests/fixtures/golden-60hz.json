@@ -20,7 +20,10 @@
     "marbles": [],
     "shots": [],
     "crumbs": [],
-    "shards": []
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.983333333333334,
+    "gloveCooldown": 0
    },
    "12": {
     "ants": [
@@ -38,7 +41,10 @@
     "marbles": [],
     "shots": [],
     "crumbs": [],
-    "shards": []
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.80000000000001,
+    "gloveCooldown": 0
    },
    "60": {
     "ants": [
@@ -56,7 +62,10 @@
     "marbles": [],
     "shots": [],
     "crumbs": [],
-    "shards": []
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.000000000000057,
+    "gloveCooldown": 0
    },
    "216": {
     "ants": [
@@ -74,7 +83,10 @@
     "marbles": [],
     "shots": [],
     "crumbs": [],
-    "shards": []
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 16.400000000000205,
+    "gloveCooldown": 0
    }
   },
   "fast": {
@@ -94,7 +106,10 @@
     "marbles": [],
     "shots": [],
     "crumbs": [],
-    "shards": []
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.983333333333334,
+    "gloveCooldown": 0
    },
    "12": {
     "ants": [
@@ -112,7 +127,10 @@
     "marbles": [],
     "shots": [],
     "crumbs": [],
-    "shards": []
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.80000000000001,
+    "gloveCooldown": 0
    },
    "60": {
     "ants": [
@@ -130,7 +148,10 @@
     "marbles": [],
     "shots": [],
     "crumbs": [],
-    "shards": []
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.000000000000057,
+    "gloveCooldown": 0
    },
    "216": {
     "ants": [
@@ -148,7 +169,10 @@
     "marbles": [],
     "shots": [],
     "crumbs": [],
-    "shards": []
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 16.400000000000205,
+    "gloveCooldown": 0
    }
   },
   "tank": {
@@ -168,7 +192,10 @@
     "marbles": [],
     "shots": [],
     "crumbs": [],
-    "shards": []
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.983333333333334,
+    "gloveCooldown": 0
    },
    "12": {
     "ants": [
@@ -186,7 +213,10 @@
     "marbles": [],
     "shots": [],
     "crumbs": [],
-    "shards": []
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.80000000000001,
+    "gloveCooldown": 0
    },
    "60": {
     "ants": [
@@ -204,7 +234,10 @@
     "marbles": [],
     "shots": [],
     "crumbs": [],
-    "shards": []
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.000000000000057,
+    "gloveCooldown": 0
    },
    "216": {
     "ants": [
@@ -222,7 +255,10 @@
     "marbles": [],
     "shots": [],
     "crumbs": [],
-    "shards": []
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 16.400000000000205,
+    "gloveCooldown": 0
    }
   },
   "armored": {
@@ -242,7 +278,10 @@
     "marbles": [],
     "shots": [],
     "crumbs": [],
-    "shards": []
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.983333333333334,
+    "gloveCooldown": 0
    },
    "12": {
     "ants": [
@@ -260,7 +299,10 @@
     "marbles": [],
     "shots": [],
     "crumbs": [],
-    "shards": []
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.80000000000001,
+    "gloveCooldown": 0
    },
    "60": {
     "ants": [
@@ -278,7 +320,10 @@
     "marbles": [],
     "shots": [],
     "crumbs": [],
-    "shards": []
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.000000000000057,
+    "gloveCooldown": 0
    },
    "216": {
     "ants": [
@@ -296,7 +341,10 @@
     "marbles": [],
     "shots": [],
     "crumbs": [],
-    "shards": []
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 16.400000000000205,
+    "gloveCooldown": 0
    }
   },
   "red": {
@@ -316,7 +364,10 @@
     "marbles": [],
     "shots": [],
     "crumbs": [],
-    "shards": []
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.983333333333334,
+    "gloveCooldown": 0
    },
    "12": {
     "ants": [
@@ -334,7 +385,10 @@
     "marbles": [],
     "shots": [],
     "crumbs": [],
-    "shards": []
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.80000000000001,
+    "gloveCooldown": 0
    },
    "60": {
     "ants": [
@@ -352,7 +406,10 @@
     "marbles": [],
     "shots": [],
     "crumbs": [],
-    "shards": []
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.000000000000057,
+    "gloveCooldown": 0
    },
    "216": {
     "ants": [
@@ -370,7 +427,10 @@
     "marbles": [],
     "shots": [],
     "crumbs": [],
-    "shards": []
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 16.400000000000205,
+    "gloveCooldown": 0
    }
   },
   "swarm": {
@@ -430,7 +490,10 @@
     "marbles": [],
     "shots": [],
     "crumbs": [],
-    "shards": []
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.983333333333334,
+    "gloveCooldown": 0
    },
    "12": {
     "ants": [
@@ -488,7 +551,10 @@
     "marbles": [],
     "shots": [],
     "crumbs": [],
-    "shards": []
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.80000000000001,
+    "gloveCooldown": 0
    },
    "60": {
     "ants": [
@@ -546,7 +612,10 @@
     "marbles": [],
     "shots": [],
     "crumbs": [],
-    "shards": []
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.000000000000057,
+    "gloveCooldown": 0
    },
    "216": {
     "ants": [
@@ -604,7 +673,10 @@
     "marbles": [],
     "shots": [],
     "crumbs": [],
-    "shards": []
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 16.400000000000205,
+    "gloveCooldown": 0
    }
   }
  },
@@ -638,7 +710,10 @@
      ],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.983333333333334,
+     "gloveCooldown": 0
     },
     "60": {
      "ants": [
@@ -666,7 +741,10 @@
      ],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.000000000000057,
+     "gloveCooldown": 0
     },
     "83": {
      "ants": [
@@ -694,7 +772,10 @@
      ],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 18.616666666666745,
+     "gloveCooldown": 0
     },
     "84": {
      "ants": [
@@ -722,7 +803,10 @@
      ],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 18.60000000000008,
+     "gloveCooldown": 0
     },
     "180": {
      "ants": [
@@ -750,7 +834,10 @@
      ],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 17.00000000000017,
+     "gloveCooldown": 0
     },
     "720": {
      "ants": [
@@ -768,7 +855,10 @@
      "marbles": [],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 7.99999999999983,
+     "gloveCooldown": 0
     }
    }
   },
@@ -801,7 +891,10 @@
      ],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.983333333333334,
+     "gloveCooldown": 0
     },
     "60": {
      "ants": [
@@ -829,7 +922,10 @@
      ],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.000000000000057,
+     "gloveCooldown": 0
     },
     "83": {
      "ants": [
@@ -857,7 +953,10 @@
      ],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 18.616666666666745,
+     "gloveCooldown": 0
     },
     "84": {
      "ants": [
@@ -885,7 +984,10 @@
      ],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 18.60000000000008,
+     "gloveCooldown": 0
     },
     "180": {
      "ants": [
@@ -913,7 +1015,10 @@
      ],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 17.00000000000017,
+     "gloveCooldown": 0
     },
     "720": {
      "ants": [
@@ -931,7 +1036,10 @@
      "marbles": [],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 7.99999999999983,
+     "gloveCooldown": 0
     }
    }
   },
@@ -964,7 +1072,10 @@
      ],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.983333333333334,
+     "gloveCooldown": 0
     },
     "60": {
      "ants": [
@@ -992,7 +1103,10 @@
      ],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.000000000000057,
+     "gloveCooldown": 0
     },
     "83": {
      "ants": [
@@ -1020,7 +1134,10 @@
      ],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 18.616666666666745,
+     "gloveCooldown": 0
     },
     "84": {
      "ants": [
@@ -1048,7 +1165,10 @@
      ],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 18.60000000000008,
+     "gloveCooldown": 0
     },
     "180": {
      "ants": [
@@ -1076,7 +1196,10 @@
      ],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 17.00000000000017,
+     "gloveCooldown": 0
     },
     "720": {
      "ants": [
@@ -1094,7 +1217,10 @@
      "marbles": [],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 7.99999999999983,
+     "gloveCooldown": 0
     }
    }
   },
@@ -1127,7 +1253,10 @@
      ],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.983333333333334,
+     "gloveCooldown": 0
     },
     "60": {
      "ants": [
@@ -1155,7 +1284,10 @@
      ],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.000000000000057,
+     "gloveCooldown": 0
     },
     "83": {
      "ants": [
@@ -1183,7 +1315,10 @@
      ],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 18.616666666666745,
+     "gloveCooldown": 0
     },
     "84": {
      "ants": [
@@ -1211,7 +1346,10 @@
      ],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 18.60000000000008,
+     "gloveCooldown": 0
     },
     "180": {
      "ants": [
@@ -1239,7 +1377,10 @@
      ],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 17.00000000000017,
+     "gloveCooldown": 0
     },
     "720": {
      "ants": [
@@ -1267,7 +1408,10 @@
      ],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 7.99999999999983,
+     "gloveCooldown": 0
     }
    }
   },
@@ -1300,7 +1444,10 @@
      ],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.983333333333334,
+     "gloveCooldown": 0
     },
     "60": {
      "ants": [
@@ -1328,7 +1475,10 @@
      ],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.000000000000057,
+     "gloveCooldown": 0
     },
     "83": {
      "ants": [
@@ -1356,7 +1506,10 @@
      ],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 18.616666666666745,
+     "gloveCooldown": 0
     },
     "84": {
      "ants": [
@@ -1384,7 +1537,10 @@
      ],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 18.60000000000008,
+     "gloveCooldown": 0
     },
     "180": {
      "ants": [
@@ -1412,7 +1568,10 @@
      ],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 17.00000000000017,
+     "gloveCooldown": 0
     },
     "720": {
      "ants": [
@@ -1440,7 +1599,10 @@
      ],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 7.99999999999983,
+     "gloveCooldown": 0
     }
    }
   },
@@ -1473,7 +1635,10 @@
      ],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.983333333333334,
+     "gloveCooldown": 0
     },
     "60": {
      "ants": [
@@ -1501,7 +1666,10 @@
      ],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.000000000000057,
+     "gloveCooldown": 0
     },
     "83": {
      "ants": [
@@ -1529,7 +1697,10 @@
      ],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 18.616666666666745,
+     "gloveCooldown": 0
     },
     "84": {
      "ants": [
@@ -1557,7 +1728,10 @@
      ],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 18.60000000000008,
+     "gloveCooldown": 0
     },
     "93": {
      "ants": [
@@ -1585,7 +1759,10 @@
      ],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 18.450000000000088,
+     "gloveCooldown": 0
     },
     "94": {
      "ants": [
@@ -1613,7 +1790,10 @@
      ],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 18.433333333333422,
+     "gloveCooldown": 0
     },
     "95": {
      "ants": [
@@ -1641,7 +1821,10 @@
      ],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 18.416666666666757,
+     "gloveCooldown": 0
     },
     "180": {
      "ants": [
@@ -1669,7 +1852,10 @@
      ],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 17.00000000000017,
+     "gloveCooldown": 0
     },
     "360": {
      "ants": [
@@ -1687,7 +1873,10 @@
      "marbles": [],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 14.000000000000128,
+     "gloveCooldown": 0
     },
     "720": {
      "ants": [
@@ -1705,7 +1894,10 @@
      "marbles": [],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 7.99999999999983,
+     "gloveCooldown": 0
     }
    }
   },
@@ -1738,42 +1930,60 @@
      ],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.983333333333334,
+     "gloveCooldown": 0
     },
     "60": {
      "ants": [],
      "marbles": [],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.000000000000057,
+     "gloveCooldown": 0
     },
     "83": {
      "ants": [],
      "marbles": [],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 18.616666666666745,
+     "gloveCooldown": 0
     },
     "84": {
      "ants": [],
      "marbles": [],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 18.60000000000008,
+     "gloveCooldown": 0
     },
     "180": {
      "ants": [],
      "marbles": [],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 17.00000000000017,
+     "gloveCooldown": 0
     },
     "720": {
      "ants": [],
      "marbles": [],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 7.99999999999983,
+     "gloveCooldown": 0
     }
    }
   },
@@ -1806,7 +2016,10 @@
      ],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.983333333333334,
+     "gloveCooldown": 0
     },
     "60": {
      "ants": [
@@ -1881,7 +2094,10 @@
        "life": 29.88333333333334,
        "wear": 90
       }
-     ]
+     ],
+     "eater": null,
+     "eaterCooldown": 19.000000000000057,
+     "gloveCooldown": 0
     },
     "83": {
      "ants": [
@@ -1956,7 +2172,10 @@
        "life": 29.50000000000003,
        "wear": 90
       }
-     ]
+     ],
+     "eater": null,
+     "eaterCooldown": 18.616666666666745,
+     "gloveCooldown": 0
     },
     "84": {
      "ants": [
@@ -2031,7 +2250,10 @@
        "life": 29.483333333333363,
        "wear": 90
       }
-     ]
+     ],
+     "eater": null,
+     "eaterCooldown": 18.60000000000008,
+     "gloveCooldown": 0
     },
     "180": {
      "ants": [
@@ -2106,7 +2328,10 @@
        "life": 27.883333333333454,
        "wear": 90
       }
-     ]
+     ],
+     "eater": null,
+     "eaterCooldown": 17.00000000000017,
+     "gloveCooldown": 0
     },
     "720": {
      "ants": [
@@ -2181,7 +2406,10 @@
        "life": 18.883333333333965,
        "wear": 21.633333333333056
       }
-     ]
+     ],
+     "eater": null,
+     "eaterCooldown": 7.99999999999983,
+     "gloveCooldown": 0
     }
    }
   }
@@ -2295,7 +2523,10 @@
      ],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.983333333333334,
+     "gloveCooldown": 0
     },
     "40": {
      "ants": [
@@ -2363,7 +2594,10 @@
      ],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.33333333333337,
+     "gloveCooldown": 0
     },
     "50": {
      "ants": [
@@ -2431,7 +2665,10 @@
      ],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.166666666666714,
+     "gloveCooldown": 0
     },
     "54": {
      "ants": [
@@ -2499,7 +2736,10 @@
      ],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.10000000000005,
+     "gloveCooldown": 0
     },
     "55": {
      "ants": [
@@ -2567,7 +2807,10 @@
      ],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.083333333333385,
+     "gloveCooldown": 0
     },
     "56": {
      "ants": [
@@ -2595,7 +2838,10 @@
      "marbles": [],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.06666666666672,
+     "gloveCooldown": 0
     },
     "60": {
      "ants": [
@@ -2623,7 +2869,10 @@
      "marbles": [],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.000000000000057,
+     "gloveCooldown": 0
     },
     "80": {
      "ants": [
@@ -2651,7 +2900,10 @@
      "marbles": [],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 18.666666666666742,
+     "gloveCooldown": 0
     },
     "120": {
      "ants": [
@@ -2679,7 +2931,10 @@
      "marbles": [],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 18.000000000000114,
+     "gloveCooldown": 0
     }
    }
   },
@@ -2727,7 +2982,10 @@
      ],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.983333333333334,
+     "gloveCooldown": 0
     },
     "24": {
      "ants": [
@@ -2755,7 +3013,10 @@
      ],
      "shots": [],
      "crumbs": [],
-     "shards": []
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.600000000000023,
+     "gloveCooldown": 0
     },
     "25": {
      "ants": [
@@ -2830,7 +3091,10 @@
        "life": 30,
        "wear": 90
       }
-     ]
+     ],
+     "eater": null,
+     "eaterCooldown": 19.583333333333357,
+     "gloveCooldown": 0
     },
     "60": {
      "ants": [
@@ -2905,7 +3169,10 @@
        "life": 29.4166666666667,
        "wear": 90
       }
-     ]
+     ],
+     "eater": null,
+     "eaterCooldown": 19.000000000000057,
+     "gloveCooldown": 0
     },
     "400": {
      "ants": [
@@ -2980,7 +3247,10 @@
        "life": 23.750000000000355,
        "wear": 55.69999999999986
       }
-     ]
+     ],
+     "eater": null,
+     "eaterCooldown": 13.333333333333428,
+     "gloveCooldown": 0
     },
     "1200": {
      "ants": [
@@ -3055,7 +3325,575 @@
        "life": 10.416666666667185,
        "wear": 21.633333333333056
       }
-     ]
+     ],
+     "eater": null,
+     "eaterCooldown": 0,
+     "gloveCooldown": 0
+    }
+   }
+  },
+  "eater_sweep": {
+   "ants": [
+    [
+     "basic",
+     0,
+     200,
+     3000
+    ],
+    [
+     "basic",
+     4,
+     260,
+     3000
+    ],
+    [
+     "tank",
+     3,
+     395,
+     3000
+    ],
+    [
+     "basic",
+     2,
+     455,
+     3000
+    ],
+    [
+     "basic",
+     1,
+     590,
+     3000
+    ]
+   ],
+   "items": [],
+   "calls": [
+    [
+     2,
+     "eater"
+    ]
+   ],
+   "seed": 1958025630,
+   "snaps": {
+    "1": {
+     "ants": [
+      {
+       "type": "basic",
+       "lane": 0,
+       "x": 250,
+       "y": 199.85,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false
+      },
+      {
+       "type": "basic",
+       "lane": 4,
+       "x": 650,
+       "y": 259.85,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false
+      },
+      {
+       "type": "tank",
+       "lane": 3,
+       "x": 550,
+       "y": 394.9,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false
+      },
+      {
+       "type": "basic",
+       "lane": 2,
+       "x": 450,
+       "y": 454.85,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false
+      },
+      {
+       "type": "basic",
+       "lane": 1,
+       "x": 350,
+       "y": 589.85,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false
+      }
+     ],
+     "marbles": [],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 0,
+     "gloveCooldown": 0
+    },
+    "2": {
+     "ants": [
+      {
+       "type": "basic",
+       "lane": 0,
+       "x": 250,
+       "y": 199.7,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false
+      },
+      {
+       "type": "basic",
+       "lane": 4,
+       "x": 650,
+       "y": 259.70000000000005,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false
+      },
+      {
+       "type": "tank",
+       "lane": 3,
+       "x": 550,
+       "y": 394.79999999999995,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false
+      },
+      {
+       "type": "basic",
+       "lane": 2,
+       "x": 450,
+       "y": 454.70000000000005,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false
+      },
+      {
+       "type": "basic",
+       "lane": 1,
+       "x": 350,
+       "y": 589.7,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false
+      }
+     ],
+     "marbles": [],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": 766.1666666666666,
+     "eaterCooldown": 90,
+     "gloveCooldown": 0
+    },
+    "30": {
+     "ants": [
+      {
+       "type": "basic",
+       "lane": 0,
+       "x": 250,
+       "y": 195.49999999999983,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false
+      },
+      {
+       "type": "basic",
+       "lane": 4,
+       "x": 650,
+       "y": 255.50000000000057,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false
+      },
+      {
+       "type": "tank",
+       "lane": 3,
+       "x": 550,
+       "y": 391.9999999999993,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false
+      },
+      {
+       "type": "basic",
+       "lane": 2,
+       "x": 450,
+       "y": 450.5000000000007,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false
+      },
+      {
+       "type": "basic",
+       "lane": 1,
+       "x": 350,
+       "y": 585.5000000000007,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false
+      }
+     ],
+     "marbles": [],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": 658.8333333333322,
+     "eaterCooldown": 90,
+     "gloveCooldown": 0
+    },
+    "31": {
+     "ants": [
+      {
+       "type": "basic",
+       "lane": 0,
+       "x": 250,
+       "y": 195.34999999999982,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false
+      },
+      {
+       "type": "basic",
+       "lane": 4,
+       "x": 650,
+       "y": 255.35000000000056,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false
+      },
+      {
+       "type": "tank",
+       "lane": 3,
+       "x": 550,
+       "y": 391.8999999999993,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false
+      },
+      {
+       "type": "basic",
+       "lane": 2,
+       "x": 450,
+       "y": 450.3500000000007,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false
+      }
+     ],
+     "marbles": [],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": 654.9999999999989,
+     "eaterCooldown": 90,
+     "gloveCooldown": 0
+    },
+    "67": {
+     "ants": [
+      {
+       "type": "basic",
+       "lane": 0,
+       "x": 250,
+       "y": 189.94999999999962,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false
+      },
+      {
+       "type": "basic",
+       "lane": 4,
+       "x": 650,
+       "y": 249.95000000000036,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false
+      },
+      {
+       "type": "tank",
+       "lane": 3,
+       "x": 550,
+       "y": 388.2999999999985,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false
+      },
+      {
+       "type": "basic",
+       "lane": 2,
+       "x": 450,
+       "y": 444.9500000000015,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false
+      }
+     ],
+     "marbles": [],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": 516.9999999999975,
+     "eaterCooldown": 90,
+     "gloveCooldown": 0
+    },
+    "68": {
+     "ants": [
+      {
+       "type": "basic",
+       "lane": 0,
+       "x": 250,
+       "y": 189.7999999999996,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false
+      },
+      {
+       "type": "basic",
+       "lane": 4,
+       "x": 650,
+       "y": 249.80000000000035,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false
+      },
+      {
+       "type": "tank",
+       "lane": 3,
+       "x": 550,
+       "y": 388.19999999999845,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false
+      }
+     ],
+     "marbles": [],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": 513.1666666666641,
+     "eaterCooldown": 90,
+     "gloveCooldown": 0
+    },
+    "82": {
+     "ants": [
+      {
+       "type": "basic",
+       "lane": 0,
+       "x": 250,
+       "y": 187.69999999999953,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false
+      },
+      {
+       "type": "basic",
+       "lane": 4,
+       "x": 650,
+       "y": 247.70000000000027,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false
+      },
+      {
+       "type": "tank",
+       "lane": 3,
+       "x": 550,
+       "y": 386.79999999999814,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false
+      }
+     ],
+     "marbles": [],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": 459.4999999999977,
+     "eaterCooldown": 90,
+     "gloveCooldown": 0
+    },
+    "83": {
+     "ants": [
+      {
+       "type": "basic",
+       "lane": 0,
+       "x": 250,
+       "y": 187.54999999999953,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false
+      },
+      {
+       "type": "basic",
+       "lane": 4,
+       "x": 650,
+       "y": 247.55000000000027,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false
+      }
+     ],
+     "marbles": [],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": 455.6666666666644,
+     "eaterCooldown": 90,
+     "gloveCooldown": 0
+    },
+    "120": {
+     "ants": [
+      {
+       "type": "basic",
+       "lane": 0,
+       "x": 250,
+       "y": 181.99999999999932,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false
+      },
+      {
+       "type": "basic",
+       "lane": 4,
+       "x": 650,
+       "y": 242.00000000000006,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false
+      }
+     ],
+     "marbles": [],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": 313.8333333333318,
+     "eaterCooldown": 90,
+     "gloveCooldown": 0
+    },
+    "121": {
+     "ants": [
+      {
+       "type": "basic",
+       "lane": 0,
+       "x": 250,
+       "y": 181.8499999999993,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false
+      }
+     ],
+     "marbles": [],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": 309.99999999999847,
+     "eaterCooldown": 90,
+     "gloveCooldown": 0
+    },
+    "136": {
+     "ants": [
+      {
+       "type": "basic",
+       "lane": 0,
+       "x": 250,
+       "y": 179.59999999999923,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false
+      }
+     ],
+     "marbles": [],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": 252.49999999999872,
+     "eaterCooldown": 90,
+     "gloveCooldown": 0
+    },
+    "137": {
+     "ants": [],
+     "marbles": [],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": 248.66666666666538,
+     "eaterCooldown": 90,
+     "gloveCooldown": 0
+    },
+    "201": {
+     "ants": [],
+     "marbles": [],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": 3.3333333333318156,
+     "eaterCooldown": 90,
+     "gloveCooldown": 0
+    },
+    "202": {
+     "ants": [],
+     "marbles": [],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 90,
+     "gloveCooldown": 0
+    },
+    "203": {
+     "ants": [],
+     "marbles": [],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 89.98333333333333,
+     "gloveCooldown": 0
+    },
+    "210": {
+     "ants": [],
+     "marbles": [],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 89.86666666666667,
+     "gloveCooldown": 0
     }
    }
   }
@@ -3078,7 +3916,10 @@
     ],
     "shots": [],
     "crumbs": [],
-    "shards": []
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 16.000000000000227,
+    "gloveCooldown": 0
    },
    "241": {
     "ants": [],
@@ -3102,7 +3943,10 @@
       "life": 10
      }
     ],
-    "shards": []
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 15.98333333333356,
+    "gloveCooldown": 0
    },
    "496": {
     "ants": [],
@@ -3132,7 +3976,10 @@
       "life": 10
      }
     ],
-    "shards": []
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 11.733333333333348,
+    "gloveCooldown": 0
    },
    "600": {
     "ants": [],
@@ -3168,7 +4015,10 @@
       "life": 10
      }
     ],
-    "shards": []
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 9.999999999999929,
+    "gloveCooldown": 0
    },
    "607": {
     "ants": [],
@@ -3204,7 +4054,10 @@
       "life": 10
      }
     ],
-    "shards": []
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 9.883333333333256,
+    "gloveCooldown": 0
    },
    "608": {
     "ants": [],
@@ -3240,7 +4093,10 @@
       "life": 10
      }
     ],
-    "shards": []
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 9.866666666666589,
+    "gloveCooldown": 0
    },
    "624": {
     "ants": [],
@@ -3276,7 +4132,10 @@
       "life": 10
      }
     ],
-    "shards": []
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 9.599999999999909,
+    "gloveCooldown": 0
    },
    "1206": {
     "ants": [],
@@ -3330,7 +4189,10 @@
       "life": 10
      }
     ],
-    "shards": []
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 0,
+    "gloveCooldown": 0
    },
    "1207": {
     "ants": [],
@@ -3378,7 +4240,10 @@
       "life": 10
      }
     ],
-    "shards": []
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 0,
+    "gloveCooldown": 0
    },
    "1224": {
     "ants": [],
@@ -3420,7 +4285,10 @@
       "life": 10
      }
     ],
-    "shards": []
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 0,
+    "gloveCooldown": 0
    }
   }
  },
@@ -3676,6 +4544,9 @@
     "shots": [],
     "crumbs": [],
     "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.983333333333334,
+    "gloveCooldown": 0,
     "crumbCount": 480,
     "cooldowns": [
      0,
@@ -3708,6 +4579,9 @@
     "shots": [],
     "crumbs": [],
     "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.96666666666667,
+    "gloveCooldown": 0,
     "crumbCount": 380,
     "cooldowns": [
      0,
@@ -3740,6 +4614,9 @@
     "shots": [],
     "crumbs": [],
     "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.950000000000003,
+    "gloveCooldown": 0,
     "crumbCount": 380,
     "cooldowns": [
      0,
@@ -3781,6 +4658,9 @@
     "shots": [],
     "crumbs": [],
     "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.933333333333337,
+    "gloveCooldown": 0,
     "crumbCount": 330,
     "cooldowns": [
      0,
@@ -3822,6 +4702,9 @@
     "shots": [],
     "crumbs": [],
     "shards": [],
+    "eater": null,
+    "eaterCooldown": 14.966666666666843,
+    "gloveCooldown": 0,
     "crumbCount": 330,
     "cooldowns": [
      0,
@@ -3872,6 +4755,9 @@
     "shots": [],
     "crumbs": [],
     "shards": [],
+    "eater": null,
+    "eaterCooldown": 14.950000000000175,
+    "gloveCooldown": 0,
     "crumbCount": 230,
     "cooldowns": [
      0,
@@ -3922,6 +4808,9 @@
     "shots": [],
     "crumbs": [],
     "shards": [],
+    "eater": null,
+    "eaterCooldown": 14.833333333333503,
+    "gloveCooldown": 0,
     "crumbCount": 230,
     "cooldowns": [
      0,
@@ -3981,6 +4870,9 @@
     "shots": [],
     "crumbs": [],
     "shards": [],
+    "eater": null,
+    "eaterCooldown": 9.933333333333259,
+    "gloveCooldown": 0,
     "crumbCount": 130,
     "cooldowns": [
      0,
@@ -4049,6 +4941,9 @@
     "shots": [],
     "crumbs": [],
     "shards": [],
+    "eater": null,
+    "eaterCooldown": 4.916666666666508,
+    "gloveCooldown": 0,
     "crumbCount": 80,
     "cooldowns": [
      0,
@@ -4117,6 +5012,9 @@
     "shots": [],
     "crumbs": [],
     "shards": [],
+    "eater": null,
+    "eaterCooldown": 4.899999999999841,
+    "gloveCooldown": 0,
     "crumbCount": 80,
     "cooldowns": [
      0,
@@ -4195,6 +5093,9 @@
     "shots": [],
     "crumbs": [],
     "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.983333333333334,
+    "gloveCooldown": 0,
     "crumbCount": 520,
     "cooldowns": [
      0,
@@ -4227,6 +5128,9 @@
     "shots": [],
     "crumbs": [],
     "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.96666666666667,
+    "gloveCooldown": 0,
     "crumbCount": 345,
     "cooldowns": [
      0,
@@ -4259,6 +5163,9 @@
     "shots": [],
     "crumbs": [],
     "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.950000000000003,
+    "gloveCooldown": 0,
     "crumbCount": 345,
     "cooldowns": [
      0,
@@ -4300,6 +5207,9 @@
     "shots": [],
     "crumbs": [],
     "shards": [],
+    "eater": null,
+    "eaterCooldown": 16.666666666666856,
+    "gloveCooldown": 0,
     "crumbCount": 245,
     "cooldowns": [
      0,
@@ -4341,6 +5251,9 @@
     "shots": [],
     "crumbs": [],
     "shards": [],
+    "eater": null,
+    "eaterCooldown": 14.98333333333351,
+    "gloveCooldown": 0,
     "crumbCount": 245,
     "cooldowns": [
      0,
@@ -4391,6 +5304,9 @@
     "shots": [],
     "crumbs": [],
     "shards": [],
+    "eater": null,
+    "eaterCooldown": 14.950000000000175,
+    "gloveCooldown": 0,
     "crumbCount": 70,
     "cooldowns": [
      0,
@@ -4441,6 +5357,9 @@
     "shots": [],
     "crumbs": [],
     "shards": [],
+    "eater": null,
+    "eaterCooldown": 14.91666666666684,
+    "gloveCooldown": 0,
     "crumbCount": 70,
     "cooldowns": [
      0,
@@ -4491,6 +5410,9 @@
     "shots": [],
     "crumbs": [],
     "shards": [],
+    "eater": null,
+    "eaterCooldown": 14.833333333333503,
+    "gloveCooldown": 0,
     "crumbCount": 70,
     "cooldowns": [
      0,
@@ -4541,6 +5463,9 @@
     "shots": [],
     "crumbs": [],
     "shards": [],
+    "eater": null,
+    "eaterCooldown": 9.899999999999924,
+    "gloveCooldown": 0,
     "crumbCount": 70,
     "cooldowns": [
      0,
@@ -4607,6 +5532,9 @@
     "shots": [],
     "crumbs": [],
     "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.983333333333334,
+    "gloveCooldown": 0,
     "crumbCount": 680,
     "cooldowns": [
      0,
@@ -4639,6 +5567,9 @@
     "shots": [],
     "crumbs": [],
     "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.96666666666667,
+    "gloveCooldown": 0,
     "crumbCount": 480,
     "cooldowns": [
      0,
@@ -4671,6 +5602,9 @@
     "shots": [],
     "crumbs": [],
     "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.950000000000003,
+    "gloveCooldown": 0,
     "crumbCount": 480,
     "cooldowns": [
      0,
@@ -4703,6 +5637,9 @@
     "shots": [],
     "crumbs": [],
     "shards": [],
+    "eater": null,
+    "eaterCooldown": 14.98333333333351,
+    "gloveCooldown": 0,
     "crumbCount": 480,
     "cooldowns": [
      0,
@@ -4744,6 +5681,9 @@
     "shots": [],
     "crumbs": [],
     "shards": [],
+    "eater": null,
+    "eaterCooldown": 14.950000000000175,
+    "gloveCooldown": 0,
     "crumbCount": 280,
     "cooldowns": [
      0,
@@ -4794,6 +5734,9 @@
     "shots": [],
     "crumbs": [],
     "shards": [],
+    "eater": null,
+    "eaterCooldown": 9.933333333333259,
+    "gloveCooldown": 0,
     "crumbCount": 80,
     "cooldowns": [
      0,
@@ -4844,6 +5787,9 @@
     "shots": [],
     "crumbs": [],
     "shards": [],
+    "eater": null,
+    "eaterCooldown": 4.883333333333175,
+    "gloveCooldown": 0,
     "crumbCount": 80,
     "cooldowns": [
      0,
@@ -4898,6 +5844,9 @@
     "shots": [],
     "crumbs": [],
     "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.983333333333334,
+    "gloveCooldown": 0,
     "crumbCount": 600,
     "cooldowns": [
      0,
@@ -4930,6 +5879,9 @@
     "shots": [],
     "crumbs": [],
     "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.96666666666667,
+    "gloveCooldown": 0,
     "crumbCount": 450,
     "cooldowns": [
      0,
@@ -4962,6 +5914,9 @@
     "shots": [],
     "crumbs": [],
     "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.950000000000003,
+    "gloveCooldown": 0,
     "crumbCount": 450,
     "cooldowns": [
      0,
@@ -4994,6 +5949,9 @@
     "shots": [],
     "crumbs": [],
     "shards": [],
+    "eater": null,
+    "eaterCooldown": 0,
+    "gloveCooldown": 0,
     "crumbCount": 450,
     "cooldowns": [
      0,
@@ -5035,6 +5993,9 @@
     "shots": [],
     "crumbs": [],
     "shards": [],
+    "eater": null,
+    "eaterCooldown": 0,
+    "gloveCooldown": 0,
     "crumbCount": 300,
     "cooldowns": [
      0,
@@ -5089,6 +6050,9 @@
     "shots": [],
     "crumbs": [],
     "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.983333333333334,
+    "gloveCooldown": 0,
     "crumbCount": 640,
     "cooldowns": [
      0,
@@ -5121,6 +6085,9 @@
     "shots": [],
     "crumbs": [],
     "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.96666666666667,
+    "gloveCooldown": 0,
     "crumbCount": 565,
     "cooldowns": [
      0,
@@ -5153,6 +6120,9 @@
     "shots": [],
     "crumbs": [],
     "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.950000000000003,
+    "gloveCooldown": 0,
     "crumbCount": 565,
     "cooldowns": [
      0,
@@ -5232,6 +6202,9 @@
       "wear": 90
      }
     ],
+    "eater": null,
+    "eaterCooldown": 11.983333333333361,
+    "gloveCooldown": 0,
     "crumbCount": 565,
     "cooldowns": [
      0,
@@ -5321,6 +6294,9 @@
       "wear": 90
      }
     ],
+    "eater": null,
+    "eaterCooldown": 11.950000000000026,
+    "gloveCooldown": 0,
     "crumbCount": 490,
     "cooldowns": [
      0,

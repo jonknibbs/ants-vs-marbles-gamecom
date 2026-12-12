@@ -43,6 +43,7 @@
 ; Phases 2 and 4-10 of the original's updateGame; game.s has counted play_ticks (phase 1).
 sim_tick:
         call update_shards      ; 2
+        call eater_tick         ; 3
         call cool_down          ; 4: item cooldowns, the falling-crumb timer, then spawns
         call crumb_timer        ; whose time has come
         call run_script
@@ -119,6 +120,8 @@ run_sched:
 buy:    mov r0, selected
         cmp r0, #SEL_NONE
         br z, .no
+        cmp r0, #IT_EATER       ; the Ant Eater: called
+        jmp z, call_eater
         clr r2
         mov r3, r0
         sll r3
@@ -1883,15 +1886,23 @@ level_init:
         addw rr2, #CAMPAIGN
         movw rr0, CP_CRUMBS(rr2)
         movw crumbs, rr0
+        mov r4, CP_FLAGS(rr2)
         movw rr0, CP_ITEMS(rr2) ; the marbles only, until the track pieces (7-11) exist
         clr r0                  ; (milestone 6)
         and r1, #UNLOCK_NOW
-        movw unlocked, rr0
-        movw rr2, #cooldowns    ; every item ready
-        mov r4, #2 * N_ITEMS
+        and r4, #LV_EATER       ; the Ant Eater's bit too
+        br z, .ne
+        or r0, #1 << (IT_EATER - 8)
+.ne:    movw unlocked, rr0
+        movw rr2, #cooldowns    ; every item ready, the Ant Eater after T_EATER_FIRST
+        mov r4, #2 * N_BAR_ITEMS
         clr r0
 .cd:    mov (rr2)+, r0
         dbnz r4, .cd
+        movw rr0, #T_EATER_FIRST
+        movw cooldowns + 2 * IT_EATER, rr0
+        movw rr0, #0            ; no sweep
+        movw eater_y, rr0
         mov r2, #IT_SHOOTER     ; selected: the Shooter if unlocked, else the first item
         call item_bit
         br nz, .sel
@@ -1918,7 +1929,7 @@ level_init:
         inc r0
         mov n_bar, r0
 .bn:    inc r2
-        cmp r2, #N_ITEMS
+        cmp r2, #N_BAR_ITEMS    ; the items, then the tools
         br c, .bar
         movw rr0, #T_CRUMB_FIRST
         movw next_crumb, rr0
@@ -1936,6 +1947,115 @@ level_init:
         movw script_ptr, rr0
         jmp build_sched
         .endif
+
+; ----------------------------------------------------------------- the Ant Eater
+; Phase 3, as the original's updateAnteater. Sweeping, it moves V_EATER up and eats every
+; ant below its y less D_EATER_REACH, in the hill or not: the ant's HP goes to 0 (no
+; flash), or the Queen, in any lane, loses DMG_QUEEN_EATER once a sweep. Past Y_EATER_END
+; it is gone. Not sweeping, its cooldown counts down. Uses r0-r9, rr12.
+eater_tick:
+        movw rr0, eater_y
+        cmpw rr0, #0
+        br nz, .sweep
+        movw rr0, cooldowns + 2 * IT_EATER
+        cmpw rr0, #0
+        br z, .done
+        decw rr0
+        movw cooldowns + 2 * IT_EATER, rr0
+.done:  ret
+.sweep: subw rr0, #V_EATER
+        movw eater_y, rr0
+        movw rr12, #ants
+        mov r0, n_ants
+        mov r9, r0
+.a:     cmp r9, #0
+        br z, .end
+        movw rr2, A_Y(rr12)     ; ant y + reach > eater y: not y > eater y - reach, which
+        addw rr2, #D_EATER_REACH ; goes below 0 near the top (docs/rules.md, Arithmetic traps)
+        movw rr0, eater_y
+        cmpw rr0, rr2
+        br c, .eat
+        br nz, .next
+        mov r0, A_Y + 2(rr12)   ; equal in 8.8: more if the ant's last fraction byte is not 0
+        cmp r0, #0
+        br z, .next
+.eat:   mov r0, A_TYPE(rr12)
+        cmp r0, #AT_QUEEN
+        br z, .queen
+        clr r0
+        mov A_HP(rr12), r0
+        mov A_HP + 1(rr12), r0
+        mov A_HP + 2(rr12), r0
+        br .next
+.queen: mov r0, A_FLAGS(rr12)
+        bbs r0, #AF_EATEN, .next
+        or r0, #1 << AF_EATEN
+        mov A_FLAGS(rr12), r0
+        movw rr6, rr12
+        addw rr6, #A_HP
+        movw rr0, #DMG_QUEEN_EATER
+        clr r2
+        call sub_hp
+        mov r0, #T_FLASH
+        mov A_FLASH(rr12), r0
+.next:  addw rr12, #AS
+        dec r9
+        br .a
+.end:   movw rr0, eater_y       ; past the top: gone
+        cmpw rr0, #Y_EATER_END
+        br nc, .on
+        movw rr0, #0
+        movw eater_y, rr0
+.on:    ret
+
+; Call the Ant Eater, as the original's callAnteater: not while it sweeps or its cooldown
+; runs. It starts at Y_EATER_START (it moves on this tick's phase 3) and its cooldown is
+; T_EATER, counted down once the sweep is over; the Queen may be bitten again. Uses r0-r4.
+call_eater:
+        movw rr0, eater_y
+        cmpw rr0, #0
+        br nz, .no
+        movw rr0, cooldowns + 2 * IT_EATER
+        cmpw rr0, #0
+        br nz, .no
+        movw rr0, #Y_EATER_START
+        movw eater_y, rr0
+        movw rr0, #T_EATER
+        movw cooldowns + 2 * IT_EATER, rr0
+        movw rr2, #ants
+        mov r4, n_ants
+.a:     cmp r4, #0
+        br z, .no
+        mov r0, A_FLAGS(rr2)
+        and r0, #$FF ^ (1 << AF_EATEN)
+        mov A_FLAGS(rr2), r0
+        addw rr2, #AS
+        dec r4
+        br .a
+.no:    ret
+
+; Draw the Ant Eater, while it sweeps, in every lane (as the original draws it): the
+; sprite's bottom row at its y, so its snout reaches up about D_EATER_REACH. Keeps r10-r14.
+draw_eater:
+        movw rr0, eater_y
+        cmpw rr0, #0
+        br z, .done
+        clr r15
+.l:     mov r0, r15
+        call lane_x
+        sub r0, #EATER_W / 2
+        clr r6                  ; top = y - SCREEN_DY - EATER_H, signed
+        mov r7, eater_y
+        subw rr6, #SCREEN_DY + EATER_H
+        mov r8, #EATER_X
+        mov r9, #EATER_Y
+        mov r2, #EATER_W
+        mov r3, #EATER_H
+        call put_sprite
+        inc r15
+        cmp r15, #LANES
+        br c, .l
+.done:  ret
 
 ; ----------------------------------------------------------------- the test script
 ; Entries of 6 bytes: tick (word), op, three arguments. Each runs on the tick play_ticks
@@ -2049,7 +2169,7 @@ run_script:
         call add_drop
         jmp .done1
 .buy:   cmp r0, #OP_BUY
-        br nz, .item
+        br nz, .cool
         mov selected, r1        ; item, lane, stored y (whole px); play_input buys it
         mov cursor_lane, r4     ; next tick, before the tick's cooldowns count down
         mov cursor_y, r5
@@ -2057,6 +2177,15 @@ run_script:
         mov cursor_y + 1, r0
         mov r0, #1
         mov script_buy, r0
+        jmp .done1
+.cool:  cmp r0, #OP_COOL
+        br nz, .item
+        clr r2                  ; cooldowns[item] = r4:r5
+        mov r3, r1
+        sll r3
+        addw rr2, #cooldowns
+        mov @rr2, r4
+        mov 1(rr2), r5
         jmp .done1
 .item:  mov arg_item, r1        ; item, lane, stored y (whole px)
         mov arg_lane, r4
@@ -2089,7 +2218,7 @@ run_snaps:
         movw rr0, @rr2
         movw rr4, play_ticks
         cmpw rr4, rr0
-        br c, .done
+        jmp c, .done
         pushw rr2
         mov r0, snap_n          ; snaps[snap_n++] = the board's first records
         cmp r0, #SNAP_SLOTS
@@ -2122,12 +2251,15 @@ run_snaps:
         mov r1, #2
         call copy_bytes
         movw rr6, #cooldowns
-        mov r1, #2 * N_ITEMS
+        mov r1, #2 * N_BAR_ITEMS
         call copy_bytes
         mov r0, n_shards
         mov (rr4)+, r0
         movw rr6, #shards
         mov r1, #SNAP_SHARDS * SHS
+        call copy_bytes
+        movw rr6, #eater_y
+        mov r1, #2
         call copy_bytes
 .skip:  popw rr2
         addw rr2, #6

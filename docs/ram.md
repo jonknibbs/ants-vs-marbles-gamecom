@@ -44,16 +44,17 @@ from the `.sym` file, so scenarios name them by label. The big tables, at the en
 | `ants` | 56 x 26 | the ants, in spawn order (`A_*` in `game.s`); `n_ants` in use |
 | `marbles` | 40 x 26 | the marbles, in placement order (`M_*`); `n_marbles` |
 | `shots` | 32 x 4 | shots (`S_*`); `n_shots` |
-| `cooldowns` | 12 x 2 | ticks until each item (by `IT_*`) can be bought again; `unlocked` holds the level's items as bits, `selected` the item A or a tap buys (`SEL_NONE`, $FF: nothing) and `last_sel` the one C or D picks first |
+| `cooldowns` | 14 x 2 | ticks until each item (by `IT_*`) can be bought again, then the glove's (`IT_GLOVE`) and the Ant Eater's (`IT_EATER`), the bar's tools; `unlocked` holds the level's items as bits, `selected` the item A or a tap buys (`SEL_NONE`, $FF: nothing) and `last_sel` the one C or D picks first |
 | `sched` | 20 x 4 | the level's schedule (`SC_*`): the whole tick after which each ant comes, its type, and its lane ($FF until it spawns); `n_sched` in it, `sched_i` the next to come (`ants_left` is the difference), `sched_done` once all have come. `sched_t`, `sched_seen`, `sched_rec` are `build_sched`'s |
-| `bar_items` | 10 | the item bar's items, one a touch row: the unlocked ones in `IT_*` order; `n_bar` of them. The `hud_*` bytes hold what the HUD and the bar show now (`hud_crumbs`, `hud_left`, and each row's `hud_dim` 0 or 2, `hud_mark` and `hud_cd`, the cooldown bar's width), so that only changes are drawn; $FF means not drawn yet |
+| `eater_y` | 2 | the Ant Eater's stored y (8.8) while it sweeps; 0 when it is not out |
+| `bar_items` | 10 | the item bar's items, one a touch row: the unlocked ones in `IT_*` order, then the tools; `n_bar` of them. The `hud_*` bytes hold what the HUD and the bar show now (`hud_crumbs`, `hud_left`, and each row's `hud_dim` 0 or 2, `hud_mark` and `hud_cd`, the cooldown bar's width), so that only changes are drawn; $FF means not drawn yet |
 | `drops` | 20 x 12 | crumbs, falling or landed, oldest first (`DR_*`); `n_drops`. `next_crumb` counts the ticks to the next falling one; `dr_new` is where a new one is built |
 | `shards` | 32 x 9 | Glass shards (`SH_*`): lane, x from the lane's centre (8.8), y (8.8), life in ticks, wear (8.8); `n_shards`. `sh_k` and `sh_x` are `shatter`'s |
 | `order` | 40 | marble indexes, lowest first (largest y; equal y by index). Kept from tick to tick and re-sorted in place, so it costs about one compare a marble |
 | `a_head`, `m_head` | 10 each | each lane's first ant and marble: lists linked through each record's `A_NEXT` / `M_NEXT` word (24-25), so a check walks one lane. Made again only when they change (`lanes_stale`) |
 | `remap` | 40 | old marble index to new while dead marbles are removed |
-| `dirty`, `dirty1` | 181 x 4 each | the rectangles drawn on VRAM page 0 and page 1, erased two frames later; `dirty_n`. Room for every ant, marble, shot, crumb and shard and the cursor at once |
-| `snap_n`, `snaps` | 1, 6 x 182 | test carts only (`TEST_SCRIPT`), past `ram_end` so boot does not clear them: `OP_SNAP`'s copies, taken at the end of their tick, of `n_ants`, `n_marbles`, the first 2 ants, the first marble, the first 2 shots, `n_drops`, the first 4 crumbs, `crumbs`, `cooldowns`, `n_shards` and the first 2 shards, for `tools/golden.py`. Slots past the live counts hold stale bytes. `level_init` zeroes `snap_n` |
+| `dirty`, `dirty1` | 186 x 4 each | the rectangles drawn on VRAM page 0 and page 1, erased two frames later; `dirty_n`. Room for every ant, marble, shot, crumb and shard, the Ant Eater in each lane, and the cursor at once |
+| `snap_n`, `snaps` | 1, 6 x 188 | test carts only (`TEST_SCRIPT`), past `ram_end` so boot does not clear them: `OP_SNAP`'s copies, taken at the end of their tick, of `n_ants`, `n_marbles`, the first 2 ants, the first marble, the first 2 shots, `n_drops`, the first 4 crumbs, `crumbs`, `cooldowns` (the tools' too), `n_shards`, the first 2 shards and `eater_y`, for `tools/golden.py`. Slots past the live counts hold stale bytes. `level_init` zeroes `snap_n` |
 
 A table keeps its records packed: one that dies gets $FF in its first byte and the table is
 compacted, so the order is the original's (spawn and placement order matter: a drop or a shot

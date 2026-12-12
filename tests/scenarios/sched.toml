@@ -7,7 +7,7 @@
 description = "Schedule: built at level start, an ant on the tick after its time, ants_left"
 source = "tests/carts/play.s"
 open_bios = true
-frames = 305
+frames = 306
 
 [[check]]
 frame = 29
@@ -15,11 +15,11 @@ ram = ["@n_sched=07", "@sched_i=00", "@ants_left=07", "@sched=01", "@sched+1=2C"
        "@sched+2=00", "@sched+3=FF", "@sched+4=01", "@sched+5=F6", "@sched_done=00"]
 
 [[check]]
-frame = 304
+frame = 305
 ram = ["@play_ticks=01", "@play_ticks+1=2C", "@n_ants=00", "@sched_i=00", "@ants_left=07",
        "@sched+3=FF"]
 
 [[check]]
-frame = 305
+frame = 306
 ram = ["@play_ticks+1=2D", "@n_ants=01", "@ants=00", "@ants+1=04", "@sched_i=01",
        "@ants_left=06", "@sched+3=04", "@sched+7=FF", "@sched_done=00"]

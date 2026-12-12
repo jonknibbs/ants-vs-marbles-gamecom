@@ -151,6 +151,9 @@ def constants() -> list[tuple[str, int, str] | str]:
         k(f"IT_{suf}", i)
     k("N_ITEMS", len(ITEMS))
     k("N_MARBLES", 7, "items 0..6 are marbles, 7..11 track pieces")
+    k("IT_GLOVE", len(ITEMS), "the bar's tools, after the items: no cost, a cooldown")
+    k("IT_EATER", len(ITEMS) + 1)
+    k("N_BAR_ITEMS", len(ITEMS) + 2, "items and tools (ITEM_COST, ITEM_CD)")
     for _, suf, cost, cd, hp, mass in ITEMS:
         k(f"COST_{suf}", cost)
         k(f"CD_{suf}", ticks(cd), f"{cd} s")
@@ -405,8 +408,10 @@ def tables_s() -> str:
         o.extend(body)
 
     marbles = [it for it in ITEMS if it[4] is not None]
-    table("ITEM_COST", "crumbs, by item", words([it[2] for it in ITEMS]))
-    table("ITEM_CD", "cooldown ticks, by item", words([ticks(it[3]) for it in ITEMS]))
+    table("ITEM_COST", "crumbs, by item, then 0 for the glove and the Ant Eater",
+          words([it[2] for it in ITEMS] + [0, 0]))
+    table("ITEM_CD", "cooldown ticks, by item, then the glove's and the Ant Eater's",
+          words([ticks(it[3]) for it in ITEMS] + [ticks(8), ticks(90)]))
     table("MARBLE_HP", "HP, by marble", words([it[4] for it in marbles]))
     table("MARBLE_MASS", "mass, by marble", bytes_([it[5] for it in marbles]))
 

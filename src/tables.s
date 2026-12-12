@@ -5,15 +5,15 @@
 
 TABLES_START:
 
-;; crumbs, by item
+;; crumbs, by item, then 0 for the glove and the Ant Eater
 ITEM_COST:
         .dw $0032, $0064, $00AF, $00C8, $0032, $0096, $004B, $004B
-        .dw $0019, $0019, $003C, $0064
+        .dw $0019, $0019, $003C, $0064, $0000, $0000
 
-;; cooldown ticks, by item
+;; cooldown ticks, by item, then the glove's and the Ant Eater's
 ITEM_CD:
         .dw $012C, $012C, $012C, $012C, $0384, $05DC, $01E0, $0078
-        .dw $003C, $003C, $0078, $0078
+        .dw $003C, $003C, $0078, $0078, $01E0, $1518
 
 ;; HP, by marble
 MARBLE_HP:

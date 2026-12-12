@@ -1,17 +1,17 @@
 # Buying (docs/rules.md, Taps and Selection; the original's placeItem). Level 3: 480
-# crumbs ($1E0), Gold (0), Shooter (1) and Steel (4) unlocked, the Shooter selected. A buys
-# the Shooter at the cursor on tick 24: 100 crumbs ($17C left), its cooldown CD_SHOOTER
+# crumbs ($1E0), Gold (0), Shooter (1) and Steel (4) unlocked, and the Ant Eater (13, $20 in
+# unlocked's high byte), the Shooter selected. A buys the Shooter at the cursor on tick 23: 100 crumbs ($17C left), its cooldown CD_SHOOTER
 # (300) counted down from that tick's phase 4 (299, $12B, after it), and the Shooter still
 # selected (the original deselects; the port keeps it). Then:
 # - A again is refused while the Shooter's cooldown runs: crumbs and marbles unchanged;
-# - D steps through the unlocked items, wrapping: Steel, Gold, Shooter; C back: Gold,
-#   Steel, Shooter, Gold;
+# - D steps through the unlocked items and tools, wrapping: Steel, the Ant Eater, Gold; C
+#   back: the Ant Eater, Steel, Shooter, Gold;
 # - A buys Gold: 50 crumbs ($14A left), its own cooldown 299 ($12B) after it, Gold still
 #   selected; a tap while Gold cools down only moves the cursor;
 # - D picks the Shooter, B deselects, and A with nothing selected does nothing;
-# - D, D pick Gold (the last bought), then the Shooter. Its cooldown is 1 after tick 322
-#   and 0 after tick 323: A read on tick 323 (pressed at frame 326) is refused, and one on
-#   tick 341 (frame 345) buys it: 100 more ($E6 left), its cooldown started again, and it
+# - D, D pick Gold (the last bought), then the Shooter. Its cooldown is 1 after tick 321
+#   and 0 after tick 322: A read on tick 322 (pressed at frame 326) is refused, and one on
+#   tick 340 (frame 345) buys it: 100 more ($E6 left), its cooldown started again, and it
 #   stays selected.
 description = "Buying: costs, cooldowns, the item staying selected, and C, D and B choosing it"
 source = "tests/carts/play.s"
@@ -24,12 +24,12 @@ tap = ["85:69:40:3"]
 
 [[check]]
 frame = 29
-ram = ["@crumbs=01", "@crumbs+1=E0", "@unlocked=00", "@unlocked+1=13", "@selected=01",
+ram = ["@crumbs=01", "@crumbs+1=E0", "@unlocked=20", "@unlocked+1=13", "@selected=01",
        "@n_marbles=00"]
 
 [[check]]
 frame = 31
-ram = ["@play_ticks+1=18", "@n_marbles=01", "@marbles=01", "@crumbs=01", "@crumbs+1=7C",
+ram = ["@play_ticks+1=17", "@n_marbles=01", "@marbles=01", "@crumbs=01", "@crumbs+1=7C",
        "@selected=01", "@last_sel=01", "@cooldowns+2=01", "@cooldowns+3=2B"]
 
 [[check]]
@@ -42,15 +42,15 @@ ram = ["@selected=04"]
 
 [[check]]
 frame = 51
-ram = ["@selected=00"]
+ram = ["@selected=0D"]
 
 [[check]]
 frame = 56
-ram = ["@selected=01"]
+ram = ["@selected=00"]
 
 [[check]]
 frame = 61
-ram = ["@selected=00"]
+ram = ["@selected=0D"]
 
 [[check]]
 frame = 66
@@ -87,11 +87,11 @@ ram = ["@n_marbles=02", "@crumbs=01", "@crumbs+1=4A", "@selected=FF"]
 
 [[check]]
 frame = 326
-ram = ["@play_ticks=01", "@play_ticks+1=42", "@cooldowns+2=00", "@cooldowns+3=01"]
+ram = ["@play_ticks=01", "@play_ticks+1=41", "@cooldowns+2=00", "@cooldowns+3=01"]
 
 [[check]]
 frame = 327
-ram = ["@play_ticks+1=43", "@cooldowns+3=00", "@n_marbles=02", "@crumbs+1=4A", "@selected=01"]
+ram = ["@play_ticks+1=42", "@cooldowns+3=00", "@n_marbles=02", "@crumbs+1=4A", "@selected=01"]
 
 [[check]]
 frame = 346

@@ -282,7 +282,18 @@ Each one ends with its scenarios passing and a review.
      milestone 9's to measure.
    - Bank `$20` ran out with Glass: the code run once a level (`level_init`, `build_sched`,
      `copy_bytes`) and the test carts' script moved to bank `$21`, which stays mapped.
-   - Next: the glove and the Ant Eater, then health bars.
+   - Done: the Ant Eater (`eater_tick`, `call_eater`, `draw_eater`). The glove and the Ant
+     Eater are the bar's last rows (`IT_GLOVE`, `IT_EATER`: no cost, their cooldowns in
+     `ITEM_CD` and `cooldowns`). A tap on its row calls it (C or D and A too); it sweeps up from
+     Y_EATER_START at V_EATER, eats every ant whose y plus D_EATER_REACH passes its own, in the
+     hill too, and is gone past Y_EATER_END, its cooldown frozen until then. Drawn in every
+     lane (`art/eater.txt`). Golden run `eater_sweep` (five ants eaten on the original's
+     ticks); every golden snapshot now also compares its y and both tools' cooldowns, and
+     the original's runs can no longer be won (a far spawn), as the port's are not.
+     Scenario `eater`: calls refused while cooling and while out, the bar and button paths,
+     an ant eaten while emerging, and the reach trap at the sweep's end. Not yet tested:
+     the Queen's bite once a sweep (milestone 8).
+   - Next: the glove, then health bars.
 6. **Track pieces.** Ramps, spring (four strengths), boost, ring, the spacing rule.
 7. **Ants and waves.** Fast, tank, jumper, armored, spitter, red, swarm, boss; the wave
    schedule; the ten campaign levels with intro screens; saving progress.
@@ -306,10 +317,11 @@ Each one ends with its scenarios passing and a review.
   14% of a busy run), and fewer pair tests (ants and marbles sorted by y in each lane).
   Every milestone adds work to the tick: re-run `crowd` and the profiler at each one.
 - **Code space.** The code run every frame (`game.s`, then `play.s`) is in bank `$20`, mapped
-  for good at `4000-5FFF`; it ends at about `5C7A` with Glass (0.9 KiB left; the build fails
-  past `5FFF`). The data (strings, font, sprite tables, `tables.s`) and the code run once a
-  level are in bank `$21` at `6000-7FFF`, also mapped for good, ending at about `6FE7` in the
-  release cart (4 KiB left). Next to move there: screens that run outside the tick. After
+  for good at `4000-5FFF`; it ends at about `5CA1` with the Ant Eater (0.85 KiB left; the
+  build fails past `5FFF`). The data (strings, font, sprite tables, `tables.s`) and the code run once a
+  level are in bank `$21` at `6000-7FFF`, also mapped for good, ending at about `7122` in the
+  release cart (3.7 KiB left); new code that need not be in bank `$20` goes there (the Ant
+  Eater's). Next to move there: screens that run outside the tick. After
   that, banks of their own, called with `farcall`.
 
 - **DMA budget.** About 120 sprites plus their erases per frame may not fit in a 60 Hz

@@ -14,6 +14,11 @@ plus, for each tick run, the chewing ant's rounding (its DPS / 60 against the po
 DPT_* in 1/256 HP, 0.0013 HP a tick for the basic ant) and a tenth more, which adds up over
 a long chew such as Steel's; slow timers exact. Prints nothing for a run that matches.
 
+Every snapshot also compares the Ant Eater's y (0 in the port when it is not out) and the
+glove's and Ant Eater's cooldowns, exactly in ticks. A board run with calls ([tick, 'eater'])
+makes the Ant Eater ready (OP_COOL) and calls it through the player's path (OP_BUY, the tick
+before).
+
 The sched runs build a campaign level's schedule from the original's seed (OP_SEED, OP_SCHED)
 and compare sched[] once every ant has come: each spawn's tick, type and lane, exactly, and
 sched_done set.
@@ -42,14 +47,16 @@ SNAP_ANTS, SNAP_DROPS, SNAP_SHARDS = 2, 4, 2    # game.s: what OP_SNAP copies
 SNAP_SLOTS = 6                                  # game.s: snapshots a run (more: run again)
 SCS = 4                                         # game.s: a schedule record
 N_ITEMS = 12                                    # rules.s
-SNAP_SIZE = (2 + SNAP_ANTS * AS + MS + 2 * SS + 1 + SNAP_DROPS * DRS + 2 + 2 * N_ITEMS
-             + 1 + SNAP_SHARDS * SHS)
+N_BAR_ITEMS = 14                                # rules.s: the items, then IT_GLOVE, IT_EATER
+IT_GLOVE, IT_EATER = 12, 13
+SNAP_SIZE = (2 + SNAP_ANTS * AS + MS + 2 * SS + 1 + SNAP_DROPS * DRS + 2 + 2 * N_BAR_ITEMS
+             + 1 + SNAP_SHARDS * SHS + 2)
 BOARD_X = 47                                    # game.s: the chute's first column
 ANT_TYPE = {"basic": "AT_BASIC", "fast": "AT_FAST", "tank": "AT_TANK", "jumper": "AT_JUMPER",
             "armored": "AT_ARMORED", "spitter": "AT_SPITTER", "red": "AT_RED",
             "swarm": "AT_SWARM", "boss": "AT_BOSS"}
 ITEM = {"gold": "IT_GOLD", "red": "IT_SHOOTER", "blue": "IT_FROST", "twin": "IT_TWIN",
-        "steel": "IT_STEEL", "bomb": "IT_BOMB", "glass": "IT_GLASS"}
+        "steel": "IT_STEEL", "bomb": "IT_BOMB", "glass": "IT_GLASS", "eater": "IT_EATER"}
 TYPE_NAMES = list(ANT_TYPE)                   # AT_* order: basic 0 .. boss 10 (rules.s)
 AT_INDEX = {"basic": 0, "fast": 1, "tank": 2, "jumper": 3, "armored": 4, "spitter": 5,
             "red": 6, "swarm": 7, "boss": 10}
@@ -98,6 +105,10 @@ def setup(kind: str, what, seed: int = 0) -> list[str]:
             f"        .dw {t - 1}\n        .db OP_BUY, {ITEM[item]}, {lane}, 44" for t, item, lane, _ in what]
     if kind == "board":                      # ants out of the hill, then items, at tick 1
         lines = [CRUMBS_OFF]
+        if what.get("calls"):                # the Ant Eater ready; called the tick before
+            lines.append("        .dw 1\n        .db OP_COOL, IT_EATER, 0, 0")
+            lines += [f"        .dw {t - 1}\n        .db OP_BUY, {ITEM[tool]}, 0, 44"
+                      for t, tool in what["calls"]]
         for k, (typ, lane, y, hp) in enumerate(what["ants"]):
             lines += [f"        .dw 1\n        .db OP_ANT, {ANT_TYPE[typ]}, {lane}, {stored_y(y)}",
                       f"        .dw 1\n        .db OP_HP, {k}, {hp >> 8}, {hp & 255}"]
@@ -182,18 +193,20 @@ def decode(snap: bytes) -> dict:
                         "velocityY": u(m[5:8], True) / 65536, "health": u(m[8:11]) / 256,
                         "fallDistance": u(m[11:14]) / 256, "falling": bool(m[14] & 1)})
     at += 1 + SNAP_DROPS * DRS
-    cooldowns = [u(snap[at + 2 + 2 * k: at + 4 + 2 * k]) for k in range(N_ITEMS)]
-    at += 2 + 2 * N_ITEMS
+    crumbs = u(snap[at:at + 2])
+    cooldowns = [u(snap[at + 2 + 2 * k: at + 4 + 2 * k]) for k in range(N_BAR_ITEMS)]
+    at += 2 + 2 * N_BAR_ITEMS
     n_shards = snap[at]
     shards = []
     for k in range(min(n_shards, SNAP_SHARDS)):
         h = snap[at + 1 + k * SHS: at + 1 + (k + 1) * SHS]
         shards.append({"lane": h[0], "x": u(h[1:3], True) / 256, "y": u(h[3:5]) / 256,
                        "life": u(h[5:7]), "wear": u(h[7:9]) / 256})
+    at += 1 + SNAP_SHARDS * SHS
     return {"n_ants": n_ants, "n_marbles": n_marbles, "ants": ants, "marbles": marbles,
-            "n_drops": n_drops, "drops": drops, "crumbs": u(snap[at - 2 - 2 * N_ITEMS:
-                                                               at - 2 * N_ITEMS]),
-            "cooldowns": cooldowns, "n_shards": n_shards, "shards": shards}
+            "n_drops": n_drops, "drops": drops, "crumbs": crumbs,
+            "cooldowns": cooldowns, "n_shards": n_shards, "shards": shards,
+            "eater_y": u(snap[at:at + 2]) / 256}
 
 
 SHARD_CUT = 14 / 60                             # the original's cut a tick (14 HP/s)
@@ -271,11 +284,20 @@ def compare(name: str, tick: str, orig: dict, port: dict, shards_gone: int = 0) 
         # T_SHARD is 1800; the original's float 30 s takes 1801 updates.
         off(f"{w} life (ticks)", p["life"], round(o["life"] * 60), 1)
         off(f"{w} wear", p["wear"], o["wear"], 0.01 + (90 - o["wear"]) / SHARD_CUT * SHARD_DRIFT * 1.1)
+    # The Ant Eater, in every run: its y while it sweeps (0 in the port when it is not out),
+    # and its cooldown and the glove's (T_EATER_FIRST counts down from each level's start).
+    if orig["eater"] is None:
+        if port["eater_y"]:
+            bad.append(f"{name} t{tick} Ant Eater: port at {port['eater_y']:.3f}, original not out")
+    else:
+        off("Ant Eater y", port["eater_y"], port_y(orig["eater"]), 1.0)
+    off("Ant Eater cooldown (ticks)", port["cooldowns"][IT_EATER], round(orig["eaterCooldown"] * 60), 0)
+    off("glove cooldown (ticks)", port["cooldowns"][IT_GLOVE], round(orig["gloveCooldown"] * 60), 0)
     if "crumbCount" in orig:                  # the econ run
         off("crumbs", port["crumbs"], orig["crumbCount"], 0)
         want = [round(o * 60) for o in orig["cooldowns"]]
-        if port["cooldowns"] != want:
-            bad.append(f"{name} t{tick} cooldowns (ticks, IT_* order): port {port['cooldowns']},"
+        if port["cooldowns"][:N_ITEMS] != want:
+            bad.append(f"{name} t{tick} cooldowns (ticks, IT_* order): port {port['cooldowns'][:N_ITEMS]},"
                        f" original {want}")
     return bad
 
