@@ -7,13 +7,15 @@
 #   nothing else, so no marble and the cursor stays (frame 31);
 # - lane 4, y 20: in row 0, above the chute, where a tap still collects (frame 41);
 # - lane 3, y 150 (row 8): a tap on row 7 of its lane misses it and moves the cursor to y
-#   136, where the Shooter is not bought: 75 crumbs, short of its 100 (frame 51); Down moves the cursor a px a tick, and at y 141 the crumb
-#   is 9 px off (frame 65), at 142 it is 8 and is collected (frame 66);
+#   136, where the Shooter is not bought: 75 crumbs, short of its 100 (frame 51); Down
+#   moves the cursor a px a tick, and at y 141 the crumb is 9 px off (frame 65), at 142 it
+#   is 8 and is collected (frame 66);
 # - lane 3, y 120: above the cursor, which Up brings from 152: at 129 it is 9 px off (frame
 #   103), at 128 it is 8 and is collected (frame 104).
 # At tick 100 the script sets the count to 100 ($64), exactly a Shooter's cost: A buys it,
-# leaving 0 and staying selected (frame 111). The bar has the Shooter alone; its cost is drawn light (hud_dim 2)
-# while the crumbs are short of 100 and plain (0) at 100 or more, and the HUD shows the count.
+# leaving 0 and staying selected (frame 111). The bar has the Shooter alone; its cost is
+# drawn light (hud_dim 2) while the crumbs are short of 100 and plain (0) at 100 or more,
+# and the HUD shows the count.
 description = "Crumbs: collected by the cursor passing, a tap on their cell, row 0 too"
 source = "tests/carts/crumbs.s"
 open_bios = true

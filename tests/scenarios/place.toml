@@ -34,7 +34,7 @@ ram = ["@play_ticks+1=18", "@n_marbles=01", "@marbles=01", "@crumbs=01", "@crumb
 
 [[check]]
 frame = 41
-ram = ["@n_marbles=01", "@crumbs+1=7C", "@selected=01"]
+ram = ["@n_marbles=01", "@crumbs=01", "@crumbs+1=7C", "@selected=01"]
 
 [[check]]
 frame = 46
@@ -71,7 +71,7 @@ ram = ["@n_marbles=02", "@marbles+26=00", "@crumbs=01", "@crumbs+1=4A", "@select
 
 [[check]]
 frame = 86
-ram = ["@n_marbles=02", "@crumbs+1=4A", "@cursor_lane=01"]
+ram = ["@n_marbles=02", "@crumbs=01", "@crumbs+1=4A", "@cursor_lane=01"]
 
 [[check]]
 frame = 91
@@ -83,7 +83,7 @@ ram = ["@selected=FF"]
 
 [[check]]
 frame = 101
-ram = ["@n_marbles=02", "@crumbs+1=4A", "@selected=FF"]
+ram = ["@n_marbles=02", "@crumbs=01", "@crumbs+1=4A", "@selected=FF"]
 
 [[check]]
 frame = 326
