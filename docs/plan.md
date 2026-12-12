@@ -189,7 +189,7 @@ Each one ends with its scenarios passing and a review.
    fixed-point rules. The sim walks per-lane lists (see Risks, CPU budget). Not done yet:
    the 60 Hz golden trace from the original's code (`docs/rules.md`, Golden traces), which
    moves to milestone 4.
-4. **Economy** (in progress). Falling crumbs, collecting them, costs, cooldowns, the HUD, Gold.
+4. **Economy** (done). Falling crumbs, collecting them, costs, cooldowns, the HUD, Gold.
    Level 1 and 2 of the campaign playable. The 14 item-bar icons are drawn (`art/i_*.txt`).
    - Done: the 60 Hz golden trace. `tools/golden.mts` runs the original's code (a clone at `b7ae664`, whose own
      tests pass) in campaign level 1 at a 1/60 s step and writes
@@ -237,7 +237,11 @@ Each one ends with its scenarios passing and a review.
    - Done: levels 1 and 2 played through on taps alone, from the fixed seed (`level1`,
      `level2`): Shooters dropped onto climbing ants, crumbs collected to pay for them, and
      the win's tick, kills and crumbs left checked exactly.
-   - Next: `rules-checker` for the milestone.
+   - Done: `rules-checker`: no number drifts from the original. Gaps carried forward: the
+     costs and cooldowns of Frost, Twin, Bomb and Glass are checked when each is built
+     (milestone 5); a buy refused by a full marble table (it must not charge) wants a
+     scenario; the schedule goldens cover levels 1, 2, 5 and 10 and `CAMPAIGN_HP` is
+     checked for levels 1 and 2 only: milestone 7 (ants and waves) extends both.
 5. **Marbles.** Steel, Frost (slow), Twin, Bomb (blast area), Glass (shards); queueing
    behind a blocked marble; the glove; the Ant Eater. Health bars over damaged ants and
    marbles, as the original draws them (a thin bar at this size; `crowd` checks the cost). Each new marble gets a golden run (`tools/golden.mts`

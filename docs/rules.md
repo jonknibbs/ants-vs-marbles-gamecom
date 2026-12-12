@@ -553,6 +553,17 @@ The port follows the code. `rules-checker` should not report these as drift.
   placements cost crumbs and start cooldowns, and so does a script's `OP_BUY`, which buys
   through the player's path on the next tick's input and, like the player's, leaves its item
   selected.
+- **Between levels:** the original shows an intro screen before each level, unlocks the
+  next level on a win and offers a level select. The port starts play at once; on the won
+  screen A or a tap starts the next level, and after level 10 goes back to the title.
+  Saving progress comes in milestone 7.
+- **A new game's seed:** the release cart mixes the frame count into the generator when
+  the title starts a game (Campaign), so games differ; test carts keep the fixed seed.
+- **For now (until their milestones):** the track pieces (items 7-11) are masked out of
+  every level's unlocks (`UNLOCK_NOW` in `game.s`), so levels 5 and on show fewer items
+  than the original (milestone 6); the glove and the Ant Eater are flagged in `CAMPAIGN`
+  but not built (milestone 5); the item bar holds `BAR_ROWS` (10) items and will scroll
+  once the track pieces make more (milestone 6).
 
 ## Arithmetic traps for the code
 
