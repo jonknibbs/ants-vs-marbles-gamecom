@@ -294,16 +294,30 @@ Each one ends with its scenarios passing and a review.
      an ant eaten while emerging, and the reach trap at the sweep's end. Not yet tested:
      the Queen's bite once a sweep (milestone 8).
    - Done: the glove, changed by the user's choice (docs/rules.md, Where the port differs):
-     no switching on. A tap on a marble picks it up (`tap_marble`), held off the board in
-     `held_rec` and drawn on the cursor; the next tap or A puts it down falling, as a new
-     marble, so it deals drop damage; B puts it back; T_GLOVE frozen while held. The glove's
-     row on the bar shows its cooldown, and A with it selected picks up at the cursor.
-     Scenario `glove`. The test carts' `SNAP_SLOTS` went from 6 to 5 to make room in RAM.
-     Not yet: picking up track pieces (milestone 6).
-   - Next: health bars, then a developer switch for infinite crumbs: a
-     `DEV_CASH` constant (off in `main.s` and every test cart unless a scenario turns it on)
-     that keeps the crumbs full so any item can be tried in the emulator. Buying still
-     checks cooldowns. It gets a scenario: with it on, a buy leaves the crumbs unchanged.
+     no switching on. A tap on a marble picks it up (`tap_marble`: the nearest in the lane
+     within D_GLOVE_MARBLE), whatever is selected; while the glove cools the tap does
+     nothing, so a tap on a marble never spends crumbs. The marble is held off the board in
+     `held_rec` (`purge_marbles` takes it off the table mid-input) and drawn on the cursor;
+     the next tap or A puts it down falling, as a new marble, so it deals drop damage where
+     the original's rolls in harmlessly; it keeps its HP, ability timer, fuse and poison. B
+     puts it back as it was; T_GLOVE starts on a put-down and is frozen while held. The
+     glove's row on the bar (`LV_GLOVE`, now unlocked) shows its cooldown, and A with it
+     selected picks up at the cursor. No golden run: the original's glove behaves
+     differently. Scenarios `glove` (a drop matching a script-placed Shooter's, the timer
+     and fuse kept, a refused tap, the frozen cooldown, B, the buttons), `glove-many` (the
+     middle of three marbles picked up: table, `order[]` and lane lists) and `glove-full`
+     (B and a put-down refused with the table full: ERR_MARBLES_FULL, still held);
+     `eater-button` calls the Ant Eater with D and A. The test carts' `SNAP_SLOTS` went
+     from 6 to 5 to make room in RAM; `DIRTY_MAX` gained the held marble. Not yet tested:
+     poison kept (no ant poisons until the spitter, milestone 7). Not yet: picking up track
+     pieces (milestone 6).
+   - Next: health bars over damaged ants and marbles; measure their cost with `crowd` and
+     `gc-cli profile` as they go in (the tick is near the frame budget already).
+   - Then: a developer switch for infinite crumbs: a `DEV_CASH` constant (off in `main.s`
+     and every test cart unless a scenario turns it on) that keeps the crumbs full so any
+     item can be tried in the emulator. Buying still checks cooldowns. It gets a scenario:
+     with it on, a buy leaves the crumbs unchanged.
+   - Then: `rules-checker` closes the milestone.
 6. **Track pieces.** Ramps, spring (four strengths), boost, ring, the spacing rule.
 7. **Ants and waves.** Fast, tank, jumper, armored, spitter, red, swarm, boss; the wave
    schedule; the ten campaign levels with intro screens; saving progress.
