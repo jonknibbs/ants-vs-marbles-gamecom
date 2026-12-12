@@ -153,6 +153,44 @@ for (const level of [1, 2, 5, 10]) {
   sched[level] = run;
 }
 
+// The economy: level 3 as startGame leaves it (480 crumbs; Gold, Shooter, Steel), no ants or
+// crumbs. Each buy is placeItem before update t, at y 155 (port 44); the Shooter's 5 s
+// cooldown takes 301 updates here (float residue), so no buy falls on its last tick. In
+// order: bought; refused (cooling down); bought; bought; refused (Steel cooling down); bought;
+// bought; refused (80 crumbs, short of 100). Snapshots add the crumbs and the cooldowns.
+const ITEMS = ['gold', 'red', 'blue', 'twin', 'steel', 'bomb', 'glass', 'spring', 'rampL',
+  'rampR', 'boost', 'ring']; // the port's IT_* order
+const econGame = createGame({ random: seededRandom() });
+startGame(econGame, 'campaign', 2);
+econGame.state.screen = 'play';
+econGame.state.spawnQueue = [[1e9, 'basic']];
+econGame.state.nextCrumbIn = 1e9;
+const buys: [number, string, number][] = [[2, 'red', 0], [3, 'red', 1], [4, 'steel', 1],
+  [303, 'red', 2], [310, 'steel', 3], [604, 'red', 3], [905, 'steel', 4], [906, 'red', 4]];
+const econAt = [1, 2, 3, 4, 302, 303, 310, 604, 905, 906];
+const econ: Record<string, unknown> = {};
+const bought: boolean[] = [];
+for (let tick = 1; tick <= Math.max(...econAt); tick++) {
+  for (const [t, item, lane] of buys) {
+    if (t === tick) bought.push(placeItem(econGame, item, lane, 155));
+  }
+  updateGame(econGame, STEP);
+  if (econAt.includes(tick)) {
+    const s = econGame.state;
+    econ[tick] = { ...snap(econGame), crumbCount: s.crumbs,
+      cooldowns: ITEMS.map((item) => s.cooldowns[item]) };
+  }
+}
+
+// Each campaign level's start: crumbs, items, the glove and the Ant Eater.
+const start = CAMPAIGN_LEVELS.map((_: unknown, index: number) => {
+  const game = createGame({ random: seededRandom() });
+  startGame(game, 'campaign', index);
+  const s = game.state;
+  return { crumbs: s.crumbs, items: s.availableItems, glove: s.abilities.glove,
+    eater: s.abilities.eater };
+});
+
 console.log(
   JSON.stringify(
     {
@@ -163,6 +201,8 @@ console.log(
       drop,
       crumbs: { seed: crumbSeed, snaps: crumbs },
       sched,
+      econ: { buys: buys.map(([t, item, lane], k) => [t, item, lane, bought[k]]), snaps: econ },
+      start,
     },
     null,
     1,

@@ -15,6 +15,12 @@ marble HP to one tick's chewing
 The sched runs build a campaign level's schedule from the original's seed (OP_SEED, OP_SCHED)
 and compare sched[] once every ant has come: each spawn's tick, type and lane, exactly, and
 sched_done set.
+
+The econ run buys through the player's path (OP_BUY, the tick before the original's
+placeItem) in level 3 and compares the crumbs and every cooldown (round(s x 60): the
+original's float residue tick is not counted) as well as the board. The start check compares
+each level's starting crumbs, items, glove and Ant Eater with the CAMPAIGN records in
+src/tables.s (no cart).
 """
 import json
 import subprocess
@@ -31,7 +37,8 @@ OUT = ROOT / "out" / "golden"
 AS, MS, SS, DRS = 26, 26, 4, 12                # game.s: record sizes
 SNAP_ANTS, SNAP_DROPS, SNAP_SLOTS = 2, 4, 10    # game.s: what OP_SNAP copies, and how often
 SCS = 4                                         # game.s: a schedule record
-SNAP_SIZE = 2 + SNAP_ANTS * AS + MS + 2 * SS + 1 + SNAP_DROPS * DRS
+N_ITEMS = 12                                    # rules.s
+SNAP_SIZE = 2 + SNAP_ANTS * AS + MS + 2 * SS + 1 + SNAP_DROPS * DRS + 2 + 2 * N_ITEMS
 BOARD_X = 47                                    # game.s: the chute's first column
 ANT_TYPE = {"basic": "AT_BASIC", "fast": "AT_FAST", "tank": "AT_TANK", "jumper": "AT_JUMPER",
             "armored": "AT_ARMORED", "spitter": "AT_SPITTER", "red": "AT_RED",
@@ -41,13 +48,16 @@ ITEM = {"gold": "IT_GOLD", "red": "IT_SHOOTER", "blue": "IT_FROST", "twin": "IT_
 TYPE_NAMES = list(ANT_TYPE)                   # AT_* order: basic 0 .. boss 10 (rules.s)
 AT_INDEX = {"basic": 0, "fast": 1, "tank": 2, "jumper": 3, "armored": 4, "spitter": 5,
             "red": 6, "swarm": 7, "boss": 10}
-IT_INDEX = {"gold": 0, "red": 1, "blue": 2, "twin": 3, "steel": 4, "bomb": 5, "glass": 6}
+IT_INDEX = {"gold": 0, "red": 1, "blue": 2, "twin": 3, "steel": 4, "bomb": 5, "glass": 6,
+            "spring": 7, "rampL": 8, "rampR": 9, "boost": 10, "ring": 11}
+LV_GLOVE, LV_EATER = 1, 2                     # rules.s: CAMPAIGN flags
+ECON_LEVEL = 3
 
 # The port's setup for each kind of run (tools/golden.mts says what the original's does).
 CRUMBS_OFF = "        .dw 1\n        .db OP_CRUMB_T, $FF, $FF, 0"   # the original's runs: none
 
 
-def setup(kind: str, what: str, seed: int = 0) -> list[str]:
+def setup(kind: str, what, seed: int = 0) -> list[str]:
     if kind == "climb":
         return [CRUMBS_OFF, f"        .dw 1\n        .db OP_ANT, {ANT_TYPE[what]}, 2, 0"]
     if kind == "drop":                       # ant at y 455 (stored 124), 3000 HP; item at 155 (44)
@@ -60,6 +70,9 @@ def setup(kind: str, what: str, seed: int = 0) -> list[str]:
                 f"        .dw 1\n        .db OP_SEED_H, {seed >> 24}, {(seed >> 16) & 255}, 0",
                 f"        .dw 1\n        .db OP_SEED_L, {(seed >> 8) & 255}, {seed & 255}, 0",
                 "        .dw 1\n        .db OP_SCHED, 0, 0, 0"]
+    if kind == "econ":                       # each buy the tick before the original's
+        return [CRUMBS_OFF] + [f"        .dw {t - 1}\n        .db OP_BUY, {ITEM[item]}, {lane}, 44"
+                               for t, item, lane, _ in what]
     if kind == "crumbs":                     # the play-start seed; Gold alone in lane 4 at 155
         return [f"        .dw 1\n        .db OP_SEED_H, {seed >> 24}, {(seed >> 16) & 255}, 0",
                 f"        .dw 1\n        .db OP_SEED_L, {(seed >> 8) & 255}, {seed & 255}, 0",
@@ -67,10 +80,12 @@ def setup(kind: str, what: str, seed: int = 0) -> list[str]:
     raise ValueError(kind)
 
 
-def cart(name: str, kind: str, what: str, ticks: list[int], seed: int = 0,
+def cart(name: str, kind: str, what, ticks: list[int], seed: int = 0,
          level: int = 1) -> Path:
-    lines = setup(kind, what, seed)
-    lines += [f"        .dw {t}\n        .db OP_SNAP, 0, 0, 0" for t in ticks]
+    # In tick order, a tick's snapshot after its other entries (run_script stops at a snapshot)
+    lines = [(int(e.split()[1]), 0, e) for e in setup(kind, what, seed)]
+    lines += [(t, 1, f"        .dw {t}\n        .db OP_SNAP, 0, 0, 0") for t in ticks]
+    lines = [e for _, _, e in sorted(lines, key=lambda e: e[:2])]
     lines += ["        .dw 30000\n        .db OP_END, 0, 0, 0"]
     src = OUT / f"{name}.s"
     src.write_text(
@@ -138,8 +153,11 @@ def decode(snap: bytes) -> dict:
         marbles.append({"type": m[0], "lane": m[1], "y": u(m[2:5]) / 65536,
                         "velocityY": u(m[5:8], True) / 65536, "health": u(m[8:11]) / 256,
                         "fallDistance": u(m[11:14]) / 256, "falling": bool(m[14] & 1)})
+    at += 1 + SNAP_DROPS * DRS
+    cooldowns = [u(snap[at + 2 + 2 * k: at + 4 + 2 * k]) for k in range(N_ITEMS)]
     return {"n_ants": n_ants, "n_marbles": n_marbles, "ants": ants, "marbles": marbles,
-            "n_drops": n_drops, "drops": drops}
+            "n_drops": n_drops, "drops": drops, "crumbs": u(snap[at:at + 2]),
+            "cooldowns": cooldowns}
 
 
 def compare(name: str, tick: str, orig: dict, port: dict) -> list[str]:
@@ -189,6 +207,39 @@ def compare(name: str, tick: str, orig: dict, port: dict) -> list[str]:
         # range), and Gold's D_GOLD_FALL is rounded down by 0.0026 px on purpose.
         off(f"{w} landing y", p["targetY"], port_y(o["targetY"]), 0.005)
         off(f"{w} life (ticks)", p["life"], round(o["life"] * 60), 0)
+    if "crumbCount" in orig:                  # the econ run
+        off("crumbs", port["crumbs"], orig["crumbCount"], 0)
+        for k, o in enumerate(orig["cooldowns"]):
+            off(f"cooldown {k} (ticks)", port["cooldowns"][k], round(o * 60), 0)
+    return bad
+
+
+def campaign_records() -> list[dict]:
+    """Each CAMPAIGN record in src/tables.s: crumbs (its first .dw), flags (its .db's last)
+    and items (the .dw after the .db), as tools/rules_gen.py writes them."""
+    lines = (ROOT / "src" / "tables.s").read_text().splitlines()
+    k = lines.index("CAMPAIGN:") + 1
+    out = []
+    while k < len(lines) and lines[k].strip().startswith(";"):
+        dw, db, items = (lines[k + j].split(None, 1)[1] for j in (1, 2, 3))
+        num = lambda v: int(v.strip().replace("$", "0x"), 0)
+        out.append({"crumbs": num(dw.split(",")[0]), "flags": num(db.split(",")[-1]),
+                    "items": num(items)})
+        k += 4
+    return out
+
+
+def start_differences(start: list[dict]) -> list[str]:
+    bad = []
+    recs = campaign_records()
+    if len(recs) != len(start):
+        return [f"start: port {len(recs)} levels, original {len(start)}"]
+    for level, (o, p) in enumerate(zip(start, recs), 1):
+        mask = sum(1 << IT_INDEX[i] for i in o["items"])
+        flags = LV_GLOVE * o["glove"] + LV_EATER * o["eater"]
+        if (p["crumbs"], p["items"], p["flags"] & (LV_GLOVE | LV_EATER)) != (o["crumbs"], mask, flags):
+            bad.append(f"start level {level} crumbs/items/flags: port {p['crumbs']}/${p['items']:04X}/"
+                       f"{p['flags'] & 3}, original {o['crumbs']}/${mask:04X}/{flags}")
     return bad
 
 
@@ -201,12 +252,14 @@ def differences(want: set[str] = frozenset()) -> tuple[int, int, list[str]]:
     runs_list = [(kind, what, snaps, 0) for kind in ("climb", "drop")
                  for what, snaps in trace[kind].items()]
     runs_list.append(("crumbs", "gold", trace["crumbs"]["snaps"], trace["crumbs"]["seed"]))
+    runs_list.append(("econ", trace["econ"]["buys"], trace["econ"]["snaps"], 0))
     for kind, what, snaps, seed in runs_list:
-            name = f"{kind}_{what}"
+            name = kind if kind == "econ" else f"{kind}_{what}"
             if want and name not in want:
                 continue
             ticks = sorted(int(t) for t in snaps)
-            data, = run(cart(name, kind, what, ticks, seed), max(ticks) + 60)
+            level = ECON_LEVEL if kind == "econ" else 1
+            data, = run(cart(name, kind, what, ticks, seed, level), max(ticks) + 60)
             if data[0] != len(ticks):
                 bad.append(f"{name}: {data[0]} snapshots taken, {len(ticks)} wanted")
                 continue
@@ -237,6 +290,10 @@ def differences(want: set[str] = frozenset()) -> tuple[int, int, list[str]]:
             if p != o:
                 bad.append(f"{name} spawn {k} tick/type/lane: port {p}, original {o}")
                 break                           # the rest follow from the first
+    if not want or "start" in want:
+        runs += 1
+        checks += len(trace["start"])
+        bad += start_differences(trace["start"])
     return runs, checks, bad
 
 

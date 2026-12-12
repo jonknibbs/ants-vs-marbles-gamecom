@@ -247,7 +247,7 @@ run_script:
         jmp .done1
 .crumb4:
         cmp r0, #OP_CRUMB
-        br nz, .item
+        br nz, .buy
         mov dr_new + DR_LANE, r1 ; lane, stored y: landed there (DR_TY = DR_Y), still
         mov r0, r1
         call lane_x
@@ -262,6 +262,16 @@ run_script:
         mov dr_new + DR_V, r0
         mov dr_new + DR_V + 1, r0
         call add_drop
+        jmp .done1
+.buy:   cmp r0, #OP_BUY
+        br nz, .item
+        mov selected, r1        ; item, lane, stored y (whole px); play_input buys it
+        mov cursor_lane, r4     ; next tick, before the tick's cooldowns count down
+        mov cursor_y, r5
+        clr r0
+        mov cursor_y + 1, r0
+        mov r0, #1
+        mov script_buy, r0
         jmp .done1
 .item:  mov arg_item, r1        ; item, lane, stored y (whole px)
         mov arg_lane, r4
@@ -323,10 +333,16 @@ run_snaps:
         movw rr6, #drops
         mov r1, #SNAP_DROPS * DRS
         call copy_bytes
+        movw rr6, #crumbs
+        mov r1, #2
+        call copy_bytes
+        movw rr6, #cooldowns
+        mov r1, #2 * N_ITEMS
+        call copy_bytes
 .skip:  popw rr2
         addw rr2, #6
         movw script_ptr, rr2
-        br .next
+        jmp .next
 .done:  ret
 .endif
 

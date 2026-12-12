@@ -521,8 +521,8 @@ The port follows the code. `rules-checker` should not report these as drift.
 - **Timers are whole ticks,** `round(s x 60)`. The original at a 1/60 s step counts a float
   down (or up) and often needs one tick more because of float error: the slow lasts 181 t
   (180 ticks slowed; the port sets `T_SLOW + 1`), poison 241, a spit gap 121, the Queen's
-  emergence 109, item cooldowns of 2 s, 25 s
-  and 90 s (the Ant Eater) 121, 1501 and 5401, the ramp slide 22 (`T_SLIDE` 21), shard life 1801, and the first free-play ant comes at 1741. Firing (84), Gold (600), the
+  emergence 109, item cooldowns of 2 s, 5 s, 8 s, 25 s
+  and 90 s (the Ant Eater) 121, 301, 481, 1501 and 5401 (1 s and 15 s come out 60 and 900), the ramp slide 22 (`T_SLIDE` 21), shard life 1801, and the first free-play ant comes at 1741. Firing (84), Gold (600), the
   fuse (48), emergence (57), jump (36), dig (84) and the Twin (10) come out the same. Comparisons
   with the 60 Hz trace allow one tick for timers.
 - **Fixed point:** 8.16 and 8.8 positions, 16.8 HP, as in Units. The errors are listed there.
@@ -548,7 +548,8 @@ The port follows the code. `rules-checker` should not report these as drift.
   item last placed, and after that step through the unlocked items in `ITEM_ORDER`, wrapping;
   B deselects. A tap with nothing selected moves the cursor and places nothing.
 - **Test scripts** place marbles free, with no cooldown (`OP_MARBLE`); the player's
-  placements cost crumbs and start cooldowns.
+  placements cost crumbs and start cooldowns, and so does a script's `OP_BUY`, which buys
+  through the player's path on the next tick's input.
 
 ## Arithmetic traps for the code
 
@@ -596,7 +597,12 @@ timer on with a Gold alone in lane 4, which records the generator's state when p
 so that the port's cart can start from it (`OP_SEED_H`, `OP_SEED_L`). Snapshot t is the state
 after t updates; the port takes it at the end of play tick t. And the campaign schedules of
 levels 1, 2, 5 (a forced new type, swarms) and 10 (the Queen): the seed, then every spawn's
-tick, type and lane, compared exactly with the port's `sched` table. A level the original
+tick, type and lane, compared exactly with the port's `sched` table. And an economy run: level 3 as
+`startGame` leaves it (480 crumbs, Gold, Shooter and Steel), Shooter and Steel bought, refused
+while cooling down and refused when short (`OP_BUY`), the crumbs, marbles and cooldowns
+compared at each step (cooldowns as `round(s x 60)`, so the float residue's tick above is
+not counted); and every level's starting crumbs, items, glove and Ant Eater against the
+port's `CAMPAIGN` records. A level the original
 loses before its last spawn (no defence) is recorded from the next starting seed instead.
 
 ## Not yet converted

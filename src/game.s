@@ -186,6 +186,8 @@ OP_CRUMB_T = 8                  ; next_crumb = high byte, low byte ($FFFF: none 
 OP_CRUMBS = 9                   ; the crumb count = high byte, low byte
 OP_SCHED = 10                   ; build the level's schedule now, from the generator as it is
 OP_SCHED_N = 11                 ; keep only the schedule's first n ants (n <= n_sched)
+OP_BUY = 12                     ; item, lane, stored y (whole px): selected and the cursor
+                                ; set now, A pressed for the next tick's input (buy)
 OP_END = $FF                    ; the schedule is done once its tick comes
 
 ; --- drawing
@@ -301,6 +303,9 @@ sp_k:        .ds 1
 order_ptr:   .ds 2
 script_k:    .ds 1              ; run_script: the first ant OP_ANT spawned
 script_y:    .ds 1
+        .if TEST_SCRIPT
+script_buy:  .ds 1              ; OP_BUY: 1 presses A for play_input once
+        .endif
 walk_frame:  .ds 1              ; draw_ants: 0, or 8 for the second walk frame
 n_ants:      .ds 1
 n_marbles:   .ds 1
@@ -330,11 +335,11 @@ ram_end:                        ; boot clears ram_start..ram_end
         .if TEST_SCRIPT
 ; OP_SNAP's copies, for comparing with the original's trace: n_ants, n_marbles, the first
 ; SNAP_ANTS ants, the first marble, the first two shots, n_drops, the first SNAP_DROPS
-; crumbs. Past ram_end, so a test cart boots in the same time as the release cart;
+; crumbs, then the crumb count and every item's cooldown. Past ram_end, so a test cart boots in the same time as the release cart;
 ; level_init zeroes snap_n.
 SNAP_ANTS = 2
 SNAP_DROPS = 4
-SNAP_SIZE = 2 + SNAP_ANTS * AS + MS + 2 * SS + 1 + SNAP_DROPS * DRS
+SNAP_SIZE = 2 + SNAP_ANTS * AS + MS + 2 * SS + 1 + SNAP_DROPS * DRS + 2 + 2 * N_ITEMS
 SNAP_SLOTS = 10
         .if SNAP_SIZE > 255
         .error "SNAP_SIZE must fit a byte"
@@ -980,7 +985,17 @@ play_input:
         sub r1, #CRUMB_REACH
         add r2, #CRUMB_REACH
         call collect
-.a:     mov r0, pad_new
+.a:
+        .if TEST_SCRIPT
+        mov r0, script_buy      ; OP_BUY's A, once
+        cmp r0, #0
+        br z, .pad
+        clr r0
+        mov script_buy, r0
+        br .place
+.pad:
+        .endif
+        mov r0, pad_new
         bbc r0, #PAD_A, .done
 .place: call buy
 .done:  ret

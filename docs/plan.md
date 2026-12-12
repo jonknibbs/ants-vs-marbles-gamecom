@@ -225,8 +225,13 @@ Each one ends with its scenarios passing and a review.
      checks the light costs. Ten rows hold every item until the track pieces arrive; past
      ten, the bar will need to scroll (milestone 6). The glove and the Ant Eater come in
      milestone 5.
-   - Next: the economy's golden checks, then levels 1 and 2 played through, and
-     `rules-checker` for the milestone.
+   - Done: the economy's golden checks. `econ` buys through the player's path (`OP_BUY`)
+     in level 3: costs, a refusal while cooling down and one when short, crumbs and every
+     cooldown compared at ten ticks; `start` compares every level's crumbs, items, glove and
+     Ant Eater with the `CAMPAIGN` records. The original's float countdown makes 5 s, 8 s,
+     2 s and 25 s cooldowns a tick longer (301, 481, 121, 1501); the port keeps whole ticks
+     (docs/rules.md, Where the port differs).
+   - Next: levels 1 and 2 played through, and `rules-checker` for the milestone.
 5. **Marbles.** Steel, Frost (slow), Twin, Bomb (blast area), Glass (shards); queueing
    behind a blocked marble; the glove; the Ant Eater. Each new marble gets a golden run (`tools/golden.mts`
    drops it on the 3000 HP ant; Steel's is the first to check armor shedding), and the

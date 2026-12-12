@@ -52,7 +52,7 @@ from the `.sym` file, so scenarios name them by label. The big tables, at the en
 | `a_head`, `m_head` | 10 each | each lane's first ant and marble: lists linked through each record's `A_NEXT` / `M_NEXT` word (24-25), so a check walks one lane. Made again only when they change (`lanes_stale`) |
 | `remap` | 40 | old marble index to new while dead marbles are removed |
 | `dirty`, `dirty1` | 149 x 4 each | the rectangles drawn on VRAM page 0 and page 1, erased two frames later; `dirty_n`. Room for every ant, marble, shot and crumb and the cursor at once |
-| `snap_n`, `snaps` | 1, 10 x 137 | test carts only (`TEST_SCRIPT`), past `ram_end` so boot does not clear them: `OP_SNAP`'s copies, taken at the end of their tick, of `n_ants`, `n_marbles`, the first 2 ants, the first marble, the first 2 shots, `n_drops` and the first 4 crumbs, for `tools/golden.py`. Slots past the live counts hold stale bytes. `level_init` zeroes `snap_n` |
+| `snap_n`, `snaps` | 1, 10 x 163 | test carts only (`TEST_SCRIPT`), past `ram_end` so boot does not clear them: `OP_SNAP`'s copies, taken at the end of their tick, of `n_ants`, `n_marbles`, the first 2 ants, the first marble, the first 2 shots, `n_drops`, the first 4 crumbs, `crumbs` and `cooldowns`, for `tools/golden.py`. Slots past the live counts hold stale bytes. `level_init` zeroes `snap_n` |
 
 A table keeps its records packed: one that dies gets $FF in its first byte and the table is
 compacted, so the order is the original's (spawn and placement order matter: a drop or a shot

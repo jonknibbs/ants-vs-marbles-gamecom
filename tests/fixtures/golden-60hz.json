@@ -1644,5 +1644,655 @@
     ]
    ]
   }
- }
+ },
+ "econ": {
+  "buys": [
+   [
+    2,
+    "red",
+    0,
+    true
+   ],
+   [
+    3,
+    "red",
+    1,
+    false
+   ],
+   [
+    4,
+    "steel",
+    1,
+    true
+   ],
+   [
+    303,
+    "red",
+    2,
+    true
+   ],
+   [
+    310,
+    "steel",
+    3,
+    false
+   ],
+   [
+    604,
+    "red",
+    3,
+    true
+   ],
+   [
+    905,
+    "steel",
+    4,
+    true
+   ],
+   [
+    906,
+    "red",
+    4,
+    false
+   ]
+  ],
+  "snaps": {
+   "1": {
+    "ants": [],
+    "marbles": [],
+    "shots": [],
+    "crumbs": [],
+    "crumbCount": 480,
+    "cooldowns": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "2": {
+    "ants": [],
+    "marbles": [
+     {
+      "type": "red",
+      "lane": 0,
+      "y": 156.38888888888889,
+      "health": 100,
+      "velocityY": 83.33333333333333,
+      "fallDistance": 1.3888888888888857,
+      "falling": true
+     }
+    ],
+    "shots": [],
+    "crumbs": [],
+    "crumbCount": 380,
+    "cooldowns": [
+     0,
+     4.983333333333333,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "3": {
+    "ants": [],
+    "marbles": [
+     {
+      "type": "red",
+      "lane": 0,
+      "y": 157.91666666666666,
+      "health": 100,
+      "velocityY": 91.66666666666666,
+      "fallDistance": 2.916666666666657,
+      "falling": true
+     }
+    ],
+    "shots": [],
+    "crumbs": [],
+    "crumbCount": 380,
+    "cooldowns": [
+     0,
+     4.966666666666667,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "4": {
+    "ants": [],
+    "marbles": [
+     {
+      "type": "red",
+      "lane": 0,
+      "y": 159.58333333333331,
+      "health": 100,
+      "velocityY": 99.99999999999999,
+      "fallDistance": 4.583333333333314,
+      "falling": true
+     },
+     {
+      "type": "steel",
+      "lane": 1,
+      "y": 156.38888888888889,
+      "health": 900,
+      "velocityY": 83.33333333333333,
+      "fallDistance": 1.3888888888888857,
+      "falling": true
+     }
+    ],
+    "shots": [],
+    "crumbs": [],
+    "crumbCount": 330,
+    "cooldowns": [
+     0,
+     4.95,
+     0,
+     0,
+     14.983333333333333,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "302": {
+    "ants": [],
+    "marbles": [
+     {
+      "type": "red",
+      "lane": 0,
+      "y": 620,
+      "health": 100,
+      "velocityY": 75,
+      "fallDistance": 465,
+      "falling": false
+     },
+     {
+      "type": "steel",
+      "lane": 1,
+      "y": 620,
+      "health": 900,
+      "velocityY": 75,
+      "fallDistance": 465,
+      "falling": false
+     }
+    ],
+    "shots": [],
+    "crumbs": [],
+    "crumbCount": 330,
+    "cooldowns": [
+     0,
+     0,
+     0,
+     0,
+     10.016666666666419,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "303": {
+    "ants": [],
+    "marbles": [
+     {
+      "type": "red",
+      "lane": 0,
+      "y": 620,
+      "health": 100,
+      "velocityY": 75,
+      "fallDistance": 465,
+      "falling": false
+     },
+     {
+      "type": "steel",
+      "lane": 1,
+      "y": 620,
+      "health": 900,
+      "velocityY": 75,
+      "fallDistance": 465,
+      "falling": false
+     },
+     {
+      "type": "red",
+      "lane": 2,
+      "y": 156.38888888888889,
+      "health": 100,
+      "velocityY": 83.33333333333333,
+      "fallDistance": 1.3888888888888857,
+      "falling": true
+     }
+    ],
+    "shots": [],
+    "crumbs": [],
+    "crumbCount": 230,
+    "cooldowns": [
+     0,
+     4.983333333333333,
+     0,
+     0,
+     9.999999999999751,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "310": {
+    "ants": [],
+    "marbles": [
+     {
+      "type": "red",
+      "lane": 0,
+      "y": 620,
+      "health": 100,
+      "velocityY": 75,
+      "fallDistance": 465,
+      "falling": false
+     },
+     {
+      "type": "steel",
+      "lane": 1,
+      "y": 620,
+      "health": 900,
+      "velocityY": 75,
+      "fallDistance": 465,
+      "falling": false
+     },
+     {
+      "type": "red",
+      "lane": 2,
+      "y": 170,
+      "health": 100,
+      "velocityY": 141.66666666666666,
+      "fallDistance": 15,
+      "falling": true
+     }
+    ],
+    "shots": [],
+    "crumbs": [],
+    "crumbCount": 230,
+    "cooldowns": [
+     0,
+     4.866666666666667,
+     0,
+     0,
+     9.883333333333079,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "604": {
+    "ants": [],
+    "marbles": [
+     {
+      "type": "red",
+      "lane": 0,
+      "y": 620,
+      "health": 100,
+      "velocityY": 75,
+      "fallDistance": 465,
+      "falling": false
+     },
+     {
+      "type": "steel",
+      "lane": 1,
+      "y": 620,
+      "health": 900,
+      "velocityY": 75,
+      "fallDistance": 465,
+      "falling": false
+     },
+     {
+      "type": "red",
+      "lane": 2,
+      "y": 620,
+      "health": 100,
+      "velocityY": 75,
+      "fallDistance": 465,
+      "falling": false
+     },
+     {
+      "type": "red",
+      "lane": 3,
+      "y": 156.38888888888889,
+      "health": 100,
+      "velocityY": 83.33333333333333,
+      "fallDistance": 1.3888888888888857,
+      "falling": true
+     }
+    ],
+    "shots": [],
+    "crumbs": [],
+    "crumbCount": 130,
+    "cooldowns": [
+     0,
+     4.983333333333333,
+     0,
+     0,
+     4.983333333332997,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "905": {
+    "ants": [],
+    "marbles": [
+     {
+      "type": "red",
+      "lane": 0,
+      "y": 620,
+      "health": 100,
+      "velocityY": 75,
+      "fallDistance": 465,
+      "falling": false
+     },
+     {
+      "type": "steel",
+      "lane": 1,
+      "y": 620,
+      "health": 900,
+      "velocityY": 75,
+      "fallDistance": 465,
+      "falling": false
+     },
+     {
+      "type": "red",
+      "lane": 2,
+      "y": 620,
+      "health": 100,
+      "velocityY": 75,
+      "fallDistance": 465,
+      "falling": false
+     },
+     {
+      "type": "red",
+      "lane": 3,
+      "y": 620,
+      "health": 100,
+      "velocityY": 75,
+      "fallDistance": 465,
+      "falling": false
+     },
+     {
+      "type": "steel",
+      "lane": 4,
+      "y": 156.38888888888889,
+      "health": 900,
+      "velocityY": 83.33333333333333,
+      "fallDistance": 1.3888888888888857,
+      "falling": true
+     }
+    ],
+    "shots": [],
+    "crumbs": [],
+    "crumbCount": 80,
+    "cooldowns": [
+     0,
+     0,
+     0,
+     0,
+     14.983333333333333,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "906": {
+    "ants": [],
+    "marbles": [
+     {
+      "type": "red",
+      "lane": 0,
+      "y": 620,
+      "health": 100,
+      "velocityY": 75,
+      "fallDistance": 465,
+      "falling": false
+     },
+     {
+      "type": "steel",
+      "lane": 1,
+      "y": 620,
+      "health": 900,
+      "velocityY": 75,
+      "fallDistance": 465,
+      "falling": false
+     },
+     {
+      "type": "red",
+      "lane": 2,
+      "y": 620,
+      "health": 100,
+      "velocityY": 75,
+      "fallDistance": 465,
+      "falling": false
+     },
+     {
+      "type": "red",
+      "lane": 3,
+      "y": 620,
+      "health": 100,
+      "velocityY": 75,
+      "fallDistance": 465,
+      "falling": false
+     },
+     {
+      "type": "steel",
+      "lane": 4,
+      "y": 157.91666666666666,
+      "health": 900,
+      "velocityY": 91.66666666666666,
+      "fallDistance": 2.916666666666657,
+      "falling": true
+     }
+    ],
+    "shots": [],
+    "crumbs": [],
+    "crumbCount": 80,
+    "cooldowns": [
+     0,
+     0,
+     0,
+     0,
+     14.966666666666665,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  }
+ },
+ "start": [
+  {
+   "crumbs": 400,
+   "items": [
+    "red"
+   ],
+   "glove": true,
+   "eater": false
+  },
+  {
+   "crumbs": 440,
+   "items": [
+    "red",
+    "gold"
+   ],
+   "glove": true,
+   "eater": false
+  },
+  {
+   "crumbs": 480,
+   "items": [
+    "red",
+    "gold",
+    "steel"
+   ],
+   "glove": true,
+   "eater": true
+  },
+  {
+   "crumbs": 520,
+   "items": [
+    "red",
+    "gold",
+    "steel",
+    "blue"
+   ],
+   "glove": true,
+   "eater": true
+  },
+  {
+   "crumbs": 560,
+   "items": [
+    "red",
+    "gold",
+    "steel",
+    "blue",
+    "rampL",
+    "rampR",
+    "spring"
+   ],
+   "glove": true,
+   "eater": true
+  },
+  {
+   "crumbs": 600,
+   "items": [
+    "red",
+    "gold",
+    "steel",
+    "blue",
+    "rampL",
+    "rampR",
+    "spring",
+    "bomb"
+   ],
+   "glove": true,
+   "eater": true
+  },
+  {
+   "crumbs": 640,
+   "items": [
+    "red",
+    "gold",
+    "steel",
+    "blue",
+    "rampL",
+    "rampR",
+    "spring",
+    "bomb",
+    "glass",
+    "boost"
+   ],
+   "glove": true,
+   "eater": true
+  },
+  {
+   "crumbs": 680,
+   "items": [
+    "red",
+    "gold",
+    "steel",
+    "blue",
+    "rampL",
+    "rampR",
+    "spring",
+    "bomb",
+    "glass",
+    "boost",
+    "twin",
+    "ring"
+   ],
+   "glove": true,
+   "eater": true
+  },
+  {
+   "crumbs": 720,
+   "items": [
+    "red",
+    "gold",
+    "steel",
+    "blue",
+    "rampL",
+    "rampR",
+    "spring",
+    "bomb",
+    "glass",
+    "boost",
+    "twin",
+    "ring"
+   ],
+   "glove": true,
+   "eater": true
+  },
+  {
+   "crumbs": 760,
+   "items": [
+    "red",
+    "gold",
+    "steel",
+    "blue",
+    "rampL",
+    "rampR",
+    "spring",
+    "bomb",
+    "glass",
+    "boost",
+    "twin",
+    "ring"
+   ],
+   "glove": true,
+   "eater": true
+  }
+ ]
 }
