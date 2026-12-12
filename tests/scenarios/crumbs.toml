@@ -17,12 +17,15 @@
 # leaving 0 and staying selected (frame 111). The bar has the Shooter alone; its cost is
 # drawn light (hud_dim 2) while the crumbs are short of 100 and plain (0) at 100 or more,
 # and the HUD shows the count. The glove (12) has the second row.
+# At tick 115 (frame 121) the script parks the cursor at lane 2, y 100 (OP_CURSOR) and lands
+# a crumb in lane 1 at y 44. Left moves the cursor to lane 1 and up to the highest drop
+# (whole px 40), 4 px from the crumb: collected that tick (frame 125).
 description = "Crumbs: collected by the cursor passing, a tap on their cell, row 0 too"
 source = "tests/carts/crumbs.s"
 open_bios = true
-frames = 111
+frames = 125
 tap = ["30:54:40:3", "40:115:5:3", "50:100:120:3", "80:84:100:3"]
-press = ["60:right:3", "70:left:3", "110:a:3"]
+press = ["60:right:3", "70:left:3", "110:a:3", "124:left:3"]
 
 [[check]]
 frame = 8
@@ -72,3 +75,11 @@ ram = ["@crumbs=00", "@crumbs+1=64", "@n_marbles=00", "@selected=01"]
 frame = 111
 ram = ["@crumbs=00", "@crumbs+1=00", "@n_marbles=01", "@selected=01", "@hud_dim=02",
        "@hud_crumbs+1=00"]
+
+[[check]]
+frame = 124
+ram = ["@cursor_lane=02", "@cursor_y=64", "@n_drops=02", "@crumbs+1=00"]
+
+[[check]]
+frame = 125
+ram = ["@cursor_lane=01", "@cursor_y=28", "@cursor_y+1=89", "@n_drops=01", "@crumbs+1=19"]
