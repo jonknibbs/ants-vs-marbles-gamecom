@@ -10,8 +10,9 @@ BIOS, reads snaps[] and compares field by field after converting the original's 
 (positions in original px, speeds in px/s, timers in s). Tolerances: positions to a pixel,
 ant HP exact, crumbs exact but landing y (0.005 px),
 marble HP to one tick's chewing
-plus 0.002 HP for each tick run (ANT_DPT rounds a basic ant's third of an HP a tick to 85/256,
-0.0013 short, which adds up over a long chew such as Steel's), slow timers exact. Prints nothing for a run that matches.
+plus, for each tick run, the chewing ant's rounding (its DPS / 60 against the port's
+DPT_* in 1/256 HP, 0.0013 HP a tick for the basic ant) and a tenth more, which adds up over
+a long chew such as Steel's; slow timers exact. Prints nothing for a run that matches.
 
 The sched runs build a campaign level's schedule from the original's seed (OP_SEED, OP_SCHED)
 and compare sched[] once every ant has come: each spawn's tick, type and lane, exactly, and
@@ -52,6 +53,14 @@ AT_INDEX = {"basic": 0, "fast": 1, "tank": 2, "jumper": 3, "armored": 4, "spitte
 IT_INDEX = {"gold": 0, "red": 1, "blue": 2, "twin": 3, "steel": 4, "bomb": 5, "glass": 6,
             "spring": 7, "rampL": 8, "rampR": 9, "boost": 10, "ring": 11}
 LV_GLOVE, LV_EATER = 1, 2                     # rules.s: CAMPAIGN flags
+DPS = {"basic": 20, "fast": 15, "tank": 25, "jumper": 18, "armored": 22, "spitter": 15,
+       "red": 90, "swarm": 8, "boss": 60}       # the original's damagePerSecond
+
+
+def bite_drift(ant_type: str) -> float:
+    """HP a tick between the original's bite and the port's DPT_* (rounded to 1/256)."""
+    exact = DPS[ant_type] / 60
+    return abs(round(exact * 256) / 256 - exact)
 ECON_LEVEL = 3
 
 # The port's setup for each kind of run (tools/golden.mts says what the original's does).
@@ -196,7 +205,8 @@ def compare(name: str, tick: str, orig: dict, port: dict) -> list[str]:
         off(f"{w} y", p["y"], port_y(o["y"]), 1.0)
         off(f"{w} vy (px/tick)", p["velocityY"], o["velocityY"] * 4 / 15 / 60, 0.02)
         off(f"{w} fall distance", p["fallDistance"], o["fallDistance"] * 4 / 15, 1.0)
-        off(f"{w} HP", p["health"], o["health"], 0.5 + 0.002 * int(tick))   # DPT rounding
+        drift = bite_drift(orig["ants"][0]["type"]) * 1.1 if orig["ants"] else 0
+        off(f"{w} HP", p["health"], o["health"], 0.5 + drift * int(tick))
         if p["falling"] != o["falling"]:
             bad.append(f"{name} t{tick} {w} falling: port {p['falling']}, original {o['falling']}")
     if port["n_drops"] != len(orig["crumbs"]):
