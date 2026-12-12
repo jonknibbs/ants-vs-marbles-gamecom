@@ -8,7 +8,8 @@ For each run it writes a test cart (out/golden/NAME.s) whose script sets up what
 original's run did and takes an OP_SNAP after each snapshot tick, runs it once on the open
 BIOS, reads snaps[] and compares field by field after converting the original's units
 (positions in original px, speeds in px/s, timers in s). Tolerances: positions to a pixel,
-ant HP exact, marble HP to one tick's chewing
+ant HP exact, crumbs exact but landing y (0.005 px),
+marble HP to one tick's chewing
 (ANT_DPT rounds a third of an HP a tick to 85/256), slow timers exact. Prints nothing for a run that matches.
 """
 import json
@@ -23,8 +24,10 @@ ROOT = Path(__file__).resolve().parent.parent
 TRACE = ROOT / "tests" / "fixtures" / "golden-60hz.json"
 OUT = ROOT / "out" / "golden"
 
-AS, MS, SS, SNAP_ANTS, SNAP_SLOTS = 26, 26, 4, 5, 8   # game.s: record sizes, OP_SNAP's
-SNAP_SIZE = 2 + SNAP_ANTS * AS + MS + 2 * SS
+AS, MS, SS, DRS = 26, 26, 4, 12                # game.s: record sizes
+SNAP_ANTS, SNAP_DROPS, SNAP_SLOTS = 2, 4, 10    # game.s: what OP_SNAP copies, and how often
+SNAP_SIZE = 2 + SNAP_ANTS * AS + MS + 2 * SS + 1 + SNAP_DROPS * DRS
+BOARD_X = 47                                    # game.s: the chute's first column
 ANT_TYPE = {"basic": "AT_BASIC", "fast": "AT_FAST", "tank": "AT_TANK", "jumper": "AT_JUMPER",
             "armored": "AT_ARMORED", "spitter": "AT_SPITTER", "red": "AT_RED",
             "swarm": "AT_SWARM", "boss": "AT_BOSS"}
@@ -36,19 +39,27 @@ AT_INDEX = {"basic": 0, "fast": 1, "tank": 2, "jumper": 3, "armored": 4, "spitte
 IT_INDEX = {"gold": 0, "red": 1, "blue": 2, "twin": 3, "steel": 4, "bomb": 5, "glass": 6}
 
 # The port's setup for each kind of run (tools/golden.mts says what the original's does).
-def setup(kind: str, what: str) -> list[str]:
+CRUMBS_OFF = "        .dw 1\n        .db OP_CRUMB_T, $FF, $FF, 0"   # the original's runs: none
+
+
+def setup(kind: str, what: str, seed: int = 0) -> list[str]:
     if kind == "climb":
-        return [f"        .dw 1\n        .db OP_ANT, {ANT_TYPE[what]}, 2, 0"]
+        return [CRUMBS_OFF, f"        .dw 1\n        .db OP_ANT, {ANT_TYPE[what]}, 2, 0"]
     if kind == "drop":                       # ant at y 455 (stored 124), 3000 HP; item at 155 (44)
-        return ["        .dw 1\n        .db OP_ANT, AT_BASIC, 0, 124",
+        return [CRUMBS_OFF,
+                "        .dw 1\n        .db OP_ANT, AT_BASIC, 0, 124",
                 "        .dw 1\n        .db OP_HP, 0, 3000 >> 8, 3000 & 255",
                 f"        .dw 1\n        .db OP_MARBLE, {ITEM[what]}, 0, 44"]
+    if kind == "crumbs":                     # the play-start seed; Gold alone in lane 4 at 155
+        return [f"        .dw 1\n        .db OP_SEED_H, {seed >> 24}, {(seed >> 16) & 255}, 0",
+                f"        .dw 1\n        .db OP_SEED_L, {(seed >> 8) & 255}, {seed & 255}, 0",
+                "        .dw 1\n        .db OP_MARBLE, IT_GOLD, 4, 44"]
     raise ValueError(kind)
 
 
-def cart(name: str, kind: str, what: str, ticks: list[int]) -> Path:
-    lines = setup(kind, what)
-    lines += [f"        .dw {t + 1}\n        .db OP_SNAP, 0, 0, 0" for t in ticks]
+def cart(name: str, kind: str, what: str, ticks: list[int], seed: int = 0) -> Path:
+    lines = setup(kind, what, seed)
+    lines += [f"        .dw {t}\n        .db OP_SNAP, 0, 0, 0" for t in ticks]
     lines += ["        .dw 30000\n        .db OP_END, 0, 0, 0"]
     src = OUT / f"{name}.s"
     src.write_text(
@@ -99,12 +110,20 @@ def decode(snap: bytes) -> dict:
                      "y": u(a[4:7]) / 65536, "health": u(a[7:10]) / 256, "armor": a[10],
                      "emerging": bool(a[11] & 1), "slow": a[18]})
     m = snap[2 + SNAP_ANTS * AS: 2 + SNAP_ANTS * AS + MS]
+    at = 2 + SNAP_ANTS * AS + MS + 2 * SS
+    n_drops = snap[at]
+    drops = []
+    for k in range(min(n_drops, SNAP_DROPS)):
+        d = snap[at + 1 + k * DRS: at + 1 + (k + 1) * DRS]
+        drops.append({"x": d[0], "lane": d[1], "y": u(d[2:5]) / 65536, "targetY": u(d[5:8]) / 65536,
+                      "life": u(d[10:12])})
     marbles = []
     if n_marbles:
         marbles.append({"type": m[0], "lane": m[1], "y": u(m[2:5]) / 65536,
                         "velocityY": u(m[5:8], True) / 65536, "health": u(m[8:11]) / 256,
                         "fallDistance": u(m[11:14]) / 256, "falling": bool(m[14] & 1)})
-    return {"n_ants": n_ants, "n_marbles": n_marbles, "ants": ants, "marbles": marbles}
+    return {"n_ants": n_ants, "n_marbles": n_marbles, "ants": ants, "marbles": marbles,
+            "n_drops": n_drops, "drops": drops}
 
 
 def compare(name: str, tick: str, orig: dict, port: dict) -> list[str]:
@@ -144,6 +163,16 @@ def compare(name: str, tick: str, orig: dict, port: dict) -> list[str]:
         off(f"{w} HP", p["health"], o["health"], 0.5)
         if p["falling"] != o["falling"]:
             bad.append(f"{name} t{tick} {w} falling: port {p['falling']}, original {o['falling']}")
+    if port["n_drops"] != len(orig["crumbs"]):
+        bad.append(f"{name} t{tick} crumbs: port {port['n_drops']}, original {len(orig['crumbs'])}")
+    for k, (o, p) in enumerate(zip(orig["crumbs"], port["drops"])):
+        w = f"crumb {k}"
+        off(f"{w} x", p["x"], BOARD_X + (o["x"] - 200) * 0.15, 1.0)   # whole px; x LANE_W / 100
+        off(f"{w} y", p["y"], port_y(o["y"]), 0.05)
+        # 0.005: rand uses the seed's top 16 bits (up to 0.0018 px over the 115 px
+        # range), and Gold's D_GOLD_FALL is rounded down by 0.0026 px on purpose.
+        off(f"{w} landing y", p["targetY"], port_y(o["targetY"]), 0.005)
+        off(f"{w} life (ticks)", p["life"], round(o["life"] * 60), 0)
     return bad
 
 
@@ -153,13 +182,15 @@ def differences(want: set[str] = frozenset()) -> tuple[int, int, list[str]]:
     OUT.mkdir(parents=True, exist_ok=True)
     runs = checks = 0
     bad: list[str] = []
-    for kind in ("climb", "drop"):
-        for what, snaps in trace[kind].items():
+    runs_list = [(kind, what, snaps, 0) for kind in ("climb", "drop")
+                 for what, snaps in trace[kind].items()]
+    runs_list.append(("crumbs", "gold", trace["crumbs"]["snaps"], trace["crumbs"]["seed"]))
+    for kind, what, snaps, seed in runs_list:
             name = f"{kind}_{what}"
             if want and name not in want:
                 continue
             ticks = sorted(int(t) for t in snaps)
-            data = run(cart(name, kind, what, ticks), max(ticks) + 60)
+            data = run(cart(name, kind, what, ticks, seed), max(ticks) + 60)
             if data[0] != len(ticks):
                 bad.append(f"{name}: {data[0]} snapshots taken, {len(ticks)} wanted")
                 continue

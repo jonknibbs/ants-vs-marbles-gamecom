@@ -1,5 +1,5 @@
-; Seven mite packs (63 ants) and 41 Golds at once: the tables fill (56 ants, 40 marbles)
-; and the error code says which.
+; Seven mite packs (63 ants), 41 Golds and 21 crumbs at once: the tables fill (56 ants,
+; 40 marbles, 20 crumbs) and the error code says which.
 TEST_STATE = 1                  ; ST_PLAY
 TEST_LEVEL = 1
 TEST_SCRIPT = 1
@@ -105,6 +105,48 @@ test_script:                    ; tick, op, arguments (game.s, OP_*)
         .db OP_MARBLE, IT_GOLD, 4, 139
         .dw 2
         .db OP_MARBLE, IT_GOLD, 0, 153
+        .dw 3
+        .db OP_CRUMB, 0, 40, 0
+        .dw 3
+        .db OP_CRUMB, 1, 46, 0
+        .dw 3
+        .db OP_CRUMB, 2, 52, 0
+        .dw 3
+        .db OP_CRUMB, 3, 58, 0
+        .dw 3
+        .db OP_CRUMB, 4, 64, 0
+        .dw 3
+        .db OP_CRUMB, 0, 70, 0
+        .dw 3
+        .db OP_CRUMB, 1, 76, 0
+        .dw 3
+        .db OP_CRUMB, 2, 82, 0
+        .dw 3
+        .db OP_CRUMB, 3, 88, 0
+        .dw 3
+        .db OP_CRUMB, 4, 94, 0
+        .dw 3
+        .db OP_CRUMB, 0, 100, 0
+        .dw 3
+        .db OP_CRUMB, 1, 106, 0
+        .dw 3
+        .db OP_CRUMB, 2, 112, 0
+        .dw 3
+        .db OP_CRUMB, 3, 118, 0
+        .dw 3
+        .db OP_CRUMB, 4, 124, 0
+        .dw 3
+        .db OP_CRUMB, 0, 130, 0
+        .dw 3
+        .db OP_CRUMB, 1, 136, 0
+        .dw 3
+        .db OP_CRUMB, 2, 142, 0
+        .dw 3
+        .db OP_CRUMB, 3, 148, 0
+        .dw 3
+        .db OP_CRUMB, 4, 154, 0
+        .dw 3
+        .db OP_CRUMB, 0, 160, 0
         .dw 5000
         .db OP_END, 0, 0, 0
         .bank $24

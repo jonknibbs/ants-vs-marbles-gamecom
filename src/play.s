@@ -42,7 +42,8 @@
 ; ================================================================= one tick
 ; Phases 4-10 of the original's updateGame; game.s has counted play_ticks (phase 1).
 sim_tick:
-        call run_script         ; 4: spawns whose time has come
+        call crumb_timer        ; 4: the falling-crumb timer, then spawns whose time has come
+        call run_script
         mov r0, lanes_stale     ; the ants of each lane, for phases 5-7, if they changed
         bbc r0, #0, .lanes
         call lane_ants
@@ -51,6 +52,7 @@ sim_tick:
         call update_shots       ; 6
         call update_ants        ; 7, with the lose check
         call remove_ants        ; 8
+        call update_drops       ; 9
         mov r0, n_ants          ; 10: won once the schedule is done and no ant is left
         cmp r0, #0
         br nz, .live
@@ -61,7 +63,11 @@ sim_tick:
         mov won_flag, r0
 .live:  mov r0, n_ants          ; the status block's counts
         mov ants_alive, r0
+        .if TEST_SCRIPT
+        jmp run_snaps
+        .else
         ret
+        .endif
 
 ; Reset the board for a new level (game.s's start_level has set level and the counts).
 level_init:
@@ -71,6 +77,7 @@ level_init:
         mov n_ants, r0
         mov n_marbles, r0
         mov n_shots, r0
+        mov n_drops, r0
         mov lost_flag, r0
         mov won_flag, r0
         mov sched_done, r0
@@ -80,6 +87,8 @@ level_init:
         movw cursor_y, rr0
         mov r0, #IT_SHOOTER
         mov selected, r0
+        movw rr0, #T_CRUMB_FIRST
+        movw next_crumb, rr0
         .if TEST_SCRIPT
         clr r0
         mov snap_n, r0
@@ -104,6 +113,8 @@ run_script:
 .next:  mov r0, 2(rr2)          ; the op
         cmp r0, #OP_END
         jmp z, .end
+        cmp r0, #OP_SNAP        ; a snapshot waits for the end of its tick (run_snaps)
+        jmp z, .done
         movw rr0, @rr2          ; its tick
         movw rr4, play_ticks
         cmpw rr4, rr0
@@ -149,19 +160,76 @@ run_script:
         mov A_HP + 1(rr12), r5
         clr r0
         mov A_HP + 2(rr12), r0
-        br .done1
-.place: cmp r0, #OP_SNAP
-        br z, .snap
-        mov arg_item, r1        ; item, lane, stored y (whole px)
+        jmp .done1
+.place: cmp r0, #OP_SEED_H
+        br nz, .seedl
+        mov rng, r1
+        mov rng + 1, r4
+        jmp .done1
+.seedl: cmp r0, #OP_SEED_L
+        br nz, .crumb
+        mov rng + 2, r1
+        mov rng + 3, r4
+        jmp .done1
+.crumb: cmp r0, #OP_CRUMB_T
+        br nz, .crumb1
+        mov next_crumb, r1
+        mov next_crumb + 1, r4
+        jmp .done1
+.crumb1:
+        cmp r0, #OP_CRUMB
+        br nz, .item
+        mov dr_new + DR_LANE, r1 ; lane, stored y: landed there (DR_TY = DR_Y), still
+        mov r0, r1
+        call lane_x
+        mov dr_new + DR_X, r0
+        mov dr_new + DR_Y, r4
+        mov dr_new + DR_TY, r4
+        clr r0
+        mov dr_new + DR_Y + 1, r0
+        mov dr_new + DR_Y + 2, r0
+        mov dr_new + DR_TY + 1, r0
+        mov dr_new + DR_TY + 2, r0
+        mov dr_new + DR_V, r0
+        mov dr_new + DR_V + 1, r0
+        call add_drop
+        jmp .done1
+.item:  mov arg_item, r1        ; item, lane, stored y (whole px)
         mov arg_lane, r4
         mov arg_y, r5
         clr r0
         mov arg_y + 1, r0
         call place_item
-        br .done1
-.snap:  mov r0, snap_n          ; snaps[snap_n++] = the board's first records
+        jmp .done1
+.done1: popw rr2
+        addw rr2, #6
+        movw script_ptr, rr2
+        jmp .next
+.end:   movw rr0, @rr2          ; the end, once its tick comes
+        movw rr4, play_ticks
+        cmpw rr4, rr0
+        br c, .done
+        mov r0, #1
+        mov sched_done, r0
+.done:  ret
+
+; After phase 10 (sim_tick's end): each OP_SNAP whose tick has come copies the board as this
+; tick left it, so snapshot t is the state after t updates, as tools/golden.mts records.
+run_snaps:
+        movw rr2, script_ptr
+        cmpw rr2, #0
+        br z, .done
+.next:  mov r0, 2(rr2)
+        cmp r0, #OP_SNAP
+        br nz, .done
+        movw rr0, @rr2
+        movw rr4, play_ticks
+        cmpw rr4, rr0
+        br c, .done
+        pushw rr2
+        mov r0, snap_n          ; snaps[snap_n++] = the board's first records
         cmp r0, #SNAP_SLOTS
-        br nc, .done1
+        br nc, .skip
         clr r4
         mov r5, r0
         mult rr4, #SNAP_SIZE
@@ -181,16 +249,15 @@ run_script:
         movw rr6, #shots
         mov r1, #2 * SS
         call copy_bytes
-.done1: popw rr2
+        mov r0, n_drops
+        mov (rr4)+, r0
+        movw rr6, #drops
+        mov r1, #SNAP_DROPS * DRS
+        call copy_bytes
+.skip:  popw rr2
         addw rr2, #6
         movw script_ptr, rr2
-        jmp .next
-.end:   movw rr0, @rr2          ; the end, once its tick comes
-        movw rr4, play_ticks
-        cmpw rr4, rr0
-        br c, .done
-        mov r0, #1
-        mov sched_done, r0
+        br .next
 .done:  ret
 .endif
 
@@ -1139,6 +1206,8 @@ move_marble:
 ; ticks. Keeps rr10, r15.
 ability:
         mov r0, M_TYPE(rr10)
+        cmp r0, #IT_GOLD
+        br z, .gold
         cmp r0, #IT_SHOOTER
         br z, .shoot
         cmp r0, #IT_FROST
@@ -1153,6 +1222,30 @@ ability:
         movw M_T(rr10), rr0
         jmp fire
 .no:    ret
+.gold:  movw rr0, M_T(rr10)     ; every T_GOLD ticks, ants or not: a crumb at the lane's
+        cmpw rr0, #T_GOLD       ; centre and the marble's y, landing D_GOLD_FALL lower
+        br c, .no
+        movw rr0, #0
+        movw M_T(rr10), rr0
+        mov r0, M_LANE(rr10)
+        mov dr_new + DR_LANE, r0
+        call lane_x
+        mov dr_new + DR_X, r0
+        mov r0, M_Y(rr10)
+        mov r1, M_Y + 1(rr10)
+        mov r2, M_Y + 2(rr10)
+        mov dr_new + DR_Y, r0
+        mov dr_new + DR_Y + 1, r1
+        mov dr_new + DR_Y + 2, r2
+        addw rr0, #D_GOLD_FALL
+        mov dr_new + DR_TY, r0
+        mov dr_new + DR_TY + 1, r1
+        mov dr_new + DR_TY + 2, r2
+        mov r0, #hi(V_GOLD_CRUMB)
+        mov dr_new + DR_V, r0
+        mov r0, #lo(V_GOLD_CRUMB)
+        mov dr_new + DR_V + 1, r0
+        jmp add_drop
 
 ; Z clear if a live ant that is out of the hill is below the marble at rr10 in its lane.
 ; Keeps rr10, r15.
@@ -1300,6 +1393,129 @@ shot_hits:
         mov A_SLOW(rr12), r0
 .done:  ret
 
+; ================================================================= crumbs
+; Phase 4: the falling-crumb timer. When it runs out: the next interval, then the crumb's x,
+; then where it lands, one draw each, as the original takes them.
+crumb_timer:
+        movw rr0, next_crumb
+        decw rr0
+        movw next_crumb, rr0
+        cmpw rr0, #0
+        br z, .drop
+        ret
+.drop:  mov r0, #T_CRUMB_C_RAND
+        call rand_n
+        clr r2
+        mov r3, r0
+        addw rr2, #T_CRUMB_C
+        movw next_crumb, rr2
+        movw rr0, #D_CRUMB_X    ; x = the board's left + X_CRUMB + rand x D_CRUMB_X (8.8)
+        call rand16
+        addw rr0, #X_CRUMB
+        add r0, #BOARD_X
+        mov dr_new + DR_X, r0
+        clr r1                  ; its lane: the last whose left edge it reaches
+        movw rr2, #lane_edge
+.l:     cmp r1, #LANES - 1
+        br z, .lane
+        mov r4, (rr2)+
+        cmp r0, r4
+        br c, .lane
+        inc r1
+        br .l
+.lane:  mov dr_new + DR_LANE, r1
+        movw rr0, #D_CRUMB_LAND ; landing y (8.16) = Y_CRUMB_LAND + rand x D_CRUMB_LAND
+        call rand16             ; r6: the product's next byte, the 8.16's last
+        addw rr0, #Y_CRUMB_LAND
+        mov dr_new + DR_TY, r0
+        mov dr_new + DR_TY + 1, r1
+        mov dr_new + DR_TY + 2, r6
+        mov r0, #hi(Y_CRUMB_SPAWN)
+        mov dr_new + DR_Y, r0
+        mov r0, #lo(Y_CRUMB_SPAWN)
+        mov dr_new + DR_Y + 1, r0
+        clr r0
+        mov dr_new + DR_Y + 2, r0
+        mov r0, #hi(V_CRUMB)
+        mov dr_new + DR_V, r0
+        mov r0, #lo(V_CRUMB)
+        mov dr_new + DR_V + 1, r0
+        ; falls through
+
+; Append dr_new (DR_X to DR_V filled in) to the crumbs, with a full life. A crumb past
+; DROP_SLOTS is lost and sets error. Uses r0-r9; keeps r10-r15.
+add_drop:
+        mov r0, n_drops
+        cmp r0, #DROP_SLOTS
+        br c, .room
+        mov r0, #ERR_DROPS_FULL
+        mov error, r0
+        ret
+.room:  clr r4
+        mov r5, r0
+        mult rr4, #DRS
+        addw rr4, #drops
+        inc r0
+        mov n_drops, r0
+        movw rr0, #T_CRUMB_LIFE
+        movw dr_new + DR_LIFE, rr0
+        movw rr6, #dr_new
+        mov r1, #DRS
+.c:     mov r0, (rr6)+
+        mov (rr4)+, r0
+        dbnz r1, .c
+        ret
+
+; Phase 9: each crumb short of its landing y falls; one at or past it counts its life down,
+; and goes when that reaches 0.
+update_drops:
+        movw rr10, #drops
+        mov r0, n_drops
+        mov r15, r0
+        clr r14                 ; any gone?
+.d:     cmp r15, #0
+        br z, .go
+        mov r0, DR_Y(rr10)      ; landed: y at or past DR_TY (8.16)
+        mov r1, DR_Y + 1(rr10)
+        mov r2, DR_Y + 2(rr10)
+        mov r3, DR_TY + 2(rr10)
+        cmp r2, r3              ; y - ty, low byte first: carry set if y < ty
+        mov r3, DR_TY + 1(rr10)
+        mov r4, r1
+        sbc r4, r3
+        mov r3, DR_TY(rr10)
+        mov r4, r0
+        sbc r4, r3
+        br nc, .age
+        mov r2, DR_Y + 2(rr10)  ; y (8.16) += DR_V (0.16)
+        movw rr4, DR_V(rr10)
+        add r2, r5
+        adc r1, r4
+        adc r0, #0
+        mov DR_Y(rr10), r0
+        mov DR_Y + 1(rr10), r1
+        mov DR_Y + 2(rr10), r2
+        br .next
+.age:   movw rr0, DR_LIFE(rr10)
+        decw rr0
+        movw DR_LIFE(rr10), rr0
+        cmpw rr0, #0
+        br nz, .next
+        mov r0, #$FF
+        mov DR_X(rr10), r0
+        inc r14
+.next:  addw rr10, #DRS
+        dec r15
+        br .d
+.go:    cmp r14, #0
+        br z, .done
+        movw rr2, #drops
+        mov r0, n_drops
+        mov r1, #DRS
+        call compact
+        mov n_drops, r0
+.done:  ret
+
 ; ================================================================= helpers
 ; HP (16.8, 3 bytes at rr6) -= r0:r1:r2, stopping at 0. Uses r3.
 sub_hp: mov r3, 2(rr6)
@@ -1428,6 +1644,16 @@ random: movw rr0, rng           ; r0 (high) .. r3 (low) = the seed
         adc r4, #(RNG_ADD >> 24) & $FF
         movw rng, rr4
         movw rng + 2, rr6
+        ret
+
+; rr0 = rand x rr0 (0..rr0-1): the top 16 bits of the next random number, times rr0,
+; >> 16; r6 = the next 8 bits below. Uses r0-r9.
+rand16: pushw rr0
+        call random             ; rr4 = seed >> 16
+        popw rr2
+        movw rr0, rr4
+        call mul16
+        movw rr0, rr4
         ret
 
 ; r0 = rand x r0 (0..r0-1): the top 16 bits of the next random number, times r0, >> 16.

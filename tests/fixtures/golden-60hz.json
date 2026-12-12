@@ -18,7 +18,8 @@
      }
     ],
     "marbles": [],
-    "shots": []
+    "shots": [],
+    "crumbs": []
    },
    "12": {
     "ants": [
@@ -34,7 +35,8 @@
      }
     ],
     "marbles": [],
-    "shots": []
+    "shots": [],
+    "crumbs": []
    },
    "60": {
     "ants": [
@@ -50,7 +52,8 @@
      }
     ],
     "marbles": [],
-    "shots": []
+    "shots": [],
+    "crumbs": []
    },
    "216": {
     "ants": [
@@ -66,7 +69,8 @@
      }
     ],
     "marbles": [],
-    "shots": []
+    "shots": [],
+    "crumbs": []
    }
   },
   "fast": {
@@ -84,7 +88,8 @@
      }
     ],
     "marbles": [],
-    "shots": []
+    "shots": [],
+    "crumbs": []
    },
    "12": {
     "ants": [
@@ -100,7 +105,8 @@
      }
     ],
     "marbles": [],
-    "shots": []
+    "shots": [],
+    "crumbs": []
    },
    "60": {
     "ants": [
@@ -116,7 +122,8 @@
      }
     ],
     "marbles": [],
-    "shots": []
+    "shots": [],
+    "crumbs": []
    },
    "216": {
     "ants": [
@@ -132,7 +139,8 @@
      }
     ],
     "marbles": [],
-    "shots": []
+    "shots": [],
+    "crumbs": []
    }
   },
   "tank": {
@@ -150,7 +158,8 @@
      }
     ],
     "marbles": [],
-    "shots": []
+    "shots": [],
+    "crumbs": []
    },
    "12": {
     "ants": [
@@ -166,7 +175,8 @@
      }
     ],
     "marbles": [],
-    "shots": []
+    "shots": [],
+    "crumbs": []
    },
    "60": {
     "ants": [
@@ -182,7 +192,8 @@
      }
     ],
     "marbles": [],
-    "shots": []
+    "shots": [],
+    "crumbs": []
    },
    "216": {
     "ants": [
@@ -198,7 +209,8 @@
      }
     ],
     "marbles": [],
-    "shots": []
+    "shots": [],
+    "crumbs": []
    }
   },
   "armored": {
@@ -216,7 +228,8 @@
      }
     ],
     "marbles": [],
-    "shots": []
+    "shots": [],
+    "crumbs": []
    },
    "12": {
     "ants": [
@@ -232,7 +245,8 @@
      }
     ],
     "marbles": [],
-    "shots": []
+    "shots": [],
+    "crumbs": []
    },
    "60": {
     "ants": [
@@ -248,7 +262,8 @@
      }
     ],
     "marbles": [],
-    "shots": []
+    "shots": [],
+    "crumbs": []
    },
    "216": {
     "ants": [
@@ -264,7 +279,8 @@
      }
     ],
     "marbles": [],
-    "shots": []
+    "shots": [],
+    "crumbs": []
    }
   },
   "red": {
@@ -282,7 +298,8 @@
      }
     ],
     "marbles": [],
-    "shots": []
+    "shots": [],
+    "crumbs": []
    },
    "12": {
     "ants": [
@@ -298,7 +315,8 @@
      }
     ],
     "marbles": [],
-    "shots": []
+    "shots": [],
+    "crumbs": []
    },
    "60": {
     "ants": [
@@ -314,7 +332,8 @@
      }
     ],
     "marbles": [],
-    "shots": []
+    "shots": [],
+    "crumbs": []
    },
    "216": {
     "ants": [
@@ -330,7 +349,8 @@
      }
     ],
     "marbles": [],
-    "shots": []
+    "shots": [],
+    "crumbs": []
    }
   },
   "swarm": {
@@ -388,7 +408,8 @@
      }
     ],
     "marbles": [],
-    "shots": []
+    "shots": [],
+    "crumbs": []
    },
    "12": {
     "ants": [
@@ -444,7 +465,8 @@
      }
     ],
     "marbles": [],
-    "shots": []
+    "shots": [],
+    "crumbs": []
    },
    "60": {
     "ants": [
@@ -500,7 +522,8 @@
      }
     ],
     "marbles": [],
-    "shots": []
+    "shots": [],
+    "crumbs": []
    },
    "216": {
     "ants": [
@@ -556,7 +579,8 @@
      }
     ],
     "marbles": [],
-    "shots": []
+    "shots": [],
+    "crumbs": []
    }
   }
  },
@@ -586,7 +610,8 @@
       "falling": true
      }
     ],
-    "shots": []
+    "shots": [],
+    "crumbs": []
    },
    "60": {
     "ants": [
@@ -612,7 +637,8 @@
       "falling": false
      }
     ],
-    "shots": []
+    "shots": [],
+    "crumbs": []
    },
    "83": {
     "ants": [
@@ -638,7 +664,8 @@
       "falling": false
      }
     ],
-    "shots": []
+    "shots": [],
+    "crumbs": []
    },
    "84": {
     "ants": [
@@ -664,7 +691,8 @@
       "falling": false
      }
     ],
-    "shots": []
+    "shots": [],
+    "crumbs": []
    },
    "180": {
     "ants": [
@@ -690,7 +718,8 @@
       "falling": false
      }
     ],
-    "shots": []
+    "shots": [],
+    "crumbs": []
    },
    "360": {
     "ants": [
@@ -706,7 +735,8 @@
      }
     ],
     "marbles": [],
-    "shots": []
+    "shots": [],
+    "crumbs": []
    },
    "720": {
     "ants": [
@@ -722,7 +752,8 @@
      }
     ],
     "marbles": [],
-    "shots": []
+    "shots": [],
+    "crumbs": []
    }
   },
   "red": {
@@ -750,7 +781,8 @@
       "falling": true
      }
     ],
-    "shots": []
+    "shots": [],
+    "crumbs": []
    },
    "60": {
     "ants": [
@@ -776,7 +808,8 @@
       "falling": false
      }
     ],
-    "shots": []
+    "shots": [],
+    "crumbs": []
    },
    "83": {
     "ants": [
@@ -802,7 +835,8 @@
       "falling": false
      }
     ],
-    "shots": []
+    "shots": [],
+    "crumbs": []
    },
    "84": {
     "ants": [
@@ -828,7 +862,8 @@
       "falling": false
      }
     ],
-    "shots": []
+    "shots": [],
+    "crumbs": []
    },
    "180": {
     "ants": [
@@ -854,7 +889,8 @@
       "falling": false
      }
     ],
-    "shots": []
+    "shots": [],
+    "crumbs": []
    },
    "360": {
     "ants": [
@@ -870,7 +906,8 @@
      }
     ],
     "marbles": [],
-    "shots": []
+    "shots": [],
+    "crumbs": []
    },
    "720": {
     "ants": [
@@ -886,7 +923,8 @@
      }
     ],
     "marbles": [],
-    "shots": []
+    "shots": [],
+    "crumbs": []
    }
   },
   "blue": {
@@ -914,7 +952,8 @@
       "falling": true
      }
     ],
-    "shots": []
+    "shots": [],
+    "crumbs": []
    },
    "60": {
     "ants": [
@@ -940,7 +979,8 @@
       "falling": false
      }
     ],
-    "shots": []
+    "shots": [],
+    "crumbs": []
    },
    "83": {
     "ants": [
@@ -966,7 +1006,8 @@
       "falling": false
      }
     ],
-    "shots": []
+    "shots": [],
+    "crumbs": []
    },
    "84": {
     "ants": [
@@ -992,7 +1033,8 @@
       "falling": false
      }
     ],
-    "shots": []
+    "shots": [],
+    "crumbs": []
    },
    "180": {
     "ants": [
@@ -1018,7 +1060,8 @@
       "falling": false
      }
     ],
-    "shots": []
+    "shots": [],
+    "crumbs": []
    },
    "360": {
     "ants": [
@@ -1034,7 +1077,8 @@
      }
     ],
     "marbles": [],
-    "shots": []
+    "shots": [],
+    "crumbs": []
    },
    "720": {
     "ants": [
@@ -1050,7 +1094,362 @@
      }
     ],
     "marbles": [],
-    "shots": []
+    "shots": [],
+    "crumbs": []
+   }
+  }
+ },
+ "crumbs": {
+  "seed": 3013752932,
+  "snaps": {
+   "240": {
+    "ants": [],
+    "marbles": [
+     {
+      "type": "gold",
+      "lane": 4,
+      "y": 620,
+      "health": 100,
+      "velocityY": 75,
+      "fallDistance": 465,
+      "falling": false
+     }
+    ],
+    "shots": [],
+    "crumbs": []
+   },
+   "241": {
+    "ants": [],
+    "marbles": [
+     {
+      "type": "gold",
+      "lane": 4,
+      "y": 620,
+      "health": 100,
+      "velocityY": 75,
+      "fallDistance": 465,
+      "falling": false
+     }
+    ],
+    "shots": [],
+    "crumbs": [
+     {
+      "x": 442.3416598327458,
+      "y": -9.333333333333334,
+      "targetY": 234.0174999795854,
+      "life": 10
+     }
+    ]
+   },
+   "496": {
+    "ants": [],
+    "marbles": [
+     {
+      "type": "gold",
+      "lane": 4,
+      "y": 620,
+      "health": 100,
+      "velocityY": 75,
+      "fallDistance": 465,
+      "falling": false
+     }
+    ],
+    "shots": [],
+    "crumbs": [
+     {
+      "x": 442.3416598327458,
+      "y": 160.66666666666654,
+      "targetY": 234.0174999795854,
+      "life": 10
+     },
+     {
+      "x": 586.7111557442695,
+      "y": -9.333333333333334,
+      "targetY": 425.65086298435926,
+      "life": 10
+     }
+    ]
+   },
+   "600": {
+    "ants": [],
+    "marbles": [
+     {
+      "type": "gold",
+      "lane": 4,
+      "y": 620,
+      "health": 100,
+      "velocityY": 75,
+      "fallDistance": 465,
+      "falling": false
+     }
+    ],
+    "shots": [],
+    "crumbs": [
+     {
+      "x": 442.3416598327458,
+      "y": 229.9999999999989,
+      "targetY": 234.0174999795854,
+      "life": 10
+     },
+     {
+      "x": 586.7111557442695,
+      "y": 59.99999999999992,
+      "targetY": 425.65086298435926,
+      "life": 10
+     },
+     {
+      "x": 650,
+      "y": 621,
+      "targetY": 645,
+      "life": 10
+     }
+    ]
+   },
+   "607": {
+    "ants": [],
+    "marbles": [
+     {
+      "type": "gold",
+      "lane": 4,
+      "y": 620,
+      "health": 100,
+      "velocityY": 75,
+      "fallDistance": 465,
+      "falling": false
+     }
+    ],
+    "shots": [],
+    "crumbs": [
+     {
+      "x": 442.3416598327458,
+      "y": 234.6666666666655,
+      "targetY": 234.0174999795854,
+      "life": 10
+     },
+     {
+      "x": 586.7111557442695,
+      "y": 64.66666666666657,
+      "targetY": 425.65086298435926,
+      "life": 10
+     },
+     {
+      "x": 650,
+      "y": 628,
+      "targetY": 645,
+      "life": 10
+     }
+    ]
+   },
+   "608": {
+    "ants": [],
+    "marbles": [
+     {
+      "type": "gold",
+      "lane": 4,
+      "y": 620,
+      "health": 100,
+      "velocityY": 75,
+      "fallDistance": 465,
+      "falling": false
+     }
+    ],
+    "shots": [],
+    "crumbs": [
+     {
+      "x": 442.3416598327458,
+      "y": 234.6666666666655,
+      "targetY": 234.0174999795854,
+      "life": 9.983333333333333
+     },
+     {
+      "x": 586.7111557442695,
+      "y": 65.33333333333324,
+      "targetY": 425.65086298435926,
+      "life": 10
+     },
+     {
+      "x": 650,
+      "y": 629,
+      "targetY": 645,
+      "life": 10
+     }
+    ]
+   },
+   "624": {
+    "ants": [],
+    "marbles": [
+     {
+      "type": "gold",
+      "lane": 4,
+      "y": 620,
+      "health": 100,
+      "velocityY": 75,
+      "fallDistance": 465,
+      "falling": false
+     }
+    ],
+    "shots": [],
+    "crumbs": [
+     {
+      "x": 442.3416598327458,
+      "y": 234.6666666666655,
+      "targetY": 234.0174999795854,
+      "life": 9.716666666666653
+     },
+     {
+      "x": 586.7111557442695,
+      "y": 75.99999999999999,
+      "targetY": 425.65086298435926,
+      "life": 10
+     },
+     {
+      "x": 650,
+      "y": 645,
+      "targetY": 645,
+      "life": 10
+     }
+    ]
+   },
+   "1206": {
+    "ants": [],
+    "marbles": [
+     {
+      "type": "gold",
+      "lane": 4,
+      "y": 620,
+      "health": 100,
+      "velocityY": 75,
+      "fallDistance": 465,
+      "falling": false
+     }
+    ],
+    "shots": [],
+    "crumbs": [
+     {
+      "x": 442.3416598327458,
+      "y": 234.6666666666655,
+      "targetY": 234.0174999795854,
+      "life": 0.016666666666591442
+     },
+     {
+      "x": 586.7111557442695,
+      "y": 426.00000000000335,
+      "targetY": 425.65086298435926,
+      "life": 9.049999999999953
+     },
+     {
+      "x": 650,
+      "y": 645,
+      "targetY": 645,
+      "life": 0.2999999999999247
+     },
+     {
+      "x": 397.19303611665964,
+      "y": 265.9999999999988,
+      "targetY": 339.179045651108,
+      "life": 10
+     },
+     {
+      "x": 591.3954170700163,
+      "y": 115.3333333333336,
+      "targetY": 258.82349729537964,
+      "life": 10
+     },
+     {
+      "x": 650,
+      "y": 627,
+      "targetY": 645,
+      "life": 10
+     }
+    ]
+   },
+   "1207": {
+    "ants": [],
+    "marbles": [
+     {
+      "type": "gold",
+      "lane": 4,
+      "y": 620,
+      "health": 100,
+      "velocityY": 75,
+      "fallDistance": 465,
+      "falling": false
+     }
+    ],
+    "shots": [],
+    "crumbs": [
+     {
+      "x": 586.7111557442695,
+      "y": 426.00000000000335,
+      "targetY": 425.65086298435926,
+      "life": 9.033333333333285
+     },
+     {
+      "x": 650,
+      "y": 645,
+      "targetY": 645,
+      "life": 0.28333333333325805
+     },
+     {
+      "x": 397.19303611665964,
+      "y": 266.6666666666655,
+      "targetY": 339.179045651108,
+      "life": 10
+     },
+     {
+      "x": 591.3954170700163,
+      "y": 116.00000000000027,
+      "targetY": 258.82349729537964,
+      "life": 10
+     },
+     {
+      "x": 650,
+      "y": 628,
+      "targetY": 645,
+      "life": 10
+     }
+    ]
+   },
+   "1224": {
+    "ants": [],
+    "marbles": [
+     {
+      "type": "gold",
+      "lane": 4,
+      "y": 620,
+      "health": 100,
+      "velocityY": 75,
+      "fallDistance": 465,
+      "falling": false
+     }
+    ],
+    "shots": [],
+    "crumbs": [
+     {
+      "x": 586.7111557442695,
+      "y": 426.00000000000335,
+      "targetY": 425.65086298435926,
+      "life": 8.749999999999938
+     },
+     {
+      "x": 397.19303611665964,
+      "y": 277.99999999999915,
+      "targetY": 339.179045651108,
+      "life": 10
+     },
+     {
+      "x": 591.3954170700163,
+      "y": 127.33333333333368,
+      "targetY": 258.82349729537964,
+      "life": 10
+     },
+     {
+      "x": 650,
+      "y": 645,
+      "targetY": 645,
+      "life": 10
+     }
+    ]
    }
   }
  }

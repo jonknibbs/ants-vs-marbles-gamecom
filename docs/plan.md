@@ -14,6 +14,16 @@ in native code and our own control of the DMA budget, which is what the assembly
 for the boilerplate: the header, the BIOS launch messages, the Timer1 tick, double-buffered
 VRAM, the DMA blitter, the text, the input, the sound and the save.
 
+## Close enough is the goal
+
+The port does not have to match the original exactly. The hardware is different (the screen,
+the touch grid, the frame rate, the CPU), so a rule, a speed or a picture that is close to the
+original and plays the same is fine. When an exact match would take a lot of work (a cleverer
+routine, a workaround for the hardware, a long hunt for the last few pixels or frames), take
+the close version, note the difference in `docs/rules.md`, and move on. Spend the effort on
+what a player would notice; the tests still assert exact values, but of the port's own
+numbers, not the original's.
+
 ## The port in one page
 
 **Screen (200x160, 4 shades).**
@@ -52,8 +62,8 @@ are drawn. The chute runs from y 16 to y 160 (touch rows 1-9; `BOARD_SCREEN_Y = 
 below it. Row 0 is above the chute: crumbs fall in from it, and a tap there drops nothing.
 
 **Scale.** Board distances are the original's times 4/15 (540 px to 144 px). Positions are
-fixed point in screen pixels: 8.16 for ants and marbles, 8.8 for faster things (shots,
-crumbs, the Ant Eater), because 8.8 rounds the slowest ant speeds by up to 6%; `docs/rules.md`
+fixed point in screen pixels: 8.16 for ants, marbles and crumbs, 8.8 for faster things (shots,
+the Ant Eater), because 8.8 rounds the slowest ant speeds by up to 6%; `docs/rules.md`
 gives the units. Every speed, acceleration, range and spacing in the SPEC
 is converted once, in `docs/rules.md`, and the code takes its numbers from there as named
 constants (`src/rules.s`). Damage stays in the original's units: impact damage is computed
@@ -195,7 +205,14 @@ Each one ends with its scenarios passing and a review.
      regenerates the across-lane constants), `SCREEN_DY` 16, `BOARD_X` 47 and `BOARD_W` 77,
      a lane-centre table (`lane_cx`), a tap's lane as its column - 3 and nothing for row 0.
      `tap-grid` taps each lane's edge pixels and five rows.
-   - Next: the economy itself.
+   - Done: crumbs. The falling-crumb timer, crumbs falling (8.16) and lasting 600 ticks
+     once landed, the Gold's crumb every 600 ticks, and collecting: a tap on a crumb's touch
+     cell (row 0 too), or the cursor in its lane within 8 px. The golden trace's crumb run
+     matches the original exactly (spawn ticks, x, fall, landing, life); scenarios `crumbs`
+     and `full`. `OP_SNAP` now copies the board at the end of its tick.
+   - Next: costs and cooldowns (and deselecting after a placement), then the campaign
+     schedule for levels 1 and 2 with their unlocks, then the HUD and the item bar (its
+     layout on the touch grid is still to decide: 18 px icons, 15 x 16 px cells).
 5. **Marbles.** Steel, Frost (slow), Twin, Bomb (blast area), Glass (shards); queueing
    behind a blocked marble; the glove; the Ant Eater. Each new marble gets a golden run (`tools/golden.mts`
    drops it on the 3000 HP ant; Steel's is the first to check armor shedding), and the

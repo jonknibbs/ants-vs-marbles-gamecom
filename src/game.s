@@ -61,6 +61,7 @@ SCR_LOST = 4
 ERR_NONE = 0
 ERR_ANTS_FULL = 1               ; an ant could not spawn: the table was full
 ERR_MARBLES_FULL = 2            ; a marble could not be placed: the table was full
+ERR_DROPS_FULL = 3              ; a crumb could not fall: the table was full
 
 ; --- the board on screen: screen y = stored y - SCREEN_DY (the chute's top at row 16, touch
 ; row 1's top; the exit at row 160, the screen's bottom edge)
@@ -120,9 +121,19 @@ S_Y = 1                         ; 8.8 stored y
 S_ICE = 3                       ; 1: from a Frost
 SS = 4
 SHOT_SLOTS = 32
+; Crumbs (DR_*): DRS bytes each, oldest first: falling crumbs and the Gold marbles'.
+DR_X = 0                        ; screen x, whole px ($FF: waiting to be removed)
+DR_LANE = 1                     ; the lane whose touch column holds DR_X: where it is collected
+DR_Y = 2                        ; 8.16 stored y
+DR_TY = 5                       ; 8.16 stored y where it lands
+DR_V = 8                        ; 0.16 px a tick while falling
+DR_LIFE = 10                    ; word: ticks left once landed
+DRS = 12
+DROP_SLOTS = 20
+CRUMB_REACH = 8                 ; the cursor collects a crumb in its lane within this many px
 ; Rectangles drawn on each page, to erase two frames later: x, y, w, h. Room for every
-; sprite at once (each ant, marble and shot, and the cursor), so none is ever dropped.
-DIRTY_MAX = ANT_SLOTS + MARBLE_SLOTS + SHOT_SLOTS + 1
+; sprite at once (each ant, marble, shot and crumb, and the cursor), so none is ever dropped.
+DIRTY_MAX = ANT_SLOTS + MARBLE_SLOTS + SHOT_SLOTS + DROP_SLOTS + 1
 .if DIRTY_MAX > 255
         .error "DIRTY_MAX must fit a byte"
 .endif
@@ -131,7 +142,12 @@ DIRTY_MAX = ANT_SLOTS + MARBLE_SLOTS + SHOT_SLOTS + 1
 OP_ANT = 1                      ; type, lane, stored y (0: from the hill)
 OP_MARBLE = 2                   ; item, lane, stored y (whole px); free, no cooldown
 OP_HP = 3                       ; ant index, HP high byte, low byte (whole HP)
-OP_SNAP = 4                     ; copy the board's first records to snaps[] (tools/golden.py)
+OP_SNAP = 4                     ; at its tick's end, copy the board's first records to snaps[]
+                                ; (run_script waits at it: list it after its tick's other ops)
+OP_SEED_H = 5                   ; the generator's top two bytes, high first
+OP_SEED_L = 6                   ; its low two bytes
+OP_CRUMB = 7                    ; lane, stored y (whole px): a crumb landed there, life full
+OP_CRUMB_T = 8                  ; next_crumb = high byte, low byte ($FFFF: none for 18 min)
 OP_END = $FF                    ; the schedule is done once its tick comes
 
 ; --- drawing
@@ -237,24 +253,34 @@ walk_frame:  .ds 1              ; draw_ants: 0, or 8 for the second walk frame
 n_ants:      .ds 1
 n_marbles:   .ds 1
 n_shots:     .ds 1
+n_drops:     .ds 1
+next_crumb:  .ds 2              ; ticks to the next falling crumb
+dr_new:      .ds DRS            ; add_drop's new crumb, built here
 dirty_n:     .ds 2              ; rectangles drawn on page 0, page 1
 ants:        .ds ANT_SLOTS * AS
 marbles:     .ds MARBLE_SLOTS * MS
 shots:       .ds SHOT_SLOTS * SS
+drops:       .ds DROP_SLOTS * DRS
 order:       .ds MARBLE_SLOTS   ; marble indexes, lowest first (play.s, sort_marbles)
 lanes_stale: .ds 1              ; bit 0: the ants' lane lists need making again; bit 1: the marbles'
 a_head:      .ds 2 * LANES      ; each lane's first ant (its address, 0: none), table order
 m_head:      .ds 2 * LANES      ; each lane's first marble, in order[]'s order
 remap:       .ds MARBLE_SLOTS   ; update_marbles: old marble index -> new ($FF: gone)
-dirty:       .ds 2 * DIRTY_MAX * 4
+dirty:       .ds DIRTY_MAX * 4  ; page 0's
+dirty1:      .ds DIRTY_MAX * 4  ; page 1's, straight after
 ram_end:                        ; boot clears ram_start..ram_end
         .if TEST_SCRIPT
 ; OP_SNAP's copies, for comparing with the original's trace: n_ants, n_marbles, the first
-; SNAP_ANTS ants, the first marble, the first two shots. Past ram_end, so a test cart
-; boots in the same time as the release cart; level_init zeroes snap_n.
-SNAP_ANTS = 5
-SNAP_SIZE = 2 + SNAP_ANTS * AS + MS + 2 * SS
-SNAP_SLOTS = 8
+; SNAP_ANTS ants, the first marble, the first two shots, n_drops, the first SNAP_DROPS
+; crumbs. Past ram_end, so a test cart boots in the same time as the release cart;
+; level_init zeroes snap_n.
+SNAP_ANTS = 2
+SNAP_DROPS = 4
+SNAP_SIZE = 2 + SNAP_ANTS * AS + MS + 2 * SS + 1 + SNAP_DROPS * DRS
+SNAP_SLOTS = 10
+        .if SNAP_SIZE > 255
+        .error "SNAP_SIZE must fit a byte"
+        .endif
 snap_n:      .ds 1
 snaps:       .ds SNAP_SLOTS * SNAP_SIZE
         .endif
@@ -642,14 +668,23 @@ play_input:
         movw rr2, #Y_DROP_MAX
 .y:     movw cursor_y, rr2
         mov r0, pad2_new
-        bbc r0, #PAD2_TAP, .a
-        mov r0, touch_row       ; row 0 is above the chute: nothing
-        cmp r0, #0
-        br z, .a
-        mov r0, touch_col       ; a tap on a lane (touch column 3-7): the cursor goes there
+        bbc r0, #PAD2_TAP, .pass
+        mov r0, touch_col       ; a tap on a lane (touch column 3-7)
         sub r0, #TAP_COL0
         cmp r0, #LANES
-        br nc, .a               ; columns 0-2 wrap past LANES too
+        br nc, .pass            ; off the chute (columns 0-2 wrap past LANES too)
+        mov r1, touch_row       ; first a crumb in its cell, from any row: stored y
+        inc r1                  ; (row + 1) x 16 to + 15
+        swap r1
+        mov r2, r1
+        add r2, #15
+        call collect
+        br nz, .done            ; a crumb: nothing else
+        mov r0, touch_row       ; row 0 is above the chute: nothing more
+        cmp r0, #0
+        br z, .pass
+        mov r0, touch_col       ; the cursor goes there
+        sub r0, #TAP_COL0
         mov cursor_lane, r0
         mov r0, touch_row       ; the row's middle: y = row x 16 + 8 on screen
         clr r2
@@ -660,6 +695,12 @@ play_input:
         clr r3
         movw cursor_y, rr2
         br .place
+.pass:  mov r0, cursor_lane     ; the cursor collects a crumb it passes over
+        mov r1, cursor_y
+        mov r2, r1
+        sub r1, #CRUMB_REACH
+        add r2, #CRUMB_REACH
+        call collect
 .a:     mov r0, pad_new
         bbc r0, #PAD_A, .done
 .place: mov r0, selected
@@ -672,6 +713,43 @@ play_input:
         movw rr0, arg_y         ; the cursor stays where it placed, clamped
         movw cursor_y, rr0
 .done:  ret
+
+; Collect the first crumb (the oldest) in lane r0 whose stored y's whole px is r1 to r2:
+; it is worth CRUMB_VALUE and goes at once. Z clear if one was collected. Uses r0-r9.
+collect:
+        movw rr4, #drops
+        mov r3, n_drops
+.c:     cmp r3, #0
+        br z, .none
+        mov r6, DR_LANE(rr4)
+        cmp r6, r0
+        br nz, .next
+        mov r6, DR_Y(rr4)
+        cmp r6, r1
+        br c, .next
+        cmp r2, r6
+        br c, .next
+        mov r0, #$FF            ; gone, and the crumbs counted
+        mov DR_X(rr4), r0
+        movw rr0, crumbs
+        addw rr0, #CRUMB_VALUE
+        br nc, .sum
+        movw rr0, #$FFFF
+.sum:   movw crumbs, rr0
+        movw rr2, #drops
+        mov r0, n_drops
+        mov r1, #DRS
+        call compact
+        mov n_drops, r0
+        mov r0, #1              ; Z clear
+        cmp r0, #0
+        ret
+.next:  addw rr4, #DRS
+        dec r3
+        br .c
+.none:  clr r0                  ; Z set
+        cmp r0, #0
+        ret
 
 ; ----------------------------------------------------------------- play: drawing
 ; The back page, every frame in play: erase what was drawn on it two frames ago (the
@@ -701,6 +779,7 @@ render: mov r0, game_state
 .draw:  call draw_shots
         call draw_marbles
         call draw_ants
+        call draw_drops
         jmp draw_cursor
 
 ; rr10 -> the back page's rectangle list, rr12 -> its count. Uses r4.
@@ -794,6 +873,23 @@ draw_ants:
         addw rr10, #AS
         dec r15
         br .a
+.done:  ret
+
+draw_drops:
+        clr r0                  ; one frame (draw_ants leaves walk_frame set)
+        mov walk_frame, r0
+        movw rr10, #drops
+        mov r0, n_drops
+        mov r15, r0
+.d:     cmp r15, #0
+        br z, .done
+        movw rr12, #spr_crumb
+        mov r0, DR_X(rr10)
+        mov r1, DR_Y(rr10)
+        call put_centred
+        addw rr10, #DRS
+        dec r15
+        br .d
 .done:  ret
 
 draw_cursor:
@@ -1036,6 +1132,11 @@ s_again:  .db "PRESS A", 0
 ; x x 13 / 200 = the column (docs/plan.md, Lanes on the touch grid).
 lane_cx:
         .db 54, 69, 84, 100, 115
+; The first screen x of lanes 1-4: a crumb's x is in the last lane whose edge it reaches.
+lane_edge:
+        .db 62, 77, 93, 108
+spr_crumb:
+        .db CRUMB_X, CRUMB_Y, CRUMB_W, CRUMB_H
 
 ; Sprites in the sheet: x, y, w, h. Marbles by item (0-6); ants by type, frame 0 (frame 1
 ; is w further along). Ant types without art yet use the basic ant's.

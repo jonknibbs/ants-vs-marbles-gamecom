@@ -108,8 +108,8 @@ DMG_FROST_ARMOR    = 12
 T_SLOW             = 180             ; 3 s at half speed
 T_FLASH            = 6               ; 0.1 s: an ant flashes when hit
 T_GOLD             = 600             ; 10 s
-D_GOLD_FALL        = 1707            ; $6AB
-V_GOLD_CRUMB       = 68              ; 8.8 px per tick, 60 px/s
+D_GOLD_FALL        = 1706            ; $6AA, 25 ticks of V_GOLD_CRUMB, rounded down: it lands on the 25th, as the original does
+V_GOLD_CRUMB       = 17476           ; $4444, 0.16 px per tick, 60 px/s
 T_FUSE             = 48              ; 0.8 s, only while touching an ant
 D_BOMB_Y           = 8875            ; $22AB, and lanes within 1
 DMG_QUEEN_BOMB     = 500
@@ -237,14 +237,14 @@ BROOD_DX           = 576             ; $240, 8.8, x within +-
 ;; Economy
 CRUMBS_FREE        = 150
 CRUMBS_TUTORIAL    = 300
-T_CRUMB_FIRST      = 240
-T_CRUMB            = 420             ; free play, plus rand x T_CRUMB_RAND
+T_CRUMB_FIRST      = 241             ; 4 s: the original's float count passes 0 a tick late
+T_CRUMB            = 421             ; free play, plus rand x T_CRUMB_RAND: ceil(60 x s)
 T_CRUMB_RAND       = 180
-T_CRUMB_C          = 210             ; campaign, plus rand x T_CRUMB_C_RAND
+T_CRUMB_C          = 211             ; campaign, plus rand x T_CRUMB_C_RAND: ceil(60 x s)
 T_CRUMB_C_RAND     = 90
 CRUMB_VALUE        = 25
 T_CRUMB_LIFE       = 600
-V_CRUMB            = 46              ; 8.8 px per tick, 40 px/s
+V_CRUMB            = 11651           ; $2D83, 0.16 px per tick, 40 px/s
 Y_CRUMB_LAND       = 12288           ; $3000, stored y 8.8, plus rand x D_CRUMB_LAND
 D_CRUMB_LAND       = 29491           ; $7333
 X_CRUMB            = 1152            ; $480, 8.8 from the board's left, plus rand x D_CRUMB_X
@@ -261,8 +261,6 @@ D_EATER_REACH      = 4779            ; $12AB
 DMG_QUEEN_EATER    = 1200
 
 ;; Taps
-D_TAP_CRUMB        = 1638            ; $666, 8.8 along
-X_TAP_CRUMB        = 922             ; $39A, 8.8 across
 D_TAP_SPRING       = 1638            ; $666
 
 ;; Wave schedules

@@ -25,10 +25,12 @@ const STEP = 1 / 60;
 
 function seededRandom(initialSeed = 123456) {
   let seed = initialSeed;
-  return () => {
+  const next = () => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     return seed / 4294967296;
   };
+  next.state = () => seed; // where the port's test cart starts its generator (OP_SEED)
+  return next;
 }
 
 function campaignGame() {
@@ -64,11 +66,11 @@ function snap(game: any) {
       falling: m.isFalling,
     })),
     shots: s.projectiles.map((p: any) => ({ lane: p.lane, y: p.y, ice: p.ice })),
+    crumbs: s.crumbDrops.map((c: any) => ({ x: c.x, y: c.y, targetY: c.targetY, life: c.lifeRemaining })),
   };
 }
 
-function run(setup: (game: any) => void, at: number[]) {
-  const game = campaignGame();
+function run(setup: (game: any) => void, at: number[], game = campaignGame()) {
   setup(game);
   const out: Record<string, unknown> = {};
   const last = Math.max(...at);
@@ -103,6 +105,21 @@ for (const item of ['gold', 'red', 'blue']) {
   );
 }
 
+// The falling-crumb timer on (as a campaign level starts it), a Gold marble alone in lane 4
+// at y 155, and one spawn far off so that the level is not won. Ticks either side of the
+// first two crumbs, the Gold's first crumb, and the first crumb's landing and expiry.
+const crumbGame = campaignGame();
+crumbGame.state.nextCrumbIn = 4;
+crumbGame.state.spawnQueue = [[1e9, 'basic']];
+const crumbSeed = crumbGame.random.state();
+const crumbs = run(
+  (game) => {
+    if (!placeItem(game, 'gold', 4, 155)) throw new Error('could not place gold');
+  },
+  [240, 241, 496, 600, 607, 608, 624, 1206, 1207, 1224],
+  crumbGame,
+);
+
 console.log(
   JSON.stringify(
     {
@@ -111,6 +128,7 @@ console.log(
       mode: 'campaign level 1, schedule and crumbs off, seed 123456',
       climb,
       drop,
+      crumbs: { seed: crumbSeed, snaps: crumbs },
     },
     null,
     1,

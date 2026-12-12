@@ -17,10 +17,11 @@ are stale.
 | Time | seconds (float) | ticks, 60 a second (Timer1) | `ticks = round(s x 60)` (see Where the port differs) |
 | Along a lane (y) | px, lane 540 long | px, lane 144 long | `x 4/15` |
 | Across lanes (x) | px, lane 100 wide | px, lane 15 wide | `x 15/100` (only offsets within a lane) |
-| Ant and marble y | float | **8.16**: 3 bytes, pixel byte + 16-bit fraction | `round(px x 65536)` for the fraction |
+| Ant, marble and crumb y | float | **8.16**: 3 bytes, pixel byte + 16-bit fraction | `round(px x 65536)` for the fraction |
 | Marble fall speed | px/s | 8.16 px per tick, signed | `px/s x 4/15 / 60 x 65536` |
 | Ant speed | px/s | 0.16 px per tick (16 bits) | as above |
-| Shots, crumbs, Ant Eater | px, px/s | 8.8 y, 8.8 px per tick | `x 256` |
+| Shots, Ant Eater | px, px/s | 8.8 y, 8.8 px per tick | `x 256` |
+| Crumb speed | px/s | 0.16 px per tick (16 bits) | as ant speed |
 | Distances in tests | px | 8.8 | `x 256` |
 | HP, armor, shard wear | float HP | **16.8**: 2 bytes HP + fraction byte | HP unchanged |
 | Damage per second | HP/s | 1/256 HP per tick (16 bits) | `dps x 256 / 60` |
@@ -29,7 +30,9 @@ are stale.
 **Why 8.16, not 8.8 (the plan's first guess).** In 8.8 a basic ant's step is 8.19 units and a
 Red ant's 3.19, so rounding gives 2% to 6% speed errors (25% for a slowed Red). Gravity would be
 9.48 units, rounded to 9: 5% slow. With a 16-bit fraction every ant speed and gravity is within
-0.06% (the Red ant's, +0.054%, is the worst). Shots, crumbs and the Ant Eater are fast enough for 8.8 (error at most 1.1%).
+0.06% (the Red ant's, +0.054%, is the worst). Shots and the Ant Eater are fast enough for 8.8 (error at most 0.12%). Crumbs are not: 8.8 makes
+them 1.1% fast, which lands a long fall 10 ticks early and moves its expiry with it, so crumb
+y is 8.16.
 
 **Stored y.** The port stores board-local y plus a bias of 32 px, so that everything from the
 crumbs' spawn line above the board to the Ant Eater's start below it fits in a byte (0..208):
@@ -129,7 +132,7 @@ Fall distance is tracked in port px (16.8: a boost can push it past 255), so:
 | Frost slow | 50% for 3 s | half speed, 180 t: the timer is set to `T_SLOW + 1` and counted down before the test, as the original's float timer gives | `T_SLOW` |
 | Hit flash (drawn only) | 0.1 s | 6 t | `T_FLASH` |
 | Gold crumb interval | 10 s | 600 t | `T_GOLD` |
-| Gold crumb falls | 25 at 60 px/s | 6.667 px `1707`, 8.8 `68` a tick | `D_GOLD_FALL`, `V_GOLD_CRUMB` |
+| Gold crumb falls | 25 at 60 px/s | 25 ticks of 0.16 `17476`: lands at 8.8 `1706` (6.664 px, so the 25th tick reaches it) | `D_GOLD_FALL`, `V_GOLD_CRUMB` |
 | Bomb fuse (counts only while touching an ant) | 0.8 s | 48 t | `T_FUSE` |
 | Bomb reach | lanes within 1.6, y within 130 | own lane and both neighbours, y within 34.667 px `8875` | `D_BOMB_Y` |
 | Bomb on the Queen | 500 | 500 | `DMG_QUEEN_BOMB` |
@@ -291,15 +294,20 @@ the brood comes on the first tick the ants number under 45.
 | Rule | Free play | Campaign | Tutorial | Constant |
 |---|---|---|---|---|
 | Starting crumbs | 150 | 400 + 40 x (level - 1) | 300 | `CRUMBS_FREE`, `CRUMBS_TUTORIAL` |
-| First falling crumb | 4 s = 240 t | 240 t | none | `T_CRUMB_FIRST` |
-| Next crumb | 7 s + rand x 3 s: 420 + rand(180) t | 3.5 + rand x 1.5 s: 210 + rand(90) t | | `T_CRUMB`, `T_CRUMB_RAND`, `T_CRUMB_C`, `T_CRUMB_C_RAND` |
+| First falling crumb | 4 s: 241 t | 241 t | none | `T_CRUMB_FIRST` |
+| Next crumb | 7 s + rand x 3 s: 421 + rand(180) t | 3.5 + rand x 1.5 s: 211 + rand(90) t | | `T_CRUMB`, `T_CRUMB_RAND`, `T_CRUMB_C`, `T_CRUMB_C_RAND` |
 | Crumb value | 25 | 25 | | `CRUMB_VALUE` |
 | Crumb life after landing | 10 s = 600 t | 600 t | | `T_CRUMB_LIFE` |
-| Crumb fall speed | 40 px/s: 8.8 `46` a tick (1.1% fast) | | | `V_CRUMB` |
+| Crumb fall speed | 40 px/s: 0.16 `11651` a tick (crumb y is 8.16) | | | `V_CRUMB` |
 | Crumb lands at | board y 60 + rand x 432: stored 48 + rand x 115.2 | | | |
 | Crumb x | 30 + rand x 440 of 500: 4.5 + rand x 66 px from the board's left | | | |
 
-A crumb counts down its life only once it has landed. Gold's crumbs are the same objects as
+The original counts a float down by 1/60 s a tick and drops the crumb on the tick it reaches 0
+or less: `ceil(60 x s)` ticks after the last, which is `211 + floor(rand x 90)` for the jittered
+campaign interval, and 241 (not 240) for the first, where float error leaves 4 - 240/60 just
+above 0 (the golden trace confirms each). A crumb counts down its life only once it has landed:
+a tick that finds it at or past its landing y takes one off, and it goes on the tick its life
+reaches 0, exactly 600 ticks after the tick it reached that y. Gold's crumbs are the same objects as
 falling crumbs (they fall 6.667 px). The ring's 2 crumbs go straight onto the count; there is
 nothing to collect.
 
@@ -323,7 +331,7 @@ feed the same actions.
 
 | Rule | Original | Port | Constant |
 |---|---|---|---|
-| Collect a crumb within (falling or landed), before anything else | 24, round | 6.4 px; across 24 x 15/100 = 3.6 px | `D_TAP_CRUMB` |
+| Collect a crumb (falling or landed), before anything else | within 24, round | a tap: the crumb is in the tapped touch cell (any row, row 0 too); the cursor: in its lane, within 8 px | `CRUMB_REACH` (`game.s`) |
 | Tap a spring to cycle its strength (no tool selected) | 24 | 6.4 px `1638` | `D_TAP_SPRING` |
 
 Tap order: a crumb; else, with the glove on, put the held item down or pick one up; else,
@@ -509,14 +517,20 @@ The port follows the code. `rules-checker` should not report these as drift.
   with the 60 Hz trace allow one tick for timers.
 - **Fixed point:** 8.16 and 8.8 positions, 16.8 HP, as in Units. The errors are listed there.
 - **Controls:** a cursor and buttons as well as the stylus (plan, Controls).
+- **Collecting crumbs:** the stylus reads a 15 x 16 px touch cell, coarser than the original's
+  24 px reach (6.4 by 3.6 px here), so a tap collects the oldest crumb whose position is in
+  the tapped cell, and does nothing else. The cursor collects the oldest crumb in its lane
+  within `CRUMB_REACH` (8 px, half a touch row) on every tick, so it gathers crumbs it passes
+  over. A crumb's lane is the touch column its x is in.
 - **Pack members** start emerging a whole number of ticks late, round(13.2 k), where the
   original's emergence runs on from a fractional start: a member is at most half a tick
   ahead or behind.
 - **Fall distance** adds the whole 1/256 px of each step and drops the rest (under 1/256 px a
   tick, about 0.2% over a long drop). Damage moves only when a total sits on a rounding edge.
 - **Table limits:** 56 ants, 40 marbles, 32 shots (`ANT_SLOTS`, `MARBLE_SLOTS`, `SHOT_SLOTS` in
-  `game.s`). The original has none. A spawn or placement past a limit is dropped and sets the
-  status block's `error` (1 ants, 2 marbles); a shot past it is lost. Free play's biggest
+  `game.s`), and 20 crumbs (`DROP_SLOTS`). The original has none. A spawn, placement or crumb
+  past a limit is dropped and sets the status block's `error` (1 ants, 2 marbles, 3 crumbs); a
+  shot past it is lost. Free play's biggest
   waves can pass 56 ants on the board at once; the Queen's brood stops at 45.
 - **Milestone 3 only:** placing costs nothing, has no cooldown and keeps the item selected.
   Milestone 4 brings costs, cooldowns and deselecting.
@@ -560,6 +574,12 @@ The fixture says `"sourceCommit": "ec90369"`. The original's `baseline.test.ts` 
 against the code it ships with, so it holds for `b7ae664` as long as that test passes there
 (with the one exception the test notes: the Twin's second shot now lands inside the snapshot
 frames). Run the original's tests at `b7ae664` once before generating `golden-60hz.json`.
+
+`golden-60hz.json` (`tools/golden.mts`, compared by `tools/golden.py`) holds: each ant type's
+climb; Gold, Shooter and Frost dropped on a 3000 HP ant; and a crumb run, the falling-crumb
+timer on with a Gold alone in lane 4, which records the generator's state when play starts
+so that the port's cart can start from it (`OP_SEED_H`, `OP_SEED_L`). Snapshot t is the state
+after t updates; the port takes it at the end of play tick t.
 
 ## Not yet converted
 
