@@ -1,0 +1,30 @@
+# Where each lane is drawn (docs/plan.md, Lanes on the touch grid): the D-pad steps the
+# cursor through lanes 2, 1, 0, 1, 2, 3, 4, and with nothing else on the board the cursor is
+# each page's only dirty rectangle, whose x is the lane's centre (lane_cx: 54, 69, 84, 100,
+# 115) less CURSOR_W / 2 (7): 47, 62, 77, 93, 108. Page 1's list starts DIRTY_MAX x 4 = 516
+# bytes in.
+description = "Each lane is drawn at its touch column's centre"
+source = "tests/carts/play.s"
+open_bios = true
+frames = 75
+press = ["20:left:2", "30:left:2", "40:right:2", "50:right:2", "60:right:2", "70:right:2"]
+
+[[check]]
+frame = 15
+ram = ["@cursor_lane=02", "@dirty_n=01", "@dirty=4D", "@dirty+516=4D"]
+
+[[check]]
+frame = 25
+ram = ["@cursor_lane=01", "@dirty=3E", "@dirty+516=3E"]
+
+[[check]]
+frame = 35
+ram = ["@cursor_lane=00", "@dirty=2F", "@dirty+516=2F"]
+
+[[check]]
+frame = 65
+ram = ["@cursor_lane=03", "@dirty=5D", "@dirty+516=5D"]
+
+[[check]]
+frame = 75
+ram = ["@cursor_lane=04", "@dirty_n=01", "@dirty=6C", "@dirty+516=6C"]
