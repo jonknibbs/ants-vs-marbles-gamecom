@@ -1,0 +1,4 @@
+# A damaged marble's health bar: 10 px filled (pen 3), then 10 px empty (pen 1). A blit
+# of 10 px starting 10 - f px in shows f px filled.
+33333333331111111111
+33333333331111111111

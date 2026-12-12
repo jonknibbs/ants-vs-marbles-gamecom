@@ -311,9 +311,17 @@ Each one ends with its scenarios passing and a review.
      from 6 to 5 to make room in RAM; `DIRTY_MAX` gained the held marble. Not yet tested:
      poison kept (no ant poisons until the spitter, milestone 7). Not yet: picking up track
      pieces (milestone 6).
-   - Next: health bars over damaged ants and marbles; measure their cost with `crowd` and
-     `gc-cli profile` as they go in (the tick is near the frame budget already).
-   - Then: a developer switch for infinite crumbs: a `DEV_CASH` constant (off in `main.s`
+   - Done: health bars (`put_ant`, `put_marble`, `draw_bar`) over damaged ants out of the
+     hill (8 px) and damaged marbles of more than 1 HP (10 px), 2 px tall; the original
+     draws them over every ant (docs/rules.md, Where the port differs). A bar is not listed
+     to erase: the sprite's rectangle grows up over it, so `DIRTY_MAX` stays a byte. The
+     damage test runs before the drawing, so an undamaged sprite costs only it. Scenario
+     `bars`. Cost: rendering went from 11.7% to 15.1% of the CPU in `crowd` (30 chewed
+     Golds), and its lost ticks from 45 to 67; `level1` and `level2` are won a tick earlier,
+     their frame-timed taps landing a tick sooner. Milestone 9 owes `crowd` its 0. Worst case: a
+     bar is one more blit for each damaged sprite, up to 96 (56 ants, 40 marbles) on top of
+     the listed ones.
+   - Next: a developer switch for infinite crumbs: a `DEV_CASH` constant (off in `main.s`
      and every test cart unless a scenario turns it on) that keeps the crumbs full so any
      item can be tried in the emulator. Buying still checks cooldowns. It gets a scenario:
      with it on, a buy leaves the crumbs unchanged.

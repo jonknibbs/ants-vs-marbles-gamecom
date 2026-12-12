@@ -1941,6 +1941,22 @@ level_init:
 .bn:    inc r2
         cmp r2, #N_BAR_ITEMS    ; the items, then the tools
         br c, .bar
+        clr r0                  ; each ant type's whole HP at spawn here, for the health
+.mx:    mov sp_type, r0         ; bars: ant_hp's own, built in a scratch record
+        movw rr12, #dr_new
+        call ant_hp
+        mov r0, sp_type
+        clr r2
+        mov r3, r0
+        sll r3
+        addw rr2, #ant_max
+        mov r1, dr_new + A_HP
+        mov @rr2, r1
+        mov r1, dr_new + A_HP + 1
+        mov 1(rr2), r1
+        inc r0
+        cmp r0, #AT_QUEEN + 1
+        br c, .mx
         movw rr0, #T_CRUMB_FIRST
         movw next_crumb, rr0
         clr r0
@@ -2155,6 +2171,178 @@ draw_held:
         mov r1, cursor_y
         call put_centred
         jmp draw_cursor
+
+; ----------------------------------------------------------------- health bars
+; As the original draws them (docs/rules.md, Health bars): over a damaged ant out of the
+; hill, BAR_ANT_W / 2 px wide, and over a damaged marble of more than 1 HP, BAR_MARBLE_W / 2;
+; BAR_H px tall, BAR_GAP px above the sprite, filled ceil(HP x width / full HP) px, at
+; least 1. The bar is not listed itself: the sprite's rectangle grows up over it, so a bar
+; must be no wider than its sprite (or it leaves trails), and draw_bar tells the strips
+; apart by their widths.
+        .if (BAR_ANT_W / 2 > A_BASIC_W) | (BAR_MARBLE_W / 2 > M_GOLD_W)
+        .error "a health bar is wider than its sprite: its erase rectangle would not cover it"
+        .endif
+        .if BAR_ANT_W == BAR_MARBLE_W
+        .error "draw_bar tells the bars apart by width"
+        .endif
+
+; Draw ant rr10 as put_centred does (screen x r0, stored y r1, rr12 -> its sprite), then
+; its health bar if it is damaged and out of the hill. Most are not: they cost only the
+; test (put_centred takes r2-r9 anyway). Keeps r10-r15.
+put_ant:
+        mov r4, A_FLAGS(rr10)
+        bbs r4, #AF_EMERGE, .plain
+        mov r4, A_TYPE(rr10)    ; rr8 = its type's whole HP at spawn
+        clr r2
+        mov r3, r4
+        sll r3
+        addw rr2, #ant_max
+        movw rr8, @rr2
+        mov r6, A_HP(rr10)      ; rr6 = its whole HP
+        mov r7, A_HP + 1(rr10)
+        cmpw rr6, rr8
+        br c, .bar
+.plain: jmp put_centred
+.bar:   mov r5, #BAR_ANT_W / 2
+        br put_barred
+
+; Draw marble rr10 as put_centred does, then its health bar if it is damaged and has more
+; than 1 HP (not the Bomb or Glass), as the original. Keeps r10-r15.
+put_marble:
+        mov r4, M_TYPE(rr10)    ; rr8 = its type's whole HP when placed
+        clr r2
+        mov r3, r4
+        sll r3
+        addw rr2, #MARBLE_HP
+        movw rr8, @rr2
+        cmpw rr8, #2
+        br c, .plain
+        mov r6, M_HP(rr10)      ; rr6 = its whole HP
+        mov r7, M_HP + 1(rr10)
+        cmpw rr6, rr8
+        br c, .bar
+.plain: jmp put_centred
+.bar:   mov r5, #BAR_MARBLE_W / 2
+
+; put_centred, then a health bar r5 px wide for whole HP rr6 of rr8 if the sprite was
+; drawn (listed: not off the screen). Keeps r10-r15.
+put_barred:
+        pushw rr6
+        pushw rr8
+        push r5
+        push r0
+        push r1
+        clr r4
+        mov listed, r4
+        call put_centred
+        pop r1
+        pop r0
+        pop r5
+        popw rr8
+        popw rr6
+        mov r4, listed
+        cmp r4, #0
+        jmp nz, draw_bar
+        ret
+
+; r4 = ceil(rr6 x r5 / rr8), at least 1 and at most r5: the bar's filled px, from whole HP
+; rr6 under the full rr8, by counting the multiples of rr8 below rr6 x r5 (24 bits, so no
+; HP overflows). Keeps r5. Uses r0-r4, r6-r7.
+bar_fill:
+        clr r2                  ; t = HP x W: r0:r1:r3
+        mov r3, r7
+        mult rr2, r5
+        clr r0
+        mov r1, r6
+        mult rr0, r5
+        add r1, r2
+        adc r0, #0
+        clr r2                  ; acc = 0: r2:r6:r7
+        clr r6
+        clr r7
+        clr r4
+.f:     cmp r4, r5
+        br nc, .done
+        cmp r0, r2              ; t > acc: one more px
+        br c, .done
+        br nz, .more
+        cmp r1, r6
+        br c, .done
+        br nz, .more
+        cmp r3, r7
+        br c, .done
+        br z, .done
+.more:  inc r4
+        add r7, r9
+        adc r6, r8
+        adc r2, #0
+        br .f
+.done:  cmp r4, #0
+        br nz, .r
+        inc r4
+.r:     ret
+
+; Draw a health bar r5 px wide (BAR_ANT_W / 2 or BAR_MARBLE_W / 2) for the sprite just
+; drawn and listed (screen x r0, stored y r1, rr12 -> its sheet x, y, w, h), filled for
+; whole HP rr6 of rr8 (bar_fill; bar_f keeps it), and grow the sprite's listed rectangle
+; (the last) up over it, so it is erased with it. Keeps r10-r15.
+draw_bar:
+        push r0
+        push r1
+        call bar_fill
+        mov bar_f, r4
+        mov r8, r4              ; r8 = filled px
+        pop r1
+        pop r0
+        mov r3, 3(rr12)         ; top = y - SCREEN_DY - h / 2 - BAR_GAP - BAR_H, signed:
+        srl r3                  ; above the screen, no bar (pushed down, it would cover
+        clr r6                  ; the sprite's head)
+        mov r7, r1
+        subw rr6, #SCREEN_DY + BAR_GAP + BAR_H
+        sub r7, r3
+        sbc r6, #0
+        bbc r6, #7, .top
+        ret
+.top:   pushw rr10
+        pushw rr12
+        call dirty_list         ; rr10 -> the list, rr12 -> its count
+        mov r4, @rr12           ; the last rectangle: (count - 1) x 4 in
+        dec r4
+        clr r2
+        mov r3, r4
+        sll r3
+        rlc r2
+        sll r3
+        rlc r2
+        addw rr10, rr2
+        mov r2, 1(rr10)         ; its top: up to the bar's, its height grown as much
+        cmp r7, r2
+        br nc, .same
+        mov r3, 3(rr10)
+        add r3, r2
+        sub r3, r7
+        mov 3(rr10), r3
+        mov 1(rr10), r7
+.same:  popw rr12
+        popw rr10
+        mov r1, r7              ; blit r5 x BAR_H at x - r5 / 2, top: from the strip,
+        mov r2, r5              ; r5 - filled px in
+        mov r4, r5
+        srl r4
+        sub r0, r4
+        mov r3, #BAR_H
+        cmp r5, #BAR_MARBLE_W / 2
+        br z, .m
+        mov r6, #BAR_ANT_X
+        mov r9, #BAR_ANT_Y
+        br .s
+.m:     mov r6, #BAR_MARBLE_X
+        mov r9, #BAR_MARBLE_Y
+.s:     add r6, r5
+        sub r6, r8
+        mov r8, r6
+        mov r7, #DMC_TRANSPARENT
+        jmp blit
 
 ; ----------------------------------------------------------------- the Ant Eater
 ; Phase 3, as the original's updateAnteater. Sweeping, it moves V_EATER up and eats every

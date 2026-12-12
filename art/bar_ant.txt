@@ -1,0 +1,4 @@
+# A damaged ant's health bar: 8 px filled (pen 3), then 8 px empty (pen 1). A blit of
+# 8 px starting 8 - f px in shows f px filled.
+3333333311111111
+3333333311111111

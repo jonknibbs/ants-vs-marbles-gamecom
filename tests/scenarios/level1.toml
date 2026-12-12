@@ -5,7 +5,9 @@
 # Shooter that has come to rest at the bottom cannot shoot the next ant that emerges below
 # it. Six Shooters cost 600 against the level's 400 crumbs: the other taps collect falling
 # crumbs, 25 each. Checked at the first kill, the third, fourth and last drops, and on
-# the win: tick 2654 ($A5E), all six ants killed, no crumbs left.
+# the win: tick 2653 ($A5D), all six ants killed, no crumbs left. The taps are timed in
+# frames, so how long a frame takes to draw can move the win by a tick (the health bars
+# moved it from 2654).
 description = "Level 1 won through the player's taps: drops, crumbs, cooldowns, the win"
 source = "tests/carts/level1.s"
 open_bios = true
@@ -36,5 +38,5 @@ ram = ["@game_state=01", "@n_ants=01"]
 
 [[check]]
 frame = 2637
-ram = ["@game_state=03", "@won_flag=01", "@play_ticks=0A", "@play_ticks+1=5E", "@n_ants=00",
+ram = ["@game_state=03", "@won_flag=01", "@play_ticks=0A", "@play_ticks+1=5D", "@n_ants=00",
        "@ants_killed=06", "@crumbs=00", "@crumbs+1=00"]

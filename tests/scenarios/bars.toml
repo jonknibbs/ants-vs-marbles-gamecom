@@ -1,0 +1,38 @@
+# Health bars (docs/rules.md, Health bars), level 1, where a basic ant spawns with 55 HP
+# (ant_max, from ant_hp; the Queen's is ANT_HP's 6000, $1770).
+# A bar is drawn over a damaged ant out of the hill (8 px) and a damaged marble of more
+# than 1 HP (10 px), filled ceil(HP x width / full) px (bar_f: the last bar drawn), and the
+# sprite's erase rectangle grows up over it: height 12 + BAR_GAP + BAR_H = 15 ($F), top 3 px
+# higher. `dirty` is page 0's list, in drawing order: the Gold, ants A, B, C (D once it is on
+# the screen), then the cursor.
+# - Tick 3: the Gold is whole (no bar, height 12); A at 37 HP has a bar of ceil(37 x 8 /
+#   55) = 6 px, its rectangle from y $4A (B's, the same y without a bar, is $4D); B (55)
+#   and C (3000, above its spawn HP) have none.
+# - Tick 54: the Gold, chewed, has a bar; D, at 10 HP but still emerging, has none.
+# - Tick 94: D is out of the hill: a bar of ceil(10 x 8 / 55) = 2 px, drawn last.
+# - Tick 195: A and D healed to 55 on tick 150 have no bars; the Gold at 48 HP ($30) has
+#   ceil(48 x 10 / 100) = 5 px.
+description = "Health bars: over damaged ants out of the hill and damaged marbles, filled to the HP"
+source = "tests/carts/bars.s"
+open_bios = true
+frames = 200
+
+[[check]]
+frame = 10
+ram = ["@ant_max=00", "@ant_max+1=37", "@ant_max+22=17", "@ant_max+23=70",
+       "@play_ticks+1=03", "@bar_f=06", "@dirty_n=05", "@dirty+3=0C", "@dirty+5=4A",
+       "@dirty+7=0F", "@dirty+9=4D", "@dirty+11=0C", "@dirty+15=0C"]
+
+[[check]]
+frame = 60
+ram = ["@play_ticks+1=36", "@dirty_n=06", "@dirty+3=0F", "@ants+89=01", "@ants+86=0A",
+       "@dirty+19=0C"]
+
+[[check]]
+frame = 100
+ram = ["@play_ticks+1=5E", "@ants+89=00", "@dirty+19=0F", "@bar_f=02"]
+
+[[check]]
+frame = 200
+ram = ["@play_ticks+1=C3", "@marbles+8=00", "@marbles+9=30", "@dirty+3=0F", "@dirty+7=0C",
+       "@dirty+19=0C", "@bar_f=05"]

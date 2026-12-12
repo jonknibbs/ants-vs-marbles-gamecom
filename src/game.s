@@ -167,6 +167,8 @@ DR_V = 8                        ; 0.16 px a tick while falling
 DR_LIFE = 10                    ; word: ticks left once landed
 DRS = 12
 DROP_SLOTS = 20
+BAR_H = 2                       ; health bars (play.s, draw_bar): px tall,
+BAR_GAP = 1                     ; and px above the sprite
 CRUMB_REACH = 8                 ; the cursor collects a crumb in its lane within this many px
 ; Glass shards (SH_*): SHS bytes each, oldest first (play.s, shatter and update_shards).
 SH_LANE = 0                     ; $FF: worn out, waiting to be removed
@@ -300,6 +302,10 @@ cooldowns:   .ds 2 * N_BAR_ITEMS ; ticks until each item can be placed again, th
 eater_y:     .ds 2              ; the Ant Eater's stored y, 8.8, while it sweeps; 0: not out
 held:        .ds 1              ; 1: a marble picked up (the glove) is held, in held_rec
 held_rec:    .ds MS             ; the held marble's record, off the board
+ant_max:     .ds 2 * (AT_QUEEN + 1) ; each ant type's whole HP at spawn in this level (health
+                                ; bars), from ant_hp: right while spawn_ant's HP all comes from it
+listed:      .ds 1              ; put_sprite: not 0 once it has listed what it drew
+bar_f:       .ds 1              ; the last health bar's filled px (for tests)
 n_bar:       .ds 1              ; the item bar: its items, the unlocked ones in IT_* order
 bar_items:   .ds BAR_ROWS
 hud_crumbs:  .ds 2              ; what the HUD shows now ($FF..: redraw), to draw changes only
@@ -1199,7 +1205,7 @@ draw_marbles:
         mov r1, M_XOFF(rr10)    ; sliding across: the 8.8 offset's whole px
         add r0, r1
         mov r1, M_Y(rr10)
-        call put_centred
+        call put_marble         ; and its health bar, if damaged
         addw rr10, #MS
         dec r15
         br .m
@@ -1226,7 +1232,7 @@ draw_ants:
         mov r4, play_ticks + 1  ; walking: the frame changes every 8 ticks
         and r4, #8
         mov walk_frame, r4
-        call put_centred
+        call put_ant            ; and its health bar, if damaged
         addw rr10, #AS
         dec r15
         br .a
@@ -1345,6 +1351,7 @@ put_sprite:
         br nc, .full
         inc r4
         mov @rr12, r4
+        mov listed, r4          ; not 0: listed (put_ant, put_marble)
         dec r4
         clr r6
         mov r7, r4

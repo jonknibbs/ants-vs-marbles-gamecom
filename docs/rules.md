@@ -346,6 +346,19 @@ rolling at `V_ROLL`, not falling, with fall distance 0, so it does no drop damag
 differs: see the glove below). Cancelling returns the item where it was, with no cooldown. The Ant Eater's cooldown does not count down
 during a sweep.
 
+## Health bars
+
+The original (`src/rendering/ants.ts`, `marbles.ts`) draws a bar over every ant out of the
+hill (30 wide, filled `health / maxHealth`), a 300-wide one for the Queen, and one over a
+damaged marble whose `maxHealth` is more than 1 (40 wide), all in canvas units.
+
+| Rule | Original | Port | Constant |
+|---|---|---|---|
+| Ant bar width | 30 | 8 px | `BAR_ANT_W / 2` (`art/bar_ant.txt`) |
+| Marble bar width | 40 | 10 px | `BAR_MARBLE_W / 2` (`art/bar_marble.txt`) |
+| Bar height, gap above the sprite | 4, about 10 | 2 px, 1 px | `BAR_H`, `BAR_GAP` (`game.s`) |
+| Filled | `width x health / maxHealth` | ceil(whole HP x width / whole HP at spawn), at least 1 px | `ant_max`, `MARBLE_HP` |
+
 ## Wave schedules
 
 ### Free play
@@ -563,6 +576,12 @@ The port follows the code. `rules-checker` should not report these as drift.
   timer, fuse and poison; `T_GLOVE` starts. B puts it back as it was, with no cooldown. The
   glove's row on the bar shows its cooldown; with it selected, A picks up the marble nearest
   the cursor. Track pieces are not picked up yet (milestone 6).
+- **Health bars** are drawn only over damaged ants (whole HP below the type's whole HP
+  at spawn in this level), where the original draws one over every ant out of the hill: on
+  a 200 x 160 screen a bar over each ant is clutter, and each costs drawing time. An ant
+  raised above its spawn HP (a test's `OP_HP`) shows none. The fill counts whole HP, so a
+  fraction of an HP chewed off shows no bar yet. The Queen's wide bar comes with the Queen
+  (milestone 8).
 - **Test scripts** place marbles free, with no cooldown (`OP_MARBLE`); the player's
   placements cost crumbs and start cooldowns, and so does a script's `OP_BUY`, which buys
   through the player's path on the next tick's input and, like the player's, leaves its item
