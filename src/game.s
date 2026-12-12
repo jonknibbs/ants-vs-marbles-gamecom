@@ -70,9 +70,22 @@ TAP_COL0 = 3                    ; the touch grid column of lane 0
 CURSOR_START = $6400            ; the cursor's first y, stored 8.8 (100 px)
 CURSOR_STEP = $0100             ; 8.8 px a tick while Up or Down is held
 
+; The schedule (SC_*): SCS bytes an ant, in spawn order, made when the level starts.
+SC_T = 0                        ; word: it spawns on the first tick after this one
+SC_TYPE = 2                     ; AT_*
+SC_LANE = 3                     ; drawn when it spawns ($FF until then)
+SCS = 4
+SCHED_SLOTS = 20
+
 ; --- the selection, and the level's record in CAMPAIGN (tables.s): CP_* offsets
 SEL_NONE = $FF                  ; selected: nothing
 CP_CRUMBS = 0                   ; word: starting crumbs
+CP_END = 2                      ; word: the schedule stops at this tick
+CP_GAP80 = 4                    ; word: gap x 0.8, 1/256 ticks
+CP_GAP40 = 6                    ; word: gap x 0.4, 1/256 ticks (times rand)
+CP_FORCED = 9                   ; the new type is forced from this ant (0-based) on
+CP_NEW = 10                     ; the level's new type (AT_*), $FF none
+CP_FLAGS = 11                   ; LV_*
 CP_ITEMS = 12                   ; word: unlocked items, a bit for each IT_*
 CP_SIZE = 14
 UNLOCK_NOW = $7F                ; the items that can be placed yet: the marbles (IT_GOLD-IT_GLASS)
@@ -156,6 +169,7 @@ OP_SEED_L = 6                   ; its low two bytes
 OP_CRUMB = 7                    ; lane, stored y (whole px): a crumb landed there, life full
 OP_CRUMB_T = 8                  ; next_crumb = high byte, low byte ($FFFF: none for 18 min)
 OP_CRUMBS = 9                   ; the crumb count = high byte, low byte
+OP_SCHED = 10                   ; build the level's schedule now, from the generator as it is
 OP_END = $FF                    ; the schedule is done once its tick comes
 
 ; --- drawing
@@ -267,11 +281,17 @@ n_shots:     .ds 1
 n_drops:     .ds 1
 next_crumb:  .ds 2              ; ticks to the next falling crumb
 dr_new:      .ds DRS            ; add_drop's new crumb, built here
+n_sched:     .ds 1              ; ants in this level's schedule
+sched_i:     .ds 1              ; the next to spawn
+sched_t:     .ds 3              ; build_sched: the spawn time, 16.8 ticks
+sched_seen:  .ds 1              ; build_sched: the level's new type has been scheduled
+sched_rec:   .ds 2              ; build_sched: the level's CAMPAIGN record
 dirty_n:     .ds 2              ; rectangles drawn on page 0, page 1
 ants:        .ds ANT_SLOTS * AS
 marbles:     .ds MARBLE_SLOTS * MS
 shots:       .ds SHOT_SLOTS * SS
 drops:       .ds DROP_SLOTS * DRS
+sched:       .ds SCHED_SLOTS * SCS
 order:       .ds MARBLE_SLOTS   ; marble indexes, lowest first (play.s, sort_marbles)
 lanes_stale: .ds 1              ; bit 0: the ants' lane lists need making again; bit 1: the marbles'
 a_head:      .ds 2 * LANES      ; each lane's first ant (its address, 0: none), table order
@@ -319,11 +339,14 @@ start:  di
         mov IE0, #IE0_RUN
         mov IE1, #IE1_RUN
         clr SGC                 ; the BIOS leaves sound as it was
-        movw rr0, #ram_start    ; clear our RAM
-        clr r2
+        movw rr0, #ram_start    ; clear our RAM, four bytes a pass (up to 3 past ram_end,
+        clr r2                  ; which is free), so that boot time hardly grows with it
 .clr:   mov (rr0)+, r2
+        mov (rr0)+, r2
+        mov (rr0)+, r2
+        mov (rr0)+, r2
         cmpw rr0, #ram_end
-        br nz, .clr
+        br c, .clr
         mov r0, #BUILD_FLAGS
         mov build_flags, r0
         movw rr0, #RNG_TEST_SEED >> 16  ; the random numbers start from a fixed seed, so
@@ -433,6 +456,12 @@ update: call read_input
         mov r0, game_state
         cmp r0, #ST_TITLE
         br nz, .title
+        movw rr0, rng + 2       ; a new game: the frame count mixed into the seed, so that
+        mov r2, frames          ; the schedule, the lanes and the crumbs differ each time
+        mov r3, frames + 1
+        xor r0, r2
+        xor r1, r3
+        movw rng + 2, rr0
         mov r0, #1              ; the title starts level 1
         jmp start_level
 .title: mov r0, #ST_TITLE       ; won or lost: back to the title

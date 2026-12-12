@@ -404,6 +404,14 @@ Type of each campaign ant: if a type new in this level has not appeared yet and 
 number `>= 0.35 x Ants` (0-based), it is that type (no random number taken). Otherwise a
 weighted pick from every unlocked type (boss excluded), new types counting three times.
 
+In the port (`build_sched`, at level start): the running time is 16.8 ticks in 24 bits, the
+gap is `CP_GAP80 + rand x CP_GAP40` (each in 1/256 ticks), and each record keeps the whole
+ticks. An ant spawns on the first tick whose count is past its time (time 300.0: tick 301,
+as the original's float timer). Its lane is drawn as it spawns. The schedule holds up to 20
+(`SCHED_SLOTS`); level 10's longest is 18 with the Queen. The release cart's generator starts
+from `RNG_TEST_SEED` at boot and, when the title starts a game, mixes the frame count into
+its low word, so that each game's schedule, lanes and crumbs differ.
+
 Unlocks (cumulative):
 
 | Level | New items | New ants | Also |
@@ -462,9 +470,11 @@ Where the original draws, in order (each line one draw unless it says otherwise)
 
 **Seeding in the trace.** The original's `testGame` seeds 123456, but `createGame` and
 `startGame` each call `resetGame`, which builds a free-play schedule and draws for it; a
-campaign start builds a free-play schedule before the campaign one. So the RNG state when play
-starts is the seed advanced past those draws. A test cart that compares with the trace starts
-from that state: the regeneration script prints it, and the cart takes it as `TEST_SEED`.
+campaign start builds a free-play schedule before the campaign one (about 400 draws). So the
+RNG state when play starts is the seed advanced past those draws. A test cart that compares
+with the trace starts from the state the trace records (`OP_SEED_H`, `OP_SEED_L`). For the
+schedule runs that is the state after `startGame`, and `tools/golden.mts` builds the campaign
+schedule again from it, so the port's `OP_SCHED` makes the same draws.
 
 ## One tick, in order
 
@@ -584,7 +594,10 @@ frames). Run the original's tests at `b7ae664` once before generating `golden-60
 climb; Gold, Shooter and Frost dropped on a 3000 HP ant; and a crumb run, the falling-crumb
 timer on with a Gold alone in lane 4, which records the generator's state when play starts
 so that the port's cart can start from it (`OP_SEED_H`, `OP_SEED_L`). Snapshot t is the state
-after t updates; the port takes it at the end of play tick t.
+after t updates; the port takes it at the end of play tick t. And the campaign schedules of
+levels 1, 2, 5 (a forced new type, swarms) and 10 (the Queen): the seed, then every spawn's
+tick, type and lane, compared exactly with the port's `sched` table. A level the original
+loses before its last spawn (no defence) is recorded from the next starting seed instead.
 
 ## Not yet converted
 

@@ -1,0 +1,25 @@
+# The campaign schedule on the release path (docs/rules.md, Spawning; the original's
+# buildCampaignSchedule): with no test script, level_init builds level 3's schedule from the
+# boot seed. 7 ants; the first at 300.0 ticks ($12C), a basic, no lane yet ($FF); the second
+# at 502 ($1F6). It spawns on the first tick after its time: none on tick 300, then on tick
+# 301 a lane is drawn (4) and the ant comes, ants_left counting down from 7 to 6. Whether
+# the times, types and lanes match the original's is the golden sched runs' job.
+description = "Schedule: built at level start, an ant on the tick after its time, ants_left"
+source = "tests/carts/play.s"
+open_bios = true
+frames = 305
+
+[[check]]
+frame = 29
+ram = ["@n_sched=07", "@sched_i=00", "@ants_left=07", "@sched=01", "@sched+1=2C",
+       "@sched+2=00", "@sched+3=FF", "@sched+4=01", "@sched+5=F6", "@sched_done=00"]
+
+[[check]]
+frame = 304
+ram = ["@play_ticks=01", "@play_ticks+1=2C", "@n_ants=00", "@sched_i=00", "@ants_left=07",
+       "@sched+3=FF"]
+
+[[check]]
+frame = 305
+ram = ["@play_ticks+1=2D", "@n_ants=01", "@ants=00", "@ants+1=04", "@sched_i=01",
+       "@ants_left=06", "@sched+3=04", "@sched+7=FF", "@sched_done=00"]

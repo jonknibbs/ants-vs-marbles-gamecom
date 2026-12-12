@@ -16,7 +16,8 @@ if (!root) {
   process.exit(2);
 }
 const load = (file: string) => import(pathToFileURL(resolve(root, 'src/game', file)).href);
-const { createGame, startGame } = await load('game.ts');
+const { createGame, startGame, buildCampaignSchedule } = await load('game.ts');
+const { CAMPAIGN_LEVELS } = await load('definitions.ts');
 const { updateGame } = await load('simulation.ts');
 const { spawnAnt } = await load('combat.ts');
 const { placeItem } = await load('actions.ts');
@@ -120,6 +121,38 @@ const crumbs = run(
   crumbGame,
 );
 
+// Campaign schedules: the generator's state as the schedule is built (the port's OP_SEED,
+// then OP_SCHED; startGame draws other numbers first, so the schedule is built again from
+// the state it left), and every spawn as [tick, type, lane], a group (a swarm) once. Crumbs
+// are off and nothing is placed, so only the schedule and the spawns draw numbers. A level
+// lost before its last spawn is tried again from the next starting seed.
+function schedRun(level: number, initialSeed: number) {
+  const game = createGame({ random: seededRandom(initialSeed) });
+  startGame(game, 'campaign', level - 1);
+  const seed = game.random.state();
+  buildCampaignSchedule(game, CAMPAIGN_LEVELS[level - 1], level - 1);
+  game.state.screen = 'play';
+  game.state.nextCrumbIn = 1e9;
+  const spawns: [number, string, number][] = [];
+  let seen = 0;
+  for (let tick = 1; game.state.spawnQueue.length; tick++) {
+    updateGame(game, STEP);
+    if (game.state.screen !== 'play') return null;
+    if (game.state.ants.length > seen) {
+      const ant = game.state.ants[seen];
+      spawns.push([tick, ant.type, ant.lane]);
+    }
+    seen = game.state.ants.length;
+  }
+  return { seed, spawns };
+}
+const sched: Record<string, unknown> = {};
+for (const level of [1, 2, 5, 10]) {
+  let run = null;
+  for (let initialSeed = 123456; !run; initialSeed++) run = schedRun(level, initialSeed);
+  sched[level] = run;
+}
+
 console.log(
   JSON.stringify(
     {
@@ -129,6 +162,7 @@ console.log(
       climb,
       drop,
       crumbs: { seed: crumbSeed, snaps: crumbs },
+      sched,
     },
     null,
     1,

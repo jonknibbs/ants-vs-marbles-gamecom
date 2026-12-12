@@ -1,8 +1,8 @@
 # Collecting crumbs (docs/rules.md, Taps; docs/plan.md, Controls). Five crumbs land at tick
-# 1 (frame 8), each worth CRUMB_VALUE (25), the oldest first in drops[], each already aged
+# 1 (frame 7), each worth CRUMB_VALUE (25), the oldest first in drops[], each already aged
 # a tick by phase 9 (life 599):
 # - lane 2, stored y 104: under the cursor (lane 2, y 100), which collects a crumb in its
-#   lane within CRUMB_REACH (8) px on the next tick (frame 9);
+#   lane within CRUMB_REACH (8) px on the next tick (frame 8);
 # - lane 0, y 60: a tap on its cell (column 3, row 2: stored y 48-63) collects it and does
 #   nothing else, so no marble and the cursor stays (frame 31);
 # - lane 4, y 20: in row 0, above the chute, where a tap still collects (frame 41);
@@ -21,12 +21,12 @@ tap = ["30:54:40:3", "40:115:5:3", "50:100:120:3"]
 press = ["60:down:16", "80:up:30", "110:a:3"]
 
 [[check]]
-frame = 8
+frame = 7
 ram = ["@play_ticks+1=01", "@n_drops=05", "@crumbs+1=00",
        "@drops=54", "@drops+1=02", "@drops+2=68", "@drops+5=68", "@drops+10=02", "@drops+11=57"]
 
 [[check]]
-frame = 9
+frame = 8
 ram = ["@n_drops=04", "@crumbs=00", "@crumbs+1=19", "@drops+1=00"]
 
 [[check]]

@@ -213,8 +213,12 @@ Each one ends with its scenarios passing and a review.
    - Done: costs and cooldowns. A level starts with its crumbs and unlocked items
      (`CAMPAIGN`; the marbles only until the track pieces exist); buying checks the cooldown, then the cost, places, pays, starts the
      cooldown and deselects; C and D pick items, B deselects. Scenarios `place`, `unlocks`.
-   - Next: the campaign schedule for levels 1 and 2, then the HUD and the item bar (its
-     layout on the touch grid is still to decide: 18 px icons, 15 x 16 px cells).
+   - Done: the campaign schedule. `level_init` builds it (`build_sched`) and phase 4 spawns
+     from it, a lane drawn for each; a new game mixes the frame count into the seed. The
+     golden trace's schedules for levels 1, 2, 5 and 10 match the original exactly (tick,
+     type, lane of every spawn); scenario `sched`.
+   - Next: the HUD and the item bar (its layout on the touch grid is still to decide: 18 px
+     icons, 15 x 16 px cells).
 5. **Marbles.** Steel, Frost (slow), Twin, Bomb (blast area), Glass (shards); queueing
    behind a blocked marble; the glove; the Ant Eater. Each new marble gets a golden run (`tools/golden.mts`
    drops it on the 3000 HP ant; Steel's is the first to check armor shedding), and the

@@ -45,6 +45,7 @@ sim_tick:
         call cool_down          ; 4: item cooldowns, the falling-crumb timer, then spawns
         call crumb_timer        ; whose time has come
         call run_script
+        call run_sched
         mov r0, lanes_stale     ; the ants of each lane, for phases 5-7, if they changed
         bbc r0, #0, .lanes
         call lane_ants
@@ -64,6 +65,10 @@ sim_tick:
         mov won_flag, r0
 .live:  mov r0, n_ants          ; the status block's counts
         mov ants_alive, r0
+        mov r0, n_sched
+        mov r1, sched_i
+        sub r0, r1
+        mov ants_left, r0
         .if TEST_SCRIPT
         jmp run_snaps
         .else
@@ -117,15 +122,19 @@ level_init:
         mov last_sel, r2
         movw rr0, #T_CRUMB_FIRST
         movw next_crumb, rr0
-        .if TEST_SCRIPT
         clr r0
+        mov n_sched, r0
+        mov sched_i, r0
+        .if TEST_SCRIPT
         mov snap_n, r0
-        movw rr0, #test_script
-        .else
-        movw rr0, #0            ; no script: the level's schedule (milestone 4)
-        .endif
+        movw rr0, #test_script  ; a test script instead of the schedule (OP_SCHED makes it)
         movw script_ptr, rr0
         ret
+        .else
+        movw rr0, #0
+        movw script_ptr, rr0
+        jmp build_sched
+        .endif
 
 ; ----------------------------------------------------------------- the test script
 ; Entries of 6 bytes: tick (word), op, three arguments. Each runs on the tick play_ticks
@@ -211,6 +220,11 @@ run_script:
         mov crumbs + 1, r4
         jmp .done1
 .crumb2:
+        cmp r0, #OP_SCHED
+        br nz, .crumb3
+        call build_sched
+        jmp .done1
+.crumb3:
         cmp r0, #OP_CRUMB
         br nz, .item
         mov dr_new + DR_LANE, r1 ; lane, stored y: landed there (DR_TY = DR_Y), still
@@ -294,6 +308,162 @@ run_snaps:
         br .next
 .done:  ret
 .endif
+
+; ================================================================= the schedule
+; Make the level's schedule as the original's buildCampaignSchedule: the first ant at tick
+; 300, then each next one gap x (0.8 + rand x 0.4) later, while the time is before the
+; level's end. Each ant's type: the level's new type if it has not come yet and this is
+; ant CP_FORCED or later (no draw), else a pick from the level's weighted pool (one draw);
+; then the gap's draw, the last ant's too. With LV_BOSS, the boss 240 ticks after that.
+; level must be 1-10. Clobbers r0-r9.
+build_sched:
+        clr r0
+        mov n_sched, r0
+        mov sched_i, r0
+        mov sched_seen, r0
+        mov r0, level           ; the record: CAMPAIGN + (level - 1) x CP_SIZE
+        dec r0
+        clr r2
+        mov r3, r0
+        mult rr2, #CP_SIZE
+        addw rr2, #CAMPAIGN
+        movw sched_rec, rr2
+        movw rr0, #300          ; 16.8 ticks: 300.0
+        movw sched_t, rr0
+        clr r0
+        mov sched_t + 2, r0
+.ant:   movw rr2, sched_rec     ; before the end, and room: another ant
+        movw rr0, sched_t
+        movw rr4, CP_END(rr2)
+        cmpw rr0, rr4
+        jmp nc, .boss
+        mov r0, n_sched
+        cmp r0, #SCHED_SLOTS
+        jmp nc, .boss
+        mov r0, sched_seen      ; its type: the new type, forced?
+        cmp r0, #0
+        br nz, .pick
+        mov r4, CP_NEW(rr2)
+        cmp r4, #$FF
+        br z, .pick
+        mov r0, n_sched
+        mov r1, CP_FORCED(rr2)
+        cmp r0, r1
+        br c, .pick
+        mov r0, r4
+        br .type
+.pick:  mov r0, level           ; a weighted pick: CAMPAIGN_POOL + (level - 1) x
+        dec r0                  ; (POOL_MAX + 1): the count, then the types
+        clr r2
+        mov r3, r0
+        mult rr2, #POOL_MAX + 1
+        addw rr2, #CAMPAIGN_POOL
+        pushw rr2
+        mov r0, @rr2
+        call rand_n
+        popw rr2
+        inc r0
+        add r3, r0
+        adc r2, #0
+        mov r0, @rr2
+.type:  movw rr2, sched_rec     ; the level's new type: seen
+        mov r1, CP_NEW(rr2)
+        cmp r0, r1
+        br nz, .put
+        mov r1, #1
+        mov sched_seen, r1
+.put:   mov r4, r0              ; sched[n] = time, type, no lane yet
+        mov r0, n_sched
+        clr r2
+        mov r3, r0
+        sll r3
+        sll r3
+        addw rr2, #sched
+        inc r0
+        mov n_sched, r0
+        movw rr0, sched_t
+        movw SC_T(rr2), rr0
+        mov SC_TYPE(rr2), r4
+        mov r0, #$FF
+        mov SC_LANE(rr2), r0
+        movw rr2, sched_rec     ; time += gap x 0.8 + rand x gap x 0.4 (1/256 ticks)
+        movw rr0, CP_GAP40(rr2)
+        call rand16
+        movw rr2, sched_rec
+        movw rr4, CP_GAP80(rr2)
+        addw rr0, rr4
+        mov r2, #0
+        adc r2, #0              ; the sum's carry: 17 bits
+        mov r4, sched_t + 1     ; t (24 bits) += r2:r0:r1
+        mov r5, sched_t + 2
+        add r5, r1
+        adc r4, r0
+        mov r3, sched_t
+        adc r3, r2
+        mov sched_t, r3
+        mov sched_t + 1, r4
+        mov sched_t + 2, r5
+        jmp .ant
+.boss:  movw rr2, sched_rec
+        mov r0, CP_FLAGS(rr2)
+        and r0, #LV_BOSS
+        br z, .done
+        mov r0, n_sched
+        cmp r0, #SCHED_SLOTS
+        br nc, .done
+        movw rr0, sched_t
+        addw rr0, #240
+        movw sched_t, rr0
+        mov r4, #AT_BOSS
+        mov r0, n_sched
+        clr r2
+        mov r3, r0
+        sll r3
+        sll r3
+        addw rr2, #sched
+        inc r0
+        mov n_sched, r0
+        movw rr0, sched_t
+        movw SC_T(rr2), rr0
+        mov SC_TYPE(rr2), r4
+        mov r0, #$FF
+        mov SC_LANE(rr2), r0
+.done:  ret
+
+; Phase 4, after the falling-crumb timer: each scheduled ant whose time has passed spawns
+; in a lane drawn now (one draw, then spawn_ant's). The last one done, the schedule is.
+; Clobbers r0-r9 and what spawn_ant does.
+run_sched:
+        mov r0, sched_i
+        mov r1, n_sched
+        cmp r0, r1
+        br nc, .end
+        clr r2
+        mov r3, r0
+        sll r3
+        sll r3
+        addw rr2, #sched
+        movw rr0, SC_T(rr2)     ; play_ticks > its time: now
+        movw rr4, play_ticks
+        cmpw rr0, rr4
+        br nc, .done
+        pushw rr2
+        mov r0, #LANES
+        call rand_n
+        popw rr2
+        mov SC_LANE(rr2), r0
+        mov r1, r0
+        mov r0, sched_i
+        inc r0
+        mov sched_i, r0
+        mov r0, SC_TYPE(rr2)
+        call spawn_ant
+        br run_sched
+.end:   cmp r1, #0              ; a schedule, all spawned
+        br z, .done
+        mov r0, #1
+        mov sched_done, r0
+.done:  ret
 
 ; ================================================================= buying
 ; Buy the selected item at the cursor, as the original's placeItem: refused while its
