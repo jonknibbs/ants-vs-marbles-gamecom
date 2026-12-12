@@ -225,6 +225,11 @@ run_script:
         call build_sched
         jmp .done1
 .crumb3:
+        cmp r0, #OP_SCHED_N
+        br nz, .crumb4
+        mov n_sched, r1
+        jmp .done1
+.crumb4:
         cmp r0, #OP_CRUMB
         br nz, .item
         mov dr_new + DR_LANE, r1 ; lane, stored y: landed there (DR_TY = DR_Y), still

@@ -1,7 +1,9 @@
 # A on the title starts level 1. The Timer1 tick runs the game 61 times in 60 frames
 # (60.3 Hz: the check at 160), and the pages flip once a frame (100 and 101). The values
 # follow from the press at frame 40; drawing the board drops 6 ticks (dropped), so a change
-# to how long a screen takes to draw moves frames and dropped, not play_ticks.
+# to how long a screen takes to draw moves frames and dropped, not play_ticks. A new game
+# mixes the frame count into the seed's low word before level 1's schedule is drawn: rng
+# after that is fixed by the press frame (a press at 50 gives 5B105857 instead).
 description = "A starts level 1; the tick and the page flip keep time"
 source = "src/main.s"
 open_bios = true
@@ -15,7 +17,7 @@ ram = ["@game_state=00"]
 [[check]]
 frame = 100
 ram = ["@game_state=01", "@screen=02", "@level=01", "@play_ticks=00", "@play_ticks+1=39",
-       "@frames=00", "@frames+1=57"]
+       "@frames=00", "@frames+1=57", "@rng=D6", "@rng+1=BC", "@rng+2=BE", "@rng+3=43"]
 
 [[check]]
 frame = 101

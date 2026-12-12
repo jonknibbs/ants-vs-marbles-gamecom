@@ -236,6 +236,7 @@ def differences(want: set[str] = frozenset()) -> tuple[int, int, list[str]]:
             o = (tick, AT_INDEX[type_], lane)
             if p != o:
                 bad.append(f"{name} spawn {k} tick/type/lane: port {p}, original {o}")
+                break                           # the rest follow from the first
     return runs, checks, bad
 
 

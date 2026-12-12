@@ -1,0 +1,22 @@
+# Winning on the schedule (docs/rules.md, One tick, step 10): level 1's schedule cut to one
+# ant, due after tick 300. Before it, no ants but the schedule not done: no win. On tick 301
+# it spawns and sched_done is set that same tick (ants_left 0), but an ant is alive. The
+# script sets its HP to 0 before tick 302; phase 8 removes it and the board is won.
+description = "Schedule: done on the last spawn's tick; the win needs it and no ants"
+source = "tests/carts/sched-win.s"
+open_bios = true
+frames = 306
+
+[[check]]
+frame = 304
+ram = ["@play_ticks+1=2C", "@n_sched=01", "@n_ants=00", "@sched_done=00", "@won_flag=00",
+       "@game_state=01"]
+
+[[check]]
+frame = 305
+ram = ["@play_ticks+1=2D", "@n_ants=01", "@sched_i=01", "@ants_left=00", "@sched_done=01",
+       "@won_flag=00", "@game_state=01"]
+
+[[check]]
+frame = 306
+ram = ["@play_ticks+1=2E", "@n_ants=00", "@won_flag=01", "@game_state=03"]

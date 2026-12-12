@@ -170,6 +170,7 @@ OP_CRUMB = 7                    ; lane, stored y (whole px): a crumb landed ther
 OP_CRUMB_T = 8                  ; next_crumb = high byte, low byte ($FFFF: none for 18 min)
 OP_CRUMBS = 9                   ; the crumb count = high byte, low byte
 OP_SCHED = 10                   ; build the level's schedule now, from the generator as it is
+OP_SCHED_N = 11                 ; keep only the schedule's first n ants (n <= n_sched)
 OP_END = $FF                    ; the schedule is done once its tick comes
 
 ; --- drawing
