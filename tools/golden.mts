@@ -1,0 +1,116 @@
+// Record the original game's states at a fixed 1/60 s step, for the port to compare with
+// (docs/rules.md, "Golden traces"). It imports the original's own code from a clone of
+// jonknibbs/PVZ-clone at b7ae664; nothing of it is copied here.
+//
+//   npx tsx tools/golden.mts PATH-TO-PVZ-CLONE > tests/fixtures/golden-60hz.json
+//
+// Every run is a campaign level 1 game (the port climbs at campaign speed), seeded as the
+// original's tests seed it, with the schedule and falling crumbs switched off. Snapshot n
+// is the state after n updates: the port's play tick n (its script spawns before the tick).
+import { pathToFileURL } from 'node:url';
+import { resolve } from 'node:path';
+
+const root = process.argv[2];
+if (!root) {
+  console.error('usage: tsx tools/golden.mts PATH-TO-PVZ-CLONE');
+  process.exit(2);
+}
+const load = (file: string) => import(pathToFileURL(resolve(root, 'src/game', file)).href);
+const { createGame, startGame } = await load('game.ts');
+const { updateGame } = await load('simulation.ts');
+const { spawnAnt } = await load('combat.ts');
+const { placeItem } = await load('actions.ts');
+
+const STEP = 1 / 60;
+
+function seededRandom(initialSeed = 123456) {
+  let seed = initialSeed;
+  return () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+}
+
+function campaignGame() {
+  const game = createGame({ random: seededRandom() });
+  startGame(game, 'campaign', 0);
+  game.state.screen = 'play'; // the level intro's Start button
+  game.state.spawnQueue = [];
+  game.state.nextCrumbIn = 1e9;
+  game.state.crumbs = 99999;
+  return game;
+}
+
+function snap(game: any) {
+  const s = game.state;
+  return {
+    ants: s.ants.map((a: any) => ({
+      type: a.type,
+      lane: a.lane,
+      x: a.x,
+      y: a.y,
+      health: a.health,
+      armor: a.armor,
+      slow: a.slowRemaining,
+      emerging: !!a.emergence,
+    })),
+    marbles: s.marbles.map((m: any) => ({
+      type: m.type,
+      lane: m.lane,
+      y: m.y,
+      health: m.health,
+      velocityY: m.velocityY,
+      fallDistance: m.fallDistance,
+      falling: m.isFalling,
+    })),
+    shots: s.projectiles.map((p: any) => ({ lane: p.lane, y: p.y, ice: p.ice })),
+  };
+}
+
+function run(setup: (game: any) => void, at: number[]) {
+  const game = campaignGame();
+  setup(game);
+  const out: Record<string, unknown> = {};
+  const last = Math.max(...at);
+  for (let tick = 1; tick <= last; tick++) {
+    updateGame(game, STEP);
+    if (at.includes(tick)) out[tick] = snap(game);
+  }
+  return out;
+}
+
+const climb: Record<string, unknown> = {};
+for (const type of ['basic', 'fast', 'tank', 'armored', 'red', 'swarm']) {
+  climb[type] = run((game) => spawnAnt(game, type, 2), [1, 12, 60, 216]);
+}
+
+// A basic ant out of the hill at y 455 (port stored y 124) with 3000 HP in lane 0, and an
+// item placed at y 155 (port 44) the same tick.
+const drop: Record<string, unknown> = {};
+for (const item of ['gold', 'red', 'blue']) {
+  drop[item] = run(
+    (game) => {
+      spawnAnt(game, 'basic', 0);
+      const ant = game.state.ants[0];
+      ant.emergence = null;
+      ant.y = 455;
+      ant.health = 3000;
+      if (!placeItem(game, item, 0, 155)) throw new Error(`could not place ${item}`);
+    },
+    [1, 60, 180, 360, 720],
+  );
+}
+
+console.log(
+  JSON.stringify(
+    {
+      source: 'jonknibbs/PVZ-clone b7ae664, tools/golden.mts',
+      step: '1/60 s',
+      mode: 'campaign level 1, schedule and crumbs off, seed 123456',
+      climb,
+      drop,
+    },
+    null,
+    1,
+  ),
+);

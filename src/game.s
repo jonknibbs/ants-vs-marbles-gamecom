@@ -129,6 +129,8 @@ DIRTY_MAX = ANT_SLOTS + MARBLE_SLOTS + SHOT_SLOTS + 1
 ; --- the test script (TEST_SCRIPT): 6-byte entries, tick (word), op, three arguments
 OP_ANT = 1                      ; type, lane, stored y (0: from the hill)
 OP_MARBLE = 2                   ; item, lane, stored y (whole px); free, no cooldown
+OP_HP = 3                       ; ant index, HP high byte, low byte (whole HP)
+OP_SNAP = 4                     ; copy the board's first records to snaps[] (tools/golden.py)
 OP_END = $FF                    ; the schedule is done once its tick comes
 
 ; --- drawing
@@ -244,8 +246,19 @@ a_head:      .ds 2 * LANES      ; each lane's first ant (its address, 0: none), 
 m_head:      .ds 2 * LANES      ; each lane's first marble, in order[]'s order
 remap:       .ds MARBLE_SLOTS   ; update_marbles: old marble index -> new ($FF: gone)
 dirty:       .ds 2 * DIRTY_MAX * 4
-ram_end:
-        .if ram_end > $F800
+ram_end:                        ; boot clears ram_start..ram_end
+        .if TEST_SCRIPT
+; OP_SNAP's copies, for comparing with the original's trace: n_ants, n_marbles, the first
+; SNAP_ANTS ants, the first marble, the first two shots. Past ram_end, so a test cart
+; boots in the same time as the release cart; level_init zeroes snap_n.
+SNAP_ANTS = 5
+SNAP_SIZE = 2 + SNAP_ANTS * AS + MS + 2 * SS
+SNAP_SLOTS = 6
+snap_n:      .ds 1
+snaps:       .ds SNAP_SLOTS * SNAP_SIZE
+        .endif
+ram_top:
+        .if ram_top > $F800
         .error "out of extended RAM"
         .endif
 

@@ -81,6 +81,8 @@ level_init:
         mov r0, #IT_SHOOTER
         mov selected, r0
         .if TEST_SCRIPT
+        clr r0
+        mov snap_n, r0
         movw rr0, #test_script
         .else
         movw rr0, #0            ; no script: the level's schedule (milestone 4)
@@ -121,13 +123,13 @@ run_script:
         call spawn_ant
         mov r0, script_y        ; a y given: out of the hill already, at that y
         cmp r0, #0
-        br z, .done1
+        jmp z, .done1
         mov r0, script_k
         call ant_at
 .out:   mov r0, script_k
         mov r1, n_ants
         cmp r0, r1
-        br nc, .done1
+        jmp nc, .done1
         inc r0
         mov script_k, r0
         mov r0, script_y
@@ -139,12 +141,46 @@ run_script:
         addw rr12, #AS
         br .out
 .marble:
+        cmp r0, #OP_HP
+        br nz, .place
+        mov r0, r1              ; ant r1's HP = r4:r5, whole (16.8)
+        call ant_at
+        mov A_HP(rr12), r4
+        mov A_HP + 1(rr12), r5
+        clr r0
+        mov A_HP + 2(rr12), r0
+        br .done1
+.place: cmp r0, #OP_SNAP
+        br z, .snap
         mov arg_item, r1        ; item, lane, stored y (whole px)
         mov arg_lane, r4
         mov arg_y, r5
         clr r0
         mov arg_y + 1, r0
         call place_item
+        br .done1
+.snap:  mov r0, snap_n          ; snaps[snap_n++] = the board's first records
+        cmp r0, #SNAP_SLOTS
+        br nc, .done1
+        clr r4
+        mov r5, r0
+        mult rr4, #SNAP_SIZE
+        addw rr4, #snaps
+        inc r0
+        mov snap_n, r0
+        mov r0, n_ants
+        mov (rr4)+, r0
+        mov r0, n_marbles
+        mov (rr4)+, r0
+        movw rr6, #ants
+        mov r1, #SNAP_ANTS * AS
+        call copy_bytes
+        movw rr6, #marbles
+        mov r1, #MS
+        call copy_bytes
+        movw rr6, #shots
+        mov r1, #2 * SS
+        call copy_bytes
 .done1: popw rr2
         addw rr2, #6
         movw script_ptr, rr2
@@ -1409,6 +1445,15 @@ rand_n: push r0
         adc r6, #0
         mov r0, r6
         ret
+
+        .if TEST_SCRIPT
+; Copy r1 bytes (1-255) from rr6 to rr4; both move on. Uses r0; leaves r1 0.
+copy_bytes:
+        mov r0, (rr6)+
+        mov (rr4)+, r0
+        dbnz r1, copy_bytes
+        ret
+        .endif
 
 code20_top:                     ; the end of bank $20's code
         .if code20_top > $6000

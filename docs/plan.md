@@ -19,18 +19,37 @@ VRAM, the DMA blitter, the text, the input, the sound and the save.
 **Screen (200x160, 4 shades).**
 
 ```
- x: 0      40                     160     200
-    +------+-----------------------+-------+
-    |crumbs| chute                 | items |
-    | 150  |  .  .  .  .  .        | [Sh]  |  board: 5 lanes x 24 px = 120 px wide
-    |      |  |  |  |  |  |        | [Go]  |  lane length 144 px (540 x 4/15)
-    |wave  |  |  |  |  |  |        | [St]  |  items: 2 columns x 7 rows of 20 x 20
-    |[####]|  |  |  |  |  |        | ...   |  (12 items, glove, Ant Eater)
-    |eater |  |  |  |  |  |        |       |
-    |glove |  exit                 |       |
-    |      |  ^^ hills ^^          |       |
-    +------+-----------------------+-------+
+ x: 0       47          124           200
+    +-------+-----------+-------------+   y 0    touch row 0: above the chute
+    |crumbs |  .  .  .  |  items      |   y 16   the chute's top (stored y 32)
+    | 150   |  |  |  |  |  [Sh] [Go]  |  board: 5 lanes, one touch column each
+    |       |  |  |  |  |  [St] ...   |  (columns 3-7, x 47-123, 77 px wide)
+    |wave   |  |  |  |  |             |  lane length 144 px (540 x 4/15) = rows 1-9
+    |[####] |  |  |  |  |             |  items: in the 77 px right of the board
+    |eater  |  |  |  |  |             |  (12 items, glove, Ant Eater)
+    |glove  |  |  |  |  |             |
+    |       |  exit     |             |   y 160  the exit, the screen's bottom edge
+    +-------+-----------+-------------+
 ```
+
+**Lanes on the touch grid.** The stylus reads as a 13x10 grid. Each lane is exactly one
+touch column, and each touch row is one drop height, so a tap always means one lane and one
+height and the lanes are where the cells are. The emulator maps a pixel to a cell as
+`column = x x 13 / 200` and `row = y / 16`, so the columns are 15 or 16 px wide:
+
+| Lane | Touch column | x | Width | Centre |
+|---|---|---|---|---|
+| 0 | 3 | 47-61 | 15 | 54 |
+| 1 | 4 | 62-76 | 15 | 69 |
+| 2 | 5 | 77-92 | 16 | 84 |
+| 3 | 6 | 93-107 | 15 | 100 |
+| 4 | 7 | 108-123 | 16 | 115 |
+
+The rules use one lane width, `LANE_W = 15` (across-lane scale `x 15/100`), and the drawing
+takes each lane's centre from a table, so the 1 px differences only show in where the lines
+are drawn. The chute runs from y 16 to y 160 (touch rows 1-9; `BOARD_SCREEN_Y = 16`,
+`SCREEN_DY = 16`), so the exit is at the screen's bottom edge and the hills are not drawn
+below it. Row 0 is above the chute: crumbs fall in from it, and a tap there drops nothing.
 
 **Scale.** Board distances are the original's times 4/15 (540 px to 144 px). Positions are
 fixed point in screen pixels: 8.16 for ants and marbles, 8.8 for faster things (shots,
@@ -45,7 +64,8 @@ balance does not change.
 rule). Seconds in the SPEC become tick counts. If drawing cannot keep 60 Hz with a full
 board, the simulation stays at 60 Hz and the screen draws every second tick.
 
-**Controls.** The stylus does what the mouse does: tap an item, tap a lane at a height,
+**Controls.** The stylus does what the mouse does: tap an item, tap a lane at a height (the
+touch cell's lane, at the middle of its row),
 tap a crumb, tap a spring to set its strength. With buttons: the D-pad moves a cursor (left
 and right by lane, up and down by height), A drops or collects, B cancels, C and D select the
 previous and next item, and Pause pauses. The glove and the Ant Eater are items at the end
@@ -159,8 +179,27 @@ Each one ends with its scenarios passing and a review.
    fixed-point rules. The sim walks per-lane lists (see Risks, CPU budget). Not done yet:
    the 60 Hz golden trace from the original's code (`docs/rules.md`, Golden traces), which
    moves to milestone 4.
-4. **Economy.** Falling crumbs, collecting them, costs, cooldowns, the HUD, Gold. Level 1 and
-   2 of the campaign playable.
+4. **Economy** (in progress). Falling crumbs, collecting them, costs, cooldowns, the HUD, Gold.
+   Level 1 and 2 of the campaign playable. The 14 item-bar icons are drawn (`art/i_*.txt`).
+   - Done: the 60 Hz golden trace. `tools/golden.mts` runs the original's code (a clone at `b7ae664`, whose own
+     tests pass) in campaign level 1 at a 1/60 s step and writes
+     `tests/fixtures/golden-60hz.json`: each ant type's climb in lane 2 (basic, fast, tank,
+     armored, red, swarm) at ticks 1, 12, 60 and 216, and Gold, Shooter and Frost dropped
+     onto a 3000 HP basic ant at ticks 1, 60, 180, 360 and 720. Test carts gained `OP_HP`
+     (set an ant's HP) and `OP_SNAP` (copy the first records to `snaps[]`, past the RAM
+     boot clears). `tools/golden.py` makes a port cart for each run, reads `snaps[]` and
+     reports the differences beyond the tolerances (positions to a pixel, HP to one tick's
+     chewing); `check.py` runs it as the check `golden`. All 9 runs (39 snapshots) match:
+     positions within 0.05 px, slow timers within a tick.
+   - Next: lanes on the touch grid (see the screen above), before the HUD and item bar are
+     built on the old layout: `LANE_W` 24 to 15 in `tools/rules_gen.py` (which regenerates
+     the across-lane constants: `V_SLIDE`, `X_TAP_CRUMB`, the pack offsets) and
+     `docs/rules.md`, `BOARD_SCREEN_Y` 8 to 16, a lane-centre table in place of
+     `LANE_X0 + lane x LANE_W`, `tap_lane` as column - 3, and the board's lines moved. The
+     golden trace's across-lane tolerances scale with it. Test: a tap on each touch column
+     and row puts the cursor in that lane at that row's middle, and a tap off the board or
+     in row 0 does nothing.
+   - Then the economy itself.
 5. **Marbles.** Steel, Frost (slow), Twin, Bomb (blast area), Glass (shards); queueing
    behind a blocked marble; the glove; the Ant Eater.
 6. **Track pieces.** Ramps, spring (four strengths), boost, ring, the spacing rule.
@@ -194,6 +233,10 @@ Each one ends with its scenarios passing and a review.
 - **DMA budget.** About 120 sprites plus their erases per frame may not fit in a 60 Hz
   frame. Measure in milestone 3 with `gc-cli profile`; the fallbacks are drawing at 30 Hz,
   smaller erase rectangles, and drawing ants and shots with the CPU.
+- **Touch grid edges.** The lane table above uses the emulator's pixel-to-cell mapping, which
+  its own source calls tentative. If real hardware puts the column edges elsewhere, only the
+  lane-centre table and the board's lines move, because the rules use `LANE_W` alone. Check
+  it in the hardware pass by tapping each column's edges on a real console.
 - **Readability.** Twelve items and eleven ant types at this size in 4 shades. Draw the art
   early (milestone 3) and look at it in the emulator, not only in an editor.
 - **RAM.** 6 KiB of extended RAM (`E000-F7FF`) for every table. About 2 KiB is planned

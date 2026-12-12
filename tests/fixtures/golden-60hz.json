@@ -1,0 +1,901 @@
+{
+ "source": "jonknibbs/PVZ-clone b7ae664, tools/golden.mts",
+ "step": "1/60 s",
+ "mode": "campaign level 1, schedule and crumbs off, seed 123456",
+ "climb": {
+  "basic": {
+   "1": {
+    "ants": [
+     {
+      "type": "basic",
+      "lane": 2,
+      "x": 450,
+      "y": 689.9452463106057,
+      "health": 55.00000000000001,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true
+     }
+    ],
+    "marbles": [],
+    "shots": []
+   },
+   "12": {
+    "ants": [
+     {
+      "type": "basic",
+      "lane": 2,
+      "x": 450,
+      "y": 683.1418574136171,
+      "health": 55.00000000000001,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true
+     }
+    ],
+    "marbles": [],
+    "shots": []
+   },
+   "60": {
+    "ants": [
+     {
+      "type": "basic",
+      "lane": 2,
+      "x": 450,
+      "y": 629.5500000000001,
+      "health": 55.00000000000001,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false
+     }
+    ],
+    "marbles": [],
+    "shots": []
+   },
+   "216": {
+    "ants": [
+     {
+      "type": "basic",
+      "lane": 2,
+      "x": 450,
+      "y": 606.1500000000036,
+      "health": 55.00000000000001,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false
+     }
+    ],
+    "marbles": [],
+    "shots": []
+   }
+  },
+  "fast": {
+   "1": {
+    "ants": [
+     {
+      "type": "fast",
+      "lane": 2,
+      "x": 450,
+      "y": 683.9561970484846,
+      "health": 33,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true
+     }
+    ],
+    "marbles": [],
+    "shots": []
+   },
+   "12": {
+    "ants": [
+     {
+      "type": "fast",
+      "lane": 2,
+      "x": 450,
+      "y": 678.5134859308937,
+      "health": 33,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true
+     }
+    ],
+    "marbles": [],
+    "shots": []
+   },
+   "60": {
+    "ants": [
+     {
+      "type": "fast",
+      "lane": 2,
+      "x": 450,
+      "y": 635.1000000000001,
+      "health": 33,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false
+     }
+    ],
+    "marbles": [],
+    "shots": []
+   },
+   "216": {
+    "ants": [
+     {
+      "type": "fast",
+      "lane": 2,
+      "x": 450,
+      "y": 588.3000000000072,
+      "health": 33,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false
+     }
+    ],
+    "marbles": [],
+    "shots": []
+   }
+  },
+  "tank": {
+   "1": {
+    "ants": [
+     {
+      "type": "tank",
+      "lane": 2,
+      "x": 450,
+      "y": 698.9288202037874,
+      "health": 192.50000000000003,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true
+     }
+    ],
+    "marbles": [],
+    "shots": []
+   },
+   "12": {
+    "ants": [
+     {
+      "type": "tank",
+      "lane": 2,
+      "x": 450,
+      "y": 690.0844146377023,
+      "health": 192.50000000000003,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true
+     }
+    ],
+    "marbles": [],
+    "shots": []
+   },
+   "60": {
+    "ants": [
+     {
+      "type": "tank",
+      "lane": 2,
+      "x": 450,
+      "y": 620.6999999999999,
+      "health": 192.50000000000003,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false
+     }
+    ],
+    "marbles": [],
+    "shots": []
+   },
+   "216": {
+    "ants": [
+     {
+      "type": "tank",
+      "lane": 2,
+      "x": 450,
+      "y": 605.0999999999964,
+      "health": 192.50000000000003,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false
+     }
+    ],
+    "marbles": [],
+    "shots": []
+   }
+  },
+  "armored": {
+   "1": {
+    "ants": [
+     {
+      "type": "armored",
+      "lane": 2,
+      "x": 450,
+      "y": 692.9397709416662,
+      "health": 82.5,
+      "armor": 150,
+      "slow": 0,
+      "emerging": true
+     }
+    ],
+    "marbles": [],
+    "shots": []
+   },
+   "12": {
+    "ants": [
+     {
+      "type": "armored",
+      "lane": 2,
+      "x": 450,
+      "y": 685.4560431549788,
+      "health": 82.5,
+      "armor": 150,
+      "slow": 0,
+      "emerging": true
+     }
+    ],
+    "marbles": [],
+    "shots": []
+   },
+   "60": {
+    "ants": [
+     {
+      "type": "armored",
+      "lane": 2,
+      "x": 450,
+      "y": 626.65,
+      "health": 82.5,
+      "armor": 150,
+      "slow": 0,
+      "emerging": false
+     }
+    ],
+    "marbles": [],
+    "shots": []
+   },
+   "216": {
+    "ants": [
+     {
+      "type": "armored",
+      "lane": 2,
+      "x": 450,
+      "y": 608.4499999999988,
+      "health": 82.5,
+      "armor": 150,
+      "slow": 0,
+      "emerging": false
+     }
+    ],
+    "marbles": [],
+    "shots": []
+   }
+  },
+  "red": {
+   "1": {
+    "ants": [
+     {
+      "type": "red",
+      "lane": 2,
+      "x": 450,
+      "y": 710.9069187280297,
+      "health": 330,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true
+     }
+    ],
+    "marbles": [],
+    "shots": []
+   },
+   "12": {
+    "ants": [
+     {
+      "type": "red",
+      "lane": 2,
+      "x": 450,
+      "y": 699.3411576031491,
+      "health": 330,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true
+     }
+    ],
+    "marbles": [],
+    "shots": []
+   },
+   "60": {
+    "ants": [
+     {
+      "type": "red",
+      "lane": 2,
+      "x": 450,
+      "y": 608.8250000000002,
+      "health": 330,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false
+     }
+    ],
+    "marbles": [],
+    "shots": []
+   },
+   "216": {
+    "ants": [
+     {
+      "type": "red",
+      "lane": 2,
+      "x": 450,
+      "y": 599.7250000000084,
+      "health": 330,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false
+     }
+    ],
+    "marbles": [],
+    "shots": []
+   }
+  },
+  "swarm": {
+   "1": {
+    "ants": [
+     {
+      "type": "swarm",
+      "lane": 2,
+      "x": 440,
+      "y": 676.4698854708331,
+      "health": 16.5,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true
+     },
+     {
+      "type": "swarm",
+      "lane": 2,
+      "x": 460,
+      "y": 676.5,
+      "health": 16.5,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true
+     },
+     {
+      "type": "swarm",
+      "lane": 2,
+      "x": 440,
+      "y": 676.5,
+      "health": 16.5,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true
+     },
+     {
+      "type": "swarm",
+      "lane": 2,
+      "x": 460,
+      "y": 676.5,
+      "health": 16.5,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true
+     },
+     {
+      "type": "swarm",
+      "lane": 2,
+      "x": 440,
+      "y": 676.5,
+      "health": 16.5,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true
+     }
+    ],
+    "marbles": [],
+    "shots": []
+   },
+   "12": {
+    "ants": [
+     {
+      "type": "swarm",
+      "lane": 2,
+      "x": 440,
+      "y": 672.7280215774895,
+      "health": 16.5,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true
+     },
+     {
+      "type": "swarm",
+      "lane": 2,
+      "x": 460,
+      "y": 676.5,
+      "health": 16.5,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true
+     },
+     {
+      "type": "swarm",
+      "lane": 2,
+      "x": 440,
+      "y": 676.5,
+      "health": 16.5,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true
+     },
+     {
+      "type": "swarm",
+      "lane": 2,
+      "x": 460,
+      "y": 676.5,
+      "health": 16.5,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true
+     },
+     {
+      "type": "swarm",
+      "lane": 2,
+      "x": 440,
+      "y": 676.5,
+      "health": 16.5,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true
+     }
+    ],
+    "marbles": [],
+    "shots": []
+   },
+   "60": {
+    "ants": [
+     {
+      "type": "swarm",
+      "lane": 2,
+      "x": 440,
+      "y": 642.8,
+      "health": 16.5,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false
+     },
+     {
+      "type": "swarm",
+      "lane": 2,
+      "x": 460,
+      "y": 646.2919953345969,
+      "health": 16.5,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true
+     },
+     {
+      "type": "swarm",
+      "lane": 2,
+      "x": 440,
+      "y": 655.6183274529815,
+      "health": 16.5,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true
+     },
+     {
+      "type": "swarm",
+      "lane": 2,
+      "x": 460,
+      "y": 666.8448129464937,
+      "health": 16.5,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true
+     },
+     {
+      "type": "swarm",
+      "lane": 2,
+      "x": 440,
+      "y": 675.0534077853914,
+      "health": 16.5,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true
+     }
+    ],
+    "marbles": [],
+    "shots": []
+   },
+   "216": {
+    "ants": [
+     {
+      "type": "swarm",
+      "lane": 2,
+      "x": 440,
+      "y": 606.3999999999976,
+      "health": 16.5,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false
+     },
+     {
+      "type": "swarm",
+      "lane": 2,
+      "x": 460,
+      "y": 609.6666666666645,
+      "health": 16.5,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false
+     },
+     {
+      "type": "swarm",
+      "lane": 2,
+      "x": 440,
+      "y": 612.699999999998,
+      "health": 16.5,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false
+     },
+     {
+      "type": "swarm",
+      "lane": 2,
+      "x": 460,
+      "y": 615.7333333333315,
+      "health": 16.5,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false
+     },
+     {
+      "type": "swarm",
+      "lane": 2,
+      "x": 440,
+      "y": 618.7666666666651,
+      "health": 16.5,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false
+     }
+    ],
+    "marbles": [],
+    "shots": []
+   }
+  }
+ },
+ "drop": {
+  "gold": {
+   "1": {
+    "ants": [
+     {
+      "type": "basic",
+      "lane": 0,
+      "x": 250,
+      "y": 454.85,
+      "health": 3000,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false
+     }
+    ],
+    "marbles": [
+     {
+      "type": "gold",
+      "lane": 0,
+      "y": 156.38888888888889,
+      "health": 100,
+      "velocityY": 83.33333333333333,
+      "fallDistance": 1.3888888888888857,
+      "falling": true
+     }
+    ],
+    "shots": []
+   },
+   "60": {
+    "ants": [
+     {
+      "type": "basic",
+      "lane": 0,
+      "x": 250,
+      "y": 447.35000000000116,
+      "health": 2993,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false
+     }
+    ],
+    "marbles": [
+     {
+      "type": "gold",
+      "lane": 0,
+      "y": 402.83333333333326,
+      "health": 97.00000000000004,
+      "velocityY": 75,
+      "fallDistance": 247.83333333333326,
+      "falling": false
+     }
+    ],
+    "shots": []
+   },
+   "180": {
+    "ants": [
+     {
+      "type": "basic",
+      "lane": 0,
+      "x": 250,
+      "y": 447.35000000000116,
+      "health": 2993,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false
+     }
+    ],
+    "marbles": [
+     {
+      "type": "gold",
+      "lane": 0,
+      "y": 402.83333333333326,
+      "health": 57.00000000000046,
+      "velocityY": 75,
+      "fallDistance": 247.83333333333326,
+      "falling": false
+     }
+    ],
+    "shots": []
+   },
+   "360": {
+    "ants": [
+     {
+      "type": "basic",
+      "lane": 0,
+      "x": 250,
+      "y": 446.15000000000134,
+      "health": 2993,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false
+     }
+    ],
+    "marbles": [],
+    "shots": []
+   },
+   "720": {
+    "ants": [
+     {
+      "type": "basic",
+      "lane": 0,
+      "x": 250,
+      "y": 392.1500000000095,
+      "health": 2993,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false
+     }
+    ],
+    "marbles": [],
+    "shots": []
+   }
+  },
+  "red": {
+   "1": {
+    "ants": [
+     {
+      "type": "basic",
+      "lane": 0,
+      "x": 250,
+      "y": 454.85,
+      "health": 3000,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false
+     }
+    ],
+    "marbles": [
+     {
+      "type": "red",
+      "lane": 0,
+      "y": 156.38888888888889,
+      "health": 100,
+      "velocityY": 83.33333333333333,
+      "fallDistance": 1.3888888888888857,
+      "falling": true
+     }
+    ],
+    "shots": []
+   },
+   "60": {
+    "ants": [
+     {
+      "type": "basic",
+      "lane": 0,
+      "x": 250,
+      "y": 447.35000000000116,
+      "health": 2993,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false
+     }
+    ],
+    "marbles": [
+     {
+      "type": "red",
+      "lane": 0,
+      "y": 402.83333333333326,
+      "health": 97.00000000000004,
+      "velocityY": 75,
+      "fallDistance": 247.83333333333326,
+      "falling": false
+     }
+    ],
+    "shots": []
+   },
+   "180": {
+    "ants": [
+     {
+      "type": "basic",
+      "lane": 0,
+      "x": 250,
+      "y": 447.35000000000116,
+      "health": 2943,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false
+     }
+    ],
+    "marbles": [
+     {
+      "type": "red",
+      "lane": 0,
+      "y": 402.83333333333326,
+      "health": 57.00000000000046,
+      "velocityY": 75,
+      "fallDistance": 247.83333333333326,
+      "falling": false
+     }
+    ],
+    "shots": []
+   },
+   "360": {
+    "ants": [
+     {
+      "type": "basic",
+      "lane": 0,
+      "x": 250,
+      "y": 446.15000000000134,
+      "health": 2893,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false
+     }
+    ],
+    "marbles": [],
+    "shots": []
+   },
+   "720": {
+    "ants": [
+     {
+      "type": "basic",
+      "lane": 0,
+      "x": 250,
+      "y": 392.1500000000095,
+      "health": 2893,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false
+     }
+    ],
+    "marbles": [],
+    "shots": []
+   }
+  },
+  "blue": {
+   "1": {
+    "ants": [
+     {
+      "type": "basic",
+      "lane": 0,
+      "x": 250,
+      "y": 454.85,
+      "health": 3000,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false
+     }
+    ],
+    "marbles": [
+     {
+      "type": "blue",
+      "lane": 0,
+      "y": 156.38888888888889,
+      "health": 100,
+      "velocityY": 83.33333333333333,
+      "fallDistance": 1.3888888888888857,
+      "falling": true
+     }
+    ],
+    "shots": []
+   },
+   "60": {
+    "ants": [
+     {
+      "type": "basic",
+      "lane": 0,
+      "x": 250,
+      "y": 447.35000000000116,
+      "health": 2993,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false
+     }
+    ],
+    "marbles": [
+     {
+      "type": "blue",
+      "lane": 0,
+      "y": 402.83333333333326,
+      "health": 97.00000000000004,
+      "velocityY": 75,
+      "fallDistance": 247.83333333333326,
+      "falling": false
+     }
+    ],
+    "shots": []
+   },
+   "180": {
+    "ants": [
+     {
+      "type": "basic",
+      "lane": 0,
+      "x": 250,
+      "y": 447.35000000000116,
+      "health": 2953,
+      "armor": 0,
+      "slow": 2.783333333333334,
+      "emerging": false
+     }
+    ],
+    "marbles": [
+     {
+      "type": "blue",
+      "lane": 0,
+      "y": 402.83333333333326,
+      "health": 57.00000000000046,
+      "velocityY": 75,
+      "fallDistance": 247.83333333333326,
+      "falling": false
+     }
+    ],
+    "shots": []
+   },
+   "360": {
+    "ants": [
+     {
+      "type": "basic",
+      "lane": 0,
+      "x": 250,
+      "y": 446.75000000000125,
+      "health": 2913,
+      "armor": 0,
+      "slow": 2.583333333333335,
+      "emerging": false
+     }
+    ],
+    "marbles": [],
+    "shots": []
+   },
+   "720": {
+    "ants": [
+     {
+      "type": "basic",
+      "lane": 0,
+      "x": 250,
+      "y": 404.3750000000077,
+      "health": 2913,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false
+     }
+    ],
+    "marbles": [],
+    "shots": []
+   }
+  }
+ }
+}
