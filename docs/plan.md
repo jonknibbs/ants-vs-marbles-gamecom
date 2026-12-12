@@ -242,7 +242,7 @@ Each one ends with its scenarios passing and a review.
      (milestone 5); the schedule goldens cover levels 1, 2, 5 and 10 and `CAMPAIGN_HP` is
      checked for levels 1 and 2 only: milestone 7 (ants and waves) extends both. A buy
      refused by a full marble table charges nothing: `full-buy`.
-5. **Marbles.** Steel, Frost (slow), Twin, Bomb (blast area), Glass (shards); queueing
+5. **Marbles** (done). Steel, Frost (slow), Twin, Bomb (blast area), Glass (shards); queueing
    behind a blocked marble; the glove; the Ant Eater. Health bars over damaged ants and
    marbles, as the original draws them (a thin bar at this size; `crowd` checks the cost).
    Each new marble gets a golden run (`tools/golden.mts` drops it on the 3000 HP ant), and
@@ -327,7 +327,18 @@ Each one ends with its scenarios passing and a review.
      (9999) and buying costs nothing; cooldowns still run. `tests/carts/dev.s` is the
      release game with it on (`out/carts/dev.tgc`); scenario `dev-cash`. The original added
      a sandbox mode with infinite crumbs after `b7ae664` (v1.1.0): not ported.
-   - Then: `rules-checker` closes the milestone.
+   - Done: `rules-checker`: no number drifts from the original and every conversion holds;
+     Frost's, the Twin's, the Bomb's and Glass's costs and cooldowns are checked by their
+     economy goldens, closing milestone 4's gap. Fixed from it in `docs/rules.md`: the tap
+     order after the glove's redesign, the glove's 481-tick float cooldown, the shard table
+     limit, the shard cut's 0.45%, and DEV_CASH among the differences. Carried forward,
+     untested (each small; worth a scenario when its code is next touched): the Bomb's fuse
+     (needs an ant that does not chew: the spitter, milestone 7), a Bomb or shards against
+     an armored ant, the blast's 130 px and lane edges each alone, a Glass shattering in a
+     queue and a queued Bomb's fuse not burning, a shard worn out before its life ends,
+     `ERR_SHARDS_FULL`, a second Frost hit refreshing the slow and Frost on armor, the
+     glove's reach exactly at `D_GLOVE_MARBLE` and a crumb under a marble's tap, and a
+     Steel's bar (no bar on a 1 HP marble).
 6. **Track pieces.** Ramps, spring (four strengths), boost, ring, the spacing rule.
 7. **Ants and waves.** Fast, tank, jumper, armored, spitter, red, swarm, boss; the wave
    schedule; the ten campaign levels with intro screens; saving progress.

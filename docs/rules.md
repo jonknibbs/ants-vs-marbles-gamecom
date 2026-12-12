@@ -334,10 +334,13 @@ feed the same actions.
 | Collect a crumb (falling or landed), before anything else | within 24, round | a tap: the crumb is in the tapped touch cell (any row, row 0 too); the cursor: in its lane, within 8 px | `CRUMB_REACH` (`game.s`) |
 | Tap a spring to cycle its strength (no tool selected) | 24 | 6.4 px `1638` | `D_TAP_SPRING` |
 
-Tap order: a crumb; else, with the glove on, put the held item down or pick one up; else,
-with an item selected, place it; else a spring. The original deselects the item after a
-successful placement; the port keeps it selected (see Selection).
-The glove cannot be switched on while it is cooling down. An item's cooldown starts when it
+Tap order in the original: a crumb; else, with the glove on, put the held item down or
+pick one up; else, with an item selected, place it; else a spring. The original deselects
+the item after a successful placement; the port keeps it selected (see Selection). The
+original's glove cannot be switched on while it is cooling down. The port's order: a crumb;
+else, with no marble held, a marble in reach is picked up (`tap_marble`; nothing happens if
+the glove cools down); else, with a marble held, it is put down; else the selected item is
+placed (`act`). See the glove in Where the port differs. An item's cooldown starts when it
 is placed and first counts down on the next tick. A marble picked up keeps its ability timer
 and its poison.
 
@@ -535,11 +538,13 @@ The port follows the code. `rules-checker` should not report these as drift.
 - **Timers are whole ticks,** `round(s x 60)`. The original at a 1/60 s step counts a float
   down (or up) and often needs one tick more because of float error: the slow lasts 181 t
   (180 ticks slowed; the port sets `T_SLOW + 1`), poison 241, a spit gap 121, the Queen's
-  emergence 109, item cooldowns of 2 s, 5 s, 8 s, 25 s
+  emergence 109, item cooldowns of 2 s, 5 s, 8 s (and the glove's), 25 s
   and 90 s (the Ant Eater) 121, 301, 481, 1501 and 5401 (1 s and 15 s come out 60 and 900), the ramp slide 22 (`T_SLIDE` 21), shard life 1801, and the first free-play ant comes at 1741. Firing (84), Gold (600), the
   fuse (48), emergence (57), jump (36), dig (84) and the Twin (10) come out the same. Comparisons
   with the 60 Hz trace allow one tick for timers.
 - **Fixed point:** 8.16 and 8.8 positions, 16.8 HP, as in Units. The errors are listed there.
+  The shard's cut, 60/256 HP a tick for 14/60, is 0.45% fast, so a shard wears out about two
+  ticks early (384 against 386).
 - **Controls:** a cursor and buttons as well as the stylus (plan, Controls).
 - **Collecting crumbs:** the stylus reads a 15 x 16 px touch cell, coarser than the original's
   24 px reach (6.4 by 3.6 px here), so a tap collects the oldest crumb whose position is in
@@ -552,9 +557,9 @@ The port follows the code. `rules-checker` should not report these as drift.
 - **Fall distance** adds the whole 1/256 px of each step and drops the rest (under 1/256 px a
   tick, about 0.2% over a long drop). Damage moves only when a total sits on a rounding edge.
 - **Table limits:** 56 ants, 40 marbles, 32 shots (`ANT_SLOTS`, `MARBLE_SLOTS`, `SHOT_SLOTS` in
-  `game.s`), and 20 crumbs (`DROP_SLOTS`). The original has none. A spawn, placement or crumb
-  past a limit is dropped and sets the status block's `error` (1 ants, 2 marbles, 3 crumbs); a
-  shot past it is lost. Free play's biggest
+  `game.s`), 20 crumbs (`DROP_SLOTS`) and 32 shards (`SHARD_SLOTS`: four Glasses' worth). The
+  original has none. A spawn, placement, crumb or shard past a limit is dropped and sets the
+  status block's `error` (1 ants, 2 marbles, 3 crumbs, 4 shards); a shot past it is lost. Free play's biggest
   waves can pass 56 ants on the board at once; the Queen's brood stops at 45.
 - **Selection:** a level starts with the Shooter selected (or, without it, the first
   unlocked item), where the original starts with nothing, so that A works at once with the
@@ -582,6 +587,10 @@ The port follows the code. `rules-checker` should not report these as drift.
   raised above its spawn HP (a test's `OP_HP`) shows none. The fill counts whole HP, so a
   fraction of an HP chewed off shows no bar yet. The Queen's wide bar comes with the Queen
   (milestone 8).
+- **The developers' switch** (`DEV_CASH`, the user's request; not in the original at
+  `b7ae664`, whose later sandbox mode is not ported): on, each level starts with 9999
+  crumbs and buying costs nothing. Off in the release cart (`build_flags` bit 3 is 0 there);
+  on only in `tests/carts/dev.s`.
 - **Test scripts** place marbles free, with no cooldown (`OP_MARBLE`); the player's
   placements cost crumbs and start cooldowns, and so does a script's `OP_BUY`, which buys
   through the player's path on the next tick's input and, like the player's, leaves its item
