@@ -143,6 +143,7 @@ level_init:
         mov sched_i, r0
         .if TEST_SCRIPT
         mov snap_n, r0
+        mov script_buy, r0      ; no OP_BUY left over from a level before
         movw rr0, #test_script  ; a test script instead of the schedule (OP_SCHED makes it)
         movw script_ptr, rr0
         ret

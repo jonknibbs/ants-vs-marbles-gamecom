@@ -209,8 +209,10 @@ def compare(name: str, tick: str, orig: dict, port: dict) -> list[str]:
         off(f"{w} life (ticks)", p["life"], round(o["life"] * 60), 0)
     if "crumbCount" in orig:                  # the econ run
         off("crumbs", port["crumbs"], orig["crumbCount"], 0)
-        for k, o in enumerate(orig["cooldowns"]):
-            off(f"cooldown {k} (ticks)", port["cooldowns"][k], round(o * 60), 0)
+        want = [round(o * 60) for o in orig["cooldowns"]]
+        if port["cooldowns"] != want:
+            bad.append(f"{name} t{tick} cooldowns (ticks, IT_* order): port {port['cooldowns']},"
+                       f" original {want}")
     return bad
 
 
