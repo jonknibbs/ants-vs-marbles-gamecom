@@ -1,6 +1,7 @@
-; Four crumbs landed at tick 1 (the falling-crumb timer off), to collect: one under the
+; No crumbs to start with, and five crumbs landed at tick 1 (the falling-crumb timer off): one under the
 ; cursor (lane 2), one in a tap's cell (lane 0, row 2), one in row 0 (lane 4), and one the
-; cursor reaches by moving (lane 3), from above and from below.
+; cursor reaches by moving (lane 3), from above and from below. At tick 100 the count is set
+; to 100, exactly a Shooter's cost.
 TEST_STATE = 1                  ; ST_PLAY
 TEST_LEVEL = 1
 TEST_SCRIPT = 1
@@ -13,6 +14,8 @@ test_script:                    ; tick, op, arguments (game.s, OP_*)
         .dw 1
         .db OP_CRUMB_T, $FF, $FF, 0
         .dw 1
+        .db OP_CRUMBS, 0, 0, 0
+        .dw 1
         .db OP_CRUMB, 2, 104, 0
         .dw 1
         .db OP_CRUMB, 0, 60, 0
@@ -22,6 +25,8 @@ test_script:                    ; tick, op, arguments (game.s, OP_*)
         .db OP_CRUMB, 3, 150, 0
         .dw 1
         .db OP_CRUMB, 3, 120, 0
+        .dw 100
+        .db OP_CRUMBS, 0, 100, 0
         .dw 30000
         .db OP_END, 0, 0, 0
         .bank $24

@@ -44,6 +44,7 @@ from the `.sym` file, so scenarios name them by label. The big tables, at the en
 | `ants` | 56 x 26 | the ants, in spawn order (`A_*` in `game.s`); `n_ants` in use |
 | `marbles` | 40 x 26 | the marbles, in placement order (`M_*`); `n_marbles` |
 | `shots` | 32 x 4 | shots (`S_*`); `n_shots` |
+| `cooldowns` | 12 x 2 | ticks until each item (by `IT_*`) can be bought again; `unlocked` holds the level's items as bits, `selected` the item A or a tap buys (`SEL_NONE`, $FF: nothing) and `last_sel` the one C or D picks first |
 | `drops` | 20 x 12 | crumbs, falling or landed, oldest first (`DR_*`); `n_drops`. `next_crumb` counts the ticks to the next falling one; `dr_new` is where a new one is built |
 | `order` | 40 | marble indexes, lowest first (largest y; equal y by index). Kept from tick to tick and re-sorted in place, so it costs about one compare a marble |
 | `a_head`, `m_head` | 10 each | each lane's first ant and marble: lists linked through each record's `A_NEXT` / `M_NEXT` word (24-25), so a check walks one lane. Made again only when they change (`lanes_stale`) |

@@ -70,6 +70,13 @@ TAP_COL0 = 3                    ; the touch grid column of lane 0
 CURSOR_START = $6400            ; the cursor's first y, stored 8.8 (100 px)
 CURSOR_STEP = $0100             ; 8.8 px a tick while Up or Down is held
 
+; --- the selection, and the level's record in CAMPAIGN (tables.s): CP_* offsets
+SEL_NONE = $FF                  ; selected: nothing
+CP_CRUMBS = 0                   ; word: starting crumbs
+CP_ITEMS = 12                   ; word: unlocked items, a bit for each IT_*
+CP_SIZE = 14
+UNLOCK_NOW = $7F                ; the items that can be placed yet: the marbles (IT_GOLD-IT_GLASS)
+
 ; --- the tables in RAM. Each record's first byte is $FF while it waits to be removed.
 ; Ants (A_*): AS bytes each, in spawn order.
 A_TYPE = 0                      ; AT_*
@@ -148,6 +155,7 @@ OP_SEED_H = 5                   ; the generator's top two bytes, high first
 OP_SEED_L = 6                   ; its low two bytes
 OP_CRUMB = 7                    ; lane, stored y (whole px): a crumb landed there, life full
 OP_CRUMB_T = 8                  ; next_crumb = high byte, low byte ($FFFF: none for 18 min)
+OP_CRUMBS = 9                   ; the crumb count = high byte, low byte
 OP_END = $FF                    ; the schedule is done once its tick comes
 
 ; --- drawing
@@ -238,7 +246,10 @@ script_ptr:  .ds 2              ; the next test script entry (0: none)
 rng:         .ds 4              ; the random number generator's seed
 cursor_lane: .ds 1
 cursor_y:    .ds 2              ; stored y, 8.8
-selected:    .ds 1              ; the item A or a tap places
+selected:    .ds 1              ; the item A or a tap places (SEL_NONE: nothing)
+last_sel:    .ds 1              ; the item last placed, which C or D picks first
+unlocked:    .ds 2              ; this level's items, a bit for each IT_* (CP_ITEMS)
+cooldowns:   .ds 2 * N_ITEMS    ; ticks until each item can be placed again
 arg_item:    .ds 1              ; place_item's arguments
 arg_lane:    .ds 1
 arg_y:       .ds 2
@@ -639,11 +650,23 @@ clear_paused:
         ret
 
 ; ----------------------------------------------------------------- play: the player
-; Before each tick in play: the D-pad moves the cursor (Left and Right a lane, Up and Down
-; CURSOR_STEP a tick), A places the selected item there, and a tap on the chute moves the
-; cursor to the tapped cell and places the item there.
+; Before each tick in play: B deselects, C and D pick the previous and next item, the
+; D-pad moves the cursor (Left and Right a lane, Up and Down CURSOR_STEP a tick), A buys
+; the selected item there, and a tap on the chute moves the cursor to the tapped cell and
+; buys it there. A tap on a crumb collects it, and the cursor collects those it passes.
 play_input:
-        mov r0, pad_new
+        mov r0, pad2_new
+        bbc r0, #PAD2_B, .c
+        mov r1, #SEL_NONE
+        mov selected, r1
+.c:     bbc r0, #PAD2_C, .d
+        mov r1, #$FF
+        call pick
+.d:     mov r0, pad2_new
+        bbc r0, #PAD2_D, .move
+        mov r1, #1
+        call pick
+.move:  mov r0, pad_new
         mov r1, cursor_lane
         bbc r0, #PAD_LEFT, .r
         cmp r1, #0
@@ -693,7 +716,13 @@ play_input:
         addw rr2, #8 + SCREEN_DY
         mov r2, r3              ; stored y, whole px: the 8.8's high byte
         clr r3
-        movw cursor_y, rr2
+        cmpw rr2, #Y_DROP_MIN   ; clamped to the drop range, as the D-pad keeps it
+        br nc, .tlo
+        movw rr2, #Y_DROP_MIN
+.tlo:   cmpw rr2, #Y_DROP_MAX + 1
+        br c, .thi
+        movw rr2, #Y_DROP_MAX
+.thi:   movw cursor_y, rr2
         br .place
 .pass:  mov r0, cursor_lane     ; the cursor collects a crumb it passes over
         mov r1, cursor_y
@@ -703,16 +732,31 @@ play_input:
         call collect
 .a:     mov r0, pad_new
         bbc r0, #PAD_A, .done
-.place: mov r0, selected
-        mov arg_item, r0
-        mov r0, cursor_lane
-        mov arg_lane, r0
-        movw rr0, cursor_y
-        movw arg_y, rr0
-        call place_item
-        movw rr0, arg_y         ; the cursor stays where it placed, clamped
-        movw cursor_y, rr0
+.place: call buy
 .done:  ret
+
+; C (r1 = $FF) or D (r1 = 1): with nothing selected, the item last placed; else the next
+; unlocked item that way, wrapping round. Uses r1-r5.
+pick:   mov r2, selected
+        cmp r2, #SEL_NONE
+        br nz, .step
+        mov r2, last_sel
+        mov selected, r2
+        ret
+.step:  mov r5, #N_ITEMS
+.s:     add r2, r1
+        cmp r2, #N_ITEMS
+        br c, .in
+        clr r2                  ; past the last (D)
+        cmp r1, #1
+        br z, .in
+        mov r2, #N_ITEMS - 1    ; before the first (C)
+.in:    call item_bit
+        br nz, .got
+        dbnz r5, .s
+        ret
+.got:   mov selected, r2
+        ret
 
 ; Collect the first crumb (the oldest) in lane r0 whose stored y's whole px is r1 to r2:
 ; it is worth CRUMB_VALUE and goes at once. Z clear if one was collected. Uses r0-r9.

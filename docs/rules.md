@@ -532,8 +532,13 @@ The port follows the code. `rules-checker` should not report these as drift.
   past a limit is dropped and sets the status block's `error` (1 ants, 2 marbles, 3 crumbs); a
   shot past it is lost. Free play's biggest
   waves can pass 56 ants on the board at once; the Queen's brood stops at 45.
-- **Milestone 3 only:** placing costs nothing, has no cooldown and keeps the item selected.
-  Milestone 4 brings costs, cooldowns and deselecting.
+- **Selection:** a level starts with the Shooter selected (or, without it, the first
+  unlocked item), where the original starts with nothing, so that A works at once with the
+  buttons. After a placement nothing is selected, as in the original; C and D then pick the
+  item last placed, and after that step through the unlocked items in `ITEM_ORDER`, wrapping;
+  B deselects. A tap with nothing selected moves the cursor and places nothing.
+- **Test scripts** place marbles free, with no cooldown (`OP_MARBLE`); the player's
+  placements cost crumbs and start cooldowns.
 
 ## Arithmetic traps for the code
 

@@ -42,7 +42,8 @@
 ; ================================================================= one tick
 ; Phases 4-10 of the original's updateGame; game.s has counted play_ticks (phase 1).
 sim_tick:
-        call crumb_timer        ; 4: the falling-crumb timer, then spawns whose time has come
+        call cool_down          ; 4: item cooldowns, the falling-crumb timer, then spawns
+        call crumb_timer        ; whose time has come
         call run_script
         mov r0, lanes_stale     ; the ants of each lane, for phases 5-7, if they changed
         bbc r0, #0, .lanes
@@ -81,12 +82,39 @@ level_init:
         mov lost_flag, r0
         mov won_flag, r0
         mov sched_done, r0
-        mov r0, #2              ; the cursor starts mid-board, the Shooter selected
+        mov r0, #2              ; the cursor starts mid-board
         mov cursor_lane, r0
         movw rr0, #CURSOR_START
         movw cursor_y, rr0
-        mov r0, #IT_SHOOTER
-        mov selected, r0
+        mov r0, level           ; the level's record: CAMPAIGN + (level - 1) x CP_SIZE
+        dec r0
+        clr r2
+        mov r3, r0
+        mult rr2, #CP_SIZE
+        addw rr2, #CAMPAIGN
+        movw rr0, CP_CRUMBS(rr2)
+        movw crumbs, rr0
+        movw rr0, CP_ITEMS(rr2) ; the marbles only, until the track pieces (7-11) exist
+        clr r0                  ; (milestone 6)
+        and r1, #UNLOCK_NOW
+        movw unlocked, rr0
+        movw rr2, #cooldowns    ; every item ready
+        mov r4, #2 * N_ITEMS
+        clr r0
+.cd:    mov (rr2)+, r0
+        dbnz r4, .cd
+        mov r2, #IT_SHOOTER     ; selected: the Shooter if unlocked, else the first item
+        call item_bit
+        br nz, .sel
+        clr r2
+.first: call item_bit
+        br nz, .sel
+        inc r2
+        cmp r2, #N_ITEMS
+        br c, .first
+        mov r2, #SEL_NONE       ; nothing unlocked
+.sel:   mov selected, r2
+        mov last_sel, r2
         movw rr0, #T_CRUMB_FIRST
         movw next_crumb, rr0
         .if TEST_SCRIPT
@@ -177,6 +205,12 @@ run_script:
         mov next_crumb + 1, r4
         jmp .done1
 .crumb1:
+        cmp r0, #OP_CRUMBS
+        br nz, .crumb2
+        mov crumbs, r1
+        mov crumbs + 1, r4
+        jmp .done1
+.crumb2:
         cmp r0, #OP_CRUMB
         br nz, .item
         mov dr_new + DR_LANE, r1 ; lane, stored y: landed there (DR_TY = DR_Y), still
@@ -261,6 +295,91 @@ run_snaps:
 .done:  ret
 .endif
 
+; ================================================================= buying
+; Buy the selected item at the cursor, as the original's placeItem: refused while its
+; cooldown runs or the crumbs are short of its cost. Placed, it costs ITEM_COST, starts its
+; ITEM_CD cooldown (counted down from this tick's phase 4) and is deselected; the cursor
+; keeps the clamped y.
+buy:    mov r0, selected
+        cmp r0, #SEL_NONE
+        br z, .no
+        clr r2
+        mov r3, r0
+        sll r3
+        addw rr2, #cooldowns
+        movw rr0, @rr2
+        cmpw rr0, #0
+        br nz, .no
+        call item_cost          ; rr6 = its cost
+        movw rr0, crumbs
+        cmpw rr0, rr6
+        br c, .no
+        mov r0, selected
+        mov arg_item, r0
+        mov r0, cursor_lane
+        mov arg_lane, r0
+        movw rr0, cursor_y
+        movw arg_y, rr0
+        call place_item
+        br z, .no               ; no room
+        movw rr0, arg_y
+        movw cursor_y, rr0
+        call item_cost
+        movw rr0, crumbs
+        subw rr0, rr6
+        movw crumbs, rr0
+        mov r0, selected        ; its cooldown starts
+        clr r2
+        mov r3, r0
+        sll r3
+        movw rr4, rr2
+        addw rr2, #ITEM_CD
+        movw rr0, @rr2
+        addw rr4, #cooldowns
+        movw @rr4, rr0
+        mov r0, selected
+        mov last_sel, r0
+        mov r0, #SEL_NONE
+        mov selected, r0
+.no:    ret
+
+; rr6 = the selected item's cost. Uses r2, r3.
+item_cost:
+        mov r3, selected
+        clr r2
+        sll r3
+        addw rr2, #ITEM_COST
+        movw rr6, @rr2
+        ret
+
+; Z clear if item r2 is unlocked in this level. Uses r3, r4.
+item_bit:
+        mov r3, unlocked + 1
+        mov r4, r2
+        cmp r4, #8
+        br c, .lo
+        mov r3, unlocked
+        sub r4, #8
+.lo:    cmp r4, #0
+        br z, .t
+.s:     srl r3
+        dbnz r4, .s
+.t:     and r3, #1
+        ret
+
+; Phase 4: each item's cooldown counts down to 0.
+cool_down:
+        movw rr2, #cooldowns
+        mov r4, #N_ITEMS
+.c:     movw rr0, @rr2
+        cmpw rr0, #0
+        br z, .n
+        decw rr0
+        movw @rr2, rr0
+.n:     addw rr2, #2
+        dbnz r4, .c
+        ret
+
 ; ================================================================= placing
 ; Place item arg_item in lane arg_lane at stored y arg_y (8.8), clamped to the drop range.
 ; Milestone 3: marbles only, and free. Sets Z clear if placed.
@@ -279,6 +398,7 @@ place_item:
         mov r0, #ERR_MARBLES_FULL
         mov error, r0
         clr r0                  ; Z: not placed
+        cmp r0, #0
         ret
 .room:  call marble_at          ; rr10 = the new record, at the end of the table
         clr r2                  ; order[n] = n: sort_marbles puts it in its place

@@ -1,20 +1,86 @@
-# The player places the selected item (the Shooter): A at the cursor (lane 2, y 100), a
-# tap on touch cell (3, 2) (lane 0, y 64), and A again after Right moves the cursor.
-description = "A, a tap and the D-pad place marbles where the cursor is"
+# Buying (docs/rules.md, Taps; the original's placeItem). Level 3: 480 crumbs ($1E0), Gold
+# (0), Shooter (1) and Steel (4) unlocked, the Shooter selected. A buys the Shooter at the
+# cursor on tick 24: 100 crumbs ($17C left), its cooldown CD_SHOOTER (300) counted down from
+# that tick's phase 4 (299, $12B, after it), and nothing selected. Then:
+# - A with nothing selected does nothing; D picks the item last bought (the Shooter);
+# - A again is refused while the Shooter's cooldown runs: crumbs and marbles unchanged;
+# - D steps through the unlocked items, wrapping: Steel, Gold; C back: Steel, Shooter, Gold;
+# - A buys Gold: 50 crumbs ($14A left); a tap with nothing selected only moves the cursor;
+# - D picks Gold again and B deselects;
+# - the Shooter's cooldown is 1 after tick 322 and 0 after tick 323, so on tick 324 (D, D:
+#   Gold, then the Shooter) A buys it: 100 more ($E6 left) and its cooldown starts again.
+description = "Buying: costs, cooldowns, deselecting, and C, D and B choosing the item"
 source = "tests/carts/play.s"
 open_bios = true
-frames = 80
-press = ["30:a:3", "60:right:3", "70:a:3"]
-tap = ["40:52:40:3"]
+frames = 346
+press = ["30:a:3", "40:a:3", "45:d:3", "50:a:3", "55:d:3", "60:d:3", "65:c:3", "70:c:3",
+         "75:c:3", "80:a:3", "90:d:3", "95:b:3", "335:d:3", "340:d:3", "345:a:3"]
+tap = ["85:69:40:3"]
 
 [[check]]
-frame = 40
-ram = ["@n_marbles=01", "@marbles=01", "@marbles+1=02", "@cursor_y=64"]
+frame = 29
+ram = ["@crumbs=01", "@crumbs+1=E0", "@unlocked=00", "@unlocked+1=13", "@selected=01",
+       "@n_marbles=00"]
 
 [[check]]
-frame = 60
-ram = ["@n_marbles=02", "@marbles+26=01", "@marbles+27=00", "@cursor_lane=00"]
+frame = 31
+ram = ["@play_ticks+1=18", "@n_marbles=01", "@marbles=01", "@crumbs=01", "@crumbs+1=7C",
+       "@selected=FF", "@last_sel=01", "@cooldowns+2=01", "@cooldowns+3=2B"]
 
 [[check]]
-frame = 80
-ram = ["@n_marbles=03", "@marbles+53=01", "@cursor_lane=01"]
+frame = 41
+ram = ["@n_marbles=01", "@selected=FF"]
+
+[[check]]
+frame = 51
+ram = ["@n_marbles=01", "@crumbs+1=7C", "@selected=01"]
+
+[[check]]
+frame = 56
+ram = ["@selected=04"]
+
+[[check]]
+frame = 61
+ram = ["@selected=00"]
+
+[[check]]
+frame = 66
+ram = ["@selected=04"]
+
+[[check]]
+frame = 71
+ram = ["@selected=01"]
+
+[[check]]
+frame = 76
+ram = ["@selected=00"]
+
+[[check]]
+frame = 81
+ram = ["@n_marbles=02", "@marbles+26=00", "@crumbs=01", "@crumbs+1=4A", "@selected=FF",
+       "@last_sel=00"]
+
+[[check]]
+frame = 86
+ram = ["@n_marbles=02", "@cursor_lane=01"]
+
+[[check]]
+frame = 91
+ram = ["@selected=00"]
+
+[[check]]
+frame = 96
+ram = ["@selected=FF"]
+
+[[check]]
+frame = 326
+ram = ["@play_ticks=01", "@play_ticks+1=42", "@cooldowns+2=00", "@cooldowns+3=01"]
+
+[[check]]
+frame = 327
+ram = ["@cooldowns+3=00"]
+
+[[check]]
+frame = 346
+ram = ["@n_marbles=03", "@marbles+52=01", "@marbles+53=01", "@crumbs=00", "@crumbs+1=E6",
+       "@selected=FF", "@cooldowns+2=01", "@cooldowns+3=2B"]

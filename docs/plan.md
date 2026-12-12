@@ -210,8 +210,10 @@ Each one ends with its scenarios passing and a review.
      cell (row 0 too), or the cursor in its lane within 8 px. The golden trace's crumb run
      matches the original exactly (spawn ticks, x, fall, landing, life); scenarios `crumbs`
      and `full`. `OP_SNAP` now copies the board at the end of its tick.
-   - Next: costs and cooldowns (and deselecting after a placement), then the campaign
-     schedule for levels 1 and 2 with their unlocks, then the HUD and the item bar (its
+   - Done: costs and cooldowns. A level starts with its crumbs and unlocked items
+     (`CAMPAIGN`; the marbles only until the track pieces exist); buying checks the cooldown, then the cost, places, pays, starts the
+     cooldown and deselects; C and D pick items, B deselects. Scenarios `place`, `unlocks`.
+   - Next: the campaign schedule for levels 1 and 2, then the HUD and the item bar (its
      layout on the touch grid is still to decide: 18 px icons, 15 x 16 px cells).
 5. **Marbles.** Steel, Frost (slow), Twin, Bomb (blast area), Glass (shards); queueing
    behind a blocked marble; the glove; the Ant Eater. Each new marble gets a golden run (`tools/golden.mts`
