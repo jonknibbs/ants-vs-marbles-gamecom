@@ -94,7 +94,8 @@ for (const type of ['basic', 'fast', 'tank', 'armored', 'red', 'swarm']) {
 // hits it in the update that fires it, so no shot is ever seen in flight here: ticks 83 and
 // 84 pin the first shot's tick through the ant's HP instead.
 const drop: Record<string, unknown> = {};
-for (const name of ['gold', 'red', 'blue', 'steel', 'steel_armored']) {
+// The Twin's run adds ticks 93-95 around its second shot (10 updates after the first).
+for (const name of ['gold', 'red', 'blue', 'steel', 'steel_armored', 'twin']) {
   const [item, target = 'basic'] = name.split('_');
   drop[name] = run(
     (game) => {
@@ -105,7 +106,7 @@ for (const name of ['gold', 'red', 'blue', 'steel', 'steel_armored']) {
       ant.health = 3000;
       if (!placeItem(game, item, 0, 155)) throw new Error(`could not place ${item}`);
     },
-    [1, 60, 83, 84, 180, 360, 720],
+    name === 'twin' ? [1, 60, 83, 84, 93, 94, 95, 180, 360, 720] : [1, 60, 83, 84, 180, 360, 720],
   );
 }
 
@@ -197,6 +198,11 @@ const econ = econRun(3, [[2, 'red', 0], [3, 'red', 1], [4, 'steel', 1], [303, 'r
 const econFrost = econRun(4, [[2, 'blue', 0], [3, 'blue', 1], [200, 'red', 1],
   [301, 'blue', 2], [303, 'blue', 2], [305, 'blue', 3], [310, 'red', 3], [606, 'blue', 3]],
   [1, 2, 3, 200, 301, 303, 305, 310, 606]);
+// Twin, level 8 (680 crumbs): bought; refused (cooling down); refused at 301 and bought at
+// 303, either side of its 5 s cooldown's end; bought again at 604; refused (80 crumbs,
+// short of 200).
+const econTwin = econRun(8, [[2, 'twin', 0], [3, 'twin', 1], [301, 'twin', 1],
+  [303, 'twin', 1], [604, 'twin', 2], [907, 'twin', 3]], [1, 2, 3, 301, 303, 604, 907]);
 
 // Each campaign level's start: crumbs, items, the glove and the Ant Eater.
 const start = CAMPAIGN_LEVELS.map((_: unknown, index: number) => {
@@ -219,6 +225,7 @@ console.log(
       sched,
       econ,
       econ_frost: econFrost,
+      econ_twin: econTwin,
       start,
     },
     null,

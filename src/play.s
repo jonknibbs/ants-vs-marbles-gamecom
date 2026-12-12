@@ -1528,8 +1528,9 @@ move_marble:
         mov M_Y + 2(rr10), r2
         ret
 
-; The marble's ability: a Shooter (or Frost) with an ant below it fires every T_FIRE
-; ticks. Keeps rr10, r15.
+; The marble's ability: a Shooter, Frost or Twin with an ant below it fires every T_FIRE
+; ticks; a Twin fires again T_TWIN2 ticks later, ant or not (counted down first, as the
+; original's updateMarbleAbility does). Keeps rr10, r15.
 ability:
         mov r0, M_TYPE(rr10)
         cmp r0, #IT_GOLD
@@ -1538,7 +1539,16 @@ ability:
         br z, .shoot
         cmp r0, #IT_FROST
         br z, .shoot
+        cmp r0, #IT_TWIN
+        br z, .twin
         ret
+.twin:  mov r0, M_TWIN(rr10)    ; its second shot due (only a Twin sets M_TWIN)
+        cmp r0, #0
+        br z, .shoot
+        dec r0
+        mov M_TWIN(rr10), r0
+        br nz, .shoot
+        call fire
 .shoot: call ant_below
         br z, .no
         movw rr0, M_T(rr10)
@@ -1546,7 +1556,12 @@ ability:
         br c, .no
         movw rr0, #0
         movw M_T(rr10), rr0
-        jmp fire
+        mov r0, M_TYPE(rr10)
+        cmp r0, #IT_TWIN
+        br nz, .one
+        mov r0, #T_TWIN2        ; the second shot, T_TWIN2 ticks on
+        mov M_TWIN(rr10), r0
+.one:   jmp fire
 .no:    ret
 .gold:  movw rr0, M_T(rr10)     ; every T_GOLD ticks, ants or not: a crumb at the lane's
         cmpw rr0, #T_GOLD       ; centre and the marble's y, landing D_GOLD_FALL lower

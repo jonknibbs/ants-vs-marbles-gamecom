@@ -256,7 +256,12 @@ Each one ends with its scenarios passing and a review.
      milestone 4; `econ_frost` buys it in level 4 through the player's path and matches
      the original's crumbs and cooldowns. `golden.mts` builds an economy run for any level
      (`econRun`), so each new marble adds one.
-   - Next: the Twin.
+   - Done: the Twin. It fires as the Shooter does, and again T_TWIN2 (10) ticks later, ant
+     or not, the countdown run first as the original's `updateMarbleAbility` does.
+     `drop_twin` (snapshots 93-95 around the second shot) and `econ_twin` (level 8)
+     match; `twin` fires the second shot into an emptied lane. `crowd` is at the edge of the frame budget: the countdown checked on every
+     marble, not only Twins, cost 20 lost ticks there, so it sits behind the type test.
+   - Next: the Bomb.
 6. **Track pieces.** Ramps, spring (four strengths), boost, ring, the spacing rule.
 7. **Ants and waves.** Fast, tank, jumper, armored, spitter, red, swarm, boss; the wave
    schedule; the ten campaign levels with intro screens; saving progress.

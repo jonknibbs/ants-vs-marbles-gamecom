@@ -1,0 +1,30 @@
+# The Twin (docs/rules.md, Abilities): dropped in lane 0 onto a basic ant left with 37 HP.
+# The drop deals 12; the first shot (tick 84) spawns within reach and hits at once, 25, and
+# the ant is gone. The second shot comes T_TWIN2 (10) ticks later, tick 94, with no ant
+# left: lane 0, spawned D_SHOT_START below the falling Twin ($7374) and moved V_SHOT ($155)
+# that tick, $7B2F. No ant below, so no shot at tick 168, one T_FIRE on: by tick 185 the
+# second shot has left the board and none has followed.
+description = "Twin: a second shot T_TWIN2 ticks after the first, even with no ant left"
+source = "tests/carts/twin.s"
+open_bios = true
+frames = 190
+
+[[check]]
+frame = 89
+ram = ["@play_ticks+1=53", "@n_ants=01", "@n_shots=00"]
+
+[[check]]
+frame = 90
+ram = ["@play_ticks+1=54", "@n_ants=00", "@n_shots=00"]
+
+[[check]]
+frame = 99
+ram = ["@play_ticks+1=5D", "@n_shots=00"]
+
+[[check]]
+frame = 100
+ram = ["@play_ticks+1=5E", "@n_shots=01", "@shots=00", "@shots+1=7B", "@shots+2=2F"]
+
+[[check]]
+frame = 190
+ram = ["@play_ticks+1=B9", "@n_shots=00", "@n_marbles=01"]
