@@ -1,7 +1,6 @@
 # Item bar icon: the steel marble.
 222222222222222222
 2oooooooooooooooo2
-2oooooooooooooooo2
 2oooooo3333oooooo2
 2oooo33222233oooo2
 2ooo3211222223ooo2
@@ -14,6 +13,5 @@
 2ooo3222222223ooo2
 2oooo33222233oooo2
 2oooooo3333oooooo2
-2oooooooooooooooo2
 2oooooooooooooooo2
 222222222222222222

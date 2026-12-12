@@ -1,7 +1,6 @@
 # Item bar icon: the glass marble.
 222222222222222222
 2oooooooooooooooo2
-2oooooooooooooooo2
 2oooooo2222oooooo2
 2oooo22oooo22oooo2
 2ooo2o1oooooo2ooo2
@@ -14,6 +13,5 @@
 2ooo2oooooooo2ooo2
 2oooo22oooo22oooo2
 2oooooo2222oooooo2
-2oooooooooooooooo2
 2oooooooooooooooo2
 222222222222222222

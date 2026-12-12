@@ -2,7 +2,6 @@
 222222222222222222
 2oooooooooooooooo2
 2oooooooooooooooo2
-2oooooooooooooooo2
 2ooo3oooooooo3ooo2
 2oooo3oooooo3oooo2
 2ooooo3oooo3ooooo2
@@ -13,7 +12,6 @@
 2ooooo3oooo3ooooo2
 2oooooo3oo3oooooo2
 2ooooooo33ooooooo2
-2oooooooooooooooo2
 2oooooooooooooooo2
 2oooooooooooooooo2
 222222222222222222

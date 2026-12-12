@@ -1,7 +1,6 @@
 # Item bar icon: the bomb marble.
 222222222222222222
 2oooooooooooooooo2
-2oooooooooooooooo2
 2oooooo3323oooooo2
 2oooo33333333oooo2
 2ooo3oo3333333ooo2
@@ -14,6 +13,5 @@
 2ooo3333333333ooo2
 2oooo33333333oooo2
 2oooooo3333oooooo2
-2oooooooooooooooo2
 2oooooooooooooooo2
 222222222222222222

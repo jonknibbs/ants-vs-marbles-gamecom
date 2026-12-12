@@ -1,0 +1,52 @@
+# The item bar and the HUD (docs/plan.md, The port in one page): level 3 unlocks Gold (0),
+# the Shooter (1) and Steel (4), one a touch row in IT_* order. The hud_* bytes are what was
+# last drawn, so they test the drawing's decisions. At the start the Shooter is selected
+# (its row marked), every cost affordable, no cooldown bar; 480 crumbs, 7 ants to come.
+# - A buys the Shooter (frame 31): 380 crumbs, nothing marked, and its cooldown bar is
+#   299 / ceil(300 / 48) = 42.7, rounded up to 43 px ($2B);
+# - a tap on row 2 (column 10) selects Steel; a second tap on it deselects; a tap on row 5,
+#   below the bar's 3 items, does nothing; a tap on row 0 in column 12 selects Gold;
+# - the bar shrinks by a px every 7 ticks and shows 1 px through the cooldown's last tick
+#   (cooldown 1, frame 326); it is gone on the tick the cooldown ends (frame 327);
+# - the first ant has come by then: 6 to come, and the HUD redrawn.
+description = "Item bar: the rows, taps selecting and deselecting, cost and cooldown drawn"
+source = "tests/carts/play.s"
+open_bios = true
+frames = 327
+press = ["30:a:3"]
+tap = ["40:160:40:3", "45:160:40:3", "50:195:88:3", "55:195:8:3"]
+
+[[check]]
+frame = 29
+ram = ["@n_bar=03", "@bar_items=00", "@bar_items+1=01", "@bar_items+2=04", "@selected=01",
+       "@hud_crumbs=01", "@hud_crumbs+1=E0", "@hud_left=07", "@hud_mark=00", "@hud_mark+1=01",
+       "@hud_mark+2=00", "@hud_dim=00", "@hud_dim+1=00", "@hud_dim+2=00", "@hud_cd=00",
+       "@hud_cd+1=00", "@hud_cd+2=00"]
+
+[[check]]
+frame = 31
+ram = ["@selected=FF", "@hud_crumbs=01", "@hud_crumbs+1=7C", "@hud_mark+1=00", "@hud_cd+1=2B"]
+
+[[check]]
+frame = 41
+ram = ["@selected=04", "@hud_mark=00", "@hud_mark+1=00", "@hud_mark+2=01"]
+
+[[check]]
+frame = 46
+ram = ["@selected=FF", "@hud_mark+2=00"]
+
+[[check]]
+frame = 51
+ram = ["@selected=FF", "@hud_mark=00", "@hud_mark+1=00", "@hud_mark+2=00"]
+
+[[check]]
+frame = 56
+ram = ["@selected=00", "@hud_mark=01", "@hud_mark+2=00", "@hud_cd+1=27"]
+
+[[check]]
+frame = 326
+ram = ["@cooldowns+3=01", "@hud_cd+1=01"]
+
+[[check]]
+frame = 327
+ram = ["@cooldowns+3=00", "@hud_cd+1=00", "@ants_left=06", "@hud_left=06"]

@@ -120,6 +120,22 @@ level_init:
         mov r2, #SEL_NONE       ; nothing unlocked
 .sel:   mov selected, r2
         mov last_sel, r2
+        clr r2                  ; the bar: the unlocked items in order
+        mov n_bar, r2
+.bar:   call item_bit
+        br z, .bn
+        mov r0, n_bar
+        cmp r0, #BAR_ROWS
+        br nc, .bn
+        clr r4
+        mov r5, r0
+        addw rr4, #bar_items
+        mov @rr4, r2
+        inc r0
+        mov n_bar, r0
+.bn:    inc r2
+        cmp r2, #N_ITEMS
+        br c, .bar
         movw rr0, #T_CRUMB_FIRST
         movw next_crumb, rr0
         clr r0

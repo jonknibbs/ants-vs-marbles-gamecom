@@ -31,13 +31,13 @@ numbers, not the original's.
 ```
  x: 0       47          124           200
     +-------+-----------+-------------+   y 0    touch row 0: above the chute
-    |crumbs |  .  .  .  |  items      |   y 16   the chute's top (stored y 32)
-    | 150   |  |  |  |  |  [Sh] [Go]  |  board: 5 lanes, one touch column each
-    |       |  |  |  |  |  [St] ...   |  (columns 3-7, x 47-123, 77 px wide)
-    |wave   |  |  |  |  |             |  lane length 144 px (540 x 4/15) = rows 1-9
-    |[####] |  |  |  |  |             |  items: in the 77 px right of the board
-    |eater  |  |  |  |  |             |  (12 items, glove, Ant Eater)
-    |glove  |  |  |  |  |             |
+    |LEVEL 3|  .  .  .  |[Go]  50     |   y 16   the chute's top (stored y 32)
+    |CRUMBS |  |  |  |  |[Sh] 100 <   |  board: 5 lanes, one touch column each
+    |  380  |  |  |  |  |     =====   |  (columns 3-7, x 47-123, 77 px wide)
+    |ANTS   |  |  |  |  |[St]  50     |  lane length 144 px (540 x 4/15) = rows 1-9
+    |    7  |  |  |  |  |             |  items: a column right of the board, one a
+    |eater  |  |  |  |  |             |  touch row (columns 8-12): icon, cost, '<'
+    |glove  |  |  |  |  |             |  if selected, the cooldown bar under it
     |       |  exit     |             |   y 160  the exit, the screen's bottom edge
     +-------+-----------+-------------+
 ```
@@ -217,8 +217,16 @@ Each one ends with its scenarios passing and a review.
      from it, a lane drawn for each; a new game mixes the frame count into the seed. The
      golden trace's schedules for levels 1, 2, 5 and 10 match the original exactly (tick,
      type, lane of every spawn); scenario `sched`.
-   - Next: the HUD and the item bar (its layout on the touch grid is still to decide: 18 px
-     icons, 15 x 16 px cells).
+   - Done: the HUD and the item bar. The bar is a column right of the chute, one item a
+     touch row (18 x 16 icons): its cost (drawn light when the crumbs are short), '<' on the
+     selected item, and a cooldown bar that shrinks to nothing. A tap on a row selects its
+     item, or deselects it. The HUD shows the level, the crumbs and the ants to come; both
+     are drawn on both pages by the CPU, only where they changed. Scenario `bar`; `crumbs`
+     checks the light costs. Ten rows hold every item until the track pieces arrive; past
+     ten, the bar will need to scroll (milestone 6). The glove and the Ant Eater come in
+     milestone 5.
+   - Next: the economy's golden checks, then levels 1 and 2 played through, and
+     `rules-checker` for the milestone.
 5. **Marbles.** Steel, Frost (slow), Twin, Bomb (blast area), Glass (shards); queueing
    behind a blocked marble; the glove; the Ant Eater. Each new marble gets a golden run (`tools/golden.mts`
    drops it on the 3000 HP ant; Steel's is the first to check armor shedding), and the

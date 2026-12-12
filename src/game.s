@@ -42,6 +42,21 @@ BOARD_W = 77                    ; touch columns 3-7 (docs/plan.md, Lanes on the 
 BAR_X = BOARD_X + BOARD_W       ; the item bar's first column (124)
 PAUSED_X = BOARD_X + (BOARD_W - 6 * CHAR_W) / 2   ; "PAUSED", centred in the chute
 PAUSED_Y = 76
+; The item bar: a column right of the chute, one item a touch row (y = row x 16), in IT_*
+; order. Each row: the icon, the cost (light when the crumbs are short), '<' if selected,
+; and under the cost a bar that shrinks as the cooldown runs out.
+BAR_COL0 = 8                    ; the bar's first touch column (columns 8-12)
+BAR_ROWS = 10                   ; items shown: every touch row (scrolling: milestone 6)
+BAR_ICON_X = BAR_X + 2
+BAR_COST_X = BAR_X + 23         ; 3 digits
+BAR_MARK_X = BAR_COST_X + 3 * CHAR_W + 2
+BAR_CD_X = BAR_COST_X
+BAR_CD_W = 48                   ; the cooldown bar's full width
+BAR_CD_BYTE = %00101000         ; rows 13 and 14 of the row's last byte, pen 2
+; The HUD, left of the chute: the level, the crumbs and the ants still to come.
+HUD_X = 4
+HUD_CRUMBS_Y = 36               ; the number; its label 8 above
+HUD_LEFT_Y = 60
 
 ; --- game states (status block: game_state)
 ST_TITLE = 0
@@ -265,6 +280,17 @@ selected:    .ds 1              ; the item A or a tap places (SEL_NONE: nothing)
 last_sel:    .ds 1              ; the item last placed, which C or D picks first
 unlocked:    .ds 2              ; this level's items, a bit for each IT_* (CP_ITEMS)
 cooldowns:   .ds 2 * N_ITEMS    ; ticks until each item can be placed again
+n_bar:       .ds 1              ; the item bar: its items, the unlocked ones in IT_* order
+bar_items:   .ds BAR_ROWS
+hud_crumbs:  .ds 2              ; what the HUD shows now ($FF..: redraw), to draw changes only
+hud_left:    .ds 1
+hud_dim:     .ds BAR_ROWS       ; each bar row: its cost drawn light (2) or not (0),
+hud_mark:    .ds BAR_ROWS       ; selected (1) or not,
+hud_cd:      .ds BAR_ROWS       ; its cooldown bar's width
+hud_row:     .ds 1              ; hud_update's row and item
+hud_item:    .ds 1
+text_dim:    .ds 1              ; put_char: 0 pen 3, 2 pen 1
+num_buf:     .ds 5              ; put_u16's digits
 arg_item:    .ds 1              ; place_item's arguments
 arg_lane:    .ds 1
 arg_y:       .ds 2
@@ -641,6 +667,38 @@ draw_board:
         movw rr12, #VRAM0 + 4 * COLUMN + 12 / 4
         mov r0, level
         call put_num
+        text HUD_X, HUD_CRUMBS_Y - 8, s_crumbs
+        text HUD_X, HUD_LEFT_Y - 8, s_ants
+        clr r14                 ; the bar's icons, on both pages
+.icon:  mov r0, n_bar
+        cmp r14, r0
+        br nc, .hud
+        clr r2
+        mov r3, r14
+        addw rr2, #bar_items
+        mov r0, @rr2
+        clr r2
+        mov r3, r0
+        sll r3
+        addw rr2, #spr_icon
+        mov r0, (rr2)+
+        mov r8, r0
+        mov r0, @rr2
+        mov r9, r0
+        mov r0, #BAR_ICON_X
+        mov r1, r14
+        swap r1                 ; y = row x 16
+        mov r2, #I_GOLD_W
+        mov r3, #I_GOLD_H
+        mov r7, #DMC_OPAQUE
+        call blit_both
+        inc r14
+        br .icon
+.hud:   movw rr2, #hud_crumbs   ; the rest on the first frame: nothing shown yet
+        mov r4, #3 + 3 * BAR_ROWS
+        mov r0, #$FF
+.h:     mov (rr2)+, r0
+        dbnz r4, .h
         clr r0                  ; nothing drawn on either page yet
         mov dirty_n, r0
         mov dirty_n + 1, r0
@@ -667,6 +725,150 @@ draw_lost:
 draw_paused:
         text PAUSED_X, PAUSED_Y, s_paused
         ret
+
+; Each frame in play, before the sprites: redraw the HUD's numbers and the bar's rows where
+; they changed, on both pages with the CPU (no sprite reaches them). Uses r0-r15.
+hud_update:
+        movw rr0, crumbs
+        movw rr2, hud_crumbs
+        cmpw rr0, rr2
+        br z, .left
+        movw hud_crumbs, rr0
+        movw rr12, #VRAM0 + HUD_X * COLUMN + HUD_CRUMBS_Y / 4
+        mov r15, #5
+        call put_u16
+.left:  mov r1, ants_left
+        mov r0, hud_left
+        cmp r0, r1
+        br z, .rows
+        mov hud_left, r1
+        clr r0
+        movw rr12, #VRAM0 + HUD_X * COLUMN + HUD_LEFT_Y / 4
+        mov r15, #3
+        call put_u16
+.rows:  clr r0
+        mov hud_row, r0
+.row:   mov r0, hud_row
+        mov r14, r0
+        mov r0, n_bar
+        cmp r14, r0
+        jmp nc, .done
+        clr r2
+        mov r3, r14
+        addw rr2, #bar_items
+        mov r0, @rr2
+        mov hud_item, r0
+        clr r2                  ; its cost: light when the crumbs are short of it
+        mov r3, r0
+        sll r3
+        addw rr2, #ITEM_COST
+        movw rr6, @rr2
+        movw rr0, crumbs
+        clr r8
+        cmpw rr0, rr6
+        br nc, .dim
+        mov r8, #2
+.dim:   clr r4
+        mov r5, r14
+        addw rr4, #hud_dim
+        mov r0, @rr4
+        cmp r0, r8
+        br z, .mark
+        mov r0, r8
+        mov @rr4, r0
+        mov text_dim, r0
+        clr r12
+        mov r13, r14
+        sll r13
+        sll r13
+        addw rr12, #VRAM0 + BAR_COST_X * COLUMN + 4 / 4
+        movw rr0, rr6
+        mov r15, #3
+        call put_u16
+        clr r0
+        mov text_dim, r0
+.mark:  mov r0, hud_row
+        mov r14, r0        ; '<' if it is the one selected
+        mov r0, hud_item
+        mov r1, selected
+        clr r8
+        cmp r0, r1
+        br nz, .m1
+        mov r8, #1
+.m1:    clr r4
+        mov r5, r14
+        addw rr4, #hud_mark
+        mov r0, @rr4
+        cmp r0, r8
+        br z, .cd
+        mov r0, r8
+        mov @rr4, r0
+        clr r12
+        mov r13, r14
+        sll r13
+        sll r13
+        addw rr12, #VRAM0 + BAR_MARK_X * COLUMN + 4 / 4
+        mov r0, #' '
+        cmp r8, #0
+        br z, .m2
+        mov r0, #'<'
+.m2:    call put_char
+.cd:    mov r0, hud_row
+        mov r14, r0        ; the cooldown bar: cooldown / ceil(ITEM_CD / BAR_CD_W),
+        mov r0, hud_item        ; rounded up, so that it shows until the cooldown ends
+        clr r2
+        mov r3, r0
+        sll r3
+        movw rr4, rr2
+        addw rr2, #cooldowns
+        movw rr0, @rr2
+        clr r8
+        cmpw rr0, #0
+        br z, .w
+        addw rr4, #ITEM_CD
+        movw rr6, @rr4
+        addw rr6, #BAR_CD_W - 1
+        div rr6, #BAR_CD_W
+        movw rr2, rr6           ; r3: the step, at most 32
+        div rr0, rr2            ; rr0 = cooldown / step, r2 = the remainder
+        cmp r2, #0
+        br z, .nr
+        incw rr0
+.nr:    mov r8, r1
+        cmp r8, #BAR_CD_W + 1
+        br c, .w
+        mov r8, #BAR_CD_W
+.w:     clr r4
+        mov r5, r14
+        addw rr4, #hud_cd
+        mov r0, @rr4
+        cmp r0, r8
+        br z, .next
+        mov r0, r8
+        mov @rr4, r0
+        clr r12
+        mov r13, r14
+        sll r13
+        sll r13
+        addw rr12, #VRAM0 + BAR_CD_X * COLUMN + 12 / 4
+        mov r7, #BAR_CD_W
+.bar:   mov r0, #BAR_CD_BYTE
+        cmp r8, #0
+        br nz, .on
+        clr r0
+        br .put
+.on:    dec r8
+.put:   mov @rr12, r0
+        mov PAGE1(rr12), r0
+        addw rr12, #COLUMN
+        dbnz r7, .bar
+.next:  mov r0, hud_row
+        mov r14, r0
+        inc r14
+        mov r0, r14
+        mov hud_row, r0
+        jmp .row
+.done:  ret
 
 ; Blanks the text's 36x8 block on both pages. Once the chute has sprites, render must
 ; redraw what was under it.
@@ -721,18 +923,20 @@ play_input:
         movw rr2, #Y_DROP_MAX
 .y:     movw cursor_y, rr2
         mov r0, pad2_new
-        bbc r0, #PAD2_TAP, .pass
+        bbs r0, #PAD2_TAP, .tap
+        jmp .pass
+.tap:
         mov r0, touch_col       ; a tap on a lane (touch column 3-7)
         sub r0, #TAP_COL0
         cmp r0, #LANES
-        br nc, .pass            ; off the chute (columns 0-2 wrap past LANES too)
+        br nc, .bar             ; off the chute (columns 0-2 wrap past LANES too)
         mov r1, touch_row       ; first a crumb in its cell, from any row: stored y
         inc r1                  ; (row + 1) x 16 to + 15
         swap r1
         mov r2, r1
         add r2, #15
         call collect
-        br nz, .done            ; a crumb: nothing else
+        jmp nz, .done           ; a crumb: nothing else
         mov r0, touch_row       ; row 0 is above the chute: nothing more
         cmp r0, #0
         br z, .pass
@@ -754,6 +958,22 @@ play_input:
         movw rr2, #Y_DROP_MAX
 .thi:   movw cursor_y, rr2
         br .place
+.bar:   mov r0, touch_col       ; a tap on the bar (columns 8-12): its row's item is
+        cmp r0, #BAR_COL0       ; selected, or deselected if it was
+        br c, .pass
+        mov r0, touch_row
+        mov r1, n_bar
+        cmp r0, r1
+        br nc, .pass
+        clr r2
+        mov r3, r0
+        addw rr2, #bar_items
+        mov r0, @rr2
+        mov r1, selected
+        cmp r0, r1
+        br nz, .bsel
+        mov r0, #SEL_NONE
+.bsel:  mov selected, r0
 .pass:  mov r0, cursor_lane     ; the cursor collects a crumb it passes over
         mov r1, cursor_y
         mov r2, r1
@@ -833,7 +1053,8 @@ render: mov r0, game_state
         cmp r0, #ST_PLAY
         br z, .go
         ret
-.go:    call dirty_list         ; rr10 -> the list, rr12 -> its count
+.go:    call hud_update
+        call dirty_list         ; rr10 -> the list, rr12 -> its count
         mov r0, @rr12
         mov r5, r0
         clr r0
@@ -1081,6 +1302,22 @@ blit:   mov DMBR, #SHEET_BANK
         mov r4, back_page       ; DMVP bit 1: write VRAM page 1
         sll r4
         mov DMVP, r4
+        br dma_go
+
+; blit to both pages (for what stays put: the bar's icons). Uses r4.
+blit_both:
+        mov r4, back_page
+        push r4
+        clr r4
+        mov back_page, r4
+        call blit
+        mov r4, #1
+        mov back_page, r4
+        call blit
+        pop r4
+        mov back_page, r4
+        ret
+
 ; Start a transfer with DMC = r7 and wait for it. The CPU halts until the DMA's request,
 ; with every other interrupt masked meanwhile.
 dma_go: di
@@ -1134,6 +1371,39 @@ put_num:
         add r0, #'0'
         jmp put_char
 
+; Draw rr0 (0-65535) in decimal at rr12, right-aligned in r15 characters (spaces before;
+; at least its digits). Moves rr12; uses r0-r9, r14, r15.
+put_u16:
+        clr r14                 ; the digits, last first, into num_buf
+.d:     movw rr2, #10
+        div rr0, rr2            ; rr0 /= 10, r2 = the remainder
+        clr r4
+        mov r5, r14
+        addw rr4, #num_buf
+        mov @rr4, r2
+        inc r14
+        cmpw rr0, #0
+        br nz, .d
+        sub r15, r14
+        br nc, .sp
+        clr r15
+.sp:    cmp r15, #0
+        br z, .dig
+        mov r0, #' '
+        call put_char
+        dec r15
+        br .sp
+.dig:   dec r14
+        clr r4
+        mov r5, r14
+        addw rr4, #num_buf
+        mov r0, @rr4
+        add r0, #'0'
+        call put_char
+        cmp r14, #0
+        br nz, .dig
+        ret
+
 ; Draw the string at rr10 (ending in 0) at rr12. Moves rr10 and rr12.
 put_string:
         mov r0, (rr10)+
@@ -1145,8 +1415,11 @@ put_string:
 
 ; Draw character r0 (' ' to 'Z') at rr12, the top of an 8-pixel cell, on both pages; rr12
 ; moves on 6 columns. A glyph is 7 rows of 5 bits, top row first, bit 4 the left column.
-; Each column of pixels is built in r8 (rows 0-3) and r9 (rows 4-7), 2 bits a pixel.
+; Each column of pixels is built in r8 (rows 0-3) and r9 (rows 4-7), 2 bits a pixel, in
+; pen 3, or pen 1 while text_dim is 2. Uses r0-r9.
 put_char:
+        mov r5, text_dim
+        xor r5, #3
         sub r0, #' '
         clr r2
         mov r3, r0
@@ -1164,7 +1437,7 @@ put_char:
         mov r7, (rr0)+
         and r7, r4
         br z, .off
-        or r9, #3               ; pen 3
+        or r9, r5               ; the pen
 .off:   dbnz r6, .row
         sll r9                  ; row 7, blank
         rlc r8
@@ -1201,6 +1474,15 @@ s_paused: .db "PAUSED", 0
 s_won:    .db "LEVEL CLEAR", 0
 s_lost:   .db "GAME OVER", 0
 s_again:  .db "PRESS A", 0
+s_crumbs: .db "CRUMBS", 0
+s_ants:   .db "ANTS", 0
+
+; The bar's icons in the sheet, by item: x, y (each I_GOLD_W x I_GOLD_H).
+spr_icon:
+        .db I_GOLD_X, I_GOLD_Y, I_SHOOTER_X, I_SHOOTER_Y, I_FROST_X, I_FROST_Y
+        .db I_TWIN_X, I_TWIN_Y, I_STEEL_X, I_STEEL_Y, I_BOMB_X, I_BOMB_Y
+        .db I_GLASS_X, I_GLASS_Y, I_SPRING_X, I_SPRING_Y, I_RAMP_L_X, I_RAMP_L_Y
+        .db I_RAMP_R_X, I_RAMP_R_Y, I_BOOST_X, I_BOOST_Y, I_RING_X, I_RING_Y
 
 ; Each lane's centre on screen: the middle of its touch column, whose pixels are those with
 ; x x 13 / 200 = the column (docs/plan.md, Lanes on the touch grid).
@@ -1262,7 +1544,9 @@ font:
         .db %01110, %10001, %10001, %01110, %10001, %10001, %01110  ; 8
         .db %01110, %10001, %10001, %01111, %00001, %00010, %01100  ; 9
         .db %00000, %01100, %01100, %00000, %01100, %01100, %00000  ; :
-        .ds 7 * 4, 0                                                ; ; < = >
+        .ds 7, 0                                                    ; ;
+        .db %00010, %00100, %01000, %10000, %01000, %00100, %00010  ; < (ours: the bar's mark)
+        .ds 7 * 2, 0                                                ; = >
         .db %01110, %10001, %00001, %00010, %00100, %00000, %00100  ; ?
         .ds 7, 0                                                    ; @
         .db %01110, %10001, %10001, %11111, %10001, %10001, %10001  ; A
