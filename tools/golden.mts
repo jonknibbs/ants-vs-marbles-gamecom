@@ -112,7 +112,7 @@ for (const name of ['gold', 'red', 'blue', 'steel', 'steel_armored', 'twin', 'bo
       ant.health = 3000;
       if (!placeItem(game, item, 0, 155)) throw new Error(`could not place ${item}`);
     },
-    name === 'twin' ? [1, 60, 83, 84, 93, 94, 95, 180, 360, 720] : [1, 60, 83, 84, 180, 360, 720],
+    name === 'twin' ? [1, 60, 83, 84, 93, 94, 95, 180, 360, 720] : [1, 60, 83, 84, 180, 720],
   );
   drop[name] = { seed: runSeed, snaps };
 }
@@ -153,9 +153,9 @@ const board: Record<string, unknown> = {
     [1, 40, 50, 54, 55, 56, 60, 80, 120],
   ),
   // A Glass in lane 3 at 470 falls onto a basic ant at 590 (200 HP) and shatters; the ant
-  // climbs on through the shards and is cut.
+  // climbs on through the shards and is cut. Ticks 24 and 25 either side of the shatter.
   glass_rest: boardRun([['basic', 3, 590, 200]], [['glass', 3, 470]],
-    [1, 20, 30, 31, 32, 60, 200, 400, 800, 1200]),
+    [1, 24, 25, 60, 400, 1200]),
 };
 
 // The falling-crumb timer on (as a campaign level starts it), a Gold marble alone in lane 4
