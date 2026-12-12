@@ -4,8 +4,8 @@
 # top of each lane once its ant is climbing, and falls onto it; lane 3 needs two, since a
 # Shooter that has come to rest at the bottom cannot shoot the next ant that emerges below
 # it. Six Shooters cost 600 against the level's 400 crumbs: the other taps collect falling
-# crumbs, 25 each. Checked at the third and fourth drops and the last, and on the win:
-# tick 2654 ($A5E), all six ants killed, no crumbs left.
+# crumbs, 25 each. Checked at the first kill, the third, fourth and last drops, and on
+# the win: tick 2654 ($A5E), all six ants killed, no crumbs left.
 description = "Level 1 won through the player's taps: drops, crumbs, cooldowns, the win"
 source = "tests/carts/level1.s"
 open_bios = true
@@ -13,6 +13,10 @@ frames = 2637
 tap = ["406:100:24:3", "716:69:24:3", "760:84:70:3", "960:100:58:3", "1026:100:24:3",
        "1320:84:89:3", "1336:84:24:3", "1560:115:40:3", "1646:115:24:3", "1660:69:93:3",
        "1810:84:40:3", "2160:100:58:3", "2460:115:58:3", "2470:54:24:3"]
+
+[[check]]
+frame = 715
+ram = ["@n_marbles=01", "@crumbs=01", "@crumbs+1=2C", "@ants_killed=01"]
 
 [[check]]
 frame = 1030

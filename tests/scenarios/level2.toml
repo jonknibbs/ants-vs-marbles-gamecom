@@ -2,7 +2,8 @@
 # crumbs, the fixed seed's six ants at ticks 300, 512, 759, 1014, 1250 and 1486 in lanes
 # 1, 4, 1, 0, 3 and 0, the third and sixth fast. A Shooter is tapped into the top of each
 # lane once its ant climbs (lane 1 twice); the Shooter in lane 0 also takes the second ant
-# there. Four taps collect crumbs. Checked at the third, fourth and fifth drops, and on the
+# there. Four taps collect crumbs. Checked at the first kill, the third, fourth and fifth
+# drops, and on the
 # win: tick 1822 ($71E), six ants killed, 65 crumbs ($41) left.
 description = "Level 2 won through the player's taps, fast ants among them"
 source = "tests/carts/level2.s"
@@ -10,6 +11,10 @@ open_bios = true
 frames = 1812
 tap = ["406:69:24:3", "716:115:24:3", "860:115:87:3", "1026:69:24:3", "1260:54:106:3",
        "1336:54:24:3", "1510:100:109:3", "1646:100:24:3", "1660:100:52:3"]
+
+[[check]]
+frame = 715
+ram = ["@n_marbles=01", "@crumbs=01", "@crumbs+1=54", "@ants_killed=01"]
 
 [[check]]
 frame = 1030
