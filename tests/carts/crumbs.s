@@ -1,6 +1,6 @@
 ; Four crumbs landed at tick 1 (the falling-crumb timer off), to collect: one under the
 ; cursor (lane 2), one in a tap's cell (lane 0, row 2), one in row 0 (lane 4), and one the
-; cursor reaches by moving (lane 3).
+; cursor reaches by moving (lane 3), from above and from below.
 TEST_STATE = 1                  ; ST_PLAY
 TEST_LEVEL = 1
 TEST_SCRIPT = 1
@@ -20,6 +20,8 @@ test_script:                    ; tick, op, arguments (game.s, OP_*)
         .db OP_CRUMB, 4, 20, 0
         .dw 1
         .db OP_CRUMB, 3, 150, 0
+        .dw 1
+        .db OP_CRUMB, 3, 120, 0
         .dw 30000
         .db OP_END, 0, 0, 0
         .bank $24
