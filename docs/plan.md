@@ -239,9 +239,9 @@ Each one ends with its scenarios passing and a review.
      the win's tick, kills and crumbs left checked exactly.
    - Done: `rules-checker`: no number drifts from the original. Gaps carried forward: the
      costs and cooldowns of Frost, Twin, Bomb and Glass are checked when each is built
-     (milestone 5); a buy refused by a full marble table (it must not charge) wants a
-     scenario; the schedule goldens cover levels 1, 2, 5 and 10 and `CAMPAIGN_HP` is
-     checked for levels 1 and 2 only: milestone 7 (ants and waves) extends both.
+     (milestone 5); the schedule goldens cover levels 1, 2, 5 and 10 and `CAMPAIGN_HP` is
+     checked for levels 1 and 2 only: milestone 7 (ants and waves) extends both. A buy
+     refused by a full marble table charges nothing: `full-buy`.
 5. **Marbles.** Steel, Frost (slow), Twin, Bomb (blast area), Glass (shards); queueing
    behind a blocked marble; the glove; the Ant Eater. Health bars over damaged ants and
    marbles, as the original draws them (a thin bar at this size; `crowd` checks the cost). Each new marble gets a golden run (`tools/golden.mts`
