@@ -4,6 +4,34 @@ A port of Ants vs Marbles (the browser game, `jonknibbs/PVZ-clone`, rules in its
 to the Tiger Game.com, written by hand in SM8521 assembly with Game.com Studio's assembler
 (`gcs asm`) and tested headless on the COMplete emulator (`gc-cli`).
 
+## The port in pictures
+
+As of milestone 6 (`docs/diagrams/*.svg`, drawn by hand: update them when what they show
+changes).
+
+**Build and test.** Rules and art are text that tools turn into generated assembly; one
+`gcs asm` call per entry file builds the release cart and each test cart, and scenarios
+assert RAM by label.
+
+![Build and test pipeline](diagrams/build-test.svg)
+
+**Memory.** Bank `$20` holds the code run every frame, bank `$21` the data and the code run
+once a level; extended RAM starts with the status block, which never moves.
+
+![Code banks](diagrams/banks.svg) ![Extended RAM](diagrams/ram.svg)
+
+**Screen.** Each lane is one touch column and each touch row one drop height.
+
+![Screen layout](diagrams/screen.svg)
+
+**The tick.** Timer1 paces the game at 60 Hz; drawing follows when there is time.
+
+![One game tick](diagrams/tick.svg)
+
+**Reviews.** The agents around every commit, and the rules-checker after each milestone.
+
+![Review loop](diagrams/reviews.svg)
+
 ## Why assembly, not the studio engine
 
 The studio engine is a bytecode VM built for room-and-actor games (adventure, platformer,

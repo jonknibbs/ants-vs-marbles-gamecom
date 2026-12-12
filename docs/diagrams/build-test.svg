@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="470" color="#1f2a12" fill="#1f2a12" font-family="Helvetica, Arial, sans-serif" font-size="12" viewBox="0 0 1000 470" role="img" aria-label="Pipeline: rules.md and art text files are generated into rules.s, tables.s, sheet.s and sheet.bin; main.s and the test carts include them and gcs asm builds avm.tgc and the test carts; check.py runs scenarios through gc-cli which reads RAM labels via the sym file and prints one line per failure."><rect width="1000" height="470" fill="#d8dfbb"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+<marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b8361c"/></marker></defs>
+<g fill="none" stroke="currentColor" stroke-width="2">
+<!-- column 1: sources -->
+<rect x="10" y="30" width="170" height="54"/><rect x="10" y="130" width="170" height="54"/><rect x="10" y="230" width="170" height="54"/><rect x="10" y="330" width="170" height="54"/>
+<!-- column 2: tools -->
+<rect x="230" y="30" width="150" height="54" stroke-dasharray="5 4"/><rect x="230" y="130" width="150" height="54" stroke-dasharray="5 4"/>
+<!-- column 3: generated -->
+<rect x="430" y="30" width="170" height="54" fill="#aeb88c"/><rect x="430" y="130" width="170" height="54" fill="#aeb88c"/>
+<!-- assembler -->
+<rect x="430" y="270" width="170" height="70" stroke-width="3"/>
+<!-- outputs -->
+<rect x="650" y="230" width="150" height="54"/><rect x="650" y="330" width="150" height="54"/>
+<!-- check -->
+<rect x="840" y="130" width="150" height="54" stroke-dasharray="5 4"/>
+<rect x="840" y="280" width="150" height="70" stroke="#b8361c" stroke-width="3"/>
+<rect x="840" y="400" width="150" height="54"/>
+</g>
+<g font-size="11" opacity=".75"><text x="10" y="18">Sources (hand-written)</text><text x="230" y="18">Tools</text><text x="430" y="18">Generated: never edit</text><text x="650" y="218">Carts</text><text x="840" y="118">Test runner</text></g>
+<g text-anchor="middle">
+<text x="95" y="53" font-weight="700">docs/rules.md</text><text x="95" y="70">every SPEC number, ×4/15</text>
+<text x="95" y="153" font-weight="700">art/*.txt</text><text x="95" y="170">sprites drawn in characters</text>
+<text x="95" y="253" font-weight="700">game.s · play.s</text><text x="95" y="270">boot, input, drawing, rules</text>
+<text x="95" y="353" font-weight="700">tests/carts/*.s</text><text x="95" y="370">TEST_* flags, scripts</text>
+<text x="305" y="53" font-weight="700">rules_gen.py</text><text x="305" y="70">constants + tables</text>
+<text x="305" y="153" font-weight="700">art.py</text><text x="305" y="170">packs with gcs img</text>
+<text x="515" y="53" font-weight="700">rules.s · tables.s</text><text x="515" y="70">named constants</text>
+<text x="515" y="153" font-weight="700">sheet.s · sheet.bin</text><text x="515" y="170">sprite sheet, bank $24</text>
+<text x="515" y="298" font-weight="800" font-size="14">gcs asm</text><text x="515" y="318">main.s or a test cart</text><text x="515" y="332" font-size="11">includes all of the above</text>
+<text x="725" y="253" font-weight="700">out/avm.tgc</text><text x="725" y="270">release, flags off</text>
+<text x="725" y="353" font-weight="700">out/carts/*.tgc</text><text x="725" y="370">34 test carts + .sym</text>
+<text x="915" y="153" font-weight="700">check.py</text><text x="915" y="170">builds, cartinfo, runs</text>
+<text x="915" y="305" font-weight="800">gc-cli check</text><text x="915" y="323">45 scenarios, headless</text><text x="915" y="339" font-size="11">ram = ["@crumbs=96"]</text>
+<text x="915" y="423" font-weight="700">one line per failure</text><text x="915" y="440">nothing for a pass</text>
+</g>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#a)">
+<line x1="180" y1="57" x2="228" y2="57"/><line x1="380" y1="57" x2="428" y2="57"/>
+<line x1="180" y1="157" x2="228" y2="157"/><line x1="380" y1="157" x2="428" y2="157"/>
+<path d="M600 57H620V240H560V268"/>
+<line x1="515" y1="184" x2="515" y2="268"/>
+<line x1="180" y1="257" x2="428" y2="290"/>
+<line x1="180" y1="357" x2="428" y2="325"/>
+<line x1="600" y1="290" x2="648" y2="262"/>
+<line x1="600" y1="325" x2="648" y2="352"/>
+<line x1="915" y1="184" x2="915" y2="278"/>
+<line x1="800" y1="300" x2="838" y2="305"/>
+<line x1="800" y1="355" x2="838" y2="330"/>
+<line x1="915" y1="350" x2="915" y2="398"/>
+</g>
+<g font-size="11"><text x="626" y="200">.include</text><text x="522" y="220">.include</text><text x="270" y="262">.include</text><text x="802" y="290">run</text><text x="922" y="232">builds first</text><text x="922" y="378">.sym labels</text></g>
+<text x="660" y="140" fill="#b8361c" font-size="11">tools/golden.mts runs the original's</text>
+<text x="660" y="155" fill="#b8361c" font-size="11">code at 60 Hz: golden.py compares</text>
+<text x="660" y="170" fill="#b8361c" font-size="11">39 snapshots per run, to a pixel</text>
+</svg>

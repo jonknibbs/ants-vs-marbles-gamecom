@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="250" color="#1f2a12" fill="#1f2a12" font-family="Helvetica, Arial, sans-serif" font-size="12" viewBox="0 0 1000 250" role="img" aria-label="Timer1 interrupt counts ticks at 60 Hz; the main loop runs one game tick per Timer1 tick: input, spawns from the schedule, marbles and track pieces, ants, shots and shards, crumbs; then draws into the hidden VRAM page with the DMA blitter, erasing dirty rectangles from two frames ago, and flips. If it falls behind it catches up, counting dropped and lost ticks."><rect width="1000" height="250" fill="#d8dfbb"/>
+<defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g fill="none" stroke="currentColor" stroke-width="2">
+<rect x="10" y="80" width="120" height="60" stroke-dasharray="5 4"/>
+<rect x="180" y="40" width="560" height="140"/>
+<rect x="790" y="80" width="200" height="60" fill="#aeb88c"/>
+</g>
+<g fill="#aeb88c" stroke="currentColor" stroke-width="1.5">
+<rect x="195" y="80" width="95" height="60"/><rect x="300" y="80" width="95" height="60"/><rect x="405" y="80" width="95" height="60"/><rect x="510" y="80" width="95" height="60"/><rect x="615" y="80" width="110" height="60"/></g>
+<g text-anchor="middle">
+<text x="70" y="106" font-weight="800">Timer1 IRQ</text><text x="70" y="124">60 Hz tick count</text>
+<text x="460" y="62" font-weight="800">one game tick</text>
+<text x="242" y="106" font-weight="700">input</text><text x="242" y="122" font-size="11">stylus, pad</text>
+<text x="347" y="106" font-weight="700">spawns</text><text x="347" y="122" font-size="11">from sched</text>
+<text x="452" y="106" font-weight="700">marbles</text><text x="452" y="122" font-size="11">drops, pieces</text>
+<text x="557" y="106" font-weight="700">ants</text><text x="557" y="122" font-size="11">climb, chew</text>
+<text x="670" y="106" font-weight="700">shots, shards</text><text x="670" y="122" font-size="11">crumbs, eater</text>
+<text x="890" y="106" font-weight="800">draw + flip</text><text x="890" y="124">DMA, dirty rects</text>
+<text x="460" y="168" font-size="12">walks per-lane lists, not whole tables</text>
+</g>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#b)">
+<line x1="130" y1="110" x2="178" y2="110"/><line x1="740" y1="110" x2="788" y2="110"/>
+<path d="M890 140V220H460V182"/>
+</g>
+<text x="680" y="238" font-size="12">behind? run more ticks before drawing: counted in dropped and lost</text>
+</svg>
