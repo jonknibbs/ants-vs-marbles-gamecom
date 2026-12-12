@@ -476,7 +476,7 @@ def tables_s() -> str:
 
     o.append("\nTABLES_END:\n")
     o.append("        .if (TABLES_START & $E000) != ((TABLES_END - 1) & $E000)\n"
-             "        .error \"tables.s crosses an 8 KiB window\"\n"
+             "        .error \"bank $21 (play.s code, then tables.s) is past 7FFF\"\n"
              "        .endif\n")
     return "".join(o)
 

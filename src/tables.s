@@ -302,5 +302,5 @@ CAMPAIGN_HP:
 
 TABLES_END:
         .if (TABLES_START & $E000) != ((TABLES_END - 1) & $E000)
-        .error "tables.s crosses an 8 KiB window"
+        .error "bank $21 (play.s code, then tables.s) is past 7FFF"
         .endif
