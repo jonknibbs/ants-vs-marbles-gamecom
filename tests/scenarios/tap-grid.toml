@@ -1,6 +1,7 @@
 # Lanes on the touch grid (docs/plan.md): touch columns 3-7 are lanes 0-4 and a tap puts
 # the cursor at its row's middle, stored y = row x 16 + 8 + SCREEN_DY (16). The first tap
-# buys the selected Shooter there, which deselects it, so the others only move the cursor.
+# buys the selected Shooter there, which starts its cooldown (it stays selected), so the
+# others are refused and only move the cursor.
 # Column edges use the emulator's mapping, column = x x 13 / 200: x 47 and 61 are column 3, 62 is column 4, 123 is column 7; 46 (column 2) and 124 (column 8) are
 # off the chute, and row 0 (y < 16) is above it: those taps change nothing. Row 9's middle
 # (168) is below the lowest drop height, so the tap puts the cursor at Y_DROP_MAX (160, $A0).

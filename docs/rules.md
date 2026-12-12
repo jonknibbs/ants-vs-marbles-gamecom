@@ -335,7 +335,8 @@ feed the same actions.
 | Tap a spring to cycle its strength (no tool selected) | 24 | 6.4 px `1638` | `D_TAP_SPRING` |
 
 Tap order: a crumb; else, with the glove on, put the held item down or pick one up; else,
-with an item selected, place it; else a spring. A successful placement deselects the item.
+with an item selected, place it; else a spring. The original deselects the item after a
+successful placement; the port keeps it selected (see Selection).
 The glove cannot be switched on while it is cooling down. An item's cooldown starts when it
 is placed and first counts down on the next tick. A marble picked up keeps its ability timer
 and its poison.
@@ -544,12 +545,14 @@ The port follows the code. `rules-checker` should not report these as drift.
   waves can pass 56 ants on the board at once; the Queen's brood stops at 45.
 - **Selection:** a level starts with the Shooter selected (or, without it, the first
   unlocked item), where the original starts with nothing, so that A works at once with the
-  buttons. After a placement nothing is selected, as in the original; C and D then pick the
-  item last placed, and after that step through the unlocked items in `ITEM_ORDER`, wrapping;
-  B deselects. A tap with nothing selected moves the cursor and places nothing.
+  buttons. After a placement the item stays selected, where the original deselects it, so the
+  same item can be placed again (the user's choice, 2026-12-12). C and D step through the
+  unlocked items in `ITEM_ORDER`, wrapping; with nothing selected they pick the item last
+  placed first. B deselects. A tap with nothing selected moves the cursor and places nothing.
 - **Test scripts** place marbles free, with no cooldown (`OP_MARBLE`); the player's
   placements cost crumbs and start cooldowns, and so does a script's `OP_BUY`, which buys
-  through the player's path on the next tick's input.
+  through the player's path on the next tick's input and, like the player's, leaves its item
+  selected.
 
 ## Arithmetic traps for the code
 

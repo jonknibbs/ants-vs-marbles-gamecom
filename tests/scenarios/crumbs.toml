@@ -12,7 +12,7 @@
 # - lane 3, y 120: above the cursor, which Up brings from 152: at 129 it is 9 px off (frame
 #   103), at 128 it is 8 and is collected (frame 104).
 # At tick 100 the script sets the count to 100 ($64), exactly a Shooter's cost: A buys it,
-# leaving 0 (frame 111). The bar has the Shooter alone; its cost is drawn light (hud_dim 2)
+# leaving 0 and staying selected (frame 111). The bar has the Shooter alone; its cost is drawn light (hud_dim 2)
 # while the crumbs are short of 100 and plain (0) at 100 or more, and the HUD shows the count.
 description = "Crumbs: collected by the cursor passing, a tap on their cell, row 0 too"
 source = "tests/carts/crumbs.s"
@@ -66,5 +66,5 @@ ram = ["@crumbs=00", "@crumbs+1=64", "@n_marbles=00", "@selected=01"]
 
 [[check]]
 frame = 111
-ram = ["@crumbs=00", "@crumbs+1=00", "@n_marbles=01", "@selected=FF", "@hud_dim=02",
+ram = ["@crumbs=00", "@crumbs+1=00", "@n_marbles=01", "@selected=01", "@hud_dim=02",
        "@hud_crumbs+1=00"]

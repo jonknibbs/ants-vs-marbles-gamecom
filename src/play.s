@@ -506,8 +506,8 @@ run_sched:
 ; ================================================================= buying
 ; Buy the selected item at the cursor, as the original's placeItem: refused while its
 ; cooldown runs or the crumbs are short of its cost. Placed, it costs ITEM_COST, starts its
-; ITEM_CD cooldown (counted down from this tick's phase 4) and is deselected; the cursor
-; keeps the clamped y.
+; ITEM_CD cooldown (counted down from this tick's phase 4) and stays selected (the
+; original deselects: docs/rules.md, Selection); the cursor keeps the clamped y.
 buy:    mov r0, selected
         cmp r0, #SEL_NONE
         br z, .no
@@ -547,8 +547,6 @@ buy:    mov r0, selected
         movw @rr4, rr0
         mov r0, selected
         mov last_sel, r0
-        mov r0, #SEL_NONE
-        mov selected, r0
 .no:    ret
 
 ; rr6 = the selected item's cost. Uses r2, r3.

@@ -211,8 +211,8 @@ Each one ends with its scenarios passing and a review.
      matches the original exactly (spawn ticks, x, fall, landing, life); scenarios `crumbs`
      and `full`. `OP_SNAP` now copies the board at the end of its tick.
    - Done: costs and cooldowns. A level starts with its crumbs and unlocked items
-     (`CAMPAIGN`; the marbles only until the track pieces exist); buying checks the cooldown, then the cost, places, pays, starts the
-     cooldown and deselects; C and D pick items, B deselects. Scenarios `place`, `unlocks`.
+     (`CAMPAIGN`; the marbles only until the track pieces exist); buying checks the cooldown, then the cost, places, pays and starts the
+     cooldown; the item stays selected (the original deselects it); C and D pick items, B deselects. Scenarios `place`, `unlocks`.
    - Done: the campaign schedule. `level_init` builds it (`build_sched`) and phase 4 spawns
      from it, a lane drawn for each; a new game mixes the frame count into the seed. The
      golden trace's schedules for levels 1, 2, 5 and 10 match the original exactly (tick,
@@ -233,7 +233,8 @@ Each one ends with its scenarios passing and a review.
      (docs/rules.md, Where the port differs).
    - Next: levels 1 and 2 played through, and `rules-checker` for the milestone.
 5. **Marbles.** Steel, Frost (slow), Twin, Bomb (blast area), Glass (shards); queueing
-   behind a blocked marble; the glove; the Ant Eater. Each new marble gets a golden run (`tools/golden.mts`
+   behind a blocked marble; the glove; the Ant Eater. Health bars over damaged ants and
+   marbles, as the original draws them (a thin bar at this size; `crowd` checks the cost). Each new marble gets a golden run (`tools/golden.mts`
    drops it on the 3000 HP ant; Steel's is the first to check armor shedding), and the
    jumper, spitter and boss get climbs when they arrive.
 6. **Track pieces.** Ramps, spring (four strengths), boost, ring, the spacing rule.
