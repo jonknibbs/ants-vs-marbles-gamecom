@@ -1,0 +1,26 @@
+# The digger at the top of the board (milestone 8.3; tests/carts/dig-top.s): dig_start's
+# target, max(Y_DIG_TOP, from - D_DIG), never below the digger. The Steels are poked to
+# stored y 20, above where a drop lands, so that each meets its digger this close to the top.
+# - Lane 3's digger, poked to $1EC0 (past Y_DIG_TOP, short of Y_LOSE), meets its Steel at
+#   once and digs in place: from = to = $1EC0 (not $1EEF, which would wrap the lerp), and
+#   on tick 7 it is still at $1EC0, the game still on.
+# - Lane 4's, at $23C9 on tick 7, is less than D_DIG below the top (from - D_DIG borrows):
+#   to = Y_DIG_TOP, $1EEF; on tick 6 it was still walking, two digs.
+description = "Digger at the top: its dig's target is Y_DIG_TOP at most, and never below it"
+source = "tests/carts/dig-top.s"
+open_bios = true
+frames = 14
+
+[[check]]
+frame = 8
+ram = ["@play_ticks+1=02", "@game_state=01", "@ants+11=06", "@ants+20=01",
+       "@ants+14=1E", "@ants+15=C0", "@ants+16=1E", "@ants+17=C0"]
+
+[[check]]
+frame = 13
+ram = ["@play_ticks+1=06", "@ants+37=00", "@ants+46=02"]
+
+[[check]]
+frame = 14
+ram = ["@play_ticks+1=07", "@game_state=01", "@ants+4=1E", "@ants+5=C0",
+       "@ants+37=06", "@ants+46=01", "@ants+40=23", "@ants+41=C9", "@ants+42=1E", "@ants+43=EF"]
