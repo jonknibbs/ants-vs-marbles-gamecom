@@ -4,7 +4,7 @@
 # again to FREE PLAY, and A starts free play at once (LEVEL_FREE: no intro, as in the
 # original). Paused, B goes back to the title (not the level menu), '>' at CAMPAIGN. A tap
 # on row 9 starts the tutorial (LEVEL_TUTOR, 12: 300 crumbs, the Shooter alone, no
-# schedule and no falling crumbs, next_crumb at FFFF less the ticks run). Quit to the
+# schedule and no falling crumbs: next_crumb at FFFF less the 16 ticks run, FFEF). Quit to the
 # title again, a tap above the rows chooses the one marked: the level menu, at the last
 # level open (reached, 1), since the last level played is not the campaign's.
 description = "Title menu: Up and Down wrap, A starts free play, a tap on row 9 the tutorial, a tap elsewhere the level menu; B from pause goes back to the title"
@@ -39,7 +39,8 @@ ram = ["@game_state=00", "@screen=01", "@hud_mark=00"]
 [[check]]
 frame = 130
 ram = ["@game_state=01", "@level=0C", "@lv_flags=10", "@crumbs=01", "@crumbs+1=2C",
-       "@n_sched=00", "@n_bar=01", "@bar_items=01", "@next_crumb=FF"]
+       "@n_sched=00", "@n_bar=01", "@bar_items=01", "@play_ticks=00", "@play_ticks+1=10",
+       "@next_crumb=FF", "@next_crumb+1=EF"]
 
 [[check]]
 frame = 160

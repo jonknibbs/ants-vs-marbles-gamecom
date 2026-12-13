@@ -1,7 +1,7 @@
 # The won screen after free play (milestone 8.2): A goes back to the title, as after level
 # 10, not on to a level 12. A free-play win opens no level and writes no save record
-# (unlock_next at boot, as a win runs it): reached stays 01 (a free-play test cart opens
-# none) and FC64 stays 00.
+# (unlock_next at boot, as a win runs it): the cart boots with a save of 5 levels open
+# (TEST_SAVE 5), and reached and the record's level byte (FC64) stay 05, before and after A.
 description = "Won screen after free play; A returns to the title, nothing unlocked"
 source = "tests/carts/won-free.s"
 open_bios = true
@@ -10,8 +10,8 @@ press = ["40:a:3"]
 
 [[check]]
 frame = 30
-ram = ["@game_state=03", "@screen=03", "@level=0B", "@reached=01", "FC64=00"]
+ram = ["@game_state=03", "@screen=03", "@level=0B", "@reached=05", "FC64=05"]
 
 [[check]]
 frame = 60
-ram = ["@game_state=00", "@screen=01"]
+ram = ["@game_state=00", "@screen=01", "@reached=05", "FC64=05"]
