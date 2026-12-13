@@ -21,4 +21,4 @@ ram = ["@ants+7=00", "@ants+8=11", "@ants+9=00"]
 
 [[check]]
 frame = 245
-ram = ["@game_state=03", "@ants_killed=01", "@ants_alive=00", "@error=00"]
+ram = ["@game_state=03", "@ants_killed=01", "@ants_alive=00", "@error=00", "@sfx=07"]

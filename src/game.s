@@ -311,6 +311,30 @@ PAD2_POWER = 2
 PAD2_D = 3
 PAD2_TAP = 7
 
+; --- sound effects (sound_tick, in bank $26), in order: of two at once, the later plays
+SFX_PLACE = 1                   ; a marble or piece bought
+SFX_CRUMB = 2                   ; a crumb collected
+SFX_KILL = 3                    ; ants finished
+SFX_EATER = 4                   ; the Ant Eater called
+SFX_BOMB = 5                    ; a bomb goes off
+SFX_LOSE = 6                    ; GAME OVER
+SFX_WIN = 7                     ; LEVEL CLEAR
+SFX_LEVEL = 20                  ; a tone's level, 0-31
+SFX_NOISE_LEVEL = 24
+; a tone is 5 MHz / (32 x (n - 1)) Hz for a time constant n
+NOTE_G3 = 798
+NOTE_C4 = 598
+NOTE_E4 = 475
+NOTE_G4 = 400
+NOTE_C5 = 300
+NOTE_E5 = 238
+NOTE_G5 = 200
+NOTE_C6 = 150
+NOTE_E6 = 120
+NOTE_A6 = 90
+NOISE_HISS = $020               ; noise rates
+NOISE_RUMBLE = $0C0
+
 ; --- the BIOS
 SVC_GATE = $20F1                ; system calls: pushw rr6; mov r7, #service; jmp SVC_GATE
 SVC_SAVE = $4C                  ; find or make the save record for the id in rr0
@@ -355,6 +379,12 @@ touch_col:   .ds 1              ; E014 the last cell of the touch grid touched (
 touch_row:   .ds 1              ; E015 (0-9)
 lost:        .ds 2              ; E016 ticks skipped, more than MAX_CATCH_UP behind (the game ran slow), at most FFFF
 reached:     .ds 1              ; E018 the last level open in the level menu, 1-10 (saved)
+sfx:         .ds 1              ; E019 the sound effect playing (SFX_*), 0: none
+sfx_req:     .ds 1              ; E01A the effect asked for this tick (the highest SFX_*), 0: none
+sfx_note:    .ds 1              ; E01B the playing effect's next note, an offset in sfx_notes
+sfx_t:       .ds 1              ; E01C ticks left in its note
+sfx_mute:    .ds 1              ; E01D bit 0: muted; bit 6: the Sound button held at the last pass
+sfx_seen:    .ds 1              ; E01E `ticks` at sound_tick's last pass
         .if $ > STATUS + STATUS_SIZE
         .error "the status block is full"
         .endif
@@ -581,6 +611,7 @@ main:   mov r0, ticks
         dec r0
         mov due, r0
         br nz, .tick
+        farcall sound_tick      ; the Sound button, and the effect playing (in real ticks)
         mov r0, game_state      ; paused: the pages stay as they are
         cmp r0, #ST_PAUSED
         jmp z, main
@@ -1476,6 +1507,8 @@ collect:
         br nc, .sum
         movw rr0, #$FFFF
 .sum:   movw crumbs, rr0
+        mov r0, #SFX_CRUMB
+        call play_sfx
         movw rr2, #drops
         mov r0, n_drops
         mov r1, #DRS
@@ -2334,6 +2367,8 @@ draw_menu:
         ret
 
 draw_won:
+        mov r0, #SFX_WIN
+        call play_sfx
         call clear_screen
         text 67, 60, s_won      ; 11
         text 79, 100, s_again   ; 7
@@ -2342,6 +2377,8 @@ draw_won:
         ret
 
 draw_lost:
+        mov r0, #SFX_LOSE
+        call play_sfx
         call clear_screen
         text 73, 60, s_lost     ; 9
         text 79, 100, s_again

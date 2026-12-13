@@ -602,6 +602,17 @@ Each one ends with its scenarios passing and a review.
      board, moved out of `free`, whose busy board runs two ticks in frames that move with the
      code), `title-menu` (HOW TO PLAY's first card, B to level 1). Not done: saving that the
      tutorial is done, and level 1 opening it first (docs/rules.md).
+   - Done: 8.6 Sound effects (the port's own: the original has none). `play_sfx` (bank `$20`,
+     callable from any bank) asks for an effect, the highest of a tick winning;
+     `sound_tick` (bank `$26`, once a pass of the main loop, after its ticks) handles the
+     Sound button (mute, `sfx_mute`), starts the effect asked for (a square wave in channel
+     0's wave RAM) and steps its notes (`sfx_notes`: a tone on channel 0 or noise on channel
+     2) by the Timer1 ticks since its last pass, so a note keeps its length when ticks
+     bunch up after a slow screen; an effect counts from its start. Effects: place, crumb,
+     kill, Ant Eater, bomb, lose, win. The state is in the status block (`E019-E01E`).
+     Scenarios assert `sfx` where each event is already tested (`place`, `full-buy`,
+     `crumbs`, `drop-damage`, `eater-button`, `bomb`, `lose`, `won-next`) and
+     `sound-mute`; the tones were checked once in a WAV (`gc-cli run --audio`).
 9. **Hardware pass.** Full-board performance with `dma_timing`; the open BIOS and the
    console's BIOS; size and banks tidied; a release cart.
 

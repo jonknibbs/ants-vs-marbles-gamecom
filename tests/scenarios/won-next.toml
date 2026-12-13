@@ -11,7 +11,8 @@ press = ["40:a:3", "60:a:3", "75:pause:3", "85:b:3"]
 
 [[check]]
 frame = 30
-ram = ["@game_state=03", "@screen=03", "@level=01", "@build_flags=01"]
+ram = ["@game_state=03", "@screen=03", "@level=01", "@build_flags=01", "@sfx=07",
+       "@sfx_note=36"]
 
 [[check]]
 frame = 41

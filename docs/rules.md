@@ -712,6 +712,10 @@ The port follows the code. `rules-checker` should not report these as drift.
   skipping does not save that the tutorial is done, and choosing level 1 does not open it
   first: HOW TO PLAY is on the main menu. Paused, B quits it to the title, where the
   original's menu button finishes it (level 1).
+- **Sound effects** (milestone 8.6), where the original has none (its SPEC.md lists sound
+  as future work): short square-wave notes or noise for a marble or piece bought, a crumb
+  collected, ants finished, the Ant Eater called, a bomb, GAME OVER and LEVEL CLEAR. Of
+  two in one tick the later in that list plays. The Sound button mutes them (not saved).
 - **A new game's seed:** the release cart mixes the frame count into the generator when
   the level menu starts a game, so games differ; test carts keep the fixed seed.
 - **The ants count** in the HUD is the ants still to spawn (`n_sched - sched_i`), with no

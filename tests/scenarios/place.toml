@@ -30,11 +30,22 @@ ram = ["@crumbs=01", "@crumbs+1=E0", "@unlocked=30", "@unlocked+1=13", "@selecte
 [[check]]
 frame = 31
 ram = ["@play_ticks+1=17", "@n_marbles=01", "@marbles=01", "@crumbs=01", "@crumbs+1=7C",
-       "@selected=01", "@last_sel=01", "@cooldowns+2=01", "@cooldowns+3=2B"]
+       "@selected=01", "@last_sel=01", "@cooldowns+2=01", "@cooldowns+3=2B", "@sfx=01",
+       "@sfx_t=03"]
+
+# The place sound's one note (G5, time constant $00C8, SG0TH first) on channel 0 (SGC $81:
+# the chip and channel 0) for 3 ticks, then the sound off (SGC 0).
+[[check]]
+frame = 33
+ram = ["@sfx=01", "@sfx_t=01", "0040=81", "0042=14", "0046=00", "0047=C8"]
+
+[[check]]
+frame = 34
+ram = ["@sfx=00", "0040=00"]
 
 [[check]]
 frame = 41
-ram = ["@n_marbles=01", "@crumbs=01", "@crumbs+1=7C", "@selected=01"]
+ram = ["@n_marbles=01", "@crumbs=01", "@crumbs+1=7C", "@selected=01", "@sfx=00"]
 
 [[check]]
 frame = 45

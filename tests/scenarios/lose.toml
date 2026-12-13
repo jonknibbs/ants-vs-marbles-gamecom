@@ -16,4 +16,4 @@ ram = ["@game_state=04", "@play_ticks=00", "@play_ticks+1=EA",
 
 [[check]]
 frame = 250
-ram = ["@screen=04"]
+ram = ["@screen=04", "@sfx=06", "@sfx_note=20"]

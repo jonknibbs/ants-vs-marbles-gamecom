@@ -14,4 +14,4 @@ ram = ["@play_ticks+1=03", "@n_marbles=28", "@error=00", "@crumbs=01", "@crumbs+
 [[check]]
 frame = 14
 ram = ["@play_ticks+1=04", "@n_marbles=28", "@error=02", "@crumbs=01", "@crumbs+1=90",
-       "@cooldowns+2=00", "@cooldowns+3=00"]
+       "@cooldowns+2=00", "@cooldowns+3=00", "@sfx=00"]

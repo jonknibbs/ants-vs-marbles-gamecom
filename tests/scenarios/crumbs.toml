@@ -31,11 +31,13 @@ press = ["60:right:3", "70:left:3", "110:a:3", "124:left:3"]
 frame = 8
 ram = ["@play_ticks+1=01", "@n_drops=05", "@crumbs+1=00",
        "@drops=54", "@drops+1=02", "@drops+2=2C", "@drops+5=2C", "@drops+10=02", "@drops+11=57",
-       "@n_bar=02", "@bar_items=01", "@bar_items+1=0C", "@hud_dim=02", "@hud_crumbs+1=00"]
+       "@n_bar=02", "@bar_items=01", "@bar_items+1=0C", "@hud_dim=02", "@hud_crumbs+1=00",
+       "@sfx=00"]
 
 [[check]]
 frame = 9
-ram = ["@n_drops=04", "@crumbs=00", "@crumbs+1=19", "@drops+1=00"]
+ram = ["@n_drops=04", "@crumbs=00", "@crumbs+1=19", "@drops+1=00", "@sfx=02",
+       "@sfx_note=07", "@sfx_t=03"]
 
 [[check]]
 frame = 31

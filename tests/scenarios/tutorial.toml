@@ -33,6 +33,16 @@ ram = ["@game_state=07", "@sched=02", "@n_ants=01", "@ants+1=02", "@play_ticks+1
 frame = 140
 ram = ["@game_state=01", "@sched=02", "@n_marbles=00"]
 
+# The Shooter's place sound waits out card 3's drawing (9 ticks with no pass of the main
+# loop), then lasts its 3 ticks from its start: frames 159-161.
+[[check]]
+frame = 161
+ram = ["@sfx=01", "@sfx_t=01", "0040=81"]
+
+[[check]]
+frame = 162
+ram = ["@sfx=00", "0040=00"]
+
 [[check]]
 frame = 175
 ram = ["@game_state=07", "@sched=03", "@n_marbles=01", "@marbles+1=02", "@crumbs=00",

@@ -679,6 +679,8 @@ remove_ants:
         br .a
 .go:    cmp r14, #0
         br z, .done
+        mov r0, #SFX_KILL
+        call play_sfx
         movw rr2, #ants
         mov r0, n_ants
         mov r1, #AS
@@ -1417,6 +1419,8 @@ shatter:
 ; The Bomb's HP and fuse go to 0: a fuse of 0 marks it as exploded. Keeps rr10, r14, r15;
 ; uses r0-r6, r9, rr12.
 explode:
+        mov r0, #SFX_BOMB
+        call play_sfx
         clr r0
         mov M_FUSE(rr10), r0
         mov M_HP(rr10), r0
@@ -1900,6 +1904,19 @@ sched_tail:
         ret
         .endif
 
+; ================================================================= sound
+; Ask for sound effect r0 (SFX_*): of those asked for in a tick, the highest plays, from
+; the next tick's sound_tick (bank $26). Reads no bank $21 data: any bank may call it. Keeps
+; every register but r0.
+play_sfx:
+        push r1
+        mov r1, sfx_req
+        cmp r0, r1
+        br c, .keep
+        mov sfx_req, r0
+.keep:  pop r1
+        ret
+
 code20_top:                     ; the end of bank $20's code
         .if code20_top > $6000
         .error "bank $20 code is past 5FFF"
@@ -2259,6 +2276,142 @@ brood:
         or r0, #1
         mov lanes_stale, r0
         ret
+
+; ----------------------------------------------------------------- sound
+; The sound effects (the original has none: they are the port's). Once a pass of the main
+; loop, after its ticks: the Sound button mutes and unmutes; an effect asked for (play_sfx)
+; starts, replacing the one playing if it is as high (SFX_*, in order); and the one playing
+; steps through its notes in sfx_notes, a step for each Timer1 tick since the last pass, so
+; its notes keep their length when ticks run late and bunch up (after a screen's slow
+; drawing, or on a busy board), and switches the sound off at its end. A note is 3 bytes:
+; its length in ticks (bit 7: noise on channel 2, else a square tone on channel 0), then
+; its time constant, high byte first (a tone of 5 MHz / (32 x (n - 1)) Hz; for noise, its
+; rate). A length of 0 ends the effect. Uses r0-r6.
+sound_tick:
+        mov r0, pad             ; Sound held now, and at the last pass
+        and r0, #1 << PAD_SOUND
+        mov r1, sfx_mute
+        mov r2, r1
+        and r2, #1 << PAD_SOUND
+        and r1, #1
+        or r1, r0
+        mov sfx_mute, r1
+        cmp r0, #0
+        br z, .req
+        cmp r2, #0
+        br nz, .req             ; held, not newly pressed
+        xor r1, #1
+        mov sfx_mute, r1
+        call .off               ; muted or not, what played stops
+.req:   mov r0, sfx_req
+        cmp r0, #0
+        br z, .run
+        clr r1
+        mov sfx_req, r1
+        mov r1, sfx_mute
+        bbs r1, #0, .run        ; muted: not played
+        mov r1, sfx
+        cmp r0, r1
+        br c, .run              ; a higher one is playing
+        mov sfx, r0
+        clr r2
+        mov r3, r0
+        addw rr2, #sfx_start - 1
+        mov r0, @rr2
+        mov sfx_note, r0
+        mov r0, #1
+        mov sfx_t, r0
+        clr SGC                 ; the square wave in channel 0's wave RAM: 16 steps of 7,
+        clr r2                  ; then 16 of -8
+        mov r3, #SG0W0
+        mov r4, #8
+        mov r5, #$77
+.w1:    mov (rr2)+, r5
+        dbnz r4, .w1
+        mov r4, #8
+        mov r5, #$88
+.w2:    mov (rr2)+, r5
+        dbnz r4, .w2
+        call .step              ; its first note now, timed from now
+        mov r0, ticks
+        mov sfx_seen, r0
+        ret
+.run:   mov r0, ticks           ; a step for each tick since the last pass
+        mov r1, sfx_seen
+        mov sfx_seen, r0
+        sub r0, r1
+        br z, .done
+        mov r6, r0
+.each:  call .step
+        dec r6
+        br nz, .each
+.done:  ret
+.step:  mov r0, sfx
+        cmp r0, #0
+        br z, .end
+        mov r0, sfx_t
+        dec r0
+        mov sfx_t, r0
+        br nz, .end
+        clr r2                  ; the next note
+        mov r3, sfx_note
+        addw rr2, #sfx_notes
+        mov r0, (rr2)+
+        cmp r0, #0
+        br z, .off
+        mov r1, r0
+        and r1, #$7F
+        mov sfx_t, r1
+        mov r4, (rr2)+          ; r4, r5: its time constant
+        mov r5, (rr2)+
+        mov r1, sfx_note
+        add r1, #3
+        mov sfx_note, r1
+        clr SGC                 ; the last note off, while the time constant changes
+        bbs r0, #7, .noise
+        mov SG0TH, r4
+        mov SG0TL, r5
+        mov SG0L, #SFX_LEVEL
+        mov SGC, #$81           ; the chip and channel 0
+        ret
+.noise: mov SG2TH, r4
+        mov SG2TL, r5
+        mov SG2L, #SFX_NOISE_LEVEL
+        mov SGC, #$84           ; the chip and channel 2
+.end:   ret
+.off:   clr SGC
+        clr r0
+        mov sfx, r0
+        ret
+
+; Each effect's first note in sfx_notes (SFX_PLACE first).
+sfx_start:
+        .db sfx_place - sfx_notes, sfx_crumb - sfx_notes, sfx_kill - sfx_notes
+        .db sfx_eater - sfx_notes, sfx_bomb - sfx_notes, sfx_lose - sfx_notes
+        .db sfx_win - sfx_notes
+SFX_NOISE = $80
+sfx_notes:
+sfx_place:
+        .db 3, hi(NOTE_G5), lo(NOTE_G5), 0
+sfx_crumb:
+        .db 3, hi(NOTE_E6), lo(NOTE_E6), 5, hi(NOTE_A6), lo(NOTE_A6), 0
+sfx_kill:
+        .db 2, hi(NOTE_C5), lo(NOTE_C5), 2, hi(NOTE_G4), lo(NOTE_G4)
+        .db 4, hi(NOTE_C4), lo(NOTE_C4), 0
+sfx_eater:
+        .db SFX_NOISE + 15, hi(NOISE_HISS), lo(NOISE_HISS), 0
+sfx_bomb:
+        .db SFX_NOISE + 30, hi(NOISE_RUMBLE), lo(NOISE_RUMBLE), 0
+sfx_lose:
+        .db 10, hi(NOTE_G4), lo(NOTE_G4), 10, hi(NOTE_E4), lo(NOTE_E4)
+        .db 10, hi(NOTE_C4), lo(NOTE_C4), 24, hi(NOTE_G3), lo(NOTE_G3), 0
+sfx_win:
+        .db 6, hi(NOTE_C5), lo(NOTE_C5), 6, hi(NOTE_E5), lo(NOTE_E5)
+        .db 6, hi(NOTE_G5), lo(NOTE_G5), 16, hi(NOTE_C6), lo(NOTE_C6), 0
+sfx_notes_end:
+        .if sfx_notes_end - sfx_notes > 256
+        .error "sfx_notes: note offsets must fit a byte"
+        .endif
 
 code26_top:
         .if code26_top > $8000
@@ -3012,6 +3165,8 @@ buy:    mov r0, selected
         subw rr0, rr6
         movw crumbs, rr0
         .endif
+        mov r0, #SFX_PLACE
+        call play_sfx
         mov r0, selected        ; its cooldown starts
         clr r2
         mov r3, r0
@@ -3538,6 +3693,8 @@ call_eater:
         movw eater_y, rr0
         movw rr0, #T_EATER
         movw cooldowns + 2 * IT_EATER, rr0
+        mov r0, #SFX_EATER
+        call play_sfx
         movw rr2, #ants
         mov r4, n_ants
 .a:     cmp r4, #0

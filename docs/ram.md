@@ -34,7 +34,13 @@ scenario uses it:** add fields in the spare bytes, never in between. Words are b
 | `E015` | `touch_row` | 1 | row 0-9 (about 16 px each) |
 | `E016` | `lost` | 2 | ticks skipped because the main loop fell more than `MAX_CATCH_UP` behind: the game ran slow. 0 means full speed |
 | `E018` | `reached` | 1 | the last level open in the level menu, 1-10: from the save record at boot, raised by a win (and saved), at least a test cart's `TEST_LEVEL`; 10 with `DEV_CASH` |
-| `E019-E01F` | | 7 | spare |
+| `E019` | `sfx` | 1 | the sound effect playing (`SFX_*`, 1-7 in order: place, crumb, kill, Ant Eater, bomb, lose, win), 0: none |
+| `E01A` | `sfx_req` | 1 | the highest effect asked for (`play_sfx`) since `sound_tick`'s last pass, 0: none |
+| `E01B` | `sfx_note` | 1 | the playing effect's next note: an offset in `sfx_notes` (3 bytes a note) |
+| `E01C` | `sfx_t` | 1 | Timer1 ticks left in its note |
+| `E01D` | `sfx_mute` | 1 | bit 0: muted (the Sound button toggles it); bit 6: the Sound button held at the last pass |
+| `E01E` | `sfx_seen` | 1 | `ticks` at `sound_tick`'s last pass |
+| `E01F` | | 1 | spare |
 
 `dropped` counts every frame the game fell behind, a screen change included: clearing both
 VRAM pages takes about 4 ticks.

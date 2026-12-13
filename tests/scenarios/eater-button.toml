@@ -16,4 +16,4 @@ ram = ["@play_ticks+1=28", "@selected=0D", "@eater_y=00", "@cooldowns+26=00",
 [[check]]
 frame = 47
 ram = ["@play_ticks+1=29", "@eater_y=CE", "@eater_y+1=FA", "@cooldowns+26=15",
-       "@cooldowns+27=18", "@selected=0D"]
+       "@cooldowns+27=18", "@selected=0D", "@sfx=04", "@sfx_t=0F"]
