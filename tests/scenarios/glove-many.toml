@@ -7,6 +7,8 @@
 #   slot 1 ($E6BF); no Shooter bought.
 # - A tap on lane 0, row 1 before tick 105 puts it down at Y_DROP_MIN in slot 2: it falls,
 #   and lane 0's list runs from Gold (slot 0) to it (Gold's M_NEXT $E6D9, slot 2).
+# The tie-break (two marbles equally near: the first in the table) is no longer tested: two
+# marbles in one lane can no longer rest at the same y, and the glove looks only in its lane.
 # The list heads are addresses: marbles ($E6A5) + 26 x slot; they move if RAM before
 # marbles does.
 description = "Glove: picking up the middle of three marbles keeps the table and lane lists whole"
