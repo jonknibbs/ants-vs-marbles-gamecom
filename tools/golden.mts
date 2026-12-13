@@ -278,7 +278,8 @@ const crumbs = run(
 
 // Campaign schedules: the generator's state as the schedule is built (the port's OP_SEED,
 // then OP_SCHED; startGame draws other numbers first, so the schedule is built again from
-// the state it left), and every spawn as [tick, type, lane], a group (a swarm) once. Crumbs
+// the state it left), and every spawn as [tick, type, lane, its scheduled time in ticks], a
+// group (a swarm) once. Crumbs
 // are off and nothing is placed, so only the schedule and the spawns draw numbers. A level
 // lost before its last spawn is tried again from the next starting seed.
 function schedRun(level: number, initialSeed: number) {
@@ -288,21 +289,22 @@ function schedRun(level: number, initialSeed: number) {
   buildCampaignSchedule(game, CAMPAIGN_LEVELS[level - 1], level - 1);
   game.state.screen = 'play';
   game.state.nextCrumbIn = 1e9;
-  const spawns: [number, string, number][] = [];
+  const times = game.state.spawnQueue.map((q: [number, string]) => q[0] / STEP);
+  const spawns: [number, string, number, number][] = [];
   let seen = 0;
   for (let tick = 1; game.state.spawnQueue.length; tick++) {
     updateGame(game, STEP);
     if (game.state.screen !== 'play') return null;
     if (game.state.ants.length > seen) {
       const ant = game.state.ants[seen];
-      spawns.push([tick, ant.type, ant.lane]);
+      spawns.push([tick, ant.type, ant.lane, Math.round(times[spawns.length] * 1e4) / 1e4]);
     }
     seen = game.state.ants.length;
   }
   return { seed, spawns };
 }
 const sched: Record<string, unknown> = {};
-for (const level of [1, 2, 5, 10]) {
+for (let level = 1; level <= CAMPAIGN_LEVELS.length; level++) {
   let run = null;
   for (let initialSeed = 123456; !run; initialSeed++) run = schedRun(level, initialSeed);
   sched[level] = run;
@@ -382,13 +384,22 @@ const econBoost = econRun(7, [[2, 'boost', 0], [3, 'boost', 1], [125, 'boost', 1
 const econRing = econRun(8, [[2, 'ring', 0], [3, 'ring', 1], [125, 'ring', 1]],
   [1, 2, 3, 125]);
 
-// Each campaign level's start: crumbs, items, the glove and the Ant Eater.
+// Each campaign level's start: crumbs, items, the glove and the Ant Eater; and the HP each
+// campaign type spawns with there (spawnAnt in a fresh game of that level).
+const CAMPAIGN_TYPES = ['basic', 'fast', 'tank', 'jumper', 'armored', 'spitter', 'red', 'swarm',
+  'boss'];
 const start = CAMPAIGN_LEVELS.map((_: unknown, index: number) => {
   const game = createGame({ random: seededRandom() });
   startGame(game, 'campaign', index);
   const s = game.state;
+  const hp = Object.fromEntries(CAMPAIGN_TYPES.map((type) => {
+    const g = createGame({ random: seededRandom() });
+    startGame(g, 'campaign', index);
+    spawnAnt(g, type, 2);
+    return [type, g.state.ants[0].health];
+  }));
   return { crumbs: s.crumbs, items: s.availableItems, glove: s.abilities.glove,
-    eater: s.abilities.eater };
+    eater: s.abilities.eater, hp };
 });
 
 console.log(

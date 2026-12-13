@@ -353,8 +353,8 @@ Each one ends with its scenarios passing and a review.
      file, 0 in `main.s` and the test carts, and bit 3 of `BUILD_FLAGS`, so the release
      cart's `build_flags` check proves it off. On, each level starts with `DEV_CRUMBS`
      (9999) and buying costs nothing; cooldowns still run. `tests/carts/dev.s` is the
-     release game with it on (`out/carts/dev.tgc`); scenario `dev-cash`. The original added
-     a sandbox mode with infinite crumbs after `b7ae664` (v1.1.0): not ported.
+     release game with it on (`out/carts/dev.tgc`); scenario `dev-cash`. The original has a
+     sandbox mode with infinite crumbs (v1.1.0, already in `b7ae664`): not ported.
    - Done: `rules-checker`: no number drifts from the original and every conversion holds;
      Frost's, the Twin's, the Bomb's and Glass's costs and cooldowns are checked by their
      economy goldens, closing milestone 4's gap. Fixed from it in `docs/rules.md`: the tap
@@ -471,8 +471,14 @@ Each one ends with its scenarios passing and a review.
      win while the boss is still to come, the boss spawning with 1950 HP and the schedule
      done, no win while it lives, the win the tick it dies. Release cart unchanged; a test
      cart's bank `$21` ends at `7FC0` (64 bytes left), bank `$20` at `5E5C`.
-   - 7.5 Every level checked: schedule goldens for levels 3, 4, 6 to 9, `CAMPAIGN_HP` for
-     3 to 10.
+   - Done: 7.5 Every level checked. The schedule goldens cover levels 1 to 10, and the
+     `start` golden compares every level's `CAMPAIGN_HP` row with the HP the original's
+     `spawnAnt` gives each campaign type there: all match. Three spawns (levels 6, 8, 9)
+     come a tick early: the original times each within 0.016 tick past a whole tick, and
+     the port's 16.8 sum (1/256-tick gaps, truncated random part) runs up to 0.036 tick
+     off. Kept, as close enough (docs/rules.md, Where the port differs); the trace now
+     records each spawn's exact time and `golden.py` allows a tick only within
+     `SCHED_NEAR` (0.04) of a whole tick. No game code changed.
    - 7.6 Intro screens: a level's number, name and what it brings, before play; A or a tap
      starts.
    - 7.7 Saving progress: a BIOS save record of the levels reached (`program_id $4156`);

@@ -24,8 +24,9 @@ makes the Ant Eater ready (OP_COOL) and calls it through the player's path (OP_B
 before).
 
 The sched runs build a campaign level's schedule from the original's seed (OP_SEED, OP_SCHED)
-and compare sched[] once every ant has come: each spawn's tick, type and lane, exactly, and
-sched_done set.
+and compare sched[] once every ant has come: each spawn's tick, type and lane, exactly (a
+tick apart allowed only where the original's time is within SCHED_NEAR of a whole tick), and
+sched_done set. The start run compares every level's CAMPAIGN record and CAMPAIGN_HP row.
 
 The econ runs buy through the player's path (OP_BUY, the tick before the original's
 placeItem): econ in level 3, and econ_<marble> in the first level that has each new marble. Each
@@ -50,6 +51,10 @@ AS, MS, SS, DRS, SHS = 26, 26, 4, 12, 9        # game.s: record sizes
 SNAP_ANTS, SNAP_DROPS, SNAP_SHARDS = 2, 4, 2    # game.s: what OP_SNAP copies
 SNAP_SLOTS = 5                                  # game.s: snapshots a run (more: run again)
 SCS = 4                                         # game.s: a schedule record
+# The port sums spawn times in 16.8 ticks (1/256-tick gaps, the random part truncated); in
+# levels 1 to 10 they are at most 0.036 tick off the original's floats, so a spawn the
+# original times this near a whole tick may come a tick apart (docs/rules.md).
+SCHED_NEAR = 0.04
 N_ITEMS = 12                                    # rules.s
 N_BAR_ITEMS = 14                                # rules.s: the items, then IT_GLOVE, IT_EATER
 IT_GLOVE, IT_EATER = 12, 13
@@ -346,8 +351,28 @@ def campaign_records() -> list[dict]:
     return out
 
 
+def campaign_hp() -> list[list[float]]:
+    """CAMPAIGN_HP in src/tables.s: a line a level, 16.8 HP in 3 bytes for each type to AT_BOSS."""
+    lines = (ROOT / "src" / "tables.s").read_text().splitlines()
+    k = lines.index("CAMPAIGN_HP:") + 1
+    out = []
+    while k < len(lines) and lines[k].strip().startswith(".db"):
+        b = [int(v.strip().lstrip("$"), 16) for v in lines[k].split(None, 1)[1].split(",")]
+        out.append([u(bytes(b[i:i + 3])) / 256 for i in range(0, len(b), 3)])
+        k += 1
+    return out
+
+
 def start_differences(start: list[dict]) -> list[str]:
     bad = []
+    hps = campaign_hp()
+    if len(hps) != len(start):
+        return [f"start: port {len(hps)} levels of CAMPAIGN_HP, original {len(start)}"]
+    for level, (o, p) in enumerate(zip(start, hps), 1):
+        for type_, hp in o["hp"].items():     # 16.8 rounds to the nearest 1/256
+            if abs(p[AT_INDEX[type_]] - hp) > 0.5 / 256:
+                bad.append(f"start level {level} {type_} HP: port {p[AT_INDEX[type_]]},"
+                           f" original {hp}")
     recs = campaign_records()
     if len(recs) != len(start):
         return [f"start: port {len(recs)} levels, original {len(start)}"]
@@ -410,11 +435,12 @@ def differences(want: set[str] = frozenset()) -> tuple[int, int, list[str]]:
             bad.append(f"{name}: port scheduled {head[0]}, spawned {head[1]}, done {done[0]};"
                        f" original {len(spawns)}")
             continue
-        for k, (tick, type_, lane) in enumerate(spawns):
+        for k, (tick, type_, lane, time) in enumerate(spawns):
             rec = table[k * SCS: (k + 1) * SCS]
             p = (u(rec[0:2]) + 1, rec[2], rec[3])      # it spawns the tick after SC_T
             o = (tick, AT_INDEX[type_], lane)
-            if p != o:
+            near = abs(time - round(time)) < SCHED_NEAR and abs(p[0] - tick) == 1
+            if p != o and not (near and p[1:] == o[1:]):
                 bad.append(f"{name} spawn {k} tick/type/lane: port {p}, original {o}")
                 break                           # the rest follow from the first
     if not want or "start" in want:

@@ -432,7 +432,9 @@ weighted pick from every unlocked type (boss excluded), new types counting three
 In the port (`build_sched`, at level start): the running time is 16.8 ticks in 24 bits, the
 gap is `CP_GAP80 + rand x CP_GAP40` (each in 1/256 ticks), and each record keeps the whole
 ticks. An ant spawns on the first tick whose count is past its time (time 300.0: tick 301,
-as the original's float timer). Its lane is drawn as it spawns. The schedule holds up to 20
+as the original's float timer). The 1/256-tick gaps and the truncated random part leave the
+sum at most 0.036 tick off the original's (levels 1 to 10, measured), so an ant the original
+times that near a whole tick can come a tick early (see Where the port differs). Its lane is drawn as it spawns. The schedule holds up to 20
 (`SCHED_SLOTS`); level 10's longest is 18 with the Queen. The release cart's generator starts
 from `RNG_TEST_SEED` at boot and, when the level menu starts a game, mixes the frame count into
 its low word, so that each game's schedule, lanes and crumbs differ.
@@ -559,6 +561,9 @@ The port follows the code. `rules-checker` should not report these as drift.
   the tapped cell, and does nothing else. The cursor collects the oldest crumb in its lane
   within `CRUMB_REACH` (8 px, half a touch row) on every tick, so it gathers crumbs it passes
   over. A crumb's lane is the touch column its x is in.
+- **Campaign spawn times** are summed in 16.8 ticks: an ant whose original time falls within
+  0.036 tick of a whole tick may spawn a tick early (one each in levels 6, 8 and 9 of the
+  golden runs). Keeping the times in 16.16 would match exactly, for room bank `$21` lacks.
 - **Pack members** start emerging a whole number of ticks late, round(13.2 k), where the
   original's emergence runs on from a fractional start: a member is at most half a tick
   ahead or behind.
@@ -618,7 +623,7 @@ The port follows the code. `rules-checker` should not report these as drift.
   fraction of an HP chewed off shows no bar yet. The Queen's wide bar comes with the Queen
   (milestone 8).
 - **The developers' switch** (`DEV_CASH`, the user's request; not in the original at
-  `b7ae664`, whose later sandbox mode is not ported): on, each level starts with 9999
+  `b7ae664`, whose sandbox mode is not ported): on, each level starts with 9999
   crumbs and buying costs nothing. Off in the release cart (`build_flags` bit 3 is 0 there);
   on only in `tests/carts/dev.s`.
 - **Test scripts** place marbles free, with no cooldown (`OP_MARBLE`); the player's
@@ -698,8 +703,9 @@ after t updates; the port takes it at the end of play tick t. A board run's cart
 the generator, before its setup, to the state the original's setup started from (`seed0`),
 so that its ants draw the same first spit times; board runs compare each ant's spit timer,
 and every run each marble's poison, to a tick. And the campaign schedules of
-levels 1, 2, 5 (a forced new type, swarms) and 10 (the Queen): the seed, then every spawn's
-tick, type and lane, compared exactly with the port's `sched` table. And an economy run: level 3 as
+every level, 1 to 10: the seed, then every spawn's
+tick, type and lane, compared with the port's `sched` table, exactly but for a tick either
+way where the original's time is within 0.04 tick of a whole one. And an economy run: level 3 as
 `startGame` leaves it (480 crumbs, Gold, Shooter and Steel), Shooter and Steel bought, refused
 while cooling down and refused when short (`OP_BUY`), the crumbs, marbles and cooldowns
 compared at each step (cooldowns as `round(s x 60)`, so the float residue's tick above is
@@ -712,7 +718,8 @@ placing each piece in turn, refused by the spacing rule, at the board's edge (ra
 while cooling down (`econ_spring`: level 5; `econ_boost`: level 7; `econ_ring`: level 8).
 The drop, board and economy runs record the generator's state once their setup is
 done, and the port's carts start from it, so the Glass's shards match one for one; and every level's starting crumbs, items, glove and Ant Eater against the
-port's `CAMPAIGN` records. Every snapshot also compares the Ant Eater's y and the glove's and
+port's `CAMPAIGN` records, and the HP each campaign type spawns with there against its
+`CAMPAIGN_HP` row. Every snapshot also compares the Ant Eater's y and the glove's and
 Ant Eater's cooldowns (the Ant Eater's first 20 s counts down in every level). Every run has
 one spawn far off, so that the original, like the port's carts, is never won and stopped
 early. A level the original
