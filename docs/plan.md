@@ -448,10 +448,20 @@ Each one ends with its scenarios passing and a review.
      at `6000`, read an entry at a time by `script_fetch` (bank `$20`, mapping MMU3 around
      the copy). Bank `$21` ends at `7D2E` in the release cart (722 bytes left) but `7FB5`
      in a test cart (75 left: the script runner lives there), so new code goes in `$20`.
-   - 7.3 Spitter and poison: stops in `D_SPIT`, spits every `T_SPIT` (`DMG_SPIT`,
-     `T_POISON`), first after `T_SPIT_FIRST`; its timer runs only with a target in range
-     and not chewing; each spit restarts the poison. A golden climb and spit run; closes
-     the Bomb's fuse and the glove keeping poison.
+   - Done: 7.3 Spitter and poison (`spit`; poison at the top of `marble_tick`). With no
+     marble in reach to chew, a spitter with one within `D_SPIT` stops; its timer counts
+     down only then, and at 0 it spits: `DMG_SPIT`, the poison restarted at `T_POISON`, the
+     timer at `T_SPIT`. The first spit is `T_SPIT_FIRST + 1 + rand` ticks, the ticks the
+     original's 1 + rand s takes. Golden: the spitter's climb, `spit_rest` (spits on a
+     resting Steel, poison), `spit_chew` (the timer runs only while a falling Steel is in
+     range, then stops while it chews), `spit_bomb` (a spit takes a Bomb's 1 HP and it
+     explodes); every board run now seeds before its setup (`seed0`) and compares spit
+     timers, and every run marble poison. Scenario `spit` (the spit, poison's damage and
+     end, the timer stopped with no target, the glove keeping poison while held). The
+     Bomb's fuse stays untested: in the original an ant that touches it always chews its
+     1 HP away first, a spitter included (it spits only from range, and a spit takes the
+     1 HP too). `crowd` 70 -> 71 lost ticks. Bank `$20` ends at `5DFA` (518 bytes left;
+     `5E25` in a test cart).
    - 7.4 Boss and level 10's finale: the boss 240 t after the loop ends, its HP scaled; a
      golden climb; the level won only once it dies.
    - 7.5 Every level checked: schedule goldens for levels 3, 4, 6 to 9, `CAMPAIGN_HP` for

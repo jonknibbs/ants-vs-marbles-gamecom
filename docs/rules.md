@@ -281,7 +281,7 @@ shards; the Ant Eater still eats it. It climbs on from where emergence ends.
 | Digger: burrow when blocked, twice | 170 in 1.4 s | 45.333 px `11605`, 84 t | `D_DIG`, `T_DIG`, `DIGS` |
 | Spitter range (stops and spits if a marble is this near and none blocks it) | 210 | 56 px `14336` | `D_SPIT` |
 | Spit | 12 dmg, poison 4 s, every 2 s | 12, 240 t, 120 t | `DMG_SPIT`, `T_POISON`, `T_SPIT` |
-| Spitter's first spit | 1 + rand s | 60 + rand(60) t | `T_SPIT_FIRST` |
+| Spitter's first spit | 1 + rand s | 61 + rand(60) t: the ticks 1 + rand s takes | `T_SPIT_FIRST` |
 | Queen's length | 170 | 45.333 px `11605` | `D_QUEEN_LEN` |
 | Queen's brood | 3 swarm every 5 s while under 45 ants | 3, 300 t, 45 | `BROOD`, `T_BROOD`, `ANTS_MAX` |
 | Brood placement | y = min(hill+30, queen y + 119) + rand x 30; x ±15 | min(186.667, y + 31.733) + rand x 8 px; x ±2.25 px | |
@@ -289,7 +289,10 @@ shards; the Ant Eater still eats it. It climbs on from where emergence ends.
 A jump and a dig move linearly from start to end. While doing either the ant does not block
 marbles and shards do not cut it. Shots and bombs skip only digging ants, so they still hit
 a jumping one. A poisoned marble's poison timer restarts at every spit. A spitter's timer
-counts down only while it has a target in range and is not chewing. The Queen chews the
+counts down only while it has a target in range and is not chewing; it spits on the tick
+the timer reaches 0. A spit's 12 damage comes in the ants' phase; the poison counts down and
+deals its damage first thing in the marble's update, from the next tick. A held marble (the
+glove) is not updated, so its poison waits. The Queen chews the
 nearest marble in every lane at once and stops climbing while chewing any. Her brood timer
 starts once she has emerged. When the 45-ant cap stops a brood, the timer stays run out and
 the brood comes on the first tick the ants number under 45.
@@ -685,11 +688,16 @@ climb; Gold, Shooter, Frost, Steel, Twin, Bomb and Glass dropped on a 3000 HP an
 on an armored one (the impact ignores armor); boards set up by hand (`board`: the Bomb's
 reach, a Glass shattering on an ant that climbs through its shards, a jumper leaping a
 Shooter while shot (`jump_shooter`) and leaping through a Glass's shards uncut
-(`jump_glass`), and the Ant Eater's
+(`jump_glass`), a spitter spitting on a resting Steel (`spit_rest`), a spitter's timer
+stopped while it chews a Steel dropped on it (`spit_chew`), a spit killing a Bomb, which
+explodes (`spit_bomb`), and the Ant Eater's
 sweep, called through `OP_BUY`, eating five ants in turn, leaving, then cooling down); and a crumb run, the falling-crumb
 timer on with a Gold alone in lane 4, which records the generator's state when play starts
 so that the port's cart can start from it (`OP_SEED_H`, `OP_SEED_L`). Snapshot t is the state
-after t updates; the port takes it at the end of play tick t. And the campaign schedules of
+after t updates; the port takes it at the end of play tick t. A board run's cart also sets
+the generator, before its setup, to the state the original's setup started from (`seed0`),
+so that its ants draw the same first spit times; board runs compare each ant's spit timer,
+and every run each marble's poison, to a tick. And the campaign schedules of
 levels 1, 2, 5 (a forced new type, swarms) and 10 (the Queen): the seed, then every spawn's
 tick, type and lane, compared exactly with the port's `sched` table. And an economy run: level 3 as
 `startGame` leaves it (480 crumbs, Gold, Shooter and Steel), Shooter and Steel bought, refused

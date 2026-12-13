@@ -1,0 +1,63 @@
+# The spitter (tests/carts/spit.s): its spit and poison, its timer stopping with no target,
+# and the glove keeping a marble's poison. The spit's timing against the original, a
+# chewing spitter's timer stopped, and a spit on a Bomb are golden runs (spit_rest,
+# spit_chew, spit_bomb).
+# - Tick 85 ($55): A_SPIT (ants+19) reaches 0 and the spitter spits on the Steel 16 px above
+#   it: 900 -> 888 HP ($37800), poison T_POISON (240, $F0), the timer T_SPIT (120, $78).
+# - Tick 114: 29 ticks of poison at 30/256 HP (886.60, $3749A), 211 ($D3) left; the
+#   timer at 91 ($5B).
+# - A tap on the Steel (lane 2, row 9) picks it up on tick 115: held, its HP and poison kept
+#   and frozen. The spitter has no target: its timer stays at 91 and it climbs (y $B7 ->
+#   $B6 by tick 145).
+# - A tap on lane 4, row 1 puts it down on tick 146 ($92): poison counts on from 211
+#   (210, $D2), HP 886.48 ($3747C).
+# - Poison ends on tick 356 ($164), 211 ticks later: 1 left on tick 355, 0 on 356, HP
+#   864.875 ($35BE0) and no lower after. The timer is still 91.
+description = "Spitter: spit, poison, its timer only with a target; the glove keeps poison"
+source = "tests/carts/spit.s"
+open_bios = true
+frames = 362
+tap = ["120:88:152:3", "150:120:24:3"]
+
+[[check]]
+frame = 90
+ram = ["@play_ticks+1=54", "@ants+19=01", "@marbles+8=03", "@marbles+9=84", "@marbles+10=00",
+       "@marbles+19=00"]
+
+[[check]]
+frame = 91
+ram = ["@play_ticks+1=55", "@ants+19=78", "@marbles+8=03", "@marbles+9=78", "@marbles+10=00",
+       "@marbles+19=F0"]
+
+[[check]]
+frame = 120
+ram = ["@play_ticks+1=72", "@held=00", "@ants+19=5B", "@marbles+9=74", "@marbles+10=9A",
+       "@marbles+19=D3"]
+
+[[check]]
+frame = 121
+ram = ["@held=01", "@n_marbles=00", "@held_rec+9=74", "@held_rec+10=9A", "@held_rec+19=D3"]
+
+[[check]]
+frame = 150
+ram = ["@play_ticks+1=91", "@held=01", "@held_rec+9=74", "@held_rec+10=9A", "@held_rec+19=D3",
+       "@ants+19=5B", "@ants+4=B6"]
+
+[[check]]
+frame = 151
+ram = ["@play_ticks+1=92", "@held=00", "@n_marbles=01", "@marbles+1=04", "@marbles+9=74",
+       "@marbles+10=7C", "@marbles+19=D2"]
+
+[[check]]
+frame = 359
+ram = ["@play_ticks=01", "@play_ticks+1=63", "@marbles+9=5B", "@marbles+10=FE",
+       "@marbles+19=01"]
+
+[[check]]
+frame = 360
+ram = ["@play_ticks+1=64", "@marbles+8=03", "@marbles+9=5B", "@marbles+10=E0", "@marbles+19=00",
+       "@ants+19=5B"]
+
+[[check]]
+frame = 362
+ram = ["@marbles+9=5B", "@marbles+10=E0", "@marbles+19=00"]

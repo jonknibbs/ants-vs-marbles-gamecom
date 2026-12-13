@@ -207,9 +207,9 @@ spawn_ant:
         mov r0, #DIGS
         mov A_DIGS(rr12), r0
 .nodig: call random             ; animationPhase: drawn only, but it takes a number
-        mov r0, #T_SPIT_FIRST   ; the first spit: T_SPIT_FIRST + rand x T_SPIT_FIRST
-        call rand_n
-        add r0, #T_SPIT_FIRST
+        mov r0, #T_SPIT_FIRST   ; the first spit: T_SPIT_FIRST + 1 + rand x T_SPIT_FIRST,
+        call rand_n             ; the ticks the original's 1 + rand s takes (it spits on
+        add r0, #T_SPIT_FIRST + 1       ; the tick its timer reaches 0)
         mov A_SPIT(rr12), r0
         mov r0, sp_k
         inc r0
@@ -346,8 +346,16 @@ ant_tick:
         addw rr6, #M_HP
         call sub_hp
         br .lose
-.climb: mov r0, A_TYPE(rr12)    ; y -= speed, halved while slowed
-        clr r2
+.climb: mov r0, A_TYPE(rr12)    ; a spitter with a marble in D_SPIT stops there and spits
+        cmp r0, #AT_SPITTER
+        br nz, .move
+        movw rr8, #D_SPIT
+        call marble_ahead
+        br z, .spat
+        call spit
+        br .lose
+.spat:  mov r0, #AT_SPITTER
+.move:  clr r2                  ; y -= speed, halved while slowed
         mov r3, r0
         sll r3
         addw rr2, #ANT_SPDC
@@ -376,6 +384,25 @@ ant_tick:
 .lost:  mov r0, #1
         mov lost_flag, r0
 .ok:    ret
+
+; A spitter (rr12) with a marble (rr10) in range and none in reach to chew: its timer
+; counts down, and at 0 it spits (the original's updateSpitter): the marble takes DMG_SPIT
+; and its poison starts again at T_POISON, and the timer at T_SPIT. Keeps rr12, r15.
+spit:   mov r0, A_SPIT(rr12)
+        dec r0
+        br z, .spit
+        mov A_SPIT(rr12), r0
+        ret
+.spit:  mov r0, #T_SPIT
+        mov A_SPIT(rr12), r0
+        mov r0, #T_POISON
+        mov M_POISON(rr10), r0
+        clr r0
+        mov r1, #DMG_SPIT
+        clr r2
+        movw rr6, rr10
+        addw rr6, #M_HP
+        jmp sub_hp
 
 ; Z clear if the ant at rr12 has HP left. Uses r0, r1.
 ant_alive:
@@ -836,7 +863,18 @@ marble_tick:
         br nz, .t
         decw rr0
 .t:     movw M_T(rr10), rr0
-        mov r0, M_FLAGS(rr10)   ; not touching or held up until found so this tick
+        mov r0, M_POISON(rr10)  ; poisoned: DPT_POISON a tick while it lasts
+        cmp r0, #0
+        br z, .p
+        dec r0
+        mov M_POISON(rr10), r0
+        clr r0
+        clr r1
+        mov r2, #DPT_POISON
+        movw rr6, rr10
+        addw rr6, #M_HP
+        call sub_hp
+.p:     mov r0, M_FLAGS(rr10)   ; not touching or held up until found so this tick
         and r0, #~((1 << MF_TOUCH) | (1 << MF_HELD))
         mov M_FLAGS(rr10), r0
         clr r14                 ; r14 = blocked

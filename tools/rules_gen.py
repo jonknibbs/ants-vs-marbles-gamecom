@@ -248,7 +248,7 @@ def constants() -> list[tuple[str, int, str] | str]:
     k("DMG_SPIT", 12)
     k("T_POISON", ticks(4))
     k("T_SPIT", ticks(2))
-    k("T_SPIT_FIRST", ticks(1), "plus rand x T_SPIT_FIRST")
+    k("T_SPIT_FIRST", ticks(1), "plus 1 + rand x T_SPIT_FIRST")
     k("D_QUEEN_LEN", d88(170))
     k("BROOD", 3)
     k("T_BROOD", ticks(5))

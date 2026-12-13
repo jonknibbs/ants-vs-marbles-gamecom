@@ -9,10 +9,14 @@ original's run did and takes an OP_SNAP after each snapshot tick, runs it once o
 BIOS, reads snaps[] and compares field by field after converting the original's units
 (positions in original px, speeds in px/s, timers in s). Tolerances: positions to a pixel,
 ant HP exact, crumbs exact but landing y (0.005 px),
-marble HP to one tick's chewing
+marble HP to one tick's chewing (the port's stops at 0)
 plus, for each tick run, the chewing ant's rounding (its DPS / 60 against the port's
 DPT_* in 1/256 HP, 0.0013 HP a tick for the basic ant) and a tenth more, which adds up over
-a long chew such as Steel's; slow timers exact. Prints nothing for a run that matches.
+a long chew such as Steel's; slow timers exact; a marble's poison and, in board runs, each
+ant's spit timer to a tick (the original's float timers often take a tick more: a spit gap
+is 121 there, 120 here). Board runs start the generator, before their setup, where the
+original's run did (seed0), so that their ants draw the same first spit times. Prints
+nothing for a run that matches.
 
 Every snapshot also compares the Ant Eater's y (0 in the port when it is not out) and the
 glove's and Ant Eater's cooldowns, exactly in ticks. A board run with calls ([tick, 'eater'])
@@ -109,7 +113,7 @@ def setup(kind: str, what, seed: int = 0) -> list[str]:
     if kind == "board":                      # ants out of the hill, then items, at tick 1
         # (OP_MARBLE places a track piece too; OP_STR sets a spring's strength), then the
         # crumb count if the run sets it
-        lines = [CRUMBS_OFF]
+        lines = [CRUMBS_OFF] + seeded(what["seed0"])
         if what.get("calls"):                # the Ant Eater ready; called the tick before
             lines.append("        .dw 1\n        .db OP_COOL, IT_EATER, 0, 0")
             lines += [f"        .dw {t - 1}\n        .db OP_BUY, {ITEM[tool]}, 0, 44"
@@ -194,7 +198,7 @@ def decode(snap: bytes) -> dict:
         a = snap[2 + k * AS: 2 + (k + 1) * AS]
         ants.append({"type": a[0], "lane": a[1], "x": u(a[2:4], True) / 256,
                      "y": u(a[4:7]) / 65536, "health": u(a[7:10]) / 256, "armor": a[10],
-                     "emerging": bool(a[11] & 1), "slow": a[18]})
+                     "emerging": bool(a[11] & 1), "slow": a[18], "spit": a[19]})
     m = snap[2 + SNAP_ANTS * AS: 2 + SNAP_ANTS * AS + MS]
     at = 2 + SNAP_ANTS * AS + MS + 2 * SS
     n_drops = snap[at]
@@ -207,7 +211,8 @@ def decode(snap: bytes) -> dict:
     if n_marbles:
         marbles.append({"type": m[0], "lane": m[1], "y": u(m[2:5]) / 65536,
                         "velocityY": u(m[5:8], True) / 65536, "health": u(m[8:11]) / 256,
-                        "fallDistance": u(m[11:14]) / 256, "falling": bool(m[14] & 1)})
+                        "fallDistance": u(m[11:14]) / 256, "falling": bool(m[14] & 1),
+                        "poison": m[19]})
     at += 1 + SNAP_DROPS * DRS
     crumbs = u(snap[at:at + 2])
     cooldowns = [u(snap[at + 2 + 2 * k: at + 4 + 2 * k]) for k in range(N_BAR_ITEMS)]
@@ -225,6 +230,7 @@ def decode(snap: bytes) -> dict:
             "eater_y": u(snap[at:at + 2]) / 256}
 
 
+POISON_DRIFT = 30 / 256 - 7 / 60                # the port's DPT_POISON is this much more
 SHARD_CUT = 14 / 60                             # the original's cut a tick (14 HP/s)
 SHARD_CUTS = 386                                # its cuts before 90 HP of wear runs out
 SHARD_DRIFT = 60 / 256 - SHARD_CUT              # the port's DPT_SHARD is this much more
@@ -236,7 +242,8 @@ def shard_cuts(orig: dict, gone: int) -> float:
     return sum((90 - h["wear"]) / SHARD_CUT for h in orig.get("shards", [])) + gone * SHARD_CUTS
 
 
-def compare(name: str, tick: str, orig: dict, port: dict, shards_gone: int = 0) -> list[str]:
+def compare(name: str, tick: str, orig: dict, port: dict, shards_gone: int = 0,
+            spit: bool = False) -> list[str]:
     bad = []
     cut_drift = shard_cuts(orig, shards_gone) * SHARD_DRIFT * 1.1   # HP the port's cuts add
     # The port's ant y is on its pixel grid, so it may enter or leave a shard's reach a tick
@@ -267,6 +274,8 @@ def compare(name: str, tick: str, orig: dict, port: dict, shards_gone: int = 0) 
             bad.append(f"{name} t{tick} {w} slow: port {p['slow']} (stored), original {o_slow} ticks")
         if p["emerging"] != o["emerging"]:
             bad.append(f"{name} t{tick} {w} emerging: port {p['emerging']}, original {o['emerging']}")
+        if spit:                              # A_SPIT: ticks to the spit, ceil of the original's
+            off(f"{w} spit timer (ticks)", p["spit"], o["spit"] * 60, 1 + 1e-6)   # + float residue
     for k, (o, p) in enumerate(zip(orig["marbles"], port["marbles"])):
         w = f"marble {k}"
         if p["type"] != IT_INDEX[o["type"]] or p["lane"] != o["lane"]:
@@ -275,7 +284,10 @@ def compare(name: str, tick: str, orig: dict, port: dict, shards_gone: int = 0) 
         off(f"{w} vy (px/tick)", p["velocityY"], o["velocityY"] * 4 / 15 / 60, 0.02)
         off(f"{w} fall distance", p["fallDistance"], o["fallDistance"] * 4 / 15, 1.0)
         drift = bite_drift(orig["ants"][0]["type"]) * 1.1 if orig["ants"] else 0
-        off(f"{w} HP", p["health"], o["health"], 0.5 + drift * int(tick))
+        # Poison: DPT_POISON is 30/256 HP a tick against the original's 7/60 (0.0005 more)
+        drift += POISON_DRIFT * 1.1 if o["poison"] > 0 or p["poison"] else 0
+        off(f"{w} HP", p["health"], max(o["health"], 0), 0.5 + drift * int(tick))
+        off(f"{w} poison (ticks)", p["poison"], max(o["poison"] * 60, 0), 1 + 1e-6)
         if p["falling"] != o["falling"]:
             bad.append(f"{name} t{tick} {w} falling: port {p['falling']}, original {o['falling']}")
     if port["n_drops"] != len(orig["crumbs"]):
@@ -382,7 +394,7 @@ def differences(want: set[str] = frozenset()) -> tuple[int, int, list[str]]:
                 for i, t in enumerate(ticks):
                     port = decode(data[1 + i * SNAP_SIZE: 1 + (i + 1) * SNAP_SIZE])
                     checks += 1
-                    bad += compare(name, str(t), snaps[str(t)], port, gone[t])
+                    bad += compare(name, str(t), snaps[str(t)], port, gone[t], kind == "board")
     for level, run_ in trace["sched"].items():
         name = f"sched_{level}"
         if want and name not in want:

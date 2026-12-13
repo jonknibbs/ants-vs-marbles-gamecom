@@ -59,6 +59,7 @@ function snap(game: any) {
       armor: a.armor,
       slow: a.slowRemaining,
       emerging: !!a.emergence,
+      spit: a.spitCooldown,
     })),
     marbles: s.marbles.map((m: any) => ({
       type: m.type,
@@ -68,6 +69,7 @@ function snap(game: any) {
       velocityY: m.velocityY,
       fallDistance: m.fallDistance,
       falling: m.isFalling,
+      poison: m.poisonRemaining,
     })),
     shots: s.projectiles.map((p: any) => ({ lane: p.lane, y: p.y, ice: p.ice })),
     crumbs: s.crumbDrops.map((c: any) => ({ x: c.x, y: c.y, targetY: c.targetY, life: c.lifeRemaining })),
@@ -80,11 +82,15 @@ function snap(game: any) {
 }
 
 // The generator's state once the last run's setup is done: its test cart starts from it
-// (OP_SEED after the setup's entries), so that shards fall where the original's do.
+// (OP_SEED after the setup's entries), so that shards fall where the original's do. And
+// its state before the setup (runSeed0): a board run's cart starts from that too, so that
+// its ants draw their first spit times as the original's do.
 // before(game, tick), if given, runs before each update: the player's moves.
 let runSeed = 0;
+let runSeed0 = 0;
 function run(setup: (game: any) => void, at: number[], game = campaignGame(),
   before?: (game: any, tick: number) => void) {
+  runSeed0 = game.random.state();
   setup(game);
   runSeed = game.random.state();
   const out: Record<string, unknown> = {};
@@ -98,7 +104,7 @@ function run(setup: (game: any) => void, at: number[], game = campaignGame(),
 }
 
 const climb: Record<string, unknown> = {};
-for (const type of ['basic', 'fast', 'tank', 'jumper', 'armored', 'red', 'swarm']) {
+for (const type of ['basic', 'fast', 'tank', 'jumper', 'armored', 'spitter', 'red', 'swarm']) {
   climb[type] = run((game) => spawnAnt(game, type, 2), [1, 12, 60, 216]);
 }
 
@@ -166,14 +172,14 @@ function boardRun(ants: AntSpec[], items: ItemSpec[], at: number[], calls: CallS
   const out: Record<string, unknown> = { ants, items };
   if (calls.length) out.calls = calls;
   if (crumbs !== undefined) out.crumbs = crumbs;
-  return { ...out, seed: runSeed, snaps };
+  return { ...out, seed0: runSeed0, seed: runSeed, snaps };
 }
 
 // The Bomb's reach: dropped in lane 2 onto an ant at 455; ants at 455 in lanes 1 and 3 are
 // within 1.6 lanes and 130 px, one in lane 4 is not, nor one in lane 3 at 260. The ant
 // below chews the Bomb's 1 HP away within a few ticks, and it explodes as it dies. (Its
-// fuse burns only while it touches an ant that does not chew it away first: the spitter's
-// run, milestone 7.)
+// fuse burns only while an ant touches it, and an ant that touches it chews it away first:
+// even a spitter chews what it touches, and its spit takes the 1 HP from range, spit_bomb.)
 const board: Record<string, unknown> = {
   bomb_reach: boardRun(
     [['basic', 4, 455, 3000], ['basic', 3, 260, 3000], ['basic', 1, 455, 3000],
@@ -230,6 +236,26 @@ const board: Record<string, unknown> = {
   // 39), and the leap carries the jumper through the shards uncut (updates 39-67).
   jump_glass: boardRun([['jumper', 2, 635, 3000]], [['glass', 2, 470]],
     [1, 31, 32, 38, 39, 42, 46, 67, 68, 100]),
+  // A spitter (3000 HP) out of the hill in lane 2 at 680, a Steel dropped from 470 in its
+  // lane: in range (210) from update 1, the spitter stops and spits on update 89 (its first
+  // spit time, 88.96 ticks), then every 121 (the port's 120, docs/rules.md): 12 damage and
+  // poison, 7 HP/s for 240 ticks from the next, restarted by each spit. Snapshots either
+  // side of the first spit, and after the second (port 209, original 210) but before the
+  // third (port 329, original 331), where the timers are a tick apart.
+  spit_rest: boardRun([['spitter', 2, 680, 3000]], [['steel', 2, 470]],
+    [1, 88, 89, 90, 200, 212, 300]),
+  // A Steel dropped from 155 onto a spitter (3000 HP) out of the hill in lane 1 at 455: the
+  // spitter climbs until the Steel falls within range (update 28), its spit timer counts
+  // down only until the Steel comes within reach (update 53), and it chews it from then on,
+  // the timer stopped at 63.96 ticks: no spit.
+  spit_chew: boardRun([['spitter', 1, 455, 3000]], [['steel', 1, 155]],
+    [1, 27, 28, 52, 53, 54, 120]),
+  // A Bomb dropped from 470 in lane 2 onto the rest line, in range of a spitter at 680 (its
+  // first spit at update 118, after a basic ant's draws): the spit takes the Bomb's 1 HP,
+  // and it explodes in the next update's marble phase (119), killing the spitter; a basic
+  // ant in lane 4 at 455, out of reach, climbs on. Its fuse never burns: nothing touches it.
+  spit_bomb: boardRun([['basic', 4, 455, 3000], ['spitter', 2, 680, 3000]], [['bomb', 2, 470]],
+    [1, 117, 118, 119, 120]),
   track_ring: boardRun([], [['ring', 3, 290], ['spring', 3, 470, 3], ['gold', 3, 155]],
     [32, 33, 42, 60, 120, 147, 148, 160, 266], [], 500),
 };
