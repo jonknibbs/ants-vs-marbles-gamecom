@@ -1,0 +1,36 @@
+# The Queen in free play (milestone 8.4; tests/carts/queen.s): what the golden runs (climb,
+# queen_chew, queen_shot, queen_eater) do not show.
+# - Her brood timer, poked to 5, runs out on tick 5: three swarm babies at the end of the
+#   table (n_ants 4), the first (ant 1) in lane 0 with the swarm's 30 HP, which climbs that
+#   very tick, as the original's loop over its growing array meets it (its y's last byte is
+#   not 0: SPD_SWARM's $BE taken from 0); her timer starts again at T_BROOD + 1 ($012D).
+# - On tick 10 five mite packs make 49 ants: her timer, poked to 2, runs out on tick 11 and
+#   waits at 0 while there are ANTS_MAX or more (tick 19: 49 ants, still 0). Five mites go
+#   on tick 20 (44 left), and she broods on 21: 47, her timer $012D again.
+# - Drawn: her 71 x 77 sprite with her head (stored y 99 then) 19 rows down, and her bar,
+#   45 px, always shown, 3 rows above it: the erase list's first entry is x 49 (lane 2's
+#   centre - 35), y 61, 71 x 80 (frame 14: the hash, blessed after looking at it,
+#   2026-12-13; re-bless only after looking again).
+description = "Queen: her brood (now, and after waiting for room), drawn with her bar"
+source = "tests/carts/queen.s"
+open_bios = true
+frames = 30
+
+[[check]]
+frame = 12
+ram = ["@play_ticks+1=05", "@n_ants=04", "@ants+22=01", "@ants+23=2D", "@ants+26=07",
+       "@ants+27=00", "@ants+32=42", "@ants+33=00", "@ants+34=1E", "@ants+35=00",
+       "@ants+37=00", "@error=00"]
+
+[[check]]
+frame = 14
+hash = "F1E30EBE"
+ram = ["@dirty=31", "@dirty+1=3D", "@dirty+2=47", "@dirty+3=50"]
+
+[[check]]
+frame = 26
+ram = ["@play_ticks+1=13", "@n_ants=31", "@ants+22=00", "@ants+23=00"]
+
+[[check]]
+frame = 30
+ram = ["@play_ticks+1=15", "@n_ants=2F", "@ants+22=01", "@ants+23=2D", "@error=00"]

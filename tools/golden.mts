@@ -124,6 +124,10 @@ const climbFree: Record<string, unknown> = {};
 for (const type of ['mite', 'digger']) {
   climbFree[type] = run((game) => spawnAnt(game, type, 2), [1, 12, 60, 216], freeGame());
 }
+// The Queen emerges over 1.8 s, at its end on update 108 and out on 109 (her float progress
+// reaches 1 a tick late), then climbs.
+climbFree.queen = run((game) => spawnAnt(game, 'queen', 2), [1, 60, 107, 108, 109, 110, 216],
+  freeGame());
 
 // A basic ant out of the hill at y 455 (port stored y 124) with 3000 HP in lane 0, and an
 // item placed at y 155 (port 44) the same tick. ITEM_TYPE (steel_armored) drops it on
@@ -280,6 +284,25 @@ const board: Record<string, unknown> = {
   // on, one dig left. Shots and bombs skip it while it digs (shots: no Shooter here).
   dig_steel: boardRun([['digger', 2, 455, 3000]], [['steel', 2, 155]],
     [1, 50, 51, 52, 53, 94, 135, 136, 137, 138, 200], [], undefined, true),
+  // The Queen out of the hill at 395 (free play), with a marble dropped onto her in every
+  // lane: they land on update 45 (drop damage), the Bomb in lane 4 is chewed and explodes
+  // on 46 (500 of her HP), and she chews the other four at once, standing still, until the
+  // Golds go on 130 (marble 0: lane 0's, then the Steel). Her brood comes on 301 (her
+  // timer's 301st tick): three swarm babies behind her (y + 119, under Y_BROOD_MAX; ant 1
+  // is the first), climbing that update.
+  queen_chew: boardRun([['queen', 2, 395, 6000]],
+    [['gold', 0, 155], ['gold', 1, 155], ['steel', 2, 155], ['gold', 3, 155], ['bomb', 4, 155]],
+    [1, 44, 45, 46, 47, 100, 129, 130, 131, 300, 301, 302], [], undefined, true),
+  // A Steel in lane 4 lands on her (update 34) and a Shooter on the Steel, which fires on
+  // update 84: the shot flies and hits her on 92, inside her 30-wide window (an ant's 18
+  // would let it fly two ticks more).
+  queen_shot: boardRun([['queen', 2, 395, 6000]], [['steel', 4, 230], ['red', 4, 155]],
+    [1, 34, 84, 90, 91, 92, 93], [], undefined, true),
+  // The Ant Eater, called before update 2, bites her once for 1200 as it passes (update 27)
+  // and no more that sweep (gone after 202). She is put low, at 605 (in play she comes out at
+  // 442), so that her brood on 301 is held at hill + 30 (Y_BROOD_MAX): y + 119 is past it.
+  queen_eater: boardRun([['queen', 2, 605, 6000]], [],
+    [1, 2, 26, 27, 28, 120, 202, 203, 300, 301, 302], [[2, 'eater']], undefined, true),
   track_ring: boardRun([], [['ring', 3, 290], ['spring', 3, 470, 3], ['gold', 3, 155]],
     [32, 33, 42, 60, 120, 147, 148, 160, 266], [], 500),
 };

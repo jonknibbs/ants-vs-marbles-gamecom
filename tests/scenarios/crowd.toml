@@ -5,7 +5,8 @@
 # new, lower numbers go here. Health bars (the damaged Golds') took it from 45 to 67; track
 # pieces (each marble's test for pieces on the board, none here) to 70; poison (each
 # marble's test for it) and the spitter's (each climbing ant's type test) to 71; the
-# digger's (each chewing ant's type test, milestone 8.3) to 72.
+# digger's (each chewing ant's type test, milestone 8.3) to 72; the Queen's (milestone 8.4,
+# though it adds work: where the frames fall moves it a tick or two either way) to 70.
 description = "Busy board speed: ticks lost with 25 ants and 30 marbles (baseline)"
 source = "tests/carts/crowd.s"
 open_bios = true
@@ -13,4 +14,4 @@ frames = 300
 
 [[check]]
 frame = 300
-ram = ["@lost=00", "@lost+1=48"]
+ram = ["@lost=00", "@lost+1=46"]

@@ -284,7 +284,7 @@ shards; the Ant Eater still eats it. It climbs on from where emergence ends.
 | Spit | 12 dmg, poison 4 s, every 2 s | 12, 240 t, 120 t | `DMG_SPIT`, `T_POISON`, `T_SPIT` |
 | Spitter's first spit | 1 + rand s | 61 + rand(60) t: the ticks 1 + rand s takes | `T_SPIT_FIRST` |
 | Queen's length | 170 | 45.333 px `11605` | `D_QUEEN_LEN` |
-| Queen's brood | 3 swarm every 5 s while under 45 ants | 3, 300 t, 45 | `BROOD`, `T_BROOD`, `ANTS_MAX` |
+| Queen's brood | 3 swarm every 5 s while under 45 ants | 3, 300 t (301: Timers), 45 | `BROOD`, `T_BROOD`, `ANTS_MAX` |
 | Brood placement | y = min(hill+30, queen y + 119) + rand x 30; x ±15 | min(186.667, y + 31.733) + rand x 8 px; x ±2.25 px | |
 
 A jump and a dig move linearly from start to end. While doing either the ant does not block
@@ -571,7 +571,8 @@ The port follows the code. `rules-checker` should not report these as drift.
 - **Timers are whole ticks,** `round(s x 60)`. The original at a 1/60 s step counts a float
   down (or up) and often needs one tick more because of float error: the slow lasts 181 t
   (180 ticks slowed; the port sets `T_SLOW + 1`), poison 241, a spit gap 121, the Queen's
-  emergence 109, item cooldowns of 2 s, 5 s, 8 s (and the glove's), 25 s
+  emergence 109 (at its end on tick 108, out on 109: `emerge_tick`), the brood 301 (the port
+  sets `T_BROOD + 1`), item cooldowns of 2 s, 5 s, 8 s (and the glove's), 25 s
   and 90 s (the Ant Eater) 121, 301, 481, 1501 and 5401 (1 s and 15 s come out 60 and 900), the ramp slide 22 (`T_SLIDE` 21), shard life 1801, and the first free-play ant comes at 1741. Firing (84), Gold (600), the
   fuse (48), emergence (57), jump (36) and the Twin (10) come out the same; the dig's progress
   (t / 84) reaches 1 on its 85th tick, so the port's dig is at its end on tick 84 and
@@ -642,6 +643,18 @@ The port follows the code. `rules-checker` should not report these as drift.
 - **A digging digger is a mound:** the original draws a soil mound with dust and the ant
   faintly at the dig's start and end; the port draws only the mound (`art/dig.txt`, 12 x 6)
   in the digger's place, its health bar over it if damaged.
+- **The Queen in the lane walks** (milestone 8.4): she spans every lane, so the port puts
+  her at the end of every lane's list (`lane_ants`), and a walk over a lane's ants meets her
+  after that lane's own, where the original meets her in table order. Only which ant a shot
+  in her window hits first, or a marble lands on first, could differ, when another ant in
+  the lane is level with her.
+- **The Queen is drawn plainer,** 71 x 77 px in 4 shades (`art/a_queen.txt`, two
+  walk frames): legs, abdomen bands, head, crown and eyes, no puff when she lays. Her bar,
+  45 px, is shown whenever she is out of the hill, as the original's, but above her
+  antennae (the sprite's top), where the original's crosses them, and none once she is off
+  the screen's top. Her brood is held at `Y_BROOD_MAX` only when she is lower than she ever
+  is in play (the golden `queen_eater` run puts her at 605): she comes out at 442 and only
+  climbs, so her y + 119 stays above it.
 - **A jump has no shadow:** the original draws one under a leaping jumper; the port draws
   only the jumper, `JUMP_ARC` px (up to 4) higher.
 - **Health bars** are drawn only over damaged ants (whole HP below the type's whole HP

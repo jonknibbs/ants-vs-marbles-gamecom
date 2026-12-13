@@ -43,8 +43,8 @@
 ; Phases 1-10 of the original's updateGame; game.s has counted play_ticks (phase 1).
 sim_tick:
         call glove_tick         ; 1: the glove's cooldown, unless a marble is held
-        call update_shards      ; 2
-        call eater_tick         ; 3
+        farcall update_shards   ; 2 (bank $26)
+        farcall eater_tick      ; 3 (bank $26)
         call cool_down          ; 4: item cooldowns, the falling-crumb timer, then spawns
         call crumb_timer        ; whose time has come
         call run_script
@@ -155,9 +155,13 @@ marble_at:
         ret
 
 ; Spawn an ant of type r0 in lane r1: a pack of ANT_PACK[type], about T_PACK ticks apart, each
-; emerging from the hill. Each takes two random numbers, as in the original.
+; emerging from the hill. Each takes two random numbers, as in the original. The Queen goes
+; in the middle lane (2, whatever r1 is), her brood timer set, and takes none.
 spawn_ant:
-        mov sp_type, r0
+        cmp r0, #AT_QUEEN
+        br nz, .type
+        mov r1, #QUEEN_LANE
+.type:  mov sp_type, r0
         mov r0, lanes_stale
         or r0, #1
         mov lanes_stale, r0
@@ -218,12 +222,18 @@ spawn_ant:
         br nz, .nodig
         mov r0, #DIGS
         mov A_DIGS(rr12), r0
-.nodig: call random             ; animationPhase: drawn only, but it takes a number
+        br .rand
+.nodig: cmp r0, #AT_QUEEN       ; the Queen: her first brood in T_BROOD (the original's
+        br nz, .rand            ; float countdown takes a tick more), no random numbers
+        movw rr0, #T_BROOD + 1
+        movw A_BROOD(rr12), rr0
+        br .k
+.rand:  call random             ; animationPhase: drawn only, but it takes a number
         mov r0, #T_SPIT_FIRST   ; the first spit: T_SPIT_FIRST + 1 + rand x T_SPIT_FIRST,
         call rand_n             ; the ticks the original's 1 + rand s takes (it spits on
         add r0, #T_SPIT_FIRST + 1       ; the tick its timer reaches 0)
         mov A_SPIT(rr12), r0
-        mov r0, sp_k
+.k:     mov r0, sp_k
         inc r0
         mov sp_k, r0
         mov r1, sp_count
@@ -314,7 +324,7 @@ update_ants:
         br .loop
 .done:  ret
 
-; One ant's tick (rr12). Keeps rr12, r15.
+; One ant's tick (rr12). Keeps rr12, and r15 but for the Queen's brood (queen_tick).
 ant_tick:
         call ant_alive
         br nz, .live
@@ -336,7 +346,12 @@ ant_tick:
         bbs r0, #AF_DIG, .dig   ; digging or jumping: nothing else, not even the lose check
         jmp jump_tick
 .dig:   jmp dig_tick
-.walk:  movw rr8, #D_CONTACT    ; a marble within reach above: chew it, or jump it
+.walk:  mov r0, A_TYPE(rr12)
+        cmp r0, #AT_QUEEN
+        br nz, .ant
+        farcall queen_tick      ; the Queen: every lane (bank $26)
+        jmp .lose
+.ant:   movw rr8, #D_CONTACT    ; a marble within reach above: chew it, or jump it
         call marble_ahead
         br z, .climb
         mov r0, A_TYPE(rr12)
@@ -436,7 +451,9 @@ ant_alive:
         ret
 
 ; One tick of emergence: y eases from A_FROM to A_TO over T_EMERGE ticks (smoothstep, the
-; EASE57 table), after waiting while A_T < 0. Keeps rr12, r15.
+; EASE57 table), after waiting while A_T < 0. The Queen's takes T_EMERGE_Q (EASE108): on
+; tick T_EMERGE_Q she is at A_TO, still emerging, and she is out on the next (the
+; original's float progress reaches 1 a tick late). Keeps rr12, r15.
 emerge_tick:
         movw rr0, A_T(rr12)
         incw rr0
@@ -444,14 +461,23 @@ emerge_tick:
         bbs r0, #7, .wait       ; still waiting its turn in the pack
         cmpw rr0, #0
         br z, .wait
+        mov r2, A_TYPE(rr12)
+        cmp r2, #AT_QUEEN
+        br z, .queen
         cmpw rr0, #T_EMERGE
         br nc, .end
-        decw rr0                ; ease = EASE57[t - 1]
-        sll r1
+        movw rr4, #EASE57 - 2   ; ease = EASE57[t - 1]
+.ease:  sll r1
         rlc r0
-        addw rr0, #EASE57
+        addw rr0, rr4
         movw rr2, @rr0
         br lerp_y
+.queen: movw rr4, #EASE108 - 2
+        cmpw rr0, #T_EMERGE_Q
+        br c, .ease
+        br nz, .end
+        mov r2, #$FF            ; tick T_EMERGE_Q: at A_TO, still emerging
+        br lerp_end
 .wait:  ret
 .end:   mov r2, #~(1 << AF_EMERGE)
         br lerp_end
@@ -849,15 +875,33 @@ sort_marbles:
 ; record onto the front of its lane's list, last first, so a lane keeps the source order.
 ; A walk: rr = the head; loop while rr != 0; step with movw rr4, A_NEXT(rr) / movw rr, rr4.
 
-; The ants of each lane, in table order. Uses r0-r5, rr12.
+; The ants of each lane, in table order. The Queen, who spans every lane, ends every lane's
+; list (in free play: the only level she is in), so each walk meets her, after the lane's
+; own ants rather than in table order (docs/rules.md). Uses r0-r7, rr12.
 lane_ants:
         mov r0, lanes_stale
         and r0, #~1
         mov lanes_stale, r0
-        clr r0
-        movw rr2, #a_head
-        mov r1, #2 * LANES
-.h:     mov (rr2)+, r0
+        clr r6                  ; rr6 -> the Queen, or 0
+        clr r7
+        mov r0, lv_flags
+        bbc r0, #LVB_FREE, .heads
+        movw rr12, #ants
+        mov r1, n_ants
+.q:     cmp r1, #0
+        br z, .heads
+        mov r0, A_TYPE(rr12)
+        cmp r0, #AT_QUEEN
+        br z, .queen
+        addw rr12, #AS
+        dec r1
+        br .q
+.queen: movw A_NEXT(rr12), rr6  ; 0: she is last
+        movw rr6, rr12
+.heads: movw rr2, #a_head       ; every list starts as her, or empty
+        mov r1, #LANES
+.h:     mov (rr2)+, r6
+        mov (rr2)+, r7
         dbnz r1, .h
         mov r0, n_ants
         call ant_at             ; rr12 -> the end of the table
@@ -865,6 +909,8 @@ lane_ants:
         br z, .done
         dec r0
         subw rr12, #AS
+        cmpw rr12, rr6          ; the Queen is in already
+        br z, .k
         clr r2                  ; rr2 -> a_head[lane]
         mov r3, A_LANE(rr12)
         sll r3
@@ -1370,95 +1416,6 @@ shatter:
         mov M_HP + 2(rr10), r0
         ret
 
-; ================================================================= shards
-; Phase 2, as the original's updateShards: each shard ages a tick, then cuts every ant out of
-; the hill and not traversing within SHARD_RX across and SHARD_RY up or down (the Queen in
-; any lane), DPT_SHARD a tick off its HP and as much off the shard's wear, dead or not, as
-; the original does. A shard out of life or wear goes. Across lanes no ant is in reach
-; (lanes are 15 px apart, shards and ants at most 6 and 2.4 px off their centres), so only
-; the shard's own lane is tested, first, since it rules out most ants (r8: the lane).
-update_shards:
-        movw rr10, #shards
-        mov r0, n_shards
-        mov r15, r0
-        clr r14                 ; any gone?
-.sh:    cmp r15, #0
-        jmp z, .go
-        movw rr0, SH_LIFE(rr10)
-        decw rr0
-        movw SH_LIFE(rr10), rr0
-        mov r0, SH_LANE(rr10)
-        mov r8, r0
-        movw rr12, #ants
-        mov r0, n_ants
-        mov r9, r0
-.a:     cmp r9, #0
-        jmp z, .end
-        mov r0, A_LANE(rr12)
-        cmp r0, r8
-        br z, .lane
-        mov r0, A_TYPE(rr12)    ; another lane: only the Queen
-        cmp r0, #AT_QUEEN
-        br nz, .next
-.lane:  mov r0, A_FLAGS(rr12)
-        and r0, #(1 << AF_EMERGE) | (1 << AF_TRAVERSE)
-        br nz, .next
-        movw rr0, A_Y(rr12)     ; |dy| < SHARD_RY (8.8)
-        movw rr2, SH_Y(rr10)
-        subw rr0, rr2
-        bbc r0, #7, .dy
-        movw rr2, rr0
-        movw rr0, #0
-        subw rr0, rr2
-.dy:    cmpw rr0, #SHARD_RY
-        br nc, .next
-        mov r0, A_TYPE(rr12)
-        cmp r0, #AT_QUEEN
-        br z, .cut
-        movw rr0, A_X(rr12)     ; |dx| < SHARD_RX (8.8, both from the lane's centre)
-        movw rr2, SH_X(rr10)
-        subw rr0, rr2
-        bbc r0, #7, .dx
-        movw rr2, rr0
-        movw rr0, #0
-        subw rr0, rr2
-.dx:    cmpw rr0, #SHARD_RX
-        br nc, .next
-.cut:   movw rr6, rr12          ; ant HP (16.8) -= DPT_SHARD / 256
-        addw rr6, #A_HP
-        clr r0
-        clr r1
-        mov r2, #DPT_SHARD
-        call sub_hp
-        movw rr0, SH_WEAR(rr10) ; wear -= the same, stopping at 0
-        subw rr0, #DPT_SHARD
-        br nc, .w
-        movw rr0, #0
-.w:     movw SH_WEAR(rr10), rr0
-.next:  addw rr12, #AS
-        dec r9
-        jmp .a
-.end:   movw rr0, SH_LIFE(rr10) ; out of life or wear: gone
-        cmpw rr0, #0
-        br z, .gone
-        movw rr0, SH_WEAR(rr10)
-        cmpw rr0, #0
-        br nz, .keep
-.gone:  mov r0, #$FF
-        mov SH_LANE(rr10), r0
-        inc r14
-.keep:  addw rr10, #SHS
-        dec r15
-        jmp .sh
-.go:    cmp r14, #0
-        br z, .done
-        movw rr2, #shards
-        mov r0, n_shards
-        mov r1, #SHS
-        call compact
-        mov n_shards, r0
-.done:  ret
-
 ; The Bomb at rr10 explodes, as the original's explodeMarble: every ant out of the hill
 ; within D_BOMB_Y of it (strictly) is hit. The Queen takes DMG_QUEEN_BOMB in any lane;
 ; any other ant in its lane or either neighbour (within 1.6 lanes) dies, unless digging.
@@ -1552,7 +1509,12 @@ update_shots:
         movw rr2, #0
         subw rr2, rr0
         movw rr0, rr2
-.abs:   cmpw rr0, #D_SHOT_HIT
+.abs:   movw rr2, #D_SHOT_HIT
+        mov r4, A_TYPE(rr12)
+        cmp r4, #AT_QUEEN
+        br nz, .win
+        movw rr2, #D_SHOT_HIT_Q ; the Queen's window is wider
+.win:   cmpw rr0, rr2
         br nc, .next
         call shot_hits
         mov r0, #$FF            ; the shot is spent
@@ -2024,6 +1986,267 @@ copy_bytes:
         dbnz r1, copy_bytes
         ret
         .endif
+
+; ================================================================= shards
+; Phase 2, as the original's updateShards: each shard ages a tick, then cuts every ant out of
+; the hill and not traversing within SHARD_RX across and SHARD_RY up or down (the Queen in
+; any lane), DPT_SHARD a tick off its HP and as much off the shard's wear, dead or not, as
+; the original does. A shard out of life or wear goes. Across lanes no ant is in reach
+; (lanes are 15 px apart, shards and ants at most 6 and 2.4 px off their centres), so only
+; the shard's own lane is tested, first, since it rules out most ants (r8: the lane).
+update_shards:
+        movw rr10, #shards
+        mov r0, n_shards
+        mov r15, r0
+        clr r14                 ; any gone?
+.sh:    cmp r15, #0
+        jmp z, .go
+        movw rr0, SH_LIFE(rr10)
+        decw rr0
+        movw SH_LIFE(rr10), rr0
+        mov r0, SH_LANE(rr10)
+        mov r8, r0
+        movw rr12, #ants
+        mov r0, n_ants
+        mov r9, r0
+.a:     cmp r9, #0
+        jmp z, .end
+        mov r0, A_LANE(rr12)
+        cmp r0, r8
+        br z, .lane
+        mov r0, A_TYPE(rr12)    ; another lane: only the Queen
+        cmp r0, #AT_QUEEN
+        br nz, .next
+.lane:  mov r0, A_FLAGS(rr12)
+        and r0, #(1 << AF_EMERGE) | (1 << AF_TRAVERSE)
+        br nz, .next
+        movw rr0, A_Y(rr12)     ; |dy| < SHARD_RY (8.8)
+        movw rr2, SH_Y(rr10)
+        subw rr0, rr2
+        bbc r0, #7, .dy
+        movw rr2, rr0
+        movw rr0, #0
+        subw rr0, rr2
+.dy:    cmpw rr0, #SHARD_RY
+        br nc, .next
+        mov r0, A_TYPE(rr12)
+        cmp r0, #AT_QUEEN
+        br z, .cut
+        movw rr0, A_X(rr12)     ; |dx| < SHARD_RX (8.8, both from the lane's centre)
+        movw rr2, SH_X(rr10)
+        subw rr0, rr2
+        bbc r0, #7, .dx
+        movw rr2, rr0
+        movw rr0, #0
+        subw rr0, rr2
+.dx:    cmpw rr0, #SHARD_RX
+        br nc, .next
+.cut:   movw rr6, rr12          ; ant HP (16.8) -= DPT_SHARD / 256
+        addw rr6, #A_HP
+        clr r0
+        clr r1
+        mov r2, #DPT_SHARD
+        call sub_hp
+        movw rr0, SH_WEAR(rr10) ; wear -= the same, stopping at 0
+        subw rr0, #DPT_SHARD
+        br nc, .w
+        movw rr0, #0
+.w:     movw SH_WEAR(rr10), rr0
+.next:  addw rr12, #AS
+        dec r9
+        jmp .a
+.end:   movw rr0, SH_LIFE(rr10) ; out of life or wear: gone
+        cmpw rr0, #0
+        br z, .gone
+        movw rr0, SH_WEAR(rr10)
+        cmpw rr0, #0
+        br nz, .keep
+.gone:  mov r0, #$FF
+        mov SH_LANE(rr10), r0
+        inc r14
+.keep:  addw rr10, #SHS
+        dec r15
+        jmp .sh
+.go:    cmp r14, #0
+        br z, .done
+        movw rr2, #shards
+        mov r0, n_shards
+        mov r1, #SHS
+        call compact
+        mov n_shards, r0
+.done:  ret
+
+; ================================================================= the Ant Eater
+; Phase 3, as the original's updateAnteater. Sweeping, it moves V_EATER up and eats every
+; ant below its y less D_EATER_REACH, in the hill or not: the ant's HP goes to 0 (no
+; flash), or the Queen, in any lane, loses DMG_QUEEN_EATER once a sweep. Past Y_EATER_END
+; it is gone. Not sweeping, its cooldown counts down. Uses r0-r9, rr12.
+eater_tick:
+        movw rr0, eater_y
+        cmpw rr0, #0
+        br nz, .sweep
+        movw rr0, cooldowns + 2 * IT_EATER
+        cmpw rr0, #0
+        br z, .done
+        decw rr0
+        movw cooldowns + 2 * IT_EATER, rr0
+.done:  ret
+.sweep: subw rr0, #V_EATER
+        movw eater_y, rr0
+        movw rr12, #ants
+        mov r0, n_ants
+        mov r9, r0
+.a:     cmp r9, #0
+        br z, .end
+        movw rr2, A_Y(rr12)     ; ant y + reach > eater y: not y > eater y - reach, which
+        addw rr2, #D_EATER_REACH ; goes below 0 near the top (docs/rules.md, Arithmetic traps)
+        movw rr0, eater_y
+        cmpw rr0, rr2
+        br c, .eat
+        br nz, .next
+        mov r0, A_Y + 2(rr12)   ; equal in 8.8: more if the ant's last fraction byte is not 0
+        cmp r0, #0
+        br z, .next
+.eat:   mov r0, A_TYPE(rr12)
+        cmp r0, #AT_QUEEN
+        br z, .queen
+        clr r0
+        mov A_HP(rr12), r0
+        mov A_HP + 1(rr12), r0
+        mov A_HP + 2(rr12), r0
+        br .next
+.queen: mov r0, A_FLAGS(rr12)
+        bbs r0, #AF_EATEN, .next
+        or r0, #1 << AF_EATEN
+        mov A_FLAGS(rr12), r0
+        movw rr6, rr12
+        addw rr6, #A_HP
+        movw rr0, #DMG_QUEEN_EATER
+        clr r2
+        call sub_hp
+        mov r0, #T_FLASH
+        mov A_FLASH(rr12), r0
+.next:  addw rr12, #AS
+        dec r9
+        br .a
+.end:   movw rr0, eater_y       ; past the top: gone
+        cmpw rr0, #Y_EATER_END
+        br nc, .on
+        movw rr0, #0
+        movw eater_y, rr0
+.on:    ret
+
+; ================================================================= the Queen
+; The Queen's tick out of the hill (ant_tick, rr12), as the original's updateQueen: in every
+; lane she chews the marble within D_CONTACT above her, DPT_QUEEN a tick; her brood timer
+; counts down, and once it is out, with fewer than ANTS_MAX ants in the table, it starts
+; again and she lays a brood; then she climbs SPD_QUEEN (halved while slowed), unless she
+; chewed. Keeps rr12; r15 grows by the babies (brood). Uses r0-r11, r14.
+queen_tick:
+        clr r14                 ; lanes chewed
+        clr r0
+.lane:  mov A_LANE(rr12), r0    ; marble_ahead looks in her lane: each in turn
+        movw rr8, #D_CONTACT
+        call marble_ahead
+        br z, .next
+        inc r14
+        movw rr6, rr10          ; marble HP (16.8) -= DPT_QUEEN / 256
+        addw rr6, #M_HP
+        clr r0
+        mov r1, #hi(DPT_QUEEN)
+        mov r2, #lo(DPT_QUEEN)
+        call sub_hp
+.next:  mov r0, A_LANE(rr12)
+        inc r0
+        cmp r0, #LANES
+        br c, .lane
+        mov r0, #QUEEN_LANE     ; her own lane again
+        mov A_LANE(rr12), r0
+        movw rr0, A_BROOD(rr12) ; the brood timer: at 0 it waits for room
+        cmpw rr0, #0
+        br z, .due
+        decw rr0
+        movw A_BROOD(rr12), rr0
+        cmpw rr0, #0
+        br nz, .move
+.due:   mov r0, n_ants
+        cmp r0, #ANTS_MAX
+        br nc, .move
+        movw rr0, #T_BROOD + 1  ; as at her spawn (spawn_ant)
+        movw A_BROOD(rr12), rr0
+        call brood
+.move:  cmp r14, #0
+        br nz, .done
+        movw rr0, #SPD_QUEEN    ; y -= speed, halved while slowed
+        mov r4, A_SLOW(rr12)
+        cmp r4, #0
+        br z, .full
+        srl r0
+        rrc r1
+.full:  mov r4, A_Y + 2(rr12)
+        sub r4, r1
+        mov A_Y + 2(rr12), r4
+        mov r4, A_Y + 1(rr12)
+        sbc r4, r0
+        mov A_Y + 1(rr12), r4
+        mov r4, A_Y(rr12)
+        sbc r4, #0
+        mov A_Y(rr12), r4
+.done:  ret
+
+; The Queen (rr12) lays BROOD swarm babies at the end of the table, as the original's
+; spawnQueenBrood: each in a lane drawn, x within BROOD_DX of its centre, y D_BROOD_OFF
+; below her (Y_BROOD_MAX at most) plus rand x D_BROOD_JIT, then a number for its animation
+; phase (drawn only): four random numbers. Out of the hill at once, with the swarm's HP for
+; the level. The original's loop over its ants meets them this tick, so r15 (update_ants's
+; count) grows by as many. Keeps rr12, r14. Uses r0-r11.
+brood:
+        mov r0, #BROOD
+.one:   push r0
+        mov r0, n_ants          ; rr10 -> the new record
+        mov r11, r0
+        clr r10
+        inc r0
+        mov n_ants, r0
+        inc r15
+        mult rr10, #AS
+        addw rr10, #ants
+        movw rr2, rr10          ; cleared: flags, armor, timers 0
+        mov r1, #AS
+        clr r0
+.clr:   mov (rr2)+, r0
+        dbnz r1, .clr
+        mov r0, #AT_SWARM
+        mov A_TYPE(rr10), r0
+        mov r0, #LANES
+        call rand_n
+        mov A_LANE(rr10), r0
+        movw rr0, #2 * BROOD_DX ; x = rand x 2 BROOD_DX - BROOD_DX
+        call rand16
+        subw rr0, #BROOD_DX
+        movw A_X(rr10), rr0
+        movw rr0, #D_BROOD_JIT
+        call rand16
+        movw rr2, A_Y(rr12)     ; y = min(Y_BROOD_MAX, her y + D_BROOD_OFF) + rand x jitter
+        addw rr2, #D_BROOD_OFF
+        cmpw rr2, #Y_BROOD_MAX
+        br c, .y
+        movw rr2, #Y_BROOD_MAX
+.y:     addw rr2, rr0
+        movw A_Y(rr10), rr2
+        call random             ; its animationPhase
+        movw rr2, #ant_max + 2 * AT_SWARM
+        mov r0, @rr2
+        mov A_HP(rr10), r0
+        mov r0, 1(rr2)
+        mov A_HP + 1(rr10), r0
+        pop r0
+        dec r0
+        br nz, .one
+        mov r0, lanes_stale     ; the lane lists take them in next tick
+        or r0, #1
+        mov lanes_stale, r0
+        ret
 
 code26_top:
         .if code26_top > $8000
@@ -3110,14 +3333,15 @@ bar_draw:
 ; ----------------------------------------------------------------- health bars
 ; As the original draws them (docs/rules.md, Health bars): over a damaged ant out of the
 ; hill, BAR_ANT_W / 2 px wide, and over a damaged marble of more than 1 HP, BAR_MARBLE_W / 2;
-; BAR_H px tall, BAR_GAP px above the sprite, filled ceil(HP x width / full HP) px, at
+; over the Queen out of the hill, damaged or not, BAR_QUEEN_W / 2 (above her antennae, where
+; the original's overlaps them); BAR_H px tall, BAR_GAP px above the sprite, filled ceil(HP x width / full HP) px, at
 ; least 1. The bar is not listed itself: the sprite's rectangle grows up over it, so a bar
 ; must be no wider than its sprite (or it leaves trails), and draw_bar tells the strips
 ; apart by their widths.
-        .if (BAR_ANT_W / 2 > A_FAST_W) | (BAR_ANT_W / 2 > A_SWARM_W) | (BAR_ANT_W / 2 > A_MITE_W) | (BAR_MARBLE_W / 2 > M_GOLD_W)
+        .if (BAR_ANT_W / 2 > A_FAST_W) | (BAR_ANT_W / 2 > A_SWARM_W) | (BAR_ANT_W / 2 > A_MITE_W) | (BAR_MARBLE_W / 2 > M_GOLD_W) | (BAR_QUEEN_W / 2 > A_QUEEN_W)
         .error "a health bar is wider than its sprite: its erase rectangle would not cover it"
         .endif
-        .if BAR_ANT_W == BAR_MARBLE_W
+        .if (BAR_ANT_W == BAR_MARBLE_W) | (BAR_QUEEN_W == BAR_ANT_W) | (BAR_QUEEN_W == BAR_MARBLE_W)
         .error "draw_bar tells the bars apart by width"
         .endif
 
@@ -3135,6 +3359,9 @@ put_ant:
         movw rr8, @rr2
         mov r6, A_HP(rr10)      ; rr6 = its whole HP
         mov r7, A_HP + 1(rr10)
+        mov r5, #BAR_QUEEN_W / 2 ; the Queen's bar shows, damaged or not
+        cmp r4, #AT_QUEEN
+        br z, put_barred
         cmpw rr6, rr8
         br c, .bar
 .plain: jmp put_centred
@@ -3217,8 +3444,8 @@ bar_fill:
         inc r4
 .r:     ret
 
-; Draw a health bar r5 px wide (BAR_ANT_W / 2 or BAR_MARBLE_W / 2) for the sprite just
-; drawn and listed (screen x r0, stored y r1, rr12 -> its sheet x, y, w, h), filled for
+; Draw a health bar r5 px wide (BAR_ANT_W / 2, BAR_MARBLE_W / 2 or BAR_QUEEN_W / 2) for the
+; sprite just drawn and listed (screen x r0, stored y r1, rr12 -> its sheet x, y, w, h), filled for
 ; whole HP rr6 of rr8 (bar_fill; bar_f keeps it), and grow the sprite's listed rectangle
 ; (the last) up over it, so it is erased with it. Keeps r10-r15.
 draw_bar:
@@ -3268,8 +3495,13 @@ draw_bar:
         mov r3, #BAR_H
         cmp r5, #BAR_MARBLE_W / 2
         br z, .m
+        cmp r5, #BAR_QUEEN_W / 2
+        br z, .q
         mov r6, #BAR_ANT_X
         mov r9, #BAR_ANT_Y
+        br .s
+.q:     mov r6, #BAR_QUEEN_X
+        mov r9, #BAR_QUEEN_Y
         br .s
 .m:     mov r6, #BAR_MARBLE_X
         mov r9, #BAR_MARBLE_Y
@@ -3280,65 +3512,6 @@ draw_bar:
         jmp blit
 
 ; ----------------------------------------------------------------- the Ant Eater
-; Phase 3, as the original's updateAnteater. Sweeping, it moves V_EATER up and eats every
-; ant below its y less D_EATER_REACH, in the hill or not: the ant's HP goes to 0 (no
-; flash), or the Queen, in any lane, loses DMG_QUEEN_EATER once a sweep. Past Y_EATER_END
-; it is gone. Not sweeping, its cooldown counts down. Uses r0-r9, rr12.
-eater_tick:
-        movw rr0, eater_y
-        cmpw rr0, #0
-        br nz, .sweep
-        movw rr0, cooldowns + 2 * IT_EATER
-        cmpw rr0, #0
-        br z, .done
-        decw rr0
-        movw cooldowns + 2 * IT_EATER, rr0
-.done:  ret
-.sweep: subw rr0, #V_EATER
-        movw eater_y, rr0
-        movw rr12, #ants
-        mov r0, n_ants
-        mov r9, r0
-.a:     cmp r9, #0
-        br z, .end
-        movw rr2, A_Y(rr12)     ; ant y + reach > eater y: not y > eater y - reach, which
-        addw rr2, #D_EATER_REACH ; goes below 0 near the top (docs/rules.md, Arithmetic traps)
-        movw rr0, eater_y
-        cmpw rr0, rr2
-        br c, .eat
-        br nz, .next
-        mov r0, A_Y + 2(rr12)   ; equal in 8.8: more if the ant's last fraction byte is not 0
-        cmp r0, #0
-        br z, .next
-.eat:   mov r0, A_TYPE(rr12)
-        cmp r0, #AT_QUEEN
-        br z, .queen
-        clr r0
-        mov A_HP(rr12), r0
-        mov A_HP + 1(rr12), r0
-        mov A_HP + 2(rr12), r0
-        br .next
-.queen: mov r0, A_FLAGS(rr12)
-        bbs r0, #AF_EATEN, .next
-        or r0, #1 << AF_EATEN
-        mov A_FLAGS(rr12), r0
-        movw rr6, rr12
-        addw rr6, #A_HP
-        movw rr0, #DMG_QUEEN_EATER
-        clr r2
-        call sub_hp
-        mov r0, #T_FLASH
-        mov A_FLASH(rr12), r0
-.next:  addw rr12, #AS
-        dec r9
-        br .a
-.end:   movw rr0, eater_y       ; past the top: gone
-        cmpw rr0, #Y_EATER_END
-        br nc, .on
-        movw rr0, #0
-        movw eater_y, rr0
-.on:    ret
-
 ; Call the Ant Eater, as the original's callAnteater: not while it sweeps or its cooldown
 ; runs. It starts at Y_EATER_START (it moves on this tick's phase 3) and its cooldown is
 ; T_EATER, counted down once the sweep is over; the Queen may be bitten again. Uses r0-r4.

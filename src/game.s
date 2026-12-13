@@ -211,6 +211,8 @@ DRS = 12
 DROP_SLOTS = 20
 BAR_H = 2                       ; health bars (play.s, draw_bar): px tall,
 BAR_GAP = 1                     ; and px above the sprite
+QUEEN_LANE = 2                  ; the Queen's own lane, the middle one (spawn_ant, queen_tick)
+QUEEN_DY = 19                   ; the Queen's head (her y): rows down her sprite (draw_ants)
 CRUMB_REACH = 8                 ; the cursor collects a crumb in its lane within this many px
 ; Glass shards (SH_*): SHS bytes each, oldest first (play.s, shatter and update_shards).
 SH_LANE = 0                     ; $FF: worn out, waiting to be removed
@@ -1590,7 +1592,11 @@ draw_ants:
         addw rr2, #$80
         add r0, r2
         mov r1, A_Y(rr10)
-        mov r4, A_FLAGS(rr10)   ; jumping: drawn JUMP_ARC[t] px higher
+        mov r4, A_TYPE(rr10)    ; the Queen's y is her head, QUEEN_DY rows into her sprite:
+        cmp r4, #AT_QUEEN       ; her sprite's middle is this much lower
+        br nz, .y
+        add r1, #A_QUEEN_H / 2 - QUEEN_DY
+.y:     mov r4, A_FLAGS(rr10)   ; jumping: drawn JUMP_ARC[t] px higher
         bbc r4, #AF_TRAVERSE, .walk
         bbs r4, #AF_DIG, .dig
         clr r4
@@ -2070,7 +2076,7 @@ spr_ant:
         .db A_MITE_X, A_MITE_Y, A_MITE_W, A_MITE_H
         .db A_DIGGER_X, A_DIGGER_Y, A_DIGGER_W, A_DIGGER_H
         .db A_BOSS_X, A_BOSS_Y, A_BOSS_W, A_BOSS_H
-        .db A_BASIC_X, A_BASIC_Y, A_BASIC_W, A_BASIC_H
+        .db A_QUEEN_X, A_QUEEN_Y, A_QUEEN_W, A_QUEEN_H
 
 
 ; The entry file includes play.s next: its code goes in bank $20 after game.s's

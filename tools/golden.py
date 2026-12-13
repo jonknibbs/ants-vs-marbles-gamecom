@@ -283,7 +283,9 @@ def compare(name: str, tick: str, orig: dict, port: dict, shards_gone: int = 0,
             bad.append(f"{name} t{tick} {w} slow: port {p['slow']} (stored), original {o_slow} ticks")
         if p["emerging"] != o["emerging"]:
             bad.append(f"{name} t{tick} {w} emerging: port {p['emerging']}, original {o['emerging']}")
-        if spit:                              # A_SPIT: ticks to the spit, ceil of the original's
+        # The Queen and her brood take no draw: the original's 1 s, never used (only a
+        # spitter spits), is not kept.
+        if spit and o["spit"] != 1:           # A_SPIT: ticks to the spit, ceil of the original's
             off(f"{w} spit timer (ticks)", p["spit"], o["spit"] * 60, 1 + 1e-6)   # + float residue
     for k, (o, p) in enumerate(zip(orig["marbles"], port["marbles"])):
         w = f"marble {k}"

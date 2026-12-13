@@ -575,6 +575,22 @@ Each one ends with its scenarios passing and a review.
      72 lost ticks (each chewing ant's digger test). Space: bank `$20` ends at `5F48`
      (release) and `5FB2` (test carts: 78 bytes left), bank `$21` at `7DC3` and `7FC8`: the
      Queen goes in bank `$26`, and more tick code moves there first.
+   - Done: 8.4 The Queen. Room first: `update_shards` (bank `$20`) and `eater_tick` (`$21`)
+     moved to bank `$26`, called by `farcall`. She spawns in lane 2 with no random numbers
+     and emerges over T_EMERGE_Q (EASE108), at its end on tick 108 and out on 109.
+     `lane_ants` puts her at the end of every lane's list, so contact, `ant_below`, shots and
+     drops meet her in every lane unchanged (shots with her window, `D_SHOT_HIT_Q`).
+     `queen_tick` (bank `$26`): she chews in every lane, stands still while she does, climbs
+     at SPD_QUEEN otherwise, and broods (`brood`: three swarm babies, four random numbers
+     each) when her timer, T_BROOD + 1 as the original's float, runs out and there are fewer
+     than ANTS_MAX ants; the babies climb that tick (r15 grows). Art: `art/a_queen.txt`
+     (71 x 77, two frames, her head 19 rows down: `QUEEN_DY`) and `art/bar_queen.txt`, her
+     45 px bar, always shown out of the hill. Golden: `climb_free` queen, `queen_chew`,
+     `queen_shot`, `queen_eater`, matching (`golden.py` skips the spit timer the original
+     sets to 1 s, unused, for her and her brood). Scenario `queen` (the brood now and after
+     waiting for room, its same-tick climb, her sprite and bar). `crowd` 70, `crowd-mix` 64
+     lost ticks. Space: bank `$20` ends at `5F03` (release) and `5F6D` (test carts: 146
+     bytes left), bank `$21` at `7D34` and `7F39`, bank `$26` at `62A8` and `6353`.
 9. **Hardware pass.** Full-board performance with `dma_timing`; the open BIOS and the
    console's BIOS; size and banks tidied; a release cart.
 

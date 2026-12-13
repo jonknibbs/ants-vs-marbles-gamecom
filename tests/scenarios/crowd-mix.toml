@@ -1,6 +1,6 @@
 # Speed on a busy board of every campaign ant type: two swarm packs and fifteen singles
 # (basic, fast, tank, jumper, armored, spitter, red, boss: the bigger sprites, leaps and
-# spits) against 30 Golds. A measured baseline beside `crowd` (swarms in every lane, 71):
+# spits) against 30 Golds. A measured baseline beside `crowd` (swarms in every lane, 70):
 # this one loses 64, partly because its chewers break 5 Golds by frame 300 (`crowd` keeps
 # all 30). A change that moves it either way makes it fail; then the new number goes here.
 # At 300 all 25 ants are on the board, 25 Golds left, and the game still on (no lose).
