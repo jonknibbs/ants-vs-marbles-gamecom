@@ -462,8 +462,15 @@ Each one ends with its scenarios passing and a review.
      1 HP away first, a spitter included (it spits only from range, and a spit takes the
      1 HP too). `crowd` 70 -> 71 lost ticks. Bank `$20` ends at `5DFA` (518 bytes left;
      `5E25` in a test cart).
-   - 7.4 Boss and level 10's finale: the boss 240 t after the loop ends, its HP scaled; a
-     golden climb; the level won only once it dies.
+   - Done: 7.4 Boss and level 10's finale. The schedule already put the boss 240 t after
+     the loop (golden `sched` 10: tick 2679), `CAMPAIGN_HP` scaled its HP and the win
+     check waits for every ant: no new code in the game. Golden: the boss's climb (level
+     1's 825 HP, its emergence and speed), matching first time. Test op `OP_SCHED_TAIL`
+     (keep the schedule's last k ants, moved earlier) in bank `$20`; test cart `finale.s`
+     and scenario `finale`: level 10's last loop ant and the boss, the jumper dead but no
+     win while the boss is still to come, the boss spawning with 1950 HP and the schedule
+     done, no win while it lives, the win the tick it dies. Release cart unchanged; a test
+     cart's bank `$21` ends at `7FC0` (64 bytes left), bank `$20` at `5E5C`.
    - 7.5 Every level checked: schedule goldens for levels 3, 4, 6 to 9, `CAMPAIGN_HP` for
      3 to 10.
    - 7.6 Intro screens: a level's number, name and what it brings, before play; A or a tap

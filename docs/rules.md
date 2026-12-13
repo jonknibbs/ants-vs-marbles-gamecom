@@ -684,7 +684,7 @@ against the code it ships with, so it holds for `b7ae664` as long as that test p
 frames). Run the original's tests at `b7ae664` once before generating `golden-60hz.json`.
 
 `golden-60hz.json` (`tools/golden.mts`, compared by `tools/golden.py`) holds: each ant type's
-climb; Gold, Shooter, Frost, Steel, Twin, Bomb and Glass dropped on a 3000 HP ant, and Steel
+climb (the boss's at level 1's 825 HP); Gold, Shooter, Frost, Steel, Twin, Bomb and Glass dropped on a 3000 HP ant, and Steel
 on an armored one (the impact ignores armor); boards set up by hand (`board`: the Bomb's
 reach, a Glass shattering on an ant that climbs through its shards, a jumper leaping a
 Shooter while shot (`jump_shooter`) and leaping through a Glass's shards uncut

@@ -1836,6 +1836,29 @@ script_fetch:
         movw script_e + 4, rr6
         pop MMU3
         ret
+
+; OP_SCHED_TAIL: keep only the schedule's last r1 ants (1 to n_sched), moved to its front,
+; each r4:r5 ticks earlier (no record's time under that). Unchecked: k 0 or past n_sched, or a
+; time that wraps, runs wild. Uses r0, r1, rr2, rr6, rr8.
+sched_tail:
+        mov r0, n_sched         ; from sched + (n_sched - k) x SCS
+        sub r0, r1
+        clr r6
+        mov r7, r0
+        sll r7
+        sll r7
+        addw rr6, #sched
+        movw rr2, #sched
+        mov n_sched, r1
+.rec:   movw rr8, SC_T(rr6)
+        subw rr8, rr4
+        movw SC_T(rr2), rr8
+        movw rr8, SC_TYPE(rr6)  ; the type and the lane
+        movw SC_TYPE(rr2), rr8
+        addw rr6, #SCS
+        addw rr2, #SCS
+        dbnz r1, .rec
+        ret
         .endif
 
 code20_top:                     ; the end of bank $20's code
@@ -3287,8 +3310,12 @@ run_script:
         jmp .done1
 .crumb3:
         cmp r0, #OP_SCHED_N
-        br nz, .crumb4
+        br nz, .tail
         mov n_sched, r1
+        jmp .done1
+.tail:  cmp r0, #OP_SCHED_TAIL
+        br nz, .crumb4
+        call sched_tail
         jmp .done1
 .crumb4:
         cmp r0, #OP_CRUMB

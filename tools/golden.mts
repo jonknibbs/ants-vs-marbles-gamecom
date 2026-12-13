@@ -104,7 +104,8 @@ function run(setup: (game: any) => void, at: number[], game = campaignGame(),
 }
 
 const climb: Record<string, unknown> = {};
-for (const type of ['basic', 'fast', 'tank', 'jumper', 'armored', 'spitter', 'red', 'swarm']) {
+for (const type of ['basic', 'fast', 'tank', 'jumper', 'armored', 'spitter', 'red', 'swarm',
+  'boss']) {
   climb[type] = run((game) => spawnAnt(game, type, 2), [1, 12, 60, 216]);
 }
 

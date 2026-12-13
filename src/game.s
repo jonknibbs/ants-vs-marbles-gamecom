@@ -235,6 +235,8 @@ OP_COOL = 13                    ; item (IT_GLOVE, IT_EATER too), high byte, low 
 OP_STR = 14                     ; piece index, strength: a spring's strength set (OP_MARBLE
                                 ; places a track piece as it does a marble)
 OP_CURSOR = 15                  ; lane, stored y (whole px): the cursor moved there
+OP_SCHED_TAIL = 16              ; k, high byte, low byte: keep only the schedule's last k
+                                ; ants, moved to its front, each that many ticks earlier
 OP_END = $FF                    ; the schedule is done once its tick comes
 
 ; --- drawing
