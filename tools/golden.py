@@ -36,9 +36,11 @@ each level's starting crumbs, items, glove and Ant Eater with the CAMPAIGN recor
 src/tables.s (no cart).
 """
 import json
+import os
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from common import EMULATOR, GC_CLI, build, symbols, tools_ok
@@ -283,9 +285,10 @@ def compare(name: str, tick: str, orig: dict, port: dict, shards_gone: int = 0,
             bad.append(f"{name} t{tick} {w} slow: port {p['slow']} (stored), original {o_slow} ticks")
         if p["emerging"] != o["emerging"]:
             bad.append(f"{name} t{tick} {w} emerging: port {p['emerging']}, original {o['emerging']}")
-        # The Queen and her brood take no draw: the original's 1 s, never used (only a
-        # spitter spits), is not kept.
-        if spit and o["spit"] != 1:           # A_SPIT: ticks to the spit, ceil of the original's
+        # The Queen and her brood (swarms set to exactly 1 s) take no draw: the original's
+        # 1 s, never used (only a spitter spits), is not kept.
+        brood = o["type"] == "queen" or (o["type"] == "swarm" and o["spit"] == 1)
+        if spit and not brood:                # A_SPIT: ticks to the spit, ceil of the original's
             off(f"{w} spit timer (ticks)", p["spit"], o["spit"] * 60, 1 + 1e-6)   # + float residue
     for k, (o, p) in enumerate(zip(orig["marbles"], port["marbles"])):
         w = f"marble {k}"
@@ -435,6 +438,21 @@ def differences(want: set[str] = frozenset()) -> tuple[int, int, list[str]]:
     for key in (k for k in trace if k.startswith("econ")):   # econ (level 3), econ_frost, ...
         e = trace[key]
         runs_list.append((key, "econ", e["buys"], e["snaps"], e["seed"], e["level"]))
+    # Every cart runs at once (each is its own build and emulator: subprocesses), then the
+    # results are compared in order, so the output is the same as one after another.
+    pool = ThreadPoolExecutor(max_workers=min(8, os.cpu_count() or 1))
+    jobs = []
+    for name, kind, what, snaps, seed, level in runs_list:
+        if want and name not in want:
+            continue
+        all_ticks = sorted(int(t) for t in snaps)
+        for c in range(0, len(all_ticks), SNAP_SLOTS):       # SNAP_SLOTS snapshots a cart run
+            ticks = all_ticks[c:c + SNAP_SLOTS]
+            part = name if c == 0 else f"{name}_{c // SNAP_SLOTS}"
+            jobs.append(pool.submit(lambda part=part, kind=kind, what=what, ticks=ticks,
+                                    seed=seed, level=level:
+                                    run(cart(part, kind, what, ticks, seed, level), max(ticks) + 60)))
+    jobs.reverse()                            # popped in submission order below
     for name, kind, what, snaps, seed, level in runs_list:
             if want and name not in want:
                 continue
@@ -447,7 +465,7 @@ def differences(want: set[str] = frozenset()) -> tuple[int, int, list[str]]:
             for c in range(0, len(all_ticks), SNAP_SLOTS):   # SNAP_SLOTS snapshots a cart run
                 ticks = all_ticks[c:c + SNAP_SLOTS]
                 part = name if c == 0 else f"{name}_{c // SNAP_SLOTS}"
-                data, = run(cart(part, kind, what, ticks, seed, level), max(ticks) + 60)
+                data, = jobs.pop().result()
                 if data[0] != len(ticks):
                     bad.append(f"{part}: {data[0]} snapshots taken, {len(ticks)} wanted")
                     continue
