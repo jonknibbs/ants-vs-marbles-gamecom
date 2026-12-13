@@ -573,7 +573,9 @@ The port follows the code. `rules-checker` should not report these as drift.
   (180 ticks slowed; the port sets `T_SLOW + 1`), poison 241, a spit gap 121, the Queen's
   emergence 109, item cooldowns of 2 s, 5 s, 8 s (and the glove's), 25 s
   and 90 s (the Ant Eater) 121, 301, 481, 1501 and 5401 (1 s and 15 s come out 60 and 900), the ramp slide 22 (`T_SLIDE` 21), shard life 1801, and the first free-play ant comes at 1741. Firing (84), Gold (600), the
-  fuse (48), emergence (57), jump (36), dig (84) and the Twin (10) come out the same. Comparisons
+  fuse (48), emergence (57), jump (36) and the Twin (10) come out the same; the dig's progress
+  (t / 84) reaches 1 on its 85th tick, so the port's dig is at its end on tick 84 and
+  walks from tick 86 (`dig_tick`), as the golden `dig_steel` run shows. Comparisons
   with the 60 Hz trace allow one tick for timers.
 - **Fixed point:** 8.16 and 8.8 positions, 16.8 HP, as in Units. The errors are listed there.
   The shard's cut, 60/256 HP a tick for 14/60, is 0.45% fast, so a shard wears out about two
@@ -637,6 +639,9 @@ The port follows the code. `rules-checker` should not report these as drift.
   table while held, where the original moves it to the end: only the order in which two
   pieces in reach of one marble are tried could differ, and pieces are `D_PIECE_GAP` apart.
 - **Track piece pulses** (the original's flash when a piece triggers) are not drawn.
+- **A digging digger is a mound:** the original draws a soil mound with dust and the ant
+  faintly at the dig's start and end; the port draws only the mound (`art/dig.txt`, 12 x 6)
+  in the digger's place, its health bar over it if damaged.
 - **A jump has no shadow:** the original draws one under a leaping jumper; the port draws
   only the jumper, `JUMP_ARC` px (up to 4) higher.
 - **Health bars** are drawn only over damaged ants (whole HP below the type's whole HP

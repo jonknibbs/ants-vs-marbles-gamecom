@@ -1,4 +1,4 @@
-; One ant of each campaign type on the board, out of the hill, to check its sprite (the
+; One ant of each type but the Queen on the board, out of the hill, to check its sprite (the
 ; erase list's w and h, in draw order). The swarm's pack comes last.
 TEST_STATE = 1                  ; ST_PLAY
 TEST_LEVEL = 1
@@ -31,6 +31,10 @@ test_script:                    ; tick, op, arguments (game.s, OP_*)
         .db OP_ANT, AT_BOSS, 2, 130
         .dw 1
         .db OP_ANT, AT_SWARM, 4, 130
+        .dw 1
+        .db OP_ANT, AT_DIGGER, 1, 100
+        .dw 1
+        .db OP_ANT, AT_MITE, 3, 100
         .dw 5000
         .db OP_END, 0, 0, 0
         .bank $24

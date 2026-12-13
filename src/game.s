@@ -262,6 +262,8 @@ OP_SCHED_TAIL = 16              ; k, high byte, low byte: keep only the schedule
                                 ; ants, moved to its front, each that many ticks earlier
 OP_CLOCK = 17                   ; high byte, low byte: play_ticks set (a free-play spawn's time
                                 ; comes without the minutes before it)
+OP_POKE = 18                    ; address high byte, low byte, value: one byte of RAM set (a
+                                ; timer wound on, say)
 OP_END = $FF                    ; the schedule is done once its tick comes
 
 ; --- drawing
@@ -1590,15 +1592,19 @@ draw_ants:
         mov r1, A_Y(rr10)
         mov r4, A_FLAGS(rr10)   ; jumping: drawn JUMP_ARC[t] px higher
         bbc r4, #AF_TRAVERSE, .walk
-        bbs r4, #AF_DIG, .walk
+        bbs r4, #AF_DIG, .dig
         clr r4
         mov r5, A_T + 1(rr10)
         addw rr4, #JUMP_ARC
         mov r4, @rr4
         sub r1, r4
+        br .walk
+.dig:   movw rr12, #spr_dig     ; digging: a mound of soil in its place
+        clr r4
+        br .put
 .walk:  mov r4, play_ticks + 1  ; walking: the frame changes every 8 ticks
         and r4, #8
-        mov walk_frame, r4
+.put:   mov walk_frame, r4
         call put_ant            ; and its health bar, if damaged
         addw rr10, #AS
         dec r15
@@ -2050,6 +2056,8 @@ spr_marble:
         .db M_STEEL_X, M_STEEL_Y, M_STEEL_W, M_STEEL_H
         .db M_BOMB_X, M_BOMB_Y, M_BOMB_W, M_BOMB_H
         .db M_GLASS_X, M_GLASS_Y, M_GLASS_W, M_GLASS_H
+spr_dig:                        ; a digging digger (draw_ants)
+        .db DIG_X, DIG_Y, DIG_W, DIG_H
 spr_ant:
         .db A_BASIC_X, A_BASIC_Y, A_BASIC_W, A_BASIC_H
         .db A_FAST_X, A_FAST_Y, A_FAST_W, A_FAST_H
@@ -2059,8 +2067,8 @@ spr_ant:
         .db A_SPITTER_X, A_SPITTER_Y, A_SPITTER_W, A_SPITTER_H
         .db A_RED_X, A_RED_Y, A_RED_W, A_RED_H
         .db A_SWARM_X, A_SWARM_Y, A_SWARM_W, A_SWARM_H
-        .db A_BASIC_X, A_BASIC_Y, A_BASIC_W, A_BASIC_H
-        .db A_BASIC_X, A_BASIC_Y, A_BASIC_W, A_BASIC_H
+        .db A_MITE_X, A_MITE_Y, A_MITE_W, A_MITE_H
+        .db A_DIGGER_X, A_DIGGER_Y, A_DIGGER_W, A_DIGGER_H
         .db A_BOSS_X, A_BOSS_Y, A_BOSS_W, A_BOSS_H
         .db A_BASIC_X, A_BASIC_Y, A_BASIC_W, A_BASIC_H
 

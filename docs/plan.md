@@ -561,6 +561,20 @@ Each one ends with its scenarios passing and a review.
      tick drawing it); `full` checks tick 3 a frame later (its long tick 3 ran past frame
      15). The Queen spawns as an ordinary ant until 8.4. Space: bank `$20` ends at `5EC3`
      (release), `5F2D` (test carts: 211 bytes left); bank `$21` at `7DBF` and `7FB6` (73 bytes left).
+   - Done: 8.3 The mite and the digger. Art: the mite 6x6 (two frames; its packs of 9 were
+     in from milestone 3), the digger 10x12 with pale claws, and `art/dig.txt`, the mound
+     drawn in a digger's place while it digs (`spr_dig`). A digger blocked by a marble with
+     digs left burrows (`dig_start`): D_DIG up (to Y_DIG_TOP at most) over T_DIG ticks
+     (`dig_tick`: t / T_DIG of the way, by `div32`), at its end on tick 84 and walking from
+     86, as the original's float progress; marbles, shots, bombs and shards pass it while it
+     digs (their tests were in already). Golden: `climb_free` (mite, digger, in a free-play
+     game: `freeGame`, the port's LEVEL_FREE) and `dig_steel` (a board run in free play),
+     matching. New test op `OP_POKE` (one byte of RAM). Scenarios `dig` (a shot passing a
+     digging digger, the end of the dig, the second dig, chewing with none left, the mound
+     in the erase list) and `ant-art` (both sprites; hash re-blessed). Cost: `crowd` 71 ->
+     72 lost ticks (each chewing ant's digger test). Space: bank `$20` ends at `5F48`
+     (release) and `5FB2` (test carts: 78 bytes left), bank `$21` at `7DC3` and `7FC8`: the
+     Queen goes in bank `$26`, and more tick code moves there first.
 9. **Hardware pass.** Full-board performance with `dma_timing`; the open BIOS and the
    console's BIOS; size and banks tidied; a release cart.
 

@@ -1,0 +1,7 @@
+# A digger burrowing (drawn in its place while it digs): a mound of soil.
+....2222....
+..21111112..
+.2111111112.
+222222222222
+.2222222222.
+..22222222..

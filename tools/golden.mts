@@ -274,6 +274,12 @@ const board: Record<string, unknown> = {
   // ant in lane 4 at 455, out of reach, climbs on. Its fuse never burns: nothing touches it.
   spit_bomb: boardRun([['basic', 4, 455, 3000], ['spitter', 2, 680, 3000]], [['bomb', 2, 470]],
     [1, 117, 118, 119, 120]),
+  // Free play: a Steel dropped from 155 in lane 2 lands on a digger (3000 HP) out of the
+  // hill at 455 (update 51); blocked, the digger burrows (update 52) 170 up the lane over
+  // 1.4 s, under the Steel, which falls on to the rest line; it comes up at 278.2 and walks
+  // on, one dig left. Shots and bombs skip it while it digs (shots: no Shooter here).
+  dig_steel: boardRun([['digger', 2, 455, 3000]], [['steel', 2, 155]],
+    [1, 50, 51, 52, 53, 94, 135, 136, 137, 138, 200], [], undefined, true),
   track_ring: boardRun([], [['ring', 3, 290], ['spring', 3, 470, 3], ['gold', 3, 155]],
     [32, 33, 42, 60, 120, 147, 148, 160, 266], [], 500),
 };

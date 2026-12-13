@@ -4,7 +4,8 @@
 # that slows the tick makes it fail; one that speeds it up makes it fail too, and then the
 # new, lower numbers go here. Health bars (the damaged Golds') took it from 45 to 67; track
 # pieces (each marble's test for pieces on the board, none here) to 70; poison (each
-# marble's test for it) and the spitter's (each climbing ant's type test) to 71.
+# marble's test for it) and the spitter's (each climbing ant's type test) to 71; the
+# digger's (each chewing ant's type test, milestone 8.3) to 72.
 description = "Busy board speed: ticks lost with 25 ants and 30 marbles (baseline)"
 source = "tests/carts/crowd.s"
 open_bios = true
@@ -12,4 +13,4 @@ frames = 300
 
 [[check]]
 frame = 300
-ram = ["@lost=00", "@lost+1=47"]
+ram = ["@lost=00", "@lost+1=48"]

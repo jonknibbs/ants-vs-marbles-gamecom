@@ -333,17 +333,24 @@ ant_tick:
         bbc r0, #AF_EMERGE, .out
         jmp emerge_tick         ; emerging: nothing else, not even the lose check
 .out:   bbc r0, #AF_TRAVERSE, .walk
-        jmp jump_tick           ; jumping: nothing else, not even the lose check (the
-                                ; digger, milestone 8, must branch on AF_DIG first)
+        bbs r0, #AF_DIG, .dig   ; digging or jumping: nothing else, not even the lose check
+        jmp jump_tick
+.dig:   jmp dig_tick
 .walk:  movw rr8, #D_CONTACT    ; a marble within reach above: chew it, or jump it
         call marble_ahead
         br z, .climb
         mov r0, A_TYPE(rr12)
         cmp r0, #AT_JUMPER
-        br nz, .chew
+        br nz, .digr
         mov r0, A_FLAGS(rr12)   ; a jumper's first marble: jump it instead
         bbs r0, #AF_JUMPED, .chewj
         jmp jump_start
+.digr:  cmp r0, #AT_DIGGER      ; a digger with digs left burrows under it instead
+        br nz, .chew
+        mov r1, A_DIGS(rr12)
+        cmp r1, #0
+        br z, .chew
+        jmp dig_start
 .chewj: mov r0, A_TYPE(rr12)
 .chew:  ; marble HP -= ANT_DPT[type] (1/256 HP)
         clr r2
@@ -511,6 +518,55 @@ lerp_end:
         and r0, r2
         mov A_FLAGS(rr12), r0
         ret
+
+; A digger meets a marble with digs left (ant_tick: r1 its digs, r0 its type): it burrows
+; D_DIG up its lane (to Y_DIG_TOP at most) over T_DIG ticks, under the marble, starting from
+; here next tick, and does nothing else this tick (the original's startTraversal). While it
+; digs, marbles, shots, bombs and shards pass it by. Keeps rr12, r15.
+dig_start:
+        dec r1
+        mov A_DIGS(rr12), r1
+        mov r0, A_FLAGS(rr12)
+        or r0, #(1 << AF_DIG) | (1 << AF_TRAVERSE)
+        mov A_FLAGS(rr12), r0
+        clr r0
+        clr r1
+        movw A_T(rr12), rr0
+        mov r0, A_Y(rr12)       ; from = y (8.8), to = max(Y_DIG_TOP, from - D_DIG) <= from
+        mov r1, A_Y + 1(rr12)
+        movw A_FROM(rr12), rr0
+        subw rr0, #D_DIG
+        br c, .top
+        cmpw rr0, #Y_DIG_TOP
+        br nc, .to
+.top:   movw rr0, #Y_DIG_TOP       ; past the lose line already (from < Y_DIG_TOP): it
+        movw rr2, A_FROM(rr12)  ; stays put (the original eases down under 1 px)
+        cmpw rr2, rr0
+        br nc, .to
+        movw rr0, rr2
+.to:    movw A_TO(rr12), rr0
+        ret
+
+; One tick of a dig: y moves linearly from A_FROM to A_TO, t / T_DIG of the way (0.16,
+; rounded), for T_DIG ticks; on tick T_DIG + 1 it is at A_TO and walks from the next (the
+; original's float progress reaches 1 a tick late). Keeps rr12, r15.
+dig_tick:
+        movw rr0, A_T(rr12)
+        incw rr0
+        movw A_T(rr12), rr0
+        cmpw rr0, #T_DIG
+        br nc, .end
+        movw rr4, rr0           ; (t x 65536 + T_DIG / 2) / T_DIG
+        movw rr6, #T_DIG / 2
+        movw rr8, #T_DIG
+        call div32
+        movw rr2, rr6
+        jmp lerp_y
+.end:   br nz, .out             ; tick T_DIG: at A_TO, still digging
+        mov r2, #$FF
+        jmp lerp_end
+.out:   mov r2, #~((1 << AF_TRAVERSE) | (1 << AF_DIG))
+        jmp lerp_end
 
 ; rr10 = the nearest marble above the ant at rr12 in its lane, closer than rr8 (8.8); Z
 ; set if there is none. "Nearest" is the largest y; a tie keeps the first. Keeps rr12,
@@ -3058,7 +3114,7 @@ bar_draw:
 ; least 1. The bar is not listed itself: the sprite's rectangle grows up over it, so a bar
 ; must be no wider than its sprite (or it leaves trails), and draw_bar tells the strips
 ; apart by their widths.
-        .if (BAR_ANT_W / 2 > A_FAST_W) | (BAR_ANT_W / 2 > A_SWARM_W) | (BAR_MARBLE_W / 2 > M_GOLD_W)
+        .if (BAR_ANT_W / 2 > A_FAST_W) | (BAR_ANT_W / 2 > A_SWARM_W) | (BAR_ANT_W / 2 > A_MITE_W) | (BAR_MARBLE_W / 2 > M_GOLD_W)
         .error "a health bar is wider than its sprite: its erase rectangle would not cover it"
         .endif
         .if BAR_ANT_W == BAR_MARBLE_W
@@ -3481,9 +3537,15 @@ run_script:
         mov cursor_y + 1, r0
         jmp .done1
 .clock: cmp r0, #OP_CLOCK
-        br nz, .item
+        br nz, .poke
         mov play_ticks, r1      ; high byte, low byte
         mov play_ticks + 1, r4
+        jmp .done1
+.poke:  cmp r0, #OP_POKE
+        br nz, .item
+        mov r6, r1              ; @(r1:r4) = r5
+        mov r7, r4
+        mov @rr6, r5
         jmp .done1
 .item:  mov arg_item, r1        ; item, lane, stored y (whole px)
         mov arg_lane, r4

@@ -1,0 +1,65 @@
+# The digger (milestone 8.3), in free play (tests/carts/dig.s). The dig itself, its 85
+# ticks and its path, is a golden run (dig_steel); here what that run does not reach.
+# - Tick 36: the Steel comes within D_CONTACT of the digger, which burrows (flags TRAVERSE
+#   | DIG, one dig left) from $94C1 to $676C (D_DIG up), before the Steel ever lands on it
+#   (no drop damage: 3000 HP). Drawn as the 12 x 6 mound (the erase list's fourth entry,
+#   after the shot, the Steel and the Shooter).
+# - The Shooter's shot (fired on tick 37) passes the digging digger: on tick 89 they are
+#   2.25 px apart (shot $75E6, digger $7826), inside D_SHOT_HIT, and the digger keeps its
+#   3000 HP; the shot hits the basic ant under it on tick 123 (2983 -> 2958, 25: the 17
+#   before is the first Steel's drop on it).
+# - Tick 120: at A_TO, still digging; 121: walking (flags 0), as the original a tick late.
+# - Tick 154: the second Steel meets it, it digs again (no digs left, to $38F3).
+# - The third Steel lands on it with no digs left: it chews it, 85/256 HP a tick
+#   (DPT_DIGGER: $0383AB -> $038202 in 5 ticks), and does not dig.
+description = "Digger: digs under a marble twice, then chews; shots pass it while it digs; drawn as a mound"
+source = "tests/carts/dig.s"
+open_bios = true
+frames = 275
+
+[[check]]
+frame = 41
+ram = ["@play_ticks+1=23", "@ants+11=00", "@ants+20=02"]
+
+[[check]]
+frame = 42
+ram = ["@play_ticks+1=24", "@ants+11=06", "@ants+20=01", "@ants+14=94", "@ants+15=C1",
+       "@ants+16=67", "@ants+17=6C", "@ants+7=0B", "@ants+8=B8", "@ants+9=00"]
+
+[[check]]
+frame = 60
+ram = ["@dirty+12=4E", "@dirty+13=78", "@dirty+14=0C", "@dirty+15=06"]
+
+[[check]]
+frame = 95
+ram = ["@play_ticks+1=59", "@n_shots=01", "@shots+1=75", "@shots+2=E6", "@ants+4=78",
+       "@ants+5=26", "@ants+7=0B", "@ants+8=B8", "@ants+9=00", "@ants+33=0B", "@ants+34=A7"]
+
+[[check]]
+frame = 126
+ram = ["@play_ticks+1=78", "@ants+11=06", "@ants+4=67", "@ants+5=6C", "@ants+6=00"]
+
+[[check]]
+frame = 127
+ram = ["@play_ticks+1=79", "@ants+11=00", "@ants+20=01"]
+
+[[check]]
+frame = 130
+ram = ["@play_ticks+1=7C", "@ants+33=0B", "@ants+34=8E", "@ants+7=0B", "@ants+8=B8"]
+
+[[check]]
+frame = 158
+ram = ["@play_ticks+1=99", "@ants+11=00", "@ants+20=01"]
+
+[[check]]
+frame = 159
+ram = ["@play_ticks+1=9A", "@ants+11=06", "@ants+20=00", "@ants+16=38", "@ants+17=F3"]
+
+[[check]]
+frame = 270
+ram = ["@play_ticks+1=0A", "@ants+11=00", "@ants+20=00", "@marbles+86=03", "@marbles+87=83",
+       "@marbles+88=AB"]
+
+[[check]]
+frame = 275
+ram = ["@play_ticks+1=0F", "@ants+11=00", "@marbles+87=82", "@marbles+88=02", "@error=00"]

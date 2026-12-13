@@ -1,0 +1,8 @@
+# Mite: tiny, tan (dark grey) with a black head, comes nine at a time.: two walk frames.
+@8x6
+..3..3...3....3.
+...33......33...
+.3.22.3...3223..
+..2222....2222..
+.3.22.3...3223..
+...22....3.22.3.
