@@ -270,6 +270,9 @@ OP_POKE = 18                    ; address high byte, low byte, value: one byte o
 OP_END = $FF                    ; the schedule is done once its tick comes
 
 ; --- drawing
+        .if (BLANK_W < A_QUEEN_W) | (BLANK_H < A_QUEEN_H + BAR_GAP + BAR_H)
+        .error "art/blank.txt: smaller than the Queen's erase rectangle (render)"
+        .endif
 DMC_OPAQUE = $83                ; DMA from an image bank to VRAM, every pen copied
 DMC_TRANSPARENT = $82           ; the same, pen 0 left out
 PALETTE = $E4                   ; DMPL: pens 0-3 map to themselves
@@ -428,6 +431,7 @@ name_pos:    .ds 1              ; its next character to draw, 0-13 (14: all draw
 hud_dim:     .ds BAR_ROWS       ; each bar row: its cost drawn light (2) or not (0), a tool (4),
 hud_mark:    .ds BAR_ROWS       ; selected (1) or not,
 title_pick = hud_mark           ; the title's menu: TITLE_* (hud_mark is free outside play)
+title_t = walk_frame            ; the title's animation: ticks (draw_ants's outside the title)
 tut_step = sched                ; the tutorial's step (play.s, tutorial: it has no schedule)
 hud_cd:      .ds BAR_ROWS       ; its cooldown bar's width
 hud_row:     .ds 1              ; hud_update's row and item
@@ -687,6 +691,7 @@ update: call read_input
 ; them, the one marked): the level menu (at the last campaign level played, else the last
 ; open), free play, or the tutorial, at once (the original has no intro for them).
 title_tick:
+        farcall title_anim      ; the ant and the marble (bank $23)
         mov r0, pad2_new
         bbc r0, #PAD2_TAP, .a
         mov r0, touch_row
@@ -1061,6 +1066,8 @@ touch_cols:                     ; P1, P2 for each column
         .endm
 
 TITLE_GROUND = 114              ; the title scene's ground line, a row of pen 2
+TITLE_ANT_X = 30
+TITLE_MARBLE_X = 140
         .if TITLE_GROUND % 4 != 2
         .error "draw_title draws the ground in pixels 2-3 of a VRAM byte"
         .endif
@@ -2138,7 +2145,7 @@ test_script = 0                 ; no script (a test cart defines one after table
         .endif
 
 ; ================================================================= bank $23: screens
-; Code run outside the tick, called from bank $20 by `farcall`, which maps this bank at
+; Code run outside the tick (all but title_anim), called from bank $20 by `farcall`, which maps this bank at
 ; MMU3 in place of bank $21 for the call. So it reads its own strings and its own copy of
 ; the font (at the same address, for put_char), and never bank $21's data. tables.s puts
 ; the intro's data after this code (code23_end).
@@ -2283,7 +2290,7 @@ draw_state:
         jmp draw_title
 
 ; The title: the logo (ANTS, VS on a marble, MARBLES), an ant and a marble facing off over
-; two crumbs on a dotted ground line, and the prompt. It stays still (boot-open-bios's hash).
+; two crumbs on a dotted ground line, and the menu. The ant and the marble move (title_anim).
 draw_title:
         call clear_screen
         movw rr8, #VRAM0 + TITLE_GROUND / 4     ; the ground first (whole bytes): pen 2
@@ -2317,13 +2324,60 @@ draw_title:
         text TITLE_X, TITLE_Y, s_campaign
         text TITLE_X, TITLE_Y + 16, s_free_play
         text TITLE_X, TITLE_Y + 32, s_how
-        clr r0                  ; '>' at the campaign
+        clr r0                  ; the animation from its first frame, '>' at the campaign
+        mov title_t, r0
         mov title_pick, r0
         mov r0, #'>'
         call title_mark
         mov r0, #SCR_TITLE
         mov screen, r0
         ret
+
+; The title's animation, one call a tick (title_tick): every TITLE_STEP ticks the next of
+; TITLE_FRAMES frames of the ant (walking in place) and the marble (rolling). Opaque copies
+; on both pages, all but each picture's bottom row, which stays on the ground line as
+; draw_title left it. Uses r0-r4, r7-r9.
+TITLE_STEP = 8                  ; a power of 2
+TITLE_FRAMES = 4                ; a power of 2
+        .if (T_ANT_FRAMES != TITLE_FRAMES) | (T_ANT_COLS != TITLE_FRAMES) | (T_MARBLE_FRAMES != TITLE_FRAMES) | (T_MARBLE_COLS != TITLE_FRAMES)
+        .error "title_anim: each picture's frames, TITLE_FRAMES of them in one row"
+        .endif
+title_anim:
+        mov r0, title_t
+        inc r0
+        mov title_t, r0
+        mov r1, r0
+        and r1, #TITLE_STEP - 1
+        br nz, .done
+        srl r0                  ; / TITLE_STEP
+        srl r0
+        srl r0
+        and r0, #TITLE_FRAMES - 1
+        mov r8, #T_ANT_X        ; r8, r9: the frame's place in the sheet
+        mov r1, #T_MARBLE_X
+.f:     cmp r0, #0
+        br z, .draw
+        add r8, #T_ANT_W
+        add r1, #T_MARBLE_W
+        dec r0
+        br .f
+.draw:  push r1
+        mov r9, #T_ANT_Y
+        mov r2, #T_ANT_W
+        mov r3, #T_ANT_H - 1
+        mov r0, #TITLE_ANT_X
+        mov r1, #TITLE_GROUND - T_ANT_H + 1
+        mov r7, #DMC_OPAQUE
+        call blit_both
+        pop r0
+        mov r8, r0
+        mov r9, #T_MARBLE_Y
+        mov r2, #T_MARBLE_W
+        mov r3, #T_MARBLE_H - 1
+        mov r0, #TITLE_MARBLE_X
+        mov r1, #TITLE_GROUND - T_MARBLE_H + 1
+        jmp blit_both
+.done:  ret
 
 ; The level menu: "CHOOSE A LEVEL" on the left, "LEVEL 1" to "LEVEL 10" a touch row
 ; each (light past reached: locked), '>' at menu_pick, and the buttons' help on the right.
@@ -2441,8 +2495,8 @@ title_pics:
         .db T_ANTS_X, T_ANTS_Y, T_ANTS_W, T_ANTS_H, 46, 6
         .db T_VS_X, T_VS_Y, T_VS_W, T_VS_H, 125, 4
         .db T_MARBLES_X, T_MARBLES_Y, T_MARBLES_W, T_MARBLES_H, 36, 36
-        .db T_ANT_X, T_ANT_Y, T_ANT_W, T_ANT_H, 30, TITLE_GROUND - T_ANT_H + 1
-        .db T_MARBLE_X, T_MARBLE_Y, T_MARBLE_W, T_MARBLE_H, 140, TITLE_GROUND - T_MARBLE_H + 1
+        .db T_ANT_X, T_ANT_Y, T_ANT_W, T_ANT_H, TITLE_ANT_X, TITLE_GROUND - T_ANT_H + 1
+        .db T_MARBLE_X, T_MARBLE_Y, T_MARBLE_W, T_MARBLE_H, TITLE_MARBLE_X, TITLE_GROUND - T_MARBLE_H + 1
         .db CRUMB_X, CRUMB_Y, CRUMB_W, CRUMB_H, 93, TITLE_GROUND - CRUMB_H
         .db CRUMB_X, CRUMB_Y, CRUMB_W, CRUMB_H, 105, TITLE_GROUND - CRUMB_H
 TITLE_PICS = ($ - title_pics) / 6

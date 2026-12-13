@@ -1,15 +1,24 @@
-# The release cart under the open BIOS, which runs it at once with no menu. The hash is the
-# title screen (the logo, the ant and the marble over two crumbs, and the menu: '>' at
-# CAMPAIGN, FREE PLAY, HOW TO PLAY), blessed after looking at it (2026-12-13, milestone
-# 8.2): re-bless only after looking again. The title must stay still at frame 30 (no blink
-# or animation) for the hash to hold. Drawing it drops one tick (the menu's three lines).
-description = "Release cart boots to the title under the open BIOS"
+# The release cart under the open BIOS, which runs it at once with no menu. The hashes are
+# the title screen (the logo, the ant and the marble over two crumbs, and the menu: '>' at
+# CAMPAIGN, FREE PLAY, HOW TO PLAY), blessed after looking at it (2026-12-13, the animated
+# title): re-bless only after looking again. The ant and the marble change every 8 ticks and
+# loop every 32 (title_anim): frames 30 and 46 differ, and 62 is 30 again. Drawing the title
+# drops one tick (the menu's three lines); the animation drops and loses none.
+description = "Release cart boots to the title under the open BIOS; the title animates in a loop"
 source = "src/main.s"
 open_bios = true
-frames = 30
+frames = 62
 
 [[check]]
 frame = 30
-hash = "2EC73EE4"
-ram = ["@game_state=00", "@screen=01", "@build_flags=00", "@error=00",
-       "@dropped=00", "@dropped+1=01", "@hud_mark=00"]
+hash = "75B4FD03"
+ram = ["@game_state=00", "@screen=01", "@build_flags=00", "@error=00", "@hud_mark=00"]
+
+[[check]]
+frame = 46
+hash = "28FE3E0B"
+
+[[check]]
+frame = 62
+hash = "75B4FD03"
+ram = ["@dropped=00", "@dropped+1=01", "@lost=00", "@lost+1=00"]

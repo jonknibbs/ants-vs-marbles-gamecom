@@ -10,7 +10,9 @@
 # - Drawn: her 71 x 77 sprite with her head (stored y 99 then) 19 rows down, and her bar,
 #   45 px, always shown, 3 rows above it: the erase list's first entry is x 49 (lane 2's
 #   centre - 35), y 61, 71 x 80 (frame 14: the hash, blessed after looking at it,
-#   2026-12-13; re-bless only after looking again).
+#   2026-12-13; re-bless only after looking again). Nothing shows
+#   behind her: a blank picture shorter than her erase rectangle once copied other sheet
+#   pictures there.
 description = "Queen: her brood (now, and after waiting for room), drawn with her bar"
 source = "tests/carts/queen.s"
 open_bios = true
@@ -24,7 +26,7 @@ ram = ["@play_ticks+1=05", "@n_ants=04", "@ants+22=01", "@ants+23=2D", "@ants+26
 
 [[check]]
 frame = 14
-hash = "F1E30EBE"
+hash = "26758264"
 ram = ["@dirty=31", "@dirty+1=3D", "@dirty+2=47", "@dirty+3=50"]
 
 [[check]]
