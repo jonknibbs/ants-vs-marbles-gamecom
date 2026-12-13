@@ -308,23 +308,19 @@ const board: Record<string, unknown> = {
   // 442), so that her brood on 301 is held at hill + 30 (Y_BROOD_MAX): y + 119 is past it.
   queen_eater: boardRun([['queen', 2, 605, 6000]], [],
     [1, 2, 26, 27, 28, 120, 202, 203, 300, 301, 302], [[2, 'eater']], undefined, true),
-  // The Queen emerging (from the hill, 1.8 s) under a Shooter on a Steel in lane 4, as in
-  // queen_shot: shots fired while she emerges pass her by.
-  queen_emerge_shot: boardRun([['queen', 2, 0, 6000]], [['steel', 4, 230], ['red', 4, 155]],
-    [1, 34, 84, 90, 92, 100, 108, 109, 110, 130, 160], [], undefined, true),
   // The Ant Eater, called before update 2, sweeps past the Queen while she emerges.
   queen_emerge_eater: boardRun([['queen', 2, 0, 6000]], [],
     [1, 2, 10, 20, 30, 60, 100, 108, 109, 110, 203], [[2, 'eater']], undefined, true),
   // A Frost marble dropped onto her: slowed, she climbs at half speed.
   queen_frost: boardRun([['queen', 2, 395, 6000]], [['blue', 2, 155]],
     [1, 44, 45, 46, 60, 100, 200, 300], [], undefined, true),
-  // A Glass in lane 0 shatters on the bottom line (update 39), its shards at about 605-625;
+  // A Glass in lane 0 shatters on the bottom line (by update 38), its shards at about 605-625;
   // she is among them, in lane 2: shards cut her in any lane.
   queen_glass: boardRun([['queen', 2, 620, 6000]], [['glass', 0, 470]],
     [1, 38, 39, 40, 41, 60, 100, 200, 300], [], undefined, true),
-  // A Bomb chewed by a basic ant in lane 4 explodes far above her (she is at 620): out of
-  // its 130 px, she is not hurt.
-  queen_bomb_far: boardRun([['queen', 2, 620, 6000], ['basic', 4, 455, 3000]], [['bomb', 4, 155]],
+  // A Bomb chewed by a basic ant in her lane explodes at 402.8 (update 57), 140 px above her
+  // (at 542.7): out of its 130 px, she is not hurt.
+  queen_bomb_far: boardRun([['queen', 2, 545, 6000], ['basic', 2, 455, 3000]], [['bomb', 2, 155]],
     [1, 44, 45, 50, 54, 55, 56, 57, 60, 80], [], undefined, true),
   // A digger burrows under a Steel (as in dig_steel) while a Bomb chewed by a basic ant in
   // lane 1 explodes beside it: digging, it is skipped.

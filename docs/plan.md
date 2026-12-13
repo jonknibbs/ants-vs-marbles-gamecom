@@ -620,10 +620,11 @@ Each one ends with its scenarios passing and a review.
      bytes left: the next code for it should go to `$26` or `$23`.
    - Done: 8.7 `rules-checker`: no constant drift, no wrong conversion, no undocumented
      difference. Its untested rules got golden runs: `climb_free` for every type (free play's
-     speeds), `queen_emerge_shot`, `queen_emerge_eater`, `queen_frost`, `queen_glass`,
-     `queen_bomb_far` and `dig_bomb`; docs/rules.md's golden list, stale health-bar line and
+     speeds), `queen_emerge_eater`, `queen_frost`, `queen_glass`, `queen_bomb_far` and
+     `dig_bomb`; docs/rules.md's golden list, stale health-bar line and
      "Not yet converted" updated. Left untested: a mite's chewing (a pack of 9 can't be
-     placed on a board) and the tutorial's campaign speeds (the campaign's branch).
+     placed on a board), shots passing the Queen while she emerges (no board makes a
+     Shooter fire at her then), and the tutorial's campaign speeds (the campaign's branch).
 9. **Hardware pass.** Full-board performance with `dma_timing`; the open BIOS and the
    console's BIOS; size and banks tidied; a release cart.
 

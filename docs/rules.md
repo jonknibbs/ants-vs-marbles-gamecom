@@ -812,10 +812,11 @@ play's speeds (`climb_free`, the Queen's emergence too), and boards: a digger bu
 under a Steel (`dig_steel`) and skipped by a Bomb beside it while it digs (`dig_bomb`); the
 Queen chewing a marble in every lane, a Bomb's 500, and her brood (`queen_chew`); shot
 inside her 30 px window (`queen_shot`); bitten once by the Ant Eater (`queen_eater`), and
-while she emerges (`queen_emerge_eater`); passed by shots while she emerges
-(`queen_emerge_shot`); slowed by Frost (`queen_frost`); cut by shards in another lane
-(`queen_glass`); and unhurt by a Bomb more than 130 px off (`queen_bomb_far`). A mite's
-chewing has no run: it spawns in a pack of 9, which a board cannot place.
+while she emerges (`queen_emerge_eater`); slowed by Frost (`queen_frost`); cut by shards in
+another lane (`queen_glass`); and unhurt by a Bomb 140 px above her in her lane
+(`queen_bomb_far`). No run: a mite's chewing (it spawns in a pack of 9, which a board cannot
+place), and shots passing the Queen while she emerges (a Shooter's first shot comes about
+84 ticks after it is placed, when she is above anything it can rest on).
 
 ## Not yet converted
 

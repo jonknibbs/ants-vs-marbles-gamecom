@@ -10918,506 +10918,6 @@
     }
    }
   },
-  "queen_emerge_shot": {
-   "ants": [
-    [
-     "queen",
-     2,
-     0,
-     6000
-    ]
-   ],
-   "items": [
-    [
-     "steel",
-     4,
-     230
-    ],
-    [
-     "red",
-     4,
-     155
-    ]
-   ],
-   "free": true,
-   "seed0": 653412744,
-   "seed": 653412744,
-   "snaps": {
-    "1": {
-     "ants": [
-      {
-       "type": "queen",
-       "lane": 2,
-       "x": 450,
-       "y": 734.9251051033887,
-       "health": 6000,
-       "armor": 0,
-       "slow": 0,
-       "emerging": true,
-       "spit": 1
-      }
-     ],
-     "marbles": [
-      {
-       "type": "steel",
-       "lane": 4,
-       "y": 231.38888888888889,
-       "health": 900,
-       "velocityY": 83.33333333333333,
-       "fallDistance": 1.3888888888888857,
-       "falling": true,
-       "poison": 0
-      },
-      {
-       "type": "red",
-       "lane": 4,
-       "y": 156.38888888888889,
-       "health": 100,
-       "velocityY": 83.33333333333333,
-       "fallDistance": 1.3888888888888857,
-       "falling": true,
-       "poison": 0
-      }
-     ],
-     "shots": [],
-     "crumbs": [],
-     "shards": [],
-     "eater": null,
-     "eaterCooldown": 19.983333333333334,
-     "gloveCooldown": 0
-    },
-    "34": {
-     "ants": [
-      {
-       "type": "queen",
-       "lane": 2,
-       "x": 450,
-       "y": 666.1674033429863,
-       "health": 6000,
-       "armor": 0,
-       "slow": 0,
-       "emerging": true,
-       "spit": 1
-      }
-     ],
-     "marbles": [
-      {
-       "type": "steel",
-       "lane": 4,
-       "y": 355.13888888888886,
-       "health": 900,
-       "velocityY": 358.3333333333332,
-       "fallDistance": 125.13888888888886,
-       "falling": true,
-       "poison": 0
-      },
-      {
-       "type": "red",
-       "lane": 4,
-       "y": 280.13888888888886,
-       "health": 100,
-       "velocityY": 358.3333333333332,
-       "fallDistance": 125.13888888888886,
-       "falling": true,
-       "poison": 0
-      }
-     ],
-     "shots": [],
-     "crumbs": [],
-     "shards": [],
-     "eater": null,
-     "eaterCooldown": 19.433333333333366,
-     "gloveCooldown": 0
-    },
-    "84": {
-     "ants": [
-      {
-       "type": "queen",
-       "lane": 2,
-       "x": 450,
-       "y": 478.97668038408784,
-       "health": 6000,
-       "armor": 0,
-       "slow": 0,
-       "emerging": true,
-       "spit": 1
-      }
-     ],
-     "marbles": [
-      {
-       "type": "steel",
-       "lane": 4,
-       "y": 620,
-       "health": 900,
-       "velocityY": 75,
-       "fallDistance": 390,
-       "falling": false,
-       "poison": 0
-      },
-      {
-       "type": "red",
-       "lane": 4,
-       "y": 620,
-       "health": 100,
-       "velocityY": 420,
-       "fallDistance": 465,
-       "falling": true,
-       "poison": 0
-      }
-     ],
-     "shots": [],
-     "crumbs": [],
-     "shards": [],
-     "eater": null,
-     "eaterCooldown": 18.60000000000008,
-     "gloveCooldown": 0
-    },
-    "90": {
-     "ants": [
-      {
-       "type": "queen",
-       "lane": 2,
-       "x": 450,
-       "y": 463.70370370370375,
-       "health": 6000,
-       "armor": 0,
-       "slow": 0,
-       "emerging": true,
-       "spit": 1
-      }
-     ],
-     "marbles": [
-      {
-       "type": "steel",
-       "lane": 4,
-       "y": 620,
-       "health": 900,
-       "velocityY": 75,
-       "fallDistance": 390,
-       "falling": false,
-       "poison": 0
-      },
-      {
-       "type": "red",
-       "lane": 4,
-       "y": 620,
-       "health": 100,
-       "velocityY": 75,
-       "fallDistance": 465,
-       "falling": false,
-       "poison": 0
-      }
-     ],
-     "shots": [],
-     "crumbs": [],
-     "shards": [],
-     "eater": null,
-     "eaterCooldown": 18.500000000000085,
-     "gloveCooldown": 0
-    },
-    "92": {
-     "ants": [
-      {
-       "type": "queen",
-       "lane": 2,
-       "x": 450,
-       "y": 459.3867804704568,
-       "health": 6000,
-       "armor": 0,
-       "slow": 0,
-       "emerging": true,
-       "spit": 1
-      }
-     ],
-     "marbles": [
-      {
-       "type": "steel",
-       "lane": 4,
-       "y": 620,
-       "health": 900,
-       "velocityY": 75,
-       "fallDistance": 390,
-       "falling": false,
-       "poison": 0
-      },
-      {
-       "type": "red",
-       "lane": 4,
-       "y": 620,
-       "health": 100,
-       "velocityY": 75,
-       "fallDistance": 465,
-       "falling": false,
-       "poison": 0
-      }
-     ],
-     "shots": [],
-     "crumbs": [],
-     "shards": [],
-     "eater": null,
-     "eaterCooldown": 18.466666666666754,
-     "gloveCooldown": 0
-    },
-    "100": {
-     "ants": [
-      {
-       "type": "queen",
-       "lane": 2,
-       "x": 450,
-       "y": 446.58487019255205,
-       "health": 6000,
-       "armor": 0,
-       "slow": 0,
-       "emerging": true,
-       "spit": 1
-      }
-     ],
-     "marbles": [
-      {
-       "type": "steel",
-       "lane": 4,
-       "y": 620,
-       "health": 900,
-       "velocityY": 75,
-       "fallDistance": 390,
-       "falling": false,
-       "poison": 0
-      },
-      {
-       "type": "red",
-       "lane": 4,
-       "y": 620,
-       "health": 100,
-       "velocityY": 75,
-       "fallDistance": 465,
-       "falling": false,
-       "poison": 0
-      }
-     ],
-     "shots": [],
-     "crumbs": [],
-     "shards": [],
-     "eater": null,
-     "eaterCooldown": 18.333333333333428,
-     "gloveCooldown": 0
-    },
-    "108": {
-     "ants": [
-      {
-       "type": "queen",
-       "lane": 2,
-       "x": 450,
-       "y": 442,
-       "health": 6000,
-       "armor": 0,
-       "slow": 0,
-       "emerging": true,
-       "spit": 1
-      }
-     ],
-     "marbles": [
-      {
-       "type": "steel",
-       "lane": 4,
-       "y": 620,
-       "health": 900,
-       "velocityY": 75,
-       "fallDistance": 390,
-       "falling": false,
-       "poison": 0
-      },
-      {
-       "type": "red",
-       "lane": 4,
-       "y": 620,
-       "health": 100,
-       "velocityY": 75,
-       "fallDistance": 465,
-       "falling": false,
-       "poison": 0
-      }
-     ],
-     "shots": [],
-     "crumbs": [],
-     "shards": [],
-     "eater": null,
-     "eaterCooldown": 18.200000000000102,
-     "gloveCooldown": 0
-    },
-    "109": {
-     "ants": [
-      {
-       "type": "queen",
-       "lane": 2,
-       "x": 450,
-       "y": 442,
-       "health": 6000,
-       "armor": 0,
-       "slow": 0,
-       "emerging": false,
-       "spit": 1
-      }
-     ],
-     "marbles": [
-      {
-       "type": "steel",
-       "lane": 4,
-       "y": 620,
-       "health": 900,
-       "velocityY": 75,
-       "fallDistance": 390,
-       "falling": false,
-       "poison": 0
-      },
-      {
-       "type": "red",
-       "lane": 4,
-       "y": 620,
-       "health": 100,
-       "velocityY": 75,
-       "fallDistance": 465,
-       "falling": false,
-       "poison": 0
-      }
-     ],
-     "shots": [],
-     "crumbs": [],
-     "shards": [],
-     "eater": null,
-     "eaterCooldown": 18.183333333333437,
-     "gloveCooldown": 0
-    },
-    "110": {
-     "ants": [
-      {
-       "type": "queen",
-       "lane": 2,
-       "x": 450,
-       "y": 441.96,
-       "health": 6000,
-       "armor": 0,
-       "slow": 0,
-       "emerging": false,
-       "spit": 1
-      }
-     ],
-     "marbles": [
-      {
-       "type": "steel",
-       "lane": 4,
-       "y": 620,
-       "health": 900,
-       "velocityY": 75,
-       "fallDistance": 390,
-       "falling": false,
-       "poison": 0
-      },
-      {
-       "type": "red",
-       "lane": 4,
-       "y": 620,
-       "health": 100,
-       "velocityY": 75,
-       "fallDistance": 465,
-       "falling": false,
-       "poison": 0
-      }
-     ],
-     "shots": [],
-     "crumbs": [],
-     "shards": [],
-     "eater": null,
-     "eaterCooldown": 18.16666666666677,
-     "gloveCooldown": 0
-    },
-    "130": {
-     "ants": [
-      {
-       "type": "queen",
-       "lane": 2,
-       "x": 450,
-       "y": 441.15999999999957,
-       "health": 6000,
-       "armor": 0,
-       "slow": 0,
-       "emerging": false,
-       "spit": 1
-      }
-     ],
-     "marbles": [
-      {
-       "type": "steel",
-       "lane": 4,
-       "y": 620,
-       "health": 900,
-       "velocityY": 75,
-       "fallDistance": 390,
-       "falling": false,
-       "poison": 0
-      },
-      {
-       "type": "red",
-       "lane": 4,
-       "y": 620,
-       "health": 100,
-       "velocityY": 75,
-       "fallDistance": 465,
-       "falling": false,
-       "poison": 0
-      }
-     ],
-     "shots": [],
-     "crumbs": [],
-     "shards": [],
-     "eater": null,
-     "eaterCooldown": 17.833333333333456,
-     "gloveCooldown": 0
-    },
-    "160": {
-     "ants": [
-      {
-       "type": "queen",
-       "lane": 2,
-       "x": 450,
-       "y": 439.95999999999896,
-       "health": 6000,
-       "armor": 0,
-       "slow": 0,
-       "emerging": false,
-       "spit": 1
-      }
-     ],
-     "marbles": [
-      {
-       "type": "steel",
-       "lane": 4,
-       "y": 620,
-       "health": 900,
-       "velocityY": 75,
-       "fallDistance": 390,
-       "falling": false,
-       "poison": 0
-      },
-      {
-       "type": "red",
-       "lane": 4,
-       "y": 620,
-       "health": 100,
-       "velocityY": 75,
-       "fallDistance": 465,
-       "falling": false,
-       "poison": 0
-      }
-     ],
-     "shots": [],
-     "crumbs": [],
-     "shards": [],
-     "eater": null,
-     "eaterCooldown": 17.333333333333485,
-     "gloveCooldown": 0
-    }
-   }
-  },
   "queen_emerge_eater": {
    "ants": [
     [
@@ -12638,12 +12138,12 @@
     [
      "queen",
      2,
-     620,
+     545,
      6000
     ],
     [
      "basic",
-     4,
+     2,
      455,
      3000
     ]
@@ -12651,7 +12151,7 @@
    "items": [
     [
      "bomb",
-     4,
+     2,
      155
     ]
    ],
@@ -12665,7 +12165,7 @@
        "type": "queen",
        "lane": 2,
        "x": 450,
-       "y": 619.96,
+       "y": 544.96,
        "health": 6000,
        "armor": 0,
        "slow": 0,
@@ -12674,8 +12174,8 @@
       },
       {
        "type": "basic",
-       "lane": 4,
-       "x": 650,
+       "lane": 2,
+       "x": 450,
        "y": 454.88,
        "health": 3000,
        "armor": 0,
@@ -12687,7 +12187,7 @@
      "marbles": [
       {
        "type": "bomb",
-       "lane": 4,
+       "lane": 2,
        "y": 156.38888888888889,
        "health": 1,
        "velocityY": 83.33333333333333,
@@ -12709,7 +12209,7 @@
        "type": "queen",
        "lane": 2,
        "x": 450,
-       "y": 618.2400000000016,
+       "y": 543.2400000000016,
        "health": 6000,
        "armor": 0,
        "slow": 0,
@@ -12718,8 +12218,8 @@
       },
       {
        "type": "basic",
-       "lane": 4,
-       "x": 650,
+       "lane": 2,
+       "x": 450,
        "y": 449.7199999999998,
        "health": 3000,
        "armor": 0,
@@ -12731,7 +12231,7 @@
      "marbles": [
       {
        "type": "bomb",
-       "lane": 4,
+       "lane": 2,
        "y": 346.83333333333326,
        "health": 1,
        "velocityY": 420,
@@ -12753,7 +12253,7 @@
        "type": "queen",
        "lane": 2,
        "x": 450,
-       "y": 618.2000000000016,
+       "y": 543.2000000000016,
        "health": 6000,
        "armor": 0,
        "slow": 0,
@@ -12762,8 +12262,8 @@
       },
       {
        "type": "basic",
-       "lane": 4,
-       "x": 650,
+       "lane": 2,
+       "x": 450,
        "y": 449.5999999999998,
        "health": 3000,
        "armor": 0,
@@ -12775,7 +12275,7 @@
      "marbles": [
       {
        "type": "bomb",
-       "lane": 4,
+       "lane": 2,
        "y": 353.83333333333326,
        "health": 1,
        "velocityY": 420,
@@ -12797,7 +12297,7 @@
        "type": "queen",
        "lane": 2,
        "x": 450,
-       "y": 618.0000000000018,
+       "y": 543.0000000000018,
        "health": 6000,
        "armor": 0,
        "slow": 0,
@@ -12806,8 +12306,8 @@
       },
       {
        "type": "basic",
-       "lane": 4,
-       "x": 650,
+       "lane": 2,
+       "x": 450,
        "y": 448.9999999999998,
        "health": 3000,
        "armor": 0,
@@ -12819,7 +12319,7 @@
      "marbles": [
       {
        "type": "bomb",
-       "lane": 4,
+       "lane": 2,
        "y": 388.83333333333326,
        "health": 1,
        "velocityY": 420,
@@ -12841,7 +12341,7 @@
        "type": "queen",
        "lane": 2,
        "x": 450,
-       "y": 617.840000000002,
+       "y": 542.840000000002,
        "health": 6000,
        "armor": 0,
        "slow": 0,
@@ -12850,8 +12350,8 @@
       },
       {
        "type": "basic",
-       "lane": 4,
-       "x": 650,
+       "lane": 2,
+       "x": 450,
        "y": 448.75999999999976,
        "health": 2995,
        "armor": 0,
@@ -12863,7 +12363,7 @@
      "marbles": [
       {
        "type": "bomb",
-       "lane": 4,
+       "lane": 2,
        "y": 402.83333333333326,
        "health": 0.3333333333333334,
        "velocityY": 75,
@@ -12885,7 +12385,7 @@
        "type": "queen",
        "lane": 2,
        "x": 450,
-       "y": 617.800000000002,
+       "y": 542.800000000002,
        "health": 6000,
        "armor": 0,
        "slow": 0,
@@ -12894,8 +12394,8 @@
       },
       {
        "type": "basic",
-       "lane": 4,
-       "x": 650,
+       "lane": 2,
+       "x": 450,
        "y": 448.75999999999976,
        "health": 2995,
        "armor": 0,
@@ -12907,7 +12407,7 @@
      "marbles": [
       {
        "type": "bomb",
-       "lane": 4,
+       "lane": 2,
        "y": 402.83333333333326,
        "health": 1.1102230246251565e-16,
        "velocityY": 75,
@@ -12929,7 +12429,7 @@
        "type": "queen",
        "lane": 2,
        "x": 450,
-       "y": 617.760000000002,
+       "y": 542.760000000002,
        "health": 6000,
        "armor": 0,
        "slow": 0,
@@ -12938,8 +12438,8 @@
       },
       {
        "type": "basic",
-       "lane": 4,
-       "x": 650,
+       "lane": 2,
+       "x": 450,
        "y": 448.75999999999976,
        "health": 2995,
        "armor": 0,
@@ -12951,7 +12451,7 @@
      "marbles": [
       {
        "type": "bomb",
-       "lane": 4,
+       "lane": 2,
        "y": 402.83333333333326,
        "health": -0.3333333333333332,
        "velocityY": 75,
@@ -12973,7 +12473,7 @@
        "type": "queen",
        "lane": 2,
        "x": 450,
-       "y": 617.7200000000021,
+       "y": 542.7200000000021,
        "health": 6000,
        "armor": 0,
        "slow": 0,
@@ -12995,7 +12495,7 @@
        "type": "queen",
        "lane": 2,
        "x": 450,
-       "y": 617.6000000000022,
+       "y": 542.6000000000022,
        "health": 6000,
        "armor": 0,
        "slow": 0,
@@ -13017,7 +12517,7 @@
        "type": "queen",
        "lane": 2,
        "x": 450,
-       "y": 616.8000000000029,
+       "y": 541.8000000000029,
        "health": 6000,
        "armor": 0,
        "slow": 0,
