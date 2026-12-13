@@ -102,7 +102,8 @@ Each tick, a marble that is not blocked does `vy = min(top, vy + GRAVITY)`, then
 blocked marble gets `vy = V_ROLL`, stops falling and loses its boost. A marble is blocked when
 (not rising) it is at `Y_REST`, or a live, non-emerging, non-traversing ant is below it within
 `D_CONTACT` in its lane (or the Queen anywhere), or a marble with the "held up" flag is below
-it within `D_SPACING` in its lane. Both an ant contact and a queue set "held up", so a queue
+it within `D_SPACING` in its lane. An ant contact, a queue and the rest line all set "held
+up" (the rest line only in the port: see "Where the port differs on purpose"), so a queue
 grows up a chain of marbles. Marbles are processed lowest first (largest y first), so a queue
 forms in one tick. A queued marble is not "touching an ant": it deals no drop damage and its
 bomb fuse does not run, but a queued Glass still shatters. Any contact with an ant ends the
@@ -543,6 +544,12 @@ The port follows the code. `rules-checker` should not report these as drift.
 
 ## Where the port differs on purpose
 
+- **Marbles stack at the rest line.** A marble at `Y_REST` is "held up", as one on an ant
+  is, so marbles that follow it down its lane queue `D_SPACING` apart above it, where the
+  original's pass through and overlap there (the user's choice, 2026-12-13). A queued Glass
+  shatters, as in any queue (at the top of the stack, not the rest line); a queue deals no
+  drop damage and runs no fuse. A stacked marble stops above any track piece lower in its
+  lane, so the piece never acts on it.
 - **Fixed 60 Hz step.** The original steps by the frame's real time, capped at 0.05 s. The
   port steps 1/60 s every tick.
 - **Timers are whole ticks,** `round(s x 60)`. The original at a 1/60 s step counts a float

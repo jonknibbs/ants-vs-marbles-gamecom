@@ -1,9 +1,10 @@
 # The glove with three marbles (docs/rules.md, Where the port differs): Gold (slot 0, lane 0),
-# a Shooter (slot 1) and Steel (slot 2) in lane 2, all at rest on Y_REST ($A8) by tick 94.
-# - A tap on lane 2, row 9 before tick 95: the Shooter and Steel are equally near, and the
-#   first in the table, the Shooter, the middle record, is picked up. The table closes up
-#   (Steel moves to slot 1), order[] is renumbered and lane 2's list starts at Steel
-#   ($E6BF, slot 1, the Shooter's before); no Shooter bought.
+# a Shooter (slot 1) and Steel (slot 2) in lane 2. By tick 94 Gold and Steel rest on Y_REST
+# ($A8) and the Shooter is stacked above Steel at $9B (marbles stack at the rest line).
+# - A tap on lane 2, row 8 (y 152) before tick 95 picks up the nearest, the Shooter, the
+#   middle record. The table closes up (Steel moves to slot 1), order[] is renumbered and
+#   lane 2's list, which started at Steel ($E6D9, slot 2: lowest first), starts at it in
+#   slot 1 ($E6BF); no Shooter bought.
 # - A tap on lane 0, row 1 before tick 105 puts it down at Y_DROP_MIN in slot 2: it falls,
 #   and lane 0's list runs from Gold (slot 0) to it (Gold's M_NEXT $E6D9, slot 2).
 # The list heads are addresses: marbles ($E6A5) + 26 x slot; they move if RAM before
@@ -12,12 +13,12 @@ description = "Glove: picking up the middle of three marbles keeps the table and
 source = "tests/carts/glove-many.s"
 open_bios = true
 frames = 112
-tap = ["100:88:152:3", "110:56:24:3"]
+tap = ["100:88:136:3", "110:56:24:3"]
 
 [[check]]
 frame = 100
-ram = ["@play_ticks+1=5E", "@n_marbles=03", "@marbles+1=00", "@marbles+27=02", "@marbles+28=A8",
-       "@marbles+26=01", "@marbles+52=04", "@marbles+54=A8", "@m_head+4=E6", "@m_head+5=BF"]
+ram = ["@play_ticks+1=5E", "@n_marbles=03", "@marbles+1=00", "@marbles+27=02", "@marbles+28=9B",
+       "@marbles+26=01", "@marbles+52=04", "@marbles+54=A8", "@m_head+4=E6", "@m_head+5=D9"]
 
 [[check]]
 frame = 101

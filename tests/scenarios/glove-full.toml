@@ -1,6 +1,7 @@
 # The glove with the marble table full (docs/rules.md, Where the port differs; Table
 # limits): 40 Shooters ($28, MARBLE_SLOTS) at rest. A tap on lane 0, row 9 picks one up (39
-# left, its record held); the script fills the table again on tick 130. Then neither B nor
+# left, its record held; they stack up their lanes from the rest line, so the bottom one is
+# taken); the script fills the table again on tick 130. Then neither B nor
 # a tap on the chute can put it on the board: B sets ERR_MARBLES_FULL (2) and the marble
 # stays held; the tap moves the cursor (lane 1, y $28) but puts nothing down, and the
 # glove's cooldown does not start. The board is slow (40 marbles: ticks dropped), so the
@@ -8,7 +9,7 @@
 description = "Glove: with the marble table full, B and a put-down are refused and the marble stays held"
 source = "tests/carts/glove-full.s"
 open_bios = true
-frames = 151
+frames = 153
 tap = ["120:56:152:3", "150:72:24:3"]
 press = ["145:b:3"]
 
@@ -30,6 +31,6 @@ frame = 147
 ram = ["@held=01", "@n_marbles=28", "@error=02", "@held_rec+1=00", "@held_rec+2=A8"]
 
 [[check]]
-frame = 151
+frame = 153
 ram = ["@held=01", "@n_marbles=28", "@cursor_lane=01", "@cursor_y=28", "@cooldowns+24=00",
        "@cooldowns+25=00", "@crumbs=01", "@crumbs+1=90"]

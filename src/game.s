@@ -172,7 +172,7 @@ M_NEXT = 24                     ; word: the next marble in its lane (lane_marble
 MS = 26
 MF_FALL = 0                     ; falling: it deals drop damage when it lands on an ant
 MF_BOOST = 1
-MF_HELD = 2                     ; held up: on an ant, or queued behind a held-up marble
+MF_HELD = 2                     ; held up: on an ant, at the rest line, or queued behind a held-up marble
 MF_TOUCH = 3                    ; on an ant
 MARBLE_SLOTS = 40
 ; Shots (S_*): SS bytes each.

@@ -880,10 +880,13 @@ marble_tick:
         clr r14                 ; r14 = blocked
         mov r0, M_VY(rr10)
         bbs r0, #7, .move       ; rising: nothing blocks it
-        mov r0, M_Y(rr10)       ; at the rest line
-        cmp r0, #hi(Y_REST)
+        mov r0, M_Y(rr10)       ; at the rest line: blocked and held up, so marbles
+        cmp r0, #hi(Y_REST)     ; stack behind it (the port's own rule: docs/rules.md)
         br c, .ants
         inc r14
+        mov r0, M_FLAGS(rr10)
+        or r0, #1 << MF_HELD
+        mov M_FLAGS(rr10), r0
 .ants:  call contact_ants
         mov r0, M_FLAGS(rr10)
         bbs r0, #MF_HELD, .move
