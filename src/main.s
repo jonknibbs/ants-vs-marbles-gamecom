@@ -5,6 +5,7 @@ TEST_STATE = 0                  ; ST_TITLE: boot into the title
 TEST_LEVEL = 1
 TEST_SCRIPT = 0
 DEV_CASH = 0                    ; no infinite crumbs
+TEST_SAVE = 0                   ; no save record written at boot
         .include "rules.s"
         .include "sheet.s"
         .include "game.s"

@@ -1,35 +1,38 @@
 # The level menu (the user's choice, milestone 6.5): the title goes to it, and it lists
-# levels 1-10, one a touch row, '>' at menu_pick (any level, no locking: no saves yet).
-# The test cart boots into it at level 4.
-# - Up: level 3; three more wrap 3, 2, 1 to 10. Down wraps 10 to 1.
+# levels 1-10, one a touch row, '>' at menu_pick. Levels past `reached` are locked (the
+# user's choice, milestone 7.7): drawn light, skipped by Up and Down, a tap on them refused.
+# The test cart boots into it at level 4 with a save of 6 levels open (TEST_SAVE 6: the
+# record written before boot reads it, so `reached` 6 comes from load_save, past the
+# cart's own level 4).
+# - Up: level 3; three more wrap 3, 2, 1 to 6, the last open. Down wraps 6 to 1.
 # - B goes to the title; A there comes back to the menu at the level last set (level, 4,
 #   from the test cart); Down: 5.
-# - A tap on touch row 9, the last, shows level 10's intro at once (start-tap taps row 0),
-#   and a tap there plays it.
-# The hash is frame 23's screen ("CHOOSE A LEVEL" left, LEVEL 1 to LEVEL 10, '>' at LEVEL
-# 3, "A PLAY" and "B BACK" right), blessed after looking at it (2026-12-12): re-bless only
-# after looking again. VRAM reads as 0 to checks, so the mark's moves are checked by
-# menu_pick, and the drawing by this one picture.
-description = "Level menu: Up and Down wrap, B to the title and back, a tap on the last row starts level 10 (its intro)"
+# - Taps on touch row 9 (level 10) and row 6 (level 7) do nothing: locked. A tap on row 5
+#   shows level 6's intro, and a tap there plays it.
+# The hash is frame 23's screen ("CHOOSE A LEVEL" left, LEVEL 1 to LEVEL 6 dark and LEVEL 7
+# to LEVEL 10 light, '>' at LEVEL 3, "A PLAY" and "B BACK" right), blessed after looking at
+# it (2026-12-13): re-bless only after looking again. VRAM reads as 0 to checks, so the
+# mark's moves are checked by menu_pick, and the drawing by this one picture.
+description = "Level menu: levels past the save's locked; Up and Down wrap over the open ones, B to the title and back, taps on locked rows refused, a tap on an open one starts it"
 source = "tests/carts/menu.s"
 open_bios = true
-frames = 135
+frames = 160
 press = ["20:up:3", "26:up:3", "32:up:3", "38:up:3", "44:down:3", "50:b:3", "70:a:3",
          "90:down:3"]
-tap = ["100:100:152:3", "120:100:80:3"]
+tap = ["100:100:152:3", "110:100:104:3", "120:100:88:3", "140:100:80:3"]
 
 [[check]]
 frame = 10
-ram = ["@game_state=05", "@screen=05", "@menu_pick=04", "@build_flags=03"]
+ram = ["@game_state=05", "@screen=05", "@menu_pick=04", "@reached=06", "@build_flags=13"]
 
 [[check]]
 frame = 23
-hash = "3655D30E"
+hash = "17D4E679"
 ram = ["@menu_pick=03"]
 
 [[check]]
 frame = 41
-ram = ["@menu_pick=0A"]
+ram = ["@menu_pick=06"]
 
 [[check]]
 frame = 47
@@ -48,9 +51,13 @@ frame = 93
 ram = ["@menu_pick=05"]
 
 [[check]]
-frame = 119
-ram = ["@game_state=06", "@screen=06", "@level=0A", "@menu_pick=0A"]
+frame = 118
+ram = ["@game_state=05", "@menu_pick=05", "@level=04"]
 
 [[check]]
-frame = 135
-ram = ["@game_state=01", "@screen=02", "@level=0A"]
+frame = 139
+ram = ["@game_state=06", "@screen=06", "@level=06", "@menu_pick=06"]
+
+[[check]]
+frame = 160
+ram = ["@game_state=01", "@screen=02", "@level=06", "@reached=06"]

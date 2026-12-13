@@ -639,8 +639,10 @@ The port follows the code. `rules-checker` should not report these as drift.
   selected.
 - **Between levels:** the original shows an intro screen before each level, unlocks the
   next level on a win and offers a level select. The port's title goes to a level menu
-  (milestone 6.5) that offers all ten levels, none locked, as there are no saves yet (the
-  user's choice, 2026-12-12): Up and Down pick, A or a tap on a level's row starts it, B
+  (milestone 6.5) that offers the levels reached, the rest locked and drawn light (the
+  user's choice, 2026-12-13; milestone 7.7): a win opens the next level, and the BIOS's save
+  record keeps the levels reached through power-off (`DEV_CASH` opens every level and never
+  saves). Up and Down pick among the open levels, A or a tap on a level's row starts it, B
   goes back. A level starts at its intro, as there (milestone 7.6): "LEVEL n: NAME", the
   level's tip and a row for each new item (with its cost), the glove, the Ant Eater and
   each new ant, in the original's words cut to fit (`tools/rules_gen.py`, `INTRO_*`); A or
@@ -651,7 +653,7 @@ The port follows the code. `rules-checker` should not report these as drift.
   after a confirmation, to the main menu. The lost screen goes back to
   the title (and the menu opens at the level lost), where the original's "Try Again"
   restarts the level. Free play, the sandbox and How to Play are not reachable yet (free
-  play: milestone 8). Saving progress comes later.
+  play: milestone 8).
 - **A new game's seed:** the release cart mixes the frame count into the generator when
   the level menu starts a game, so games differ; test carts keep the fixed seed.
 - **The selected item's name** shows in the HUD under the ants count (the user's request,

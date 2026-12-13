@@ -1,0 +1,25 @@
+# Saving progress (milestone 7.7): a win opens the next level (reached) and writes our save
+# record through the BIOS's service 4C, which makes it and moves it to the table's front
+# (FC60): the id 4156, then SAVE_MAGIC (A7), the level (02) and the level XOR SAVE_KEY
+# (5A: 58). The sched-win cart wins level 1 on tick 302, with no save at boot (reached 01,
+# no record). The won screen drawn after the BIOS call is checked by one hash (frame 320:
+# "LEVEL CLEAR" and the prompt, as before the call), blessed after looking at it
+# (2026-12-13).
+description = "Saving: winning level 1 opens level 2 and writes the save record"
+source = "tests/carts/sched-win.s"
+open_bios = true
+frames = 320
+
+[[check]]
+frame = 304
+ram = ["@game_state=01", "@reached=01", "FC64=00"]
+
+[[check]]
+frame = 306
+ram = ["@game_state=03", "@reached=02", "FC60=41", "FC61=56", "FC63=A7", "FC64=02",
+       "FC65=58"]
+
+[[check]]
+frame = 320
+hash = "3AD8880B"
+ram = ["@screen=03"]

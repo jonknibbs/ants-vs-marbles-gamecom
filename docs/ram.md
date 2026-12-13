@@ -1,7 +1,9 @@
 # RAM map
 
 Extended RAM, `E000-F7FF` (6 KiB), is the game's. `F800-FFFF` is the BIOS's (save records at
-`FC60-FEDF`), and `0100-03FF` too, apart from the Timer1 vector at `0102` and its bank at `A6`.
+`FC60-FEDF`), and `0100-03FF` too, apart from the Timer1 vector at `0102` and its bank at `A6`. Our save record is one of
+the BIOS's ten: the id `4156`, the BIOS's byte, then `SAVE_MAGIC` (`A7`), the level reached
+and that level XOR `SAVE_KEY` (`5A`); `src/game.s`, "saving progress".
 The labels are in `src/game.s`, under "RAM". `start` clears `E000` up to `ram_end`.
 
 ## The status block, `E000-E01F`
@@ -29,7 +31,8 @@ scenario uses it:** add fields in the spare bytes, never in between. Words are b
 | `E014` | `touch_col` | 1 | the last touch grid cell touched: column 0-12 (about 15 px each) |
 | `E015` | `touch_row` | 1 | row 0-9 (about 16 px each) |
 | `E016` | `lost` | 2 | ticks skipped because the main loop fell more than `MAX_CATCH_UP` behind: the game ran slow. 0 means full speed |
-| `E018-E01F` | | 8 | spare |
+| `E018` | `reached` | 1 | the last level open in the level menu, 1-10: from the save record at boot, raised by a win (and saved), at least a test cart's `TEST_LEVEL`; 10 with `DEV_CASH` |
+| `E019-E01F` | | 7 | spare |
 
 `dropped` counts every frame the game fell behind, a screen change included: clearing both
 VRAM pages takes about 4 ticks.

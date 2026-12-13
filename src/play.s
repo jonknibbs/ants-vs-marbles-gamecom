@@ -1870,7 +1870,7 @@ code20_top:                     ; the end of bank $20's code
         .endif
 
 ; Back to bank $21 after game.s's data. Bank $21 stays mapped at 6000-7FFF for the whole run
-; (start maps it; the game makes no BIOS call that remaps MMU3), so the code that runs once
+; (start maps it; save_level maps it again after its BIOS call), so the code that runs once
 ; a level, on the player's input or only in tests lives here, after the data: level_init,
 ; the schedule's build, input, buying and placing, and the test script's runner (the
 ; script itself is in bank $22). tables.s follows it.

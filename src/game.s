@@ -11,6 +11,9 @@
 ;   TEST_STATE   the state the game boots into: ST_TITLE in the release cart; ST_PLAY starts
 ;                level TEST_LEVEL straight away; ST_WON and ST_LOST show those screens
 ;   TEST_LEVEL   the level ST_PLAY starts (1-10); 1 in the release cart
+;   TEST_SAVE    0 in the release cart; 1-10: boot first writes a save record of that level
+;                reached into the BIOS's table, as a game played before would have left it
+;                (test_save); $80 + n: the same with a wrong check byte, to be ignored
 ;   TEST_SCRIPT  1: the entry file defines `test_script` (after tables.s, at `.bank $22`,
 ;                `.org $6000`), a list of timed spawns and drops that replaces the level's
 ;                schedule (play.s, run_script; script_fetch maps it at MMU3 to read it)
@@ -28,7 +31,7 @@
 
 ; ================================================================= the cart header
         .title "ANTMARBLE"      ; the name on the BIOS menu (9 characters at most)
-        .program_id $4156       ; our save record's id ('AV')
+        .program_id PROGRAM_ID
         .chip 256K
 
 ; ================================================================= constants
@@ -251,13 +254,16 @@ SHEET_BANK = bank(sheet) / 2    ; DMBR counts 16 KiB image banks: two 8 KiB memo
 
 ; --- build flags (status block: build_flags): one bit for each TEST_* that differs from
 ; the release cart. The release cart must have 0, and a scenario checks that.
-BUILD_FLAGS = (TEST_STATE != ST_TITLE) | ((TEST_LEVEL != 1) << 1) | ((TEST_SCRIPT != 0) << 2) | ((DEV_CASH != 0) << 3)
+BUILD_FLAGS = (TEST_STATE != ST_TITLE) | ((TEST_LEVEL != 1) << 1) | ((TEST_SCRIPT != 0) << 2) | ((DEV_CASH != 0) << 3) | ((TEST_SAVE != 0) << 4)
 DEV_CRUMBS = 9999                ; DEV_CASH: the crumbs each level starts with
         .if (TEST_STATE == ST_PAUSED) | (TEST_STATE > ST_MENU)
         .error "TEST_STATE: ST_TITLE, ST_PLAY, ST_WON, ST_LOST or ST_MENU"
         .endif
         .if (TEST_LEVEL < 1) | (TEST_LEVEL > 10)
         .error "TEST_LEVEL: 1-10"
+        .endif
+        .if ((TEST_SAVE & $7F) > 10) | ((TEST_SAVE != 0) & ((TEST_SAVE & $7F) == 0))
+        .error "TEST_SAVE: 0, 1-10 or $80 + 1-10"
         .endif
 
 ; --- timing: Timer1 ticks 60 times a second
@@ -283,6 +289,17 @@ PAD2_D = 3
 PAD2_TAP = 7
 
 ; --- the BIOS
+SVC_GATE = $20F1                ; system calls: pushw rr6; mov r7, #service; jmp SVC_GATE
+SVC_SAVE = $4C                  ; find or make the save record for the id in rr0
+RECORDS = $FC60                 ; the BIOS's 10 save records, 64 bytes each, shared by
+RECORD_COUNT = 10               ; every game, most recently used first
+RECORD_SIZE = 64
+RECORD_DATA = 3                 ; the id (a word) and a byte of the BIOS's, then 61 of ours
+PROGRAM_ID = $4156              ; our record's id ('AV'), in the header too
+; Our record's data (save_level, load_save): SAVE_MAGIC, the level reached (1-10), and that
+; level XOR SAVE_KEY. A new record's data is not cleared, so anything else is no save.
+SAVE_MAGIC = $A7
+SAVE_KEY = $5A
 IRQ_TAIL = $2142                ; how a Timer1 handler returns (restores MMU2, iret)
 TIMER1_VECTOR = $0102           ; the RAM vector the BIOS's Timer1 stub calls through
 TIMER1_BANK = $A6               ; and the memory bank it maps at MMU2 first
@@ -314,6 +331,7 @@ pad2:        .ds 1              ; E013 B C Power D (bits 0-3), touch (bit 7)
 touch_col:   .ds 1              ; E014 the last cell of the touch grid touched (0-12)
 touch_row:   .ds 1              ; E015 (0-9)
 lost:        .ds 2              ; E016 ticks skipped, more than MAX_CATCH_UP behind (the game ran slow), at most FFFF
+reached:     .ds 1              ; E018 the last level open in the level menu, 1-10 (saved)
         .if $ > STATUS + STATUS_SIZE
         .error "the status block is full"
         .endif
@@ -457,6 +475,22 @@ start:  di
         br c, .clr
         mov r0, #BUILD_FLAGS
         mov build_flags, r0
+        .if TEST_SAVE
+        call test_save
+        .endif
+        mov r0, #1              ; the levels open: level 1, the save's, and the test cart's
+        mov reached, r0         ; (every level with DEV_CASH)
+        call load_save
+        .if DEV_CASH
+        mov r0, #CAMPAIGN_LEVELS
+        .else
+        mov r0, #TEST_LEVEL
+        .endif
+        mov r1, reached
+        cmp r1, r0
+        br nc, .open
+        mov reached, r0
+.open:
         movw rr0, #RNG_TEST_SEED >> 16  ; the random numbers start from a fixed seed, so
         movw rng, rr0                   ; every run is the same
         movw rr0, #RNG_TEST_SEED & $FFFF
@@ -475,6 +509,9 @@ start:  di
         call show_state
         .endif
         ei
+        .if TEST_STATE == ST_WON
+        call unlock_next        ; a won screen at boot: as if the level were just won
+        .endif
 
 ; ----------------------------------------------------------------- the main loop
 ; Run the logic once for every tick since the last frame (at most MAX_CATCH_UP, so a slow
@@ -614,6 +651,7 @@ play_tick:
 .won:   mov r0, won_flag
         cmp r0, #0
         br z, .done
+        call unlock_next
         mov r0, #ST_WON
         jmp show_state
 .done:  ret
@@ -678,8 +716,9 @@ level_setup:
         mov ants_killed, r0
         jmp level_init
 
-; The level menu: Up and Down move the '>' (wrapping), A starts its level, a tap starts
-; the level of the touch row tapped (row n - 1: level n), B goes back to the title.
+; The level menu: Up and Down move the '>' over the open levels, 1 to reached (wrapping),
+; A starts its level, a tap starts the level of the touch row tapped (row n - 1: level n)
+; if it is open, B goes back to the title.
 menu_tick:
         mov r0, pad2_new
         bbc r0, #PAD2_B, .tap
@@ -688,6 +727,9 @@ menu_tick:
 .tap:   bbc r0, #PAD2_TAP, .a
         mov r0, touch_row
         inc r0
+        mov r1, reached
+        cmp r1, r0
+        br c, .done             ; a locked level
         mov menu_pick, r0
         br .go
 .a:     mov r0, pad_new
@@ -701,14 +743,15 @@ menu_tick:
         mov r0, menu_pick
         jmp intro_level
 .move:  mov r2, menu_pick
+        mov r3, reached
         bbc r0, #PAD_UP, .dn
         dec r2
         br nz, .dn
-        mov r2, #CAMPAIGN_LEVELS
+        mov r2, r3
 .dn:    bbc r0, #PAD_DOWN, .set
         inc r2
-        cmp r2, #CAMPAIGN_LEVELS + 1
-        br c, .set
+        cmp r3, r2
+        br nc, .set
         mov r2, #1
 .set:   mov r1, menu_pick
         cmp r1, r2
@@ -732,6 +775,99 @@ menu_mark:
         sll r13
         addw rr12, #VRAM0 + MENU_MARK_X * COLUMN + 4 / 4
         jmp put_char
+
+; ----------------------------------------------------------------- saving progress
+; A win opens the next level (reached, as the original unlocks it), and the BIOS's save
+; record keeps it through power-off. Only the levels reached are saved: one record, written
+; only when reached grows, never from DEV_CASH.
+
+; The level won opens the next, and the save keeps it. Uses r0-r3, r7-r9, and whatever the
+; BIOS's call changes but rr10-rr14.
+unlock_next:
+        mov r0, level
+        cmp r0, #CAMPAIGN_LEVELS
+        br nc, .done            ; level 10: nothing more to open
+        inc r0
+        mov r1, reached
+        cmp r1, r0
+        br nc, .done            ; open already
+        mov reached, r0
+        .if DEV_CASH == 0
+        jmp save_level
+        .endif
+.done:  ret
+
+; Write reached into our record, which service 4C finds or makes (and moves to the front).
+; Keeps rr10-rr14; anything else may change.
+save_level:
+        pushw rr10              ; a system call may change any register
+        pushw rr12
+        pushw rr14
+        movw rr0, #PROGRAM_ID   ; 4C: the id in rr0, and r2 for the record's BIOS byte
+        clr r2
+        call .svc               ; rr0 = the record's data
+        movw rr8, rr0
+        popw rr14
+        popw rr12
+        popw rr10
+        mov MMU3, #bank(font)   ; our data bank, should the BIOS have moved it
+        mov r0, #SAVE_MAGIC
+        mov @rr8, r0
+        mov r0, reached
+        mov 1(rr8), r0
+        xor r0, #SAVE_KEY
+        mov 2(rr8), r0
+        ret
+.svc:   pushw rr6               ; the system call convention; the BIOS returns to our caller
+        mov r7, #SVC_SAVE
+        jmp SVC_GATE
+
+; reached = the saved level, if our record holds a valid one; else it stays as it is. Finds
+; the record itself: service 4C would make one, which could push out another game's.
+; Uses r0-r3, r7.
+load_save:
+        movw rr2, #RECORDS
+        mov r7, #RECORD_COUNT
+.rec:   movw rr0, @rr2
+        cmpw rr0, #PROGRAM_ID
+        br z, .found
+        addw rr2, #RECORD_SIZE
+        dbnz r7, .rec
+        ret
+.found: addw rr2, #RECORD_DATA
+        mov r0, @rr2
+        cmp r0, #SAVE_MAGIC
+        br nz, .bad
+        mov r1, 1(rr2)
+        mov r0, r1
+        xor r0, #SAVE_KEY
+        mov r3, 2(rr2)
+        cmp r0, r3
+        br nz, .bad
+        cmp r1, #0
+        br z, .bad
+        cmp r1, #CAMPAIGN_LEVELS + 1
+        br nc, .bad
+        mov reached, r1
+.bad:   ret
+
+        .if TEST_SAVE
+; TEST_SAVE: our record in the table's first slot, as a game played before would leave it.
+test_save:
+        movw rr2, #RECORDS
+        movw rr0, #PROGRAM_ID
+        mov (rr2)+, r0
+        mov (rr2)+, r1
+        clr r0
+        mov (rr2)+, r0
+        mov r0, #SAVE_MAGIC
+        mov (rr2)+, r0
+        mov r0, #TEST_SAVE & $7F
+        mov (rr2)+, r0
+        mov r0, #(TEST_SAVE & $7F) ^ SAVE_KEY ^ ((TEST_SAVE >> 7) & 1)
+        mov (rr2)+, r0
+        ret
+        .endif
 
 ; Go to state r0 (ST_TITLE, ST_MENU, ST_WON or ST_LOST) and draw its screen.
 show_state:
@@ -875,7 +1011,7 @@ draw_title:
         ret
 
 ; The level menu: "CHOOSE A LEVEL" on the left, "LEVEL 1" to "LEVEL 10" a touch row
-; each, '>' at menu_pick, and the buttons' help on the right.
+; each (light past reached: locked), '>' at menu_pick, and the buttons' help on the right.
 draw_menu:
         call clear_screen
         text 4, 4, s_choose
@@ -885,6 +1021,12 @@ draw_menu:
         clr r0
         mov hud_row, r0
 .l:     mov r0, hud_row         ; row r0: "LEVEL r0 + 1"
+        clr r1
+        mov r2, reached
+        cmp r0, r2
+        br c, .open
+        mov r1, #2              ; locked: light
+.open:  mov text_dim, r1
         clr r12
         mov r13, r0
         sll r13
@@ -901,6 +1043,8 @@ draw_menu:
         mov r0, hud_row
         cmp r0, #CAMPAIGN_LEVELS
         br c, .l
+        clr r0
+        mov text_dim, r0
         mov r0, #'>'
         call menu_mark
         mov r0, #SCR_MENU

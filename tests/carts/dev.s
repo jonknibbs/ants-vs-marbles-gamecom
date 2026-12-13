@@ -5,6 +5,7 @@ TEST_STATE = 0                  ; ST_TITLE, as the release cart
 TEST_LEVEL = 1
 TEST_SCRIPT = 0
 DEV_CASH = 1
+TEST_SAVE = 0
         .include "../../src/rules.s"
         .include "../../src/sheet.s"
         .include "../../src/game.s"

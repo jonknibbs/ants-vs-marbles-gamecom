@@ -496,8 +496,24 @@ Each one ends with its scenarios passing and a review.
      through the intro. Drawing it drops 10 ticks, harmless on a still screen. Space: bank
      `$20` ends at `5EAB` in a test cart (340 bytes left), bank `$21` at `7FC7` (57 left),
      bank `$23` at `69F4` (5.5 KiB left): new screens go there.
-   - 7.7 Saving progress: a BIOS save record of the levels reached (`program_id $4156`);
-     whether the menu locks levels is the user's call.
+   - Done: 7.7 Saving progress. A win opens the next level (`reached`, status block `E018`;
+     `unlock_next`), and the menu locks the rest (the user's choice): levels past `reached`
+     are drawn light, Up and Down wrap over the open ones, a tap on a locked row does
+     nothing. The BIOS's record for `PROGRAM_ID` ($4156) keeps it: `save_level` calls
+     service 4C only when `reached` grows (on the win, before the won screen), and writes
+     `SAVE_MAGIC`, the level and the level XOR `SAVE_KEY`; boot's `load_save` scans the
+     table itself (4C would make a record) and takes only a valid level 1-10. A test cart's
+     `TEST_LEVEL` counts as reached, and `DEV_CASH` opens every level and never saves. New
+     `TEST_SAVE` (in every entry file, `build_flags` bit 4): boot writes a record first, as a
+     game played before would, its check byte wrong with $80. Scenarios `save-win` (the
+     record made by the BIOS call, the won screen after it), `save-keep` (no write when
+     nothing new opens), `save-bad` (a wrong check byte ignored), `menu` (the locks, from a
+     loaded save of 6); `dev-cash` and `start-tap` check `reached`. Not tested: a power cycle
+     on the console's BIOS (gc-cli keeps no battery RAM between runs: the load path is
+     tested through `TEST_SAVE`), a saved level out of range, and the record pushed out by
+     ten other games. `intro-rows` moved to `menu-open.s` (every level open). Space: bank `$20`
+     ends at `5F1D` (release) and `5F7F` (test carts: 129 bytes left); 7.8's and later code
+     goes elsewhere.
    - 7.8 `rules-checker`; `crowd` with mixed types.
    Watch the banks: past 7.3, the boss, intro screens and saving need a bank of their own.
    Not MMU4 for code: the BIOS's clock interrupt (IE1 bit 4) may remap it without restoring

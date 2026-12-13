@@ -6,6 +6,7 @@ TEST_STATE = 1
 TEST_LEVEL = 10
 TEST_SCRIPT = 1
 DEV_CASH = 0
+TEST_SAVE = 0
         .include "../../src/rules.s"
         .include "../../src/sheet.s"
         .include "../../src/game.s"

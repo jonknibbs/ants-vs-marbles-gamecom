@@ -17,7 +17,7 @@ ram = ["@pad2=80"]
 
 [[check]]
 frame = 50
-ram = ["@game_state=05", "@menu_pick=01", "@touch_col=06", "@touch_row=05"]
+ram = ["@game_state=05", "@menu_pick=01", "@reached=01", "@touch_col=06", "@touch_row=05"]
 
 [[check]]
 frame = 62

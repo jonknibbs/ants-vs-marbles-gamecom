@@ -1,10 +1,10 @@
 # Every level's intro lists what it brings (milestone 7.6): draw_intro leaves hud_item at
 # the next row's y, 48 + 24 x the rows, so each level's row count is checked: 3 (Shooter,
 # glove, worker), 2, 3 (Steel, Ant Eater, tank), 2, 4, 2, 3, 3, 0 (level 9 brings nothing:
-# 48, $30) and 1 (the Queen). The menu cart taps each level's row (row n - 1: level n), and
+# 48, $30) and 1 (the Queen). The menu-open cart (every level open) taps each level's row (row n - 1: level n), and
 # B goes back from its intro. intro hashes level 5's screen.
 description = "Each level's intro draws its rows: 3 2 3 2 4 2 3 3 0 1"
-source = "tests/carts/menu.s"
+source = "tests/carts/menu-open.s"
 open_bios = true
 frames = 320
 tap = ["20:100:8:3", "50:100:24:3", "80:100:40:3", "110:100:56:3", "140:100:72:3", "170:100:88:3", "200:100:104:3", "230:100:120:3", "260:100:136:3", "290:100:152:3"]
