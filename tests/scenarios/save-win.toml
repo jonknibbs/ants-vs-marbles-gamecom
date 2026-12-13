@@ -4,7 +4,8 @@
 # (5A: 58). The sched-win cart wins level 1 on tick 302, with no save at boot (reached 01,
 # no record). The won screen drawn after the BIOS call is checked by one hash (frame 320:
 # "LEVEL CLEAR" and the prompt, as before the call), blessed after looking at it
-# (2026-12-13).
+# (2026-12-13): its text comes from the font in bank $21 at MMU3, which the call could
+# remap (save_level maps it again), so the hash is that guard.
 description = "Saving: winning level 1 opens level 2 and writes the save record"
 source = "tests/carts/sched-win.s"
 open_bios = true

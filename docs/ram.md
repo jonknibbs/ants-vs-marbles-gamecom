@@ -3,7 +3,9 @@
 Extended RAM, `E000-F7FF` (6 KiB), is the game's. `F800-FFFF` is the BIOS's (save records at
 `FC60-FEDF`), and `0100-03FF` too, apart from the Timer1 vector at `0102` and its bank at `A6`. Our save record is one of
 the BIOS's ten: the id `4156`, the BIOS's byte, then `SAVE_MAGIC` (`A7`), the level reached
-and that level XOR `SAVE_KEY` (`5A`); `src/game.s`, "saving progress".
+and that level XOR `SAVE_KEY` (`5A`); `src/game.s`, "saving progress". Scenarios check
+`FC60-FC65` by address: the BIOS's table, not the status block, so the BIOS decides where
+records sit (4C puts ours first).
 The labels are in `src/game.s`, under "RAM". `start` clears `E000` up to `ram_end`.
 
 ## The status block, `E000-E01F`

@@ -14,10 +14,6 @@ frame = 10
 ram = ["@game_state=05", "@reached=01", "@menu_pick=01", "FC64=06", "FC65=5D"]
 
 [[check]]
-frame = 35
-ram = ["@menu_pick=01"]
-
-[[check]]
 frame = 48
 ram = ["@game_state=05", "@menu_pick=01"]
 

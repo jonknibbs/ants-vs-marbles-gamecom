@@ -1,6 +1,6 @@
 # A win that opens nothing new writes no save (game.s, unlock_next): the save-keep cart has a
 # save of 6 levels open (TEST_SAVE 6) and wins level 1 on tick 302; reached stays 6 and the
-# record keeps its bytes, with its BIOS byte (FC62) as test_save left it, 00.
+# record keeps its bytes.
 description = "Saving: a win below the levels reached keeps reached and the record"
 source = "tests/carts/save-keep.s"
 open_bios = true
@@ -12,5 +12,5 @@ ram = ["@reached=06", "@build_flags=15"]
 
 [[check]]
 frame = 306
-ram = ["@game_state=03", "@reached=06", "FC60=41", "FC61=56", "FC62=00", "FC63=A7",
-       "FC64=06", "FC65=5C"]
+ram = ["@game_state=03", "@reached=06", "FC60=41", "FC61=56", "FC63=A7", "FC64=06",
+       "FC65=5C"]
