@@ -1,12 +1,13 @@
 # The won screen after level 1, and A starts level 2 (docs/rules.md, Campaign): its intro,
 # the level already made, as the original's startGame makes it: its 440 crumbs ($1B8),
 # Gold, the Shooter and the glove (12) unlocked ($1003), the Shooter selected. A on the
-# intro plays it: the board drawn. Neither press buys anything in the new level.
+# intro plays it: the board drawn. Neither press buys anything in the new level. Then
+# Pause and B quit it to the level menu at level 2, the level won into, not the one won.
 description = "Won screen; A shows the next level's intro, made; A there plays it"
 source = "tests/carts/won.s"
 open_bios = true
-frames = 70
-press = ["40:a:3", "60:a:3"]
+frames = 100
+press = ["40:a:3", "60:a:3", "75:pause:3", "85:b:3"]
 
 [[check]]
 frame = 30
@@ -24,3 +25,7 @@ ram = ["@game_state=06", "@screen=06"]
 [[check]]
 frame = 70
 ram = ["@game_state=01", "@screen=02", "@n_marbles=00", "@crumbs=01", "@crumbs+1=B8"]
+
+[[check]]
+frame = 100
+ram = ["@game_state=05", "@screen=05", "@menu_pick=02"]

@@ -1,0 +1,55 @@
+# Every level's intro lists what it brings (milestone 7.6): draw_intro leaves hud_item at
+# the next row's y, 48 + 24 x the rows, so each level's row count is checked: 3 (Shooter,
+# glove, worker), 2, 3 (Steel, Ant Eater, tank), 2, 4, 2, 3, 3, 0 (level 9 brings nothing:
+# 48, $30) and 1 (the Queen). The menu cart taps each level's row (row n - 1: level n), and
+# B goes back from its intro. intro hashes level 5's screen.
+description = "Each level's intro draws its rows: 3 2 3 2 4 2 3 3 0 1"
+source = "tests/carts/menu.s"
+open_bios = true
+frames = 320
+tap = ["20:100:8:3", "50:100:24:3", "80:100:40:3", "110:100:56:3", "140:100:72:3", "170:100:88:3", "200:100:104:3", "230:100:120:3", "260:100:136:3", "290:100:152:3"]
+press = ["35:b:3", "65:b:3", "95:b:3", "125:b:3", "155:b:3", "185:b:3", "215:b:3", "245:b:3", "275:b:3", "305:b:3"]
+
+[[check]]
+frame = 34
+ram = ["@game_state=06", "@level=01", "@hud_item=78"]
+
+[[check]]
+frame = 64
+ram = ["@game_state=06", "@level=02", "@hud_item=60"]
+
+[[check]]
+frame = 94
+ram = ["@game_state=06", "@level=03", "@hud_item=78"]
+
+[[check]]
+frame = 124
+ram = ["@game_state=06", "@level=04", "@hud_item=60"]
+
+[[check]]
+frame = 154
+ram = ["@game_state=06", "@level=05", "@hud_item=90"]
+
+[[check]]
+frame = 184
+ram = ["@game_state=06", "@level=06", "@hud_item=60"]
+
+[[check]]
+frame = 214
+ram = ["@game_state=06", "@level=07", "@hud_item=78"]
+
+[[check]]
+frame = 244
+ram = ["@game_state=06", "@level=08", "@hud_item=78"]
+
+[[check]]
+frame = 274
+ram = ["@game_state=06", "@level=09", "@hud_item=30"]
+
+[[check]]
+frame = 304
+ram = ["@game_state=06", "@level=0A", "@hud_item=48"]
+
+[[check]]
+frame = 320
+ram = ["@game_state=05", "@screen=05", "@menu_pick=0A"]

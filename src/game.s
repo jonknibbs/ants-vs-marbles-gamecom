@@ -2046,7 +2046,9 @@ draw_intro:
         mov r1, #INTRO_TIP_Y + 8
         call put_at
         popw rr6
-        mov r0, 9(rr6)          ; the rows: hud_row counts them down, hud_item is their y
+        mov r0, #INTRO_ROW_Y    ; the rows: hud_item is their y (left at the next row's:
+        mov hud_item, r0        ; scenario intro-rows), hud_row counts them down
+        mov r0, 9(rr6)
         mov hud_row, r0
         cmp r0, #0
         jmp z, .done
@@ -2054,8 +2056,6 @@ draw_intro:
         text (SCREEN_W - 14 * CHAR_W) / 2, INTRO_NEW_Y, s_intro_new
         popw rr6
         addw rr6, #10
-        mov r0, #INTRO_ROW_Y
-        mov hud_item, r0
 .row:   pushw rr6
         mov r0, @rr6            ; the icon, see-through: sheet x, y, w, h
         mov r8, r0
