@@ -477,10 +477,11 @@ Each one ends with its scenarios passing and a review.
      come a tick early: the original times each within 0.016 tick past a whole tick, and
      the port's 16.8 sum (1/256-tick gaps, truncated random part) runs up to 0.036 tick
      off. Kept, as close enough (docs/rules.md, Where the port differs); the trace now
-     records each spawn's exact time and `golden.py` allows a tick only within
-     `SCHED_NEAR` (0.04) of a whole tick. No game code changed.
+     records each spawn's exact time and `golden.py` allows a tick early only less
+     than `SCHED_NEAR` (0.04) past a whole tick. No game code changed.
    - 7.6 Intro screens: a level's number, name and what it brings, before play; A or a tap
-     starts.
+     starts. In play, a way to quit the level back to level select (from the pause, say),
+     with a scenario that asserts the return.
    - 7.7 Saving progress: a BIOS save record of the levels reached (`program_id $4156`);
      whether the menu locks levels is the user's call.
    - 7.8 `rules-checker`; `crowd` with mixed types.

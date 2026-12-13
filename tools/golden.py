@@ -25,7 +25,7 @@ before).
 
 The sched runs build a campaign level's schedule from the original's seed (OP_SEED, OP_SCHED)
 and compare sched[] once every ant has come: each spawn's tick, type and lane, exactly (a
-tick apart allowed only where the original's time is within SCHED_NEAR of a whole tick), and
+tick early allowed only where the original's time is less than SCHED_NEAR past a whole tick), and
 sched_done set. The start run compares every level's CAMPAIGN record and CAMPAIGN_HP row.
 
 The econ runs buy through the player's path (OP_BUY, the tick before the original's
@@ -53,7 +53,7 @@ SNAP_SLOTS = 5                                  # game.s: snapshots a run (more:
 SCS = 4                                         # game.s: a schedule record
 # The port sums spawn times in 16.8 ticks (1/256-tick gaps, the random part truncated); in
 # levels 1 to 10 they are at most 0.036 tick off the original's floats, so a spawn the
-# original times this near a whole tick may come a tick apart (docs/rules.md).
+# original times this little past a whole tick may come a tick early (docs/rules.md).
 SCHED_NEAR = 0.04
 N_ITEMS = 12                                    # rules.s
 N_BAR_ITEMS = 14                                # rules.s: the items, then IT_GLOVE, IT_EATER
@@ -439,7 +439,7 @@ def differences(want: set[str] = frozenset()) -> tuple[int, int, list[str]]:
             rec = table[k * SCS: (k + 1) * SCS]
             p = (u(rec[0:2]) + 1, rec[2], rec[3])      # it spawns the tick after SC_T
             o = (tick, AT_INDEX[type_], lane)
-            near = abs(time - round(time)) < SCHED_NEAR and abs(p[0] - tick) == 1
+            near = 0 < time - int(time) < SCHED_NEAR and p[0] == tick - 1   # just past: early
             if p != o and not (near and p[1:] == o[1:]):
                 bad.append(f"{name} spawn {k} tick/type/lane: port {p}, original {o}")
                 break                           # the rest follow from the first

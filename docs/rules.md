@@ -704,8 +704,8 @@ the generator, before its setup, to the state the original's setup started from 
 so that its ants draw the same first spit times; board runs compare each ant's spit timer,
 and every run each marble's poison, to a tick. And the campaign schedules of
 every level, 1 to 10: the seed, then every spawn's
-tick, type and lane, compared with the port's `sched` table, exactly but for a tick either
-way where the original's time is within 0.04 tick of a whole one. And an economy run: level 3 as
+tick, type and lane, compared with the port's `sched` table, exactly but for a tick early
+where the original's time is less than 0.04 tick past a whole one. And an economy run: level 3 as
 `startGame` leaves it (480 crumbs, Gold, Shooter and Steel), Shooter and Steel bought, refused
 while cooling down and refused when short (`OP_BUY`), the crumbs, marbles and cooldowns
 compared at each step (cooldowns as `round(s x 60)`, so the float residue's tick above is
