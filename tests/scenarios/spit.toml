@@ -31,7 +31,7 @@ ram = ["@play_ticks+1=55", "@ants+19=78", "@marbles+8=03", "@marbles+9=78", "@ma
 
 [[check]]
 frame = 120
-ram = ["@play_ticks+1=72", "@held=00", "@ants+19=5B", "@marbles+9=74", "@marbles+10=9A",
+ram = ["@play_ticks+1=72", "@held=00", "@ants+4=B7", "@ants+19=5B", "@marbles+9=74", "@marbles+10=9A",
        "@marbles+19=D3"]
 
 [[check]]
