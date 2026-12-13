@@ -11,12 +11,13 @@ frames = 483
 
 [[check]]
 frame = 8
-ram = ["@n_sched=02", "@sched+0=00", "@sched+1=35", "@sched+2=03", "@sched+4=01",
-       "@sched+5=DE", "@sched+6=0A"]
+ram = ["@n_sched=02", "@sched+0=00", "@sched+1=35", "@sched+2=03", "@sched+3=FF",
+       "@sched+4=01", "@sched+5=DE", "@sched+6=0A", "@sched+7=FF"]
 
 [[check]]
 frame = 60
-ram = ["@play_ticks+1=36", "@n_ants=01", "@ants+0=03", "@sched_i=01", "@sched_done=00"]
+ram = ["@play_ticks+1=36", "@n_ants=01", "@ants+0=03", "@ants+1=00", "@sched+3=00",
+       "@sched_i=01", "@sched_done=00"]
 
 [[check]]
 frame = 63
@@ -29,12 +30,9 @@ ram = ["@play_ticks+1=DE", "@n_ants=00", "@sched_done=00", "@won_flag=00"]
 
 [[check]]
 frame = 481
-ram = ["@play_ticks+1=DF", "@n_ants=01", "@ants+0=0A", "@ants+7=07", "@ants+8=9E",
-       "@ants+9=00", "@ants_left=00", "@sched_done=01", "@won_flag=00", "@game_state=01"]
-
-[[check]]
-frame = 482
-ram = ["@play_ticks+1=E0", "@n_ants=01", "@won_flag=00", "@game_state=01"]
+ram = ["@play_ticks+1=DF", "@n_ants=01", "@ants+0=0A", "@ants+1=04", "@sched+7=04",
+       "@ants+7=07", "@ants+8=9E", "@ants+9=00", "@ants_left=00", "@sched_done=01",
+       "@won_flag=00", "@game_state=01"]
 
 [[check]]
 frame = 483
