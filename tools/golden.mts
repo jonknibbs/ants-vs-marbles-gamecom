@@ -119,9 +119,11 @@ for (const type of ['basic', 'fast', 'tank', 'jumper', 'armored', 'spitter', 're
   'boss']) {
   climb[type] = run((game) => spawnAnt(game, type, 2), [1, 12, 60, 216]);
 }
-// The free-play types climb in a free-play game (climb_free: the port's LEVEL_FREE).
+// Every type climbs in a free-play game too (climb_free: the port's LEVEL_FREE), at free
+// play's speeds.
 const climbFree: Record<string, unknown> = {};
-for (const type of ['mite', 'digger']) {
+for (const type of ['basic', 'fast', 'tank', 'jumper', 'armored', 'spitter', 'red', 'swarm',
+  'boss', 'mite', 'digger']) {
   climbFree[type] = run((game) => spawnAnt(game, type, 2), [1, 12, 60, 216], freeGame());
 }
 // The Queen emerges over 1.8 s, at its end on update 108 and out on 109 (her float progress
@@ -153,7 +155,8 @@ for (const name of ['gold', 'red', 'blue', 'steel', 'steel_armored', 'twin', 'bo
   drop[name] = { seed: runSeed, snaps };
 }
 
-// A board set up by hand: ants out of the hill [type, lane, y, HP] and items placed the
+// A board set up by hand: ants out of the hill [type, lane, y, HP] (y 0: from the hill,
+// emerging, as spawned) and items placed the
 // same tick [item, lane, y], a track piece's with a spring strength after them if not 4
 // (each item's cooldown cleared first). The port builds the same
 // board from the list (tools/golden.py); OP_SNAP copies the first two ants in full, so the
@@ -176,8 +179,10 @@ function boardRun(ants: AntSpec[], items: ItemSpec[], at: number[], calls: CallS
     for (const [type, lane, y, hp] of ants) {
       spawnAnt(game, type, lane);
       const ant = game.state.ants[game.state.ants.length - 1];
-      ant.emergence = null;
-      ant.y = y;
+      if (y) {
+        ant.emergence = null;
+        ant.y = y;
+      }
       ant.health = hp;
     }
     for (const [item, lane, y, strength] of items) {
@@ -303,6 +308,29 @@ const board: Record<string, unknown> = {
   // 442), so that her brood on 301 is held at hill + 30 (Y_BROOD_MAX): y + 119 is past it.
   queen_eater: boardRun([['queen', 2, 605, 6000]], [],
     [1, 2, 26, 27, 28, 120, 202, 203, 300, 301, 302], [[2, 'eater']], undefined, true),
+  // The Queen emerging (from the hill, 1.8 s) under a Shooter on a Steel in lane 4, as in
+  // queen_shot: shots fired while she emerges pass her by.
+  queen_emerge_shot: boardRun([['queen', 2, 0, 6000]], [['steel', 4, 230], ['red', 4, 155]],
+    [1, 34, 84, 90, 92, 100, 108, 109, 110, 130, 160], [], undefined, true),
+  // The Ant Eater, called before update 2, sweeps past the Queen while she emerges.
+  queen_emerge_eater: boardRun([['queen', 2, 0, 6000]], [],
+    [1, 2, 10, 20, 30, 60, 100, 108, 109, 110, 203], [[2, 'eater']], undefined, true),
+  // A Frost marble dropped onto her: slowed, she climbs at half speed.
+  queen_frost: boardRun([['queen', 2, 395, 6000]], [['blue', 2, 155]],
+    [1, 44, 45, 46, 60, 100, 200, 300], [], undefined, true),
+  // A Glass in lane 0 shatters on the bottom line (update 39), its shards at about 605-625;
+  // she is among them, in lane 2: shards cut her in any lane.
+  queen_glass: boardRun([['queen', 2, 620, 6000]], [['glass', 0, 470]],
+    [1, 38, 39, 40, 41, 60, 100, 200, 300], [], undefined, true),
+  // A Bomb chewed by a basic ant in lane 4 explodes far above her (she is at 620): out of
+  // its 130 px, she is not hurt.
+  queen_bomb_far: boardRun([['queen', 2, 620, 6000], ['basic', 4, 455, 3000]], [['bomb', 4, 155]],
+    [1, 44, 45, 50, 54, 55, 56, 57, 60, 80], [], undefined, true),
+  // A digger burrows under a Steel (as in dig_steel) while a Bomb chewed by a basic ant in
+  // lane 1 explodes beside it: digging, it is skipped.
+  dig_bomb: boardRun([['digger', 2, 455, 3000], ['basic', 1, 455, 3000]],
+    [['steel', 2, 155], ['bomb', 1, 155]],
+    [1, 50, 51, 52, 53, 54, 55, 56, 57, 60, 140], [], undefined, true),
   track_ring: boardRun([], [['ring', 3, 290], ['spring', 3, 470, 3], ['gold', 3, 155]],
     [32, 33, 42, 60, 120, 147, 148, 160, 266], [], 500),
 };

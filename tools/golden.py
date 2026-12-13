@@ -130,7 +130,7 @@ def setup(kind: str, what, seed: int = 0) -> list[str]:
             lines += [f"        .dw {t - 1}\n        .db OP_BUY, {ITEM[tool]}, 0, 44"
                       for t, tool in what["calls"]]
         for k, (typ, lane, y, hp) in enumerate(what["ants"]):
-            lines += [f"        .dw 1\n        .db OP_ANT, {ANT_TYPE[typ]}, {lane}, {stored_y(y)}",
+            lines += [f"        .dw 1\n        .db OP_ANT, {ANT_TYPE[typ]}, {lane}, {stored_y(y) if y else 0}",
                       f"        .dw 1\n        .db OP_HP, {k}, {hp >> 8}, {hp & 255}"]
         pieces = 0
         for item, lane, y, *strength in what["items"]:
@@ -427,7 +427,7 @@ def differences(want: set[str] = frozenset()) -> tuple[int, int, list[str]]:
     runs = checks = 0
     bad: list[str] = []
     runs_list = [(f"climb_{what}", "climb", what, snaps, 0, 1) for what, snaps in trace["climb"].items()]
-    runs_list += [(f"climb_{what}", "climb", what, snaps, 0, LEVEL_FREE)
+    runs_list += [(f"climb_free_{what}", "climb", what, snaps, 0, LEVEL_FREE)
                   for what, snaps in trace["climb_free"].items()]
     runs_list += [(f"drop_{what}", "drop", what, d["snaps"], d["seed"], 1)
                   for what, d in trace["drop"].items()]

@@ -991,6 +991,992 @@
   }
  },
  "climb_free": {
+  "basic": {
+   "1": {
+    "ants": [
+     {
+      "type": "basic",
+      "lane": 2,
+      "x": 450,
+      "y": 689.9452463106057,
+      "health": 100,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.3649837956763804
+     }
+    ],
+    "marbles": [],
+    "shots": [],
+    "crumbs": [],
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.983333333333334,
+    "gloveCooldown": 0
+   },
+   "12": {
+    "ants": [
+     {
+      "type": "basic",
+      "lane": 2,
+      "x": 450,
+      "y": 683.1418574136171,
+      "health": 100,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.3649837956763804
+     }
+    ],
+    "marbles": [],
+    "shots": [],
+    "crumbs": [],
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.80000000000001,
+    "gloveCooldown": 0
+   },
+   "60": {
+    "ants": [
+     {
+      "type": "basic",
+      "lane": 2,
+      "x": 450,
+      "y": 629.64,
+      "health": 100,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false,
+      "spit": 1.3649837956763804
+     }
+    ],
+    "marbles": [],
+    "shots": [],
+    "crumbs": [],
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.000000000000057,
+    "gloveCooldown": 0
+   },
+   "216": {
+    "ants": [
+     {
+      "type": "basic",
+      "lane": 2,
+      "x": 450,
+      "y": 610.9199999999993,
+      "health": 100,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false,
+      "spit": 1.3649837956763804
+     }
+    ],
+    "marbles": [],
+    "shots": [],
+    "crumbs": [],
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 16.400000000000205,
+    "gloveCooldown": 0
+   }
+  },
+  "fast": {
+   "1": {
+    "ants": [
+     {
+      "type": "fast",
+      "lane": 2,
+      "x": 450,
+      "y": 683.9561970484846,
+      "health": 60,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.3649837956763804
+     }
+    ],
+    "marbles": [],
+    "shots": [],
+    "crumbs": [],
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.983333333333334,
+    "gloveCooldown": 0
+   },
+   "12": {
+    "ants": [
+     {
+      "type": "fast",
+      "lane": 2,
+      "x": 450,
+      "y": 678.5134859308937,
+      "health": 60,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.3649837956763804
+     }
+    ],
+    "marbles": [],
+    "shots": [],
+    "crumbs": [],
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.80000000000001,
+    "gloveCooldown": 0
+   },
+   "60": {
+    "ants": [
+     {
+      "type": "fast",
+      "lane": 2,
+      "x": 450,
+      "y": 635.28,
+      "health": 60,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false,
+      "spit": 1.3649837956763804
+     }
+    ],
+    "marbles": [],
+    "shots": [],
+    "crumbs": [],
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.000000000000057,
+    "gloveCooldown": 0
+   },
+   "216": {
+    "ants": [
+     {
+      "type": "fast",
+      "lane": 2,
+      "x": 450,
+      "y": 597.8399999999986,
+      "health": 60,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false,
+      "spit": 1.3649837956763804
+     }
+    ],
+    "marbles": [],
+    "shots": [],
+    "crumbs": [],
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 16.400000000000205,
+    "gloveCooldown": 0
+   }
+  },
+  "tank": {
+   "1": {
+    "ants": [
+     {
+      "type": "tank",
+      "lane": 2,
+      "x": 450,
+      "y": 698.9288202037874,
+      "health": 350,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.3649837956763804
+     }
+    ],
+    "marbles": [],
+    "shots": [],
+    "crumbs": [],
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.983333333333334,
+    "gloveCooldown": 0
+   },
+   "12": {
+    "ants": [
+     {
+      "type": "tank",
+      "lane": 2,
+      "x": 450,
+      "y": 690.0844146377023,
+      "health": 350,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.3649837956763804
+     }
+    ],
+    "marbles": [],
+    "shots": [],
+    "crumbs": [],
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.80000000000001,
+    "gloveCooldown": 0
+   },
+   "60": {
+    "ants": [
+     {
+      "type": "tank",
+      "lane": 2,
+      "x": 450,
+      "y": 620.7599999999999,
+      "health": 350,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false,
+      "spit": 1.3649837956763804
+     }
+    ],
+    "marbles": [],
+    "shots": [],
+    "crumbs": [],
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.000000000000057,
+    "gloveCooldown": 0
+   },
+   "216": {
+    "ants": [
+     {
+      "type": "tank",
+      "lane": 2,
+      "x": 450,
+      "y": 608.2799999999935,
+      "health": 350,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false,
+      "spit": 1.3649837956763804
+     }
+    ],
+    "marbles": [],
+    "shots": [],
+    "crumbs": [],
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 16.400000000000205,
+    "gloveCooldown": 0
+   }
+  },
+  "jumper": {
+   "1": {
+    "ants": [
+     {
+      "type": "jumper",
+      "lane": 2,
+      "x": 450,
+      "y": 686.9507216795452,
+      "health": 80,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.3649837956763804
+     }
+    ],
+    "marbles": [],
+    "shots": [],
+    "crumbs": [],
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.983333333333334,
+    "gloveCooldown": 0
+   },
+   "12": {
+    "ants": [
+     {
+      "type": "jumper",
+      "lane": 2,
+      "x": 450,
+      "y": 680.8276716722554,
+      "health": 80,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.3649837956763804
+     }
+    ],
+    "marbles": [],
+    "shots": [],
+    "crumbs": [],
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.80000000000001,
+    "gloveCooldown": 0
+   },
+   "60": {
+    "ants": [
+     {
+      "type": "jumper",
+      "lane": 2,
+      "x": 450,
+      "y": 632.5600000000001,
+      "health": 80,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false,
+      "spit": 1.3649837956763804
+     }
+    ],
+    "marbles": [],
+    "shots": [],
+    "crumbs": [],
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.000000000000057,
+    "gloveCooldown": 0
+   },
+   "216": {
+    "ants": [
+     {
+      "type": "jumper",
+      "lane": 2,
+      "x": 450,
+      "y": 609.6800000000031,
+      "health": 80,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false,
+      "spit": 1.3649837956763804
+     }
+    ],
+    "marbles": [],
+    "shots": [],
+    "crumbs": [],
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 16.400000000000205,
+    "gloveCooldown": 0
+   }
+  },
+  "armored": {
+   "1": {
+    "ants": [
+     {
+      "type": "armored",
+      "lane": 2,
+      "x": 450,
+      "y": 692.9397709416662,
+      "health": 150,
+      "armor": 150,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.3649837956763804
+     }
+    ],
+    "marbles": [],
+    "shots": [],
+    "crumbs": [],
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.983333333333334,
+    "gloveCooldown": 0
+   },
+   "12": {
+    "ants": [
+     {
+      "type": "armored",
+      "lane": 2,
+      "x": 450,
+      "y": 685.4560431549788,
+      "health": 150,
+      "armor": 150,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.3649837956763804
+     }
+    ],
+    "marbles": [],
+    "shots": [],
+    "crumbs": [],
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.80000000000001,
+    "gloveCooldown": 0
+   },
+   "60": {
+    "ants": [
+     {
+      "type": "armored",
+      "lane": 2,
+      "x": 450,
+      "y": 626.7199999999999,
+      "health": 150,
+      "armor": 150,
+      "slow": 0,
+      "emerging": false,
+      "spit": 1.3649837956763804
+     }
+    ],
+    "marbles": [],
+    "shots": [],
+    "crumbs": [],
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.000000000000057,
+    "gloveCooldown": 0
+   },
+   "216": {
+    "ants": [
+     {
+      "type": "armored",
+      "lane": 2,
+      "x": 450,
+      "y": 612.1599999999954,
+      "health": 150,
+      "armor": 150,
+      "slow": 0,
+      "emerging": false,
+      "spit": 1.3649837956763804
+     }
+    ],
+    "marbles": [],
+    "shots": [],
+    "crumbs": [],
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 16.400000000000205,
+    "gloveCooldown": 0
+   }
+  },
+  "spitter": {
+   "1": {
+    "ants": [
+     {
+      "type": "spitter",
+      "lane": 2,
+      "x": 450,
+      "y": 689.9452463106057,
+      "health": 90,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.3649837956763804
+     }
+    ],
+    "marbles": [],
+    "shots": [],
+    "crumbs": [],
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.983333333333334,
+    "gloveCooldown": 0
+   },
+   "12": {
+    "ants": [
+     {
+      "type": "spitter",
+      "lane": 2,
+      "x": 450,
+      "y": 683.1418574136171,
+      "health": 90,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.3649837956763804
+     }
+    ],
+    "marbles": [],
+    "shots": [],
+    "crumbs": [],
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.80000000000001,
+    "gloveCooldown": 0
+   },
+   "60": {
+    "ants": [
+     {
+      "type": "spitter",
+      "lane": 2,
+      "x": 450,
+      "y": 629.68,
+      "health": 90,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false,
+      "spit": 1.3649837956763804
+     }
+    ],
+    "marbles": [],
+    "shots": [],
+    "crumbs": [],
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.000000000000057,
+    "gloveCooldown": 0
+   },
+   "216": {
+    "ants": [
+     {
+      "type": "spitter",
+      "lane": 2,
+      "x": 450,
+      "y": 613.0399999999973,
+      "health": 90,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false,
+      "spit": 1.3649837956763804
+     }
+    ],
+    "marbles": [],
+    "shots": [],
+    "crumbs": [],
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 16.400000000000205,
+    "gloveCooldown": 0
+   }
+  },
+  "red": {
+   "1": {
+    "ants": [
+     {
+      "type": "red",
+      "lane": 2,
+      "x": 450,
+      "y": 710.9069187280297,
+      "health": 600,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.3649837956763804
+     }
+    ],
+    "marbles": [],
+    "shots": [],
+    "crumbs": [],
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.983333333333334,
+    "gloveCooldown": 0
+   },
+   "12": {
+    "ants": [
+     {
+      "type": "red",
+      "lane": 2,
+      "x": 450,
+      "y": 699.3411576031491,
+      "health": 600,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.3649837956763804
+     }
+    ],
+    "marbles": [],
+    "shots": [],
+    "crumbs": [],
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.80000000000001,
+    "gloveCooldown": 0
+   },
+   "60": {
+    "ants": [
+     {
+      "type": "red",
+      "lane": 2,
+      "x": 450,
+      "y": 608.8600000000001,
+      "health": 600,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false,
+      "spit": 1.3649837956763804
+     }
+    ],
+    "marbles": [],
+    "shots": [],
+    "crumbs": [],
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.000000000000057,
+    "gloveCooldown": 0
+   },
+   "216": {
+    "ants": [
+     {
+      "type": "red",
+      "lane": 2,
+      "x": 450,
+      "y": 601.5800000000067,
+      "health": 600,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false,
+      "spit": 1.3649837956763804
+     }
+    ],
+    "marbles": [],
+    "shots": [],
+    "crumbs": [],
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 16.400000000000205,
+    "gloveCooldown": 0
+   }
+  },
+  "swarm": {
+   "1": {
+    "ants": [
+     {
+      "type": "swarm",
+      "lane": 2,
+      "x": 440,
+      "y": 676.4698854708331,
+      "health": 30,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.3649837956763804
+     },
+     {
+      "type": "swarm",
+      "lane": 2,
+      "x": 460,
+      "y": 676.5,
+      "health": 30,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.8899946948513389
+     },
+     {
+      "type": "swarm",
+      "lane": 2,
+      "x": 440,
+      "y": 676.5,
+      "health": 30,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.003368008416146
+     },
+     {
+      "type": "swarm",
+      "lane": 2,
+      "x": 460,
+      "y": 676.5,
+      "health": 30,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.323682438582182
+     },
+     {
+      "type": "swarm",
+      "lane": 2,
+      "x": 440,
+      "y": 676.5,
+      "health": 30,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.3907081414945424
+     }
+    ],
+    "marbles": [],
+    "shots": [],
+    "crumbs": [],
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.983333333333334,
+    "gloveCooldown": 0
+   },
+   "12": {
+    "ants": [
+     {
+      "type": "swarm",
+      "lane": 2,
+      "x": 440,
+      "y": 672.7280215774895,
+      "health": 30,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.3649837956763804
+     },
+     {
+      "type": "swarm",
+      "lane": 2,
+      "x": 460,
+      "y": 676.5,
+      "health": 30,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.8899946948513389
+     },
+     {
+      "type": "swarm",
+      "lane": 2,
+      "x": 440,
+      "y": 676.5,
+      "health": 30,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.003368008416146
+     },
+     {
+      "type": "swarm",
+      "lane": 2,
+      "x": 460,
+      "y": 676.5,
+      "health": 30,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.323682438582182
+     },
+     {
+      "type": "swarm",
+      "lane": 2,
+      "x": 440,
+      "y": 676.5,
+      "health": 30,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.3907081414945424
+     }
+    ],
+    "marbles": [],
+    "shots": [],
+    "crumbs": [],
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.80000000000001,
+    "gloveCooldown": 0
+   },
+   "60": {
+    "ants": [
+     {
+      "type": "swarm",
+      "lane": 2,
+      "x": 440,
+      "y": 642.9400000000002,
+      "health": 30,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false,
+      "spit": 1.3649837956763804
+     },
+     {
+      "type": "swarm",
+      "lane": 2,
+      "x": 460,
+      "y": 646.2919953345969,
+      "health": 30,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.8899946948513389
+     },
+     {
+      "type": "swarm",
+      "lane": 2,
+      "x": 440,
+      "y": 655.6183274529815,
+      "health": 30,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.003368008416146
+     },
+     {
+      "type": "swarm",
+      "lane": 2,
+      "x": 460,
+      "y": 666.8448129464937,
+      "health": 30,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.323682438582182
+     },
+     {
+      "type": "swarm",
+      "lane": 2,
+      "x": 440,
+      "y": 675.0534077853914,
+      "health": 30,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.3907081414945424
+     }
+    ],
+    "marbles": [],
+    "shots": [],
+    "crumbs": [],
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.000000000000057,
+    "gloveCooldown": 0
+   },
+   "216": {
+    "ants": [
+     {
+      "type": "swarm",
+      "lane": 2,
+      "x": 440,
+      "y": 613.8200000000089,
+      "health": 30,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false,
+      "spit": 1.3649837956763804
+     },
+     {
+      "type": "swarm",
+      "lane": 2,
+      "x": 460,
+      "y": 616.4333333333415,
+      "health": 30,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false,
+      "spit": 1.8899946948513389
+     },
+     {
+      "type": "swarm",
+      "lane": 2,
+      "x": 440,
+      "y": 618.8600000000074,
+      "health": 30,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false,
+      "spit": 1.003368008416146
+     },
+     {
+      "type": "swarm",
+      "lane": 2,
+      "x": 460,
+      "y": 621.2866666666733,
+      "health": 30,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false,
+      "spit": 1.323682438582182
+     },
+     {
+      "type": "swarm",
+      "lane": 2,
+      "x": 440,
+      "y": 623.7133333333393,
+      "health": 30,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false,
+      "spit": 1.3907081414945424
+     }
+    ],
+    "marbles": [],
+    "shots": [],
+    "crumbs": [],
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 16.400000000000205,
+    "gloveCooldown": 0
+   }
+  },
+  "boss": {
+   "1": {
+    "ants": [
+     {
+      "type": "boss",
+      "lane": 2,
+      "x": 450,
+      "y": 713.9014433590902,
+      "health": 1500,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.3649837956763804
+     }
+    ],
+    "marbles": [],
+    "shots": [],
+    "crumbs": [],
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.983333333333334,
+    "gloveCooldown": 0
+   },
+   "12": {
+    "ants": [
+     {
+      "type": "boss",
+      "lane": 2,
+      "x": 450,
+      "y": 701.6553433445108,
+      "health": 1500,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.3649837956763804
+     }
+    ],
+    "marbles": [],
+    "shots": [],
+    "crumbs": [],
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.80000000000001,
+    "gloveCooldown": 0
+   },
+   "60": {
+    "ants": [
+     {
+      "type": "boss",
+      "lane": 2,
+      "x": 450,
+      "y": 605.8400000000001,
+      "health": 1500,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false,
+      "spit": 1.3649837956763804
+     }
+    ],
+    "marbles": [],
+    "shots": [],
+    "crumbs": [],
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.000000000000057,
+    "gloveCooldown": 0
+   },
+   "216": {
+    "ants": [
+     {
+      "type": "boss",
+      "lane": 2,
+      "x": 450,
+      "y": 597.5200000000077,
+      "health": 1500,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false,
+      "spit": 1.3649837956763804
+     }
+    ],
+    "marbles": [],
+    "shots": [],
+    "crumbs": [],
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 16.400000000000205,
+    "gloveCooldown": 0
+   }
+  },
   "mite": {
    "1": {
     "ants": [
@@ -9928,6 +10914,2687 @@
      "shards": [],
      "eater": null,
      "eaterCooldown": 88.33333333333343,
+     "gloveCooldown": 0
+    }
+   }
+  },
+  "queen_emerge_shot": {
+   "ants": [
+    [
+     "queen",
+     2,
+     0,
+     6000
+    ]
+   ],
+   "items": [
+    [
+     "steel",
+     4,
+     230
+    ],
+    [
+     "red",
+     4,
+     155
+    ]
+   ],
+   "free": true,
+   "seed0": 653412744,
+   "seed": 653412744,
+   "snaps": {
+    "1": {
+     "ants": [
+      {
+       "type": "queen",
+       "lane": 2,
+       "x": 450,
+       "y": 734.9251051033887,
+       "health": 6000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": true,
+       "spit": 1
+      }
+     ],
+     "marbles": [
+      {
+       "type": "steel",
+       "lane": 4,
+       "y": 231.38888888888889,
+       "health": 900,
+       "velocityY": 83.33333333333333,
+       "fallDistance": 1.3888888888888857,
+       "falling": true,
+       "poison": 0
+      },
+      {
+       "type": "red",
+       "lane": 4,
+       "y": 156.38888888888889,
+       "health": 100,
+       "velocityY": 83.33333333333333,
+       "fallDistance": 1.3888888888888857,
+       "falling": true,
+       "poison": 0
+      }
+     ],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.983333333333334,
+     "gloveCooldown": 0
+    },
+    "34": {
+     "ants": [
+      {
+       "type": "queen",
+       "lane": 2,
+       "x": 450,
+       "y": 666.1674033429863,
+       "health": 6000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": true,
+       "spit": 1
+      }
+     ],
+     "marbles": [
+      {
+       "type": "steel",
+       "lane": 4,
+       "y": 355.13888888888886,
+       "health": 900,
+       "velocityY": 358.3333333333332,
+       "fallDistance": 125.13888888888886,
+       "falling": true,
+       "poison": 0
+      },
+      {
+       "type": "red",
+       "lane": 4,
+       "y": 280.13888888888886,
+       "health": 100,
+       "velocityY": 358.3333333333332,
+       "fallDistance": 125.13888888888886,
+       "falling": true,
+       "poison": 0
+      }
+     ],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.433333333333366,
+     "gloveCooldown": 0
+    },
+    "84": {
+     "ants": [
+      {
+       "type": "queen",
+       "lane": 2,
+       "x": 450,
+       "y": 478.97668038408784,
+       "health": 6000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": true,
+       "spit": 1
+      }
+     ],
+     "marbles": [
+      {
+       "type": "steel",
+       "lane": 4,
+       "y": 620,
+       "health": 900,
+       "velocityY": 75,
+       "fallDistance": 390,
+       "falling": false,
+       "poison": 0
+      },
+      {
+       "type": "red",
+       "lane": 4,
+       "y": 620,
+       "health": 100,
+       "velocityY": 420,
+       "fallDistance": 465,
+       "falling": true,
+       "poison": 0
+      }
+     ],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 18.60000000000008,
+     "gloveCooldown": 0
+    },
+    "90": {
+     "ants": [
+      {
+       "type": "queen",
+       "lane": 2,
+       "x": 450,
+       "y": 463.70370370370375,
+       "health": 6000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": true,
+       "spit": 1
+      }
+     ],
+     "marbles": [
+      {
+       "type": "steel",
+       "lane": 4,
+       "y": 620,
+       "health": 900,
+       "velocityY": 75,
+       "fallDistance": 390,
+       "falling": false,
+       "poison": 0
+      },
+      {
+       "type": "red",
+       "lane": 4,
+       "y": 620,
+       "health": 100,
+       "velocityY": 75,
+       "fallDistance": 465,
+       "falling": false,
+       "poison": 0
+      }
+     ],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 18.500000000000085,
+     "gloveCooldown": 0
+    },
+    "92": {
+     "ants": [
+      {
+       "type": "queen",
+       "lane": 2,
+       "x": 450,
+       "y": 459.3867804704568,
+       "health": 6000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": true,
+       "spit": 1
+      }
+     ],
+     "marbles": [
+      {
+       "type": "steel",
+       "lane": 4,
+       "y": 620,
+       "health": 900,
+       "velocityY": 75,
+       "fallDistance": 390,
+       "falling": false,
+       "poison": 0
+      },
+      {
+       "type": "red",
+       "lane": 4,
+       "y": 620,
+       "health": 100,
+       "velocityY": 75,
+       "fallDistance": 465,
+       "falling": false,
+       "poison": 0
+      }
+     ],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 18.466666666666754,
+     "gloveCooldown": 0
+    },
+    "100": {
+     "ants": [
+      {
+       "type": "queen",
+       "lane": 2,
+       "x": 450,
+       "y": 446.58487019255205,
+       "health": 6000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": true,
+       "spit": 1
+      }
+     ],
+     "marbles": [
+      {
+       "type": "steel",
+       "lane": 4,
+       "y": 620,
+       "health": 900,
+       "velocityY": 75,
+       "fallDistance": 390,
+       "falling": false,
+       "poison": 0
+      },
+      {
+       "type": "red",
+       "lane": 4,
+       "y": 620,
+       "health": 100,
+       "velocityY": 75,
+       "fallDistance": 465,
+       "falling": false,
+       "poison": 0
+      }
+     ],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 18.333333333333428,
+     "gloveCooldown": 0
+    },
+    "108": {
+     "ants": [
+      {
+       "type": "queen",
+       "lane": 2,
+       "x": 450,
+       "y": 442,
+       "health": 6000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": true,
+       "spit": 1
+      }
+     ],
+     "marbles": [
+      {
+       "type": "steel",
+       "lane": 4,
+       "y": 620,
+       "health": 900,
+       "velocityY": 75,
+       "fallDistance": 390,
+       "falling": false,
+       "poison": 0
+      },
+      {
+       "type": "red",
+       "lane": 4,
+       "y": 620,
+       "health": 100,
+       "velocityY": 75,
+       "fallDistance": 465,
+       "falling": false,
+       "poison": 0
+      }
+     ],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 18.200000000000102,
+     "gloveCooldown": 0
+    },
+    "109": {
+     "ants": [
+      {
+       "type": "queen",
+       "lane": 2,
+       "x": 450,
+       "y": 442,
+       "health": 6000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1
+      }
+     ],
+     "marbles": [
+      {
+       "type": "steel",
+       "lane": 4,
+       "y": 620,
+       "health": 900,
+       "velocityY": 75,
+       "fallDistance": 390,
+       "falling": false,
+       "poison": 0
+      },
+      {
+       "type": "red",
+       "lane": 4,
+       "y": 620,
+       "health": 100,
+       "velocityY": 75,
+       "fallDistance": 465,
+       "falling": false,
+       "poison": 0
+      }
+     ],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 18.183333333333437,
+     "gloveCooldown": 0
+    },
+    "110": {
+     "ants": [
+      {
+       "type": "queen",
+       "lane": 2,
+       "x": 450,
+       "y": 441.96,
+       "health": 6000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1
+      }
+     ],
+     "marbles": [
+      {
+       "type": "steel",
+       "lane": 4,
+       "y": 620,
+       "health": 900,
+       "velocityY": 75,
+       "fallDistance": 390,
+       "falling": false,
+       "poison": 0
+      },
+      {
+       "type": "red",
+       "lane": 4,
+       "y": 620,
+       "health": 100,
+       "velocityY": 75,
+       "fallDistance": 465,
+       "falling": false,
+       "poison": 0
+      }
+     ],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 18.16666666666677,
+     "gloveCooldown": 0
+    },
+    "130": {
+     "ants": [
+      {
+       "type": "queen",
+       "lane": 2,
+       "x": 450,
+       "y": 441.15999999999957,
+       "health": 6000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1
+      }
+     ],
+     "marbles": [
+      {
+       "type": "steel",
+       "lane": 4,
+       "y": 620,
+       "health": 900,
+       "velocityY": 75,
+       "fallDistance": 390,
+       "falling": false,
+       "poison": 0
+      },
+      {
+       "type": "red",
+       "lane": 4,
+       "y": 620,
+       "health": 100,
+       "velocityY": 75,
+       "fallDistance": 465,
+       "falling": false,
+       "poison": 0
+      }
+     ],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 17.833333333333456,
+     "gloveCooldown": 0
+    },
+    "160": {
+     "ants": [
+      {
+       "type": "queen",
+       "lane": 2,
+       "x": 450,
+       "y": 439.95999999999896,
+       "health": 6000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1
+      }
+     ],
+     "marbles": [
+      {
+       "type": "steel",
+       "lane": 4,
+       "y": 620,
+       "health": 900,
+       "velocityY": 75,
+       "fallDistance": 390,
+       "falling": false,
+       "poison": 0
+      },
+      {
+       "type": "red",
+       "lane": 4,
+       "y": 620,
+       "health": 100,
+       "velocityY": 75,
+       "fallDistance": 465,
+       "falling": false,
+       "poison": 0
+      }
+     ],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 17.333333333333485,
+     "gloveCooldown": 0
+    }
+   }
+  },
+  "queen_emerge_eater": {
+   "ants": [
+    [
+     "queen",
+     2,
+     0,
+     6000
+    ]
+   ],
+   "items": [],
+   "calls": [
+    [
+     2,
+     "eater"
+    ]
+   ],
+   "free": true,
+   "seed0": 653412744,
+   "seed": 653412744,
+   "snaps": {
+    "1": {
+     "ants": [
+      {
+       "type": "queen",
+       "lane": 2,
+       "x": 450,
+       "y": 734.9251051033887,
+       "health": 6000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": true,
+       "spit": 1
+      }
+     ],
+     "marbles": [],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 0,
+     "gloveCooldown": 0
+    },
+    "2": {
+     "ants": [
+      {
+       "type": "queen",
+       "lane": 2,
+       "x": 450,
+       "y": 734.7022811563278,
+       "health": 4800,
+       "armor": 0,
+       "slow": 0,
+       "emerging": true,
+       "spit": 1
+      }
+     ],
+     "marbles": [],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": 766.1666666666666,
+     "eaterCooldown": 90,
+     "gloveCooldown": 0
+    },
+    "10": {
+     "ants": [
+      {
+       "type": "queen",
+       "lane": 2,
+       "x": 450,
+       "y": 727.9291774627851,
+       "health": 4800,
+       "armor": 0,
+       "slow": 0,
+       "emerging": true,
+       "spit": 1
+      }
+     ],
+     "marbles": [],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": 735.4999999999997,
+     "eaterCooldown": 90,
+     "gloveCooldown": 0
+    },
+    "20": {
+     "ants": [
+      {
+       "type": "queen",
+       "lane": 2,
+       "x": 450,
+       "y": 708.5774526240918,
+       "health": 4800,
+       "armor": 0,
+       "slow": 0,
+       "emerging": true,
+       "spit": 1
+      }
+     ],
+     "marbles": [],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": 697.166666666666,
+     "eaterCooldown": 90,
+     "gloveCooldown": 0
+    },
+    "30": {
+     "ants": [
+      {
+       "type": "queen",
+       "lane": 2,
+       "x": 450,
+       "y": 679.735939643347,
+       "health": 4800,
+       "armor": 0,
+       "slow": 0,
+       "emerging": true,
+       "spit": 1
+      }
+     ],
+     "marbles": [],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": 658.8333333333322,
+     "eaterCooldown": 90,
+     "gloveCooldown": 0
+    },
+    "60": {
+     "ants": [
+      {
+       "type": "queen",
+       "lane": 2,
+       "x": 450,
+       "y": 564.1838134430724,
+       "health": 4800,
+       "armor": 0,
+       "slow": 0,
+       "emerging": true,
+       "spit": 1
+      }
+     ],
+     "marbles": [],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": 543.8333333333311,
+     "eaterCooldown": 90,
+     "gloveCooldown": 0
+    },
+    "100": {
+     "ants": [
+      {
+       "type": "queen",
+       "lane": 2,
+       "x": 450,
+       "y": 446.58487019255205,
+       "health": 4800,
+       "armor": 0,
+       "slow": 0,
+       "emerging": true,
+       "spit": 1
+      }
+     ],
+     "marbles": [],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": 390.49999999999807,
+     "eaterCooldown": 90,
+     "gloveCooldown": 0
+    },
+    "108": {
+     "ants": [
+      {
+       "type": "queen",
+       "lane": 2,
+       "x": 450,
+       "y": 442,
+       "health": 4800,
+       "armor": 0,
+       "slow": 0,
+       "emerging": true,
+       "spit": 1
+      }
+     ],
+     "marbles": [],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": 359.83333333333155,
+     "eaterCooldown": 90,
+     "gloveCooldown": 0
+    },
+    "109": {
+     "ants": [
+      {
+       "type": "queen",
+       "lane": 2,
+       "x": 450,
+       "y": 442,
+       "health": 4800,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1
+      }
+     ],
+     "marbles": [],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": 355.99999999999824,
+     "eaterCooldown": 90,
+     "gloveCooldown": 0
+    },
+    "110": {
+     "ants": [
+      {
+       "type": "queen",
+       "lane": 2,
+       "x": 450,
+       "y": 441.96,
+       "health": 4800,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1
+      }
+     ],
+     "marbles": [],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": 352.1666666666649,
+     "eaterCooldown": 90,
+     "gloveCooldown": 0
+    },
+    "203": {
+     "ants": [
+      {
+       "type": "queen",
+       "lane": 2,
+       "x": 450,
+       "y": 438.2399999999981,
+       "health": 4800,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1
+      }
+     ],
+     "marbles": [],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 89.98333333333333,
+     "gloveCooldown": 0
+    }
+   }
+  },
+  "queen_frost": {
+   "ants": [
+    [
+     "queen",
+     2,
+     395,
+     6000
+    ]
+   ],
+   "items": [
+    [
+     "blue",
+     2,
+     155
+    ]
+   ],
+   "free": true,
+   "seed0": 653412744,
+   "seed": 653412744,
+   "snaps": {
+    "1": {
+     "ants": [
+      {
+       "type": "queen",
+       "lane": 2,
+       "x": 450,
+       "y": 394.96,
+       "health": 6000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1
+      }
+     ],
+     "marbles": [
+      {
+       "type": "blue",
+       "lane": 2,
+       "y": 156.38888888888889,
+       "health": 100,
+       "velocityY": 83.33333333333333,
+       "fallDistance": 1.3888888888888857,
+       "falling": true,
+       "poison": 0
+      }
+     ],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.983333333333334,
+     "gloveCooldown": 0
+    },
+    "44": {
+     "ants": [
+      {
+       "type": "queen",
+       "lane": 2,
+       "x": 450,
+       "y": 393.2399999999991,
+       "health": 6000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1
+      }
+     ],
+     "marbles": [
+      {
+       "type": "blue",
+       "lane": 2,
+       "y": 346.83333333333326,
+       "health": 100,
+       "velocityY": 420,
+       "fallDistance": 191.83333333333326,
+       "falling": true,
+       "poison": 0
+      }
+     ],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.26666666666671,
+     "gloveCooldown": 0
+    },
+    "45": {
+     "ants": [
+      {
+       "type": "queen",
+       "lane": 2,
+       "x": 450,
+       "y": 393.2399999999991,
+       "health": 6000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1
+      }
+     ],
+     "marbles": [
+      {
+       "type": "blue",
+       "lane": 2,
+       "y": 353.83333333333326,
+       "health": 98.83333333333333,
+       "velocityY": 420,
+       "fallDistance": 198.83333333333326,
+       "falling": true,
+       "poison": 0
+      }
+     ],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.250000000000043,
+     "gloveCooldown": 0
+    },
+    "46": {
+     "ants": [
+      {
+       "type": "queen",
+       "lane": 2,
+       "x": 450,
+       "y": 393.2399999999991,
+       "health": 5994,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1
+      }
+     ],
+     "marbles": [
+      {
+       "type": "blue",
+       "lane": 2,
+       "y": 353.83333333333326,
+       "health": 97.66666666666666,
+       "velocityY": 75,
+       "fallDistance": 198.83333333333326,
+       "falling": false,
+       "poison": 0
+      }
+     ],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.233333333333377,
+     "gloveCooldown": 0
+    },
+    "60": {
+     "ants": [
+      {
+       "type": "queen",
+       "lane": 2,
+       "x": 450,
+       "y": 393.2399999999991,
+       "health": 5994,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1
+      }
+     ],
+     "marbles": [
+      {
+       "type": "blue",
+       "lane": 2,
+       "y": 353.83333333333326,
+       "health": 81.33333333333326,
+       "velocityY": 75,
+       "fallDistance": 198.83333333333326,
+       "falling": false,
+       "poison": 0
+      }
+     ],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.000000000000057,
+     "gloveCooldown": 0
+    },
+    "100": {
+     "ants": [
+      {
+       "type": "queen",
+       "lane": 2,
+       "x": 450,
+       "y": 393.2399999999991,
+       "health": 5974,
+       "armor": 0,
+       "slow": 2.7166666666666677,
+       "emerging": false,
+       "spit": 1
+      }
+     ],
+     "marbles": [
+      {
+       "type": "blue",
+       "lane": 2,
+       "y": 353.83333333333326,
+       "health": 34.666666666666586,
+       "velocityY": 75,
+       "fallDistance": 198.83333333333326,
+       "falling": false,
+       "poison": 0
+      }
+     ],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 18.333333333333428,
+     "gloveCooldown": 0
+    },
+    "200": {
+     "ants": [
+      {
+       "type": "queen",
+       "lane": 2,
+       "x": 450,
+       "y": 391.8400000000004,
+       "health": 5974,
+       "armor": 0,
+       "slow": 1.050000000000007,
+       "emerging": false,
+       "spit": 1
+      }
+     ],
+     "marbles": [],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 16.666666666666856,
+     "gloveCooldown": 0
+    },
+    "300": {
+     "ants": [
+      {
+       "type": "queen",
+       "lane": 2,
+       "x": 450,
+       "y": 389.10000000000076,
+       "health": 5974,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1
+      }
+     ],
+     "marbles": [],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 15.000000000000178,
+     "gloveCooldown": 0
+    }
+   }
+  },
+  "queen_glass": {
+   "ants": [
+    [
+     "queen",
+     2,
+     620,
+     6000
+    ]
+   ],
+   "items": [
+    [
+     "glass",
+     0,
+     470
+    ]
+   ],
+   "free": true,
+   "seed0": 653412744,
+   "seed": 653412744,
+   "snaps": {
+    "1": {
+     "ants": [
+      {
+       "type": "queen",
+       "lane": 2,
+       "x": 450,
+       "y": 619.96,
+       "health": 6000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1
+      }
+     ],
+     "marbles": [
+      {
+       "type": "glass",
+       "lane": 0,
+       "y": 471.3888888888889,
+       "health": 1,
+       "velocityY": 83.33333333333333,
+       "fallDistance": 1.3888888888889142,
+       "falling": true,
+       "poison": 0
+      }
+     ],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.983333333333334,
+     "gloveCooldown": 0
+    },
+    "38": {
+     "ants": [
+      {
+       "type": "queen",
+       "lane": 2,
+       "x": 450,
+       "y": 618.5200000000013,
+       "health": 5993.199999999997,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1
+      }
+     ],
+     "marbles": [],
+     "shots": [],
+     "crumbs": [],
+     "shards": [
+      {
+       "lane": 0,
+       "x": 284.47372091934085,
+       "y": 580.8880786727079,
+       "life": 29.900000000000006,
+       "wear": 90
+      },
+      {
+       "lane": 0,
+       "x": 262.4412318132818,
+       "y": 562.8072893096962,
+       "life": 29.900000000000006,
+       "wear": 90
+      },
+      {
+       "lane": 0,
+       "x": 269.77191833779216,
+       "y": 582.174295963616,
+       "life": 29.900000000000006,
+       "wear": 90
+      },
+      {
+       "lane": 0,
+       "x": 249.9702856503427,
+       "y": 586.7686229607918,
+       "life": 29.900000000000006,
+       "wear": 90
+      },
+      {
+       "lane": 0,
+       "x": 274.85657377168536,
+       "y": 592.2281091417083,
+       "life": 29.900000000000006,
+       "wear": 90
+      },
+      {
+       "lane": 0,
+       "x": 241.32945289835334,
+       "y": 585.4333072750726,
+       "life": 29.900000000000006,
+       "wear": 90
+      },
+      {
+       "lane": 0,
+       "x": 220.70684371516109,
+       "y": 605.0891490968772,
+       "life": 29.900000000000006,
+       "wear": 88.6
+      },
+      {
+       "lane": 0,
+       "x": 211.8948627077043,
+       "y": 603.4101259744623,
+       "life": 29.900000000000006,
+       "wear": 88.6
+      }
+     ],
+     "eater": null,
+     "eaterCooldown": 19.366666666666703,
+     "gloveCooldown": 0
+    },
+    "39": {
+     "ants": [
+      {
+       "type": "queen",
+       "lane": 2,
+       "x": 450,
+       "y": 618.4800000000014,
+       "health": 5992.73333333333,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1
+      }
+     ],
+     "marbles": [],
+     "shots": [],
+     "crumbs": [],
+     "shards": [
+      {
+       "lane": 0,
+       "x": 284.47372091934085,
+       "y": 580.8880786727079,
+       "life": 29.88333333333334,
+       "wear": 90
+      },
+      {
+       "lane": 0,
+       "x": 262.4412318132818,
+       "y": 562.8072893096962,
+       "life": 29.88333333333334,
+       "wear": 90
+      },
+      {
+       "lane": 0,
+       "x": 269.77191833779216,
+       "y": 582.174295963616,
+       "life": 29.88333333333334,
+       "wear": 90
+      },
+      {
+       "lane": 0,
+       "x": 249.9702856503427,
+       "y": 586.7686229607918,
+       "life": 29.88333333333334,
+       "wear": 90
+      },
+      {
+       "lane": 0,
+       "x": 274.85657377168536,
+       "y": 592.2281091417083,
+       "life": 29.88333333333334,
+       "wear": 90
+      },
+      {
+       "lane": 0,
+       "x": 241.32945289835334,
+       "y": 585.4333072750726,
+       "life": 29.88333333333334,
+       "wear": 90
+      },
+      {
+       "lane": 0,
+       "x": 220.70684371516109,
+       "y": 605.0891490968772,
+       "life": 29.88333333333334,
+       "wear": 88.36666666666666
+      },
+      {
+       "lane": 0,
+       "x": 211.8948627077043,
+       "y": 603.4101259744623,
+       "life": 29.88333333333334,
+       "wear": 88.36666666666666
+      }
+     ],
+     "eater": null,
+     "eaterCooldown": 19.350000000000037,
+     "gloveCooldown": 0
+    },
+    "40": {
+     "ants": [
+      {
+       "type": "queen",
+       "lane": 2,
+       "x": 450,
+       "y": 618.4400000000014,
+       "health": 5992.266666666663,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1
+      }
+     ],
+     "marbles": [],
+     "shots": [],
+     "crumbs": [],
+     "shards": [
+      {
+       "lane": 0,
+       "x": 284.47372091934085,
+       "y": 580.8880786727079,
+       "life": 29.866666666666674,
+       "wear": 90
+      },
+      {
+       "lane": 0,
+       "x": 262.4412318132818,
+       "y": 562.8072893096962,
+       "life": 29.866666666666674,
+       "wear": 90
+      },
+      {
+       "lane": 0,
+       "x": 269.77191833779216,
+       "y": 582.174295963616,
+       "life": 29.866666666666674,
+       "wear": 90
+      },
+      {
+       "lane": 0,
+       "x": 249.9702856503427,
+       "y": 586.7686229607918,
+       "life": 29.866666666666674,
+       "wear": 90
+      },
+      {
+       "lane": 0,
+       "x": 274.85657377168536,
+       "y": 592.2281091417083,
+       "life": 29.866666666666674,
+       "wear": 90
+      },
+      {
+       "lane": 0,
+       "x": 241.32945289835334,
+       "y": 585.4333072750726,
+       "life": 29.866666666666674,
+       "wear": 90
+      },
+      {
+       "lane": 0,
+       "x": 220.70684371516109,
+       "y": 605.0891490968772,
+       "life": 29.866666666666674,
+       "wear": 88.13333333333333
+      },
+      {
+       "lane": 0,
+       "x": 211.8948627077043,
+       "y": 603.4101259744623,
+       "life": 29.866666666666674,
+       "wear": 88.13333333333333
+      }
+     ],
+     "eater": null,
+     "eaterCooldown": 19.33333333333337,
+     "gloveCooldown": 0
+    },
+    "41": {
+     "ants": [
+      {
+       "type": "queen",
+       "lane": 2,
+       "x": 450,
+       "y": 618.4000000000015,
+       "health": 5991.799999999996,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1
+      }
+     ],
+     "marbles": [],
+     "shots": [],
+     "crumbs": [],
+     "shards": [
+      {
+       "lane": 0,
+       "x": 284.47372091934085,
+       "y": 580.8880786727079,
+       "life": 29.85000000000001,
+       "wear": 90
+      },
+      {
+       "lane": 0,
+       "x": 262.4412318132818,
+       "y": 562.8072893096962,
+       "life": 29.85000000000001,
+       "wear": 90
+      },
+      {
+       "lane": 0,
+       "x": 269.77191833779216,
+       "y": 582.174295963616,
+       "life": 29.85000000000001,
+       "wear": 90
+      },
+      {
+       "lane": 0,
+       "x": 249.9702856503427,
+       "y": 586.7686229607918,
+       "life": 29.85000000000001,
+       "wear": 90
+      },
+      {
+       "lane": 0,
+       "x": 274.85657377168536,
+       "y": 592.2281091417083,
+       "life": 29.85000000000001,
+       "wear": 90
+      },
+      {
+       "lane": 0,
+       "x": 241.32945289835334,
+       "y": 585.4333072750726,
+       "life": 29.85000000000001,
+       "wear": 90
+      },
+      {
+       "lane": 0,
+       "x": 220.70684371516109,
+       "y": 605.0891490968772,
+       "life": 29.85000000000001,
+       "wear": 87.89999999999999
+      },
+      {
+       "lane": 0,
+       "x": 211.8948627077043,
+       "y": 603.4101259744623,
+       "life": 29.85000000000001,
+       "wear": 87.89999999999999
+      }
+     ],
+     "eater": null,
+     "eaterCooldown": 19.316666666666706,
+     "gloveCooldown": 0
+    },
+    "60": {
+     "ants": [
+      {
+       "type": "queen",
+       "lane": 2,
+       "x": 450,
+       "y": 617.6400000000021,
+       "health": 5982.93333333332,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1
+      }
+     ],
+     "marbles": [],
+     "shots": [],
+     "crumbs": [],
+     "shards": [
+      {
+       "lane": 0,
+       "x": 284.47372091934085,
+       "y": 580.8880786727079,
+       "life": 29.53333333333336,
+       "wear": 90
+      },
+      {
+       "lane": 0,
+       "x": 262.4412318132818,
+       "y": 562.8072893096962,
+       "life": 29.53333333333336,
+       "wear": 90
+      },
+      {
+       "lane": 0,
+       "x": 269.77191833779216,
+       "y": 582.174295963616,
+       "life": 29.53333333333336,
+       "wear": 90
+      },
+      {
+       "lane": 0,
+       "x": 249.9702856503427,
+       "y": 586.7686229607918,
+       "life": 29.53333333333336,
+       "wear": 90
+      },
+      {
+       "lane": 0,
+       "x": 274.85657377168536,
+       "y": 592.2281091417083,
+       "life": 29.53333333333336,
+       "wear": 90
+      },
+      {
+       "lane": 0,
+       "x": 241.32945289835334,
+       "y": 585.4333072750726,
+       "life": 29.53333333333336,
+       "wear": 90
+      },
+      {
+       "lane": 0,
+       "x": 220.70684371516109,
+       "y": 605.0891490968772,
+       "life": 29.53333333333336,
+       "wear": 83.46666666666664
+      },
+      {
+       "lane": 0,
+       "x": 211.8948627077043,
+       "y": 603.4101259744623,
+       "life": 29.53333333333336,
+       "wear": 83.46666666666664
+      }
+     ],
+     "eater": null,
+     "eaterCooldown": 19.000000000000057,
+     "gloveCooldown": 0
+    },
+    "100": {
+     "ants": [
+      {
+       "type": "queen",
+       "lane": 2,
+       "x": 450,
+       "y": 616.0400000000036,
+       "health": 5964.266666666634,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1
+      }
+     ],
+     "marbles": [],
+     "shots": [],
+     "crumbs": [],
+     "shards": [
+      {
+       "lane": 0,
+       "x": 284.47372091934085,
+       "y": 580.8880786727079,
+       "life": 28.86666666666673,
+       "wear": 90
+      },
+      {
+       "lane": 0,
+       "x": 262.4412318132818,
+       "y": 562.8072893096962,
+       "life": 28.86666666666673,
+       "wear": 90
+      },
+      {
+       "lane": 0,
+       "x": 269.77191833779216,
+       "y": 582.174295963616,
+       "life": 28.86666666666673,
+       "wear": 90
+      },
+      {
+       "lane": 0,
+       "x": 249.9702856503427,
+       "y": 586.7686229607918,
+       "life": 28.86666666666673,
+       "wear": 90
+      },
+      {
+       "lane": 0,
+       "x": 274.85657377168536,
+       "y": 592.2281091417083,
+       "life": 28.86666666666673,
+       "wear": 90
+      },
+      {
+       "lane": 0,
+       "x": 241.32945289835334,
+       "y": 585.4333072750726,
+       "life": 28.86666666666673,
+       "wear": 90
+      },
+      {
+       "lane": 0,
+       "x": 220.70684371516109,
+       "y": 605.0891490968772,
+       "life": 28.86666666666673,
+       "wear": 74.13333333333327
+      },
+      {
+       "lane": 0,
+       "x": 211.8948627077043,
+       "y": 603.4101259744623,
+       "life": 28.86666666666673,
+       "wear": 74.13333333333327
+      }
+     ],
+     "eater": null,
+     "eaterCooldown": 18.333333333333428,
+     "gloveCooldown": 0
+    },
+    "200": {
+     "ants": [
+      {
+       "type": "queen",
+       "lane": 2,
+       "x": 450,
+       "y": 612.0400000000072,
+       "health": 5904.999999999905,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1
+      }
+     ],
+     "marbles": [],
+     "shots": [],
+     "crumbs": [],
+     "shards": [
+      {
+       "lane": 0,
+       "x": 284.47372091934085,
+       "y": 580.8880786727079,
+       "life": 27.20000000000016,
+       "wear": 90
+      },
+      {
+       "lane": 0,
+       "x": 262.4412318132818,
+       "y": 562.8072893096962,
+       "life": 27.20000000000016,
+       "wear": 90
+      },
+      {
+       "lane": 0,
+       "x": 269.77191833779216,
+       "y": 582.174295963616,
+       "life": 27.20000000000016,
+       "wear": 90
+      },
+      {
+       "lane": 0,
+       "x": 249.9702856503427,
+       "y": 586.7686229607918,
+       "life": 27.20000000000016,
+       "wear": 90
+      },
+      {
+       "lane": 0,
+       "x": 274.85657377168536,
+       "y": 592.2281091417083,
+       "life": 27.20000000000016,
+       "wear": 77.39999999999995
+      },
+      {
+       "lane": 0,
+       "x": 241.32945289835334,
+       "y": 585.4333072750726,
+       "life": 27.20000000000016,
+       "wear": 90
+      },
+      {
+       "lane": 0,
+       "x": 220.70684371516109,
+       "y": 605.0891490968772,
+       "life": 27.20000000000016,
+       "wear": 50.79999999999984
+      },
+      {
+       "lane": 0,
+       "x": 211.8948627077043,
+       "y": 603.4101259744623,
+       "life": 27.20000000000016,
+       "wear": 50.79999999999984
+      }
+     ],
+     "eater": null,
+     "eaterCooldown": 16.666666666666856,
+     "gloveCooldown": 0
+    },
+    "300": {
+     "ants": [
+      {
+       "type": "queen",
+       "lane": 2,
+       "x": 450,
+       "y": 608.0400000000109,
+       "health": 5830.799999999828,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1
+      }
+     ],
+     "marbles": [],
+     "shots": [],
+     "crumbs": [],
+     "shards": [
+      {
+       "lane": 0,
+       "x": 284.47372091934085,
+       "y": 580.8880786727079,
+       "life": 25.533333333333587,
+       "wear": 90
+      },
+      {
+       "lane": 0,
+       "x": 262.4412318132818,
+       "y": 562.8072893096962,
+       "life": 25.533333333333587,
+       "wear": 90
+      },
+      {
+       "lane": 0,
+       "x": 269.77191833779216,
+       "y": 582.174295963616,
+       "life": 25.533333333333587,
+       "wear": 90
+      },
+      {
+       "lane": 0,
+       "x": 249.9702856503427,
+       "y": 586.7686229607918,
+       "life": 25.533333333333587,
+       "wear": 85.79999999999998
+      },
+      {
+       "lane": 0,
+       "x": 274.85657377168536,
+       "y": 592.2281091417083,
+       "life": 25.533333333333587,
+       "wear": 54.06666666666652
+      },
+      {
+       "lane": 0,
+       "x": 241.32945289835334,
+       "y": 585.4333072750726,
+       "life": 25.533333333333587,
+       "wear": 90
+      },
+      {
+       "lane": 0,
+       "x": 220.70684371516109,
+       "y": 605.0891490968772,
+       "life": 25.533333333333587,
+       "wear": 27.466666666666413
+      },
+      {
+       "lane": 0,
+       "x": 211.8948627077043,
+       "y": 603.4101259744623,
+       "life": 25.533333333333587,
+       "wear": 27.466666666666413
+      }
+     ],
+     "eater": null,
+     "eaterCooldown": 15.000000000000178,
+     "gloveCooldown": 0
+    }
+   }
+  },
+  "queen_bomb_far": {
+   "ants": [
+    [
+     "queen",
+     2,
+     620,
+     6000
+    ],
+    [
+     "basic",
+     4,
+     455,
+     3000
+    ]
+   ],
+   "items": [
+    [
+     "bomb",
+     4,
+     155
+    ]
+   ],
+   "free": true,
+   "seed0": 653412744,
+   "seed": 1567593466,
+   "snaps": {
+    "1": {
+     "ants": [
+      {
+       "type": "queen",
+       "lane": 2,
+       "x": 450,
+       "y": 619.96,
+       "health": 6000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1
+      },
+      {
+       "type": "basic",
+       "lane": 4,
+       "x": 650,
+       "y": 454.88,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1.3649837956763804
+      }
+     ],
+     "marbles": [
+      {
+       "type": "bomb",
+       "lane": 4,
+       "y": 156.38888888888889,
+       "health": 1,
+       "velocityY": 83.33333333333333,
+       "fallDistance": 1.3888888888888857,
+       "falling": true,
+       "poison": 0
+      }
+     ],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.983333333333334,
+     "gloveCooldown": 0
+    },
+    "44": {
+     "ants": [
+      {
+       "type": "queen",
+       "lane": 2,
+       "x": 450,
+       "y": 618.2400000000016,
+       "health": 6000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1
+      },
+      {
+       "type": "basic",
+       "lane": 4,
+       "x": 650,
+       "y": 449.7199999999998,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1.3649837956763804
+      }
+     ],
+     "marbles": [
+      {
+       "type": "bomb",
+       "lane": 4,
+       "y": 346.83333333333326,
+       "health": 1,
+       "velocityY": 420,
+       "fallDistance": 191.83333333333326,
+       "falling": true,
+       "poison": 0
+      }
+     ],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.26666666666671,
+     "gloveCooldown": 0
+    },
+    "45": {
+     "ants": [
+      {
+       "type": "queen",
+       "lane": 2,
+       "x": 450,
+       "y": 618.2000000000016,
+       "health": 6000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1
+      },
+      {
+       "type": "basic",
+       "lane": 4,
+       "x": 650,
+       "y": 449.5999999999998,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1.3649837956763804
+      }
+     ],
+     "marbles": [
+      {
+       "type": "bomb",
+       "lane": 4,
+       "y": 353.83333333333326,
+       "health": 1,
+       "velocityY": 420,
+       "fallDistance": 198.83333333333326,
+       "falling": true,
+       "poison": 0
+      }
+     ],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.250000000000043,
+     "gloveCooldown": 0
+    },
+    "50": {
+     "ants": [
+      {
+       "type": "queen",
+       "lane": 2,
+       "x": 450,
+       "y": 618.0000000000018,
+       "health": 6000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1
+      },
+      {
+       "type": "basic",
+       "lane": 4,
+       "x": 650,
+       "y": 448.9999999999998,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1.3649837956763804
+      }
+     ],
+     "marbles": [
+      {
+       "type": "bomb",
+       "lane": 4,
+       "y": 388.83333333333326,
+       "health": 1,
+       "velocityY": 420,
+       "fallDistance": 233.83333333333326,
+       "falling": true,
+       "poison": 0
+      }
+     ],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.166666666666714,
+     "gloveCooldown": 0
+    },
+    "54": {
+     "ants": [
+      {
+       "type": "queen",
+       "lane": 2,
+       "x": 450,
+       "y": 617.840000000002,
+       "health": 6000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1
+      },
+      {
+       "type": "basic",
+       "lane": 4,
+       "x": 650,
+       "y": 448.75999999999976,
+       "health": 2995,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1.3649837956763804
+      }
+     ],
+     "marbles": [
+      {
+       "type": "bomb",
+       "lane": 4,
+       "y": 402.83333333333326,
+       "health": 0.3333333333333334,
+       "velocityY": 75,
+       "fallDistance": 247.83333333333326,
+       "falling": false,
+       "poison": 0
+      }
+     ],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.10000000000005,
+     "gloveCooldown": 0
+    },
+    "55": {
+     "ants": [
+      {
+       "type": "queen",
+       "lane": 2,
+       "x": 450,
+       "y": 617.800000000002,
+       "health": 6000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1
+      },
+      {
+       "type": "basic",
+       "lane": 4,
+       "x": 650,
+       "y": 448.75999999999976,
+       "health": 2995,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1.3649837956763804
+      }
+     ],
+     "marbles": [
+      {
+       "type": "bomb",
+       "lane": 4,
+       "y": 402.83333333333326,
+       "health": 1.1102230246251565e-16,
+       "velocityY": 75,
+       "fallDistance": 247.83333333333326,
+       "falling": false,
+       "poison": 0
+      }
+     ],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.083333333333385,
+     "gloveCooldown": 0
+    },
+    "56": {
+     "ants": [
+      {
+       "type": "queen",
+       "lane": 2,
+       "x": 450,
+       "y": 617.760000000002,
+       "health": 6000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1
+      },
+      {
+       "type": "basic",
+       "lane": 4,
+       "x": 650,
+       "y": 448.75999999999976,
+       "health": 2995,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1.3649837956763804
+      }
+     ],
+     "marbles": [
+      {
+       "type": "bomb",
+       "lane": 4,
+       "y": 402.83333333333326,
+       "health": -0.3333333333333332,
+       "velocityY": 75,
+       "fallDistance": 247.83333333333326,
+       "falling": false,
+       "poison": 0
+      }
+     ],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.06666666666672,
+     "gloveCooldown": 0
+    },
+    "57": {
+     "ants": [
+      {
+       "type": "queen",
+       "lane": 2,
+       "x": 450,
+       "y": 617.7200000000021,
+       "health": 6000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1
+      }
+     ],
+     "marbles": [],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.050000000000054,
+     "gloveCooldown": 0
+    },
+    "60": {
+     "ants": [
+      {
+       "type": "queen",
+       "lane": 2,
+       "x": 450,
+       "y": 617.6000000000022,
+       "health": 6000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1
+      }
+     ],
+     "marbles": [],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.000000000000057,
+     "gloveCooldown": 0
+    },
+    "80": {
+     "ants": [
+      {
+       "type": "queen",
+       "lane": 2,
+       "x": 450,
+       "y": 616.8000000000029,
+       "health": 6000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1
+      }
+     ],
+     "marbles": [],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 18.666666666666742,
+     "gloveCooldown": 0
+    }
+   }
+  },
+  "dig_bomb": {
+   "ants": [
+    [
+     "digger",
+     2,
+     455,
+     3000
+    ],
+    [
+     "basic",
+     1,
+     455,
+     3000
+    ]
+   ],
+   "items": [
+    [
+     "steel",
+     2,
+     155
+    ],
+    [
+     "bomb",
+     1,
+     155
+    ]
+   ],
+   "free": true,
+   "seed0": 653412744,
+   "seed": 3822498108,
+   "snaps": {
+    "1": {
+     "ants": [
+      {
+       "type": "digger",
+       "lane": 2,
+       "x": 450,
+       "y": 454.8666666666667,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1.3649837956763804
+      },
+      {
+       "type": "basic",
+       "lane": 1,
+       "x": 350,
+       "y": 454.88,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1.8899946948513389
+      }
+     ],
+     "marbles": [
+      {
+       "type": "steel",
+       "lane": 2,
+       "y": 156.38888888888889,
+       "health": 900,
+       "velocityY": 83.33333333333333,
+       "fallDistance": 1.3888888888888857,
+       "falling": true,
+       "poison": 0
+      },
+      {
+       "type": "bomb",
+       "lane": 1,
+       "y": 156.38888888888889,
+       "health": 1,
+       "velocityY": 83.33333333333333,
+       "fallDistance": 1.3888888888888857,
+       "falling": true,
+       "poison": 0
+      }
+     ],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.983333333333334,
+     "gloveCooldown": 0
+    },
+    "50": {
+     "ants": [
+      {
+       "type": "digger",
+       "lane": 2,
+       "x": 450,
+       "y": 448.3333333333337,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1.3649837956763804
+      },
+      {
+       "type": "basic",
+       "lane": 1,
+       "x": 350,
+       "y": 448.9999999999998,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1.8899946948513389
+      }
+     ],
+     "marbles": [
+      {
+       "type": "steel",
+       "lane": 2,
+       "y": 388.83333333333326,
+       "health": 900,
+       "velocityY": 420,
+       "fallDistance": 233.83333333333326,
+       "falling": true,
+       "poison": 0
+      },
+      {
+       "type": "bomb",
+       "lane": 1,
+       "y": 388.83333333333326,
+       "health": 1,
+       "velocityY": 420,
+       "fallDistance": 233.83333333333326,
+       "falling": true,
+       "poison": 0
+      }
+     ],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.166666666666714,
+     "gloveCooldown": 0
+    },
+    "51": {
+     "ants": [
+      {
+       "type": "digger",
+       "lane": 2,
+       "x": 450,
+       "y": 448.2000000000004,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1.3649837956763804
+      },
+      {
+       "type": "basic",
+       "lane": 1,
+       "x": 350,
+       "y": 448.87999999999977,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1.8899946948513389
+      }
+     ],
+     "marbles": [
+      {
+       "type": "steel",
+       "lane": 2,
+       "y": 395.83333333333326,
+       "health": 900,
+       "velocityY": 420,
+       "fallDistance": 240.83333333333326,
+       "falling": true,
+       "poison": 0
+      },
+      {
+       "type": "bomb",
+       "lane": 1,
+       "y": 395.83333333333326,
+       "health": 1,
+       "velocityY": 420,
+       "fallDistance": 240.83333333333326,
+       "falling": true,
+       "poison": 0
+      }
+     ],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.15000000000005,
+     "gloveCooldown": 0
+    },
+    "52": {
+     "ants": [
+      {
+       "type": "digger",
+       "lane": 2,
+       "x": 450,
+       "y": 448.2000000000004,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1.3649837956763804
+      },
+      {
+       "type": "basic",
+       "lane": 1,
+       "x": 350,
+       "y": 448.75999999999976,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1.8899946948513389
+      }
+     ],
+     "marbles": [
+      {
+       "type": "steel",
+       "lane": 2,
+       "y": 402.83333333333326,
+       "health": 900,
+       "velocityY": 420,
+       "fallDistance": 247.83333333333326,
+       "falling": true,
+       "poison": 0
+      },
+      {
+       "type": "bomb",
+       "lane": 1,
+       "y": 402.83333333333326,
+       "health": 1,
+       "velocityY": 420,
+       "fallDistance": 247.83333333333326,
+       "falling": true,
+       "poison": 0
+      }
+     ],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.133333333333383,
+     "gloveCooldown": 0
+    },
+    "53": {
+     "ants": [
+      {
+       "type": "digger",
+       "lane": 2,
+       "x": 450,
+       "y": 446.17619047619087,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1.3649837956763804
+      },
+      {
+       "type": "basic",
+       "lane": 1,
+       "x": 350,
+       "y": 448.75999999999976,
+       "health": 2995,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1.8899946948513389
+      }
+     ],
+     "marbles": [
+      {
+       "type": "steel",
+       "lane": 2,
+       "y": 409.83333333333326,
+       "health": 900,
+       "velocityY": 420,
+       "fallDistance": 254.83333333333326,
+       "falling": true,
+       "poison": 0
+      },
+      {
+       "type": "bomb",
+       "lane": 1,
+       "y": 402.83333333333326,
+       "health": 0.6666666666666667,
+       "velocityY": 75,
+       "fallDistance": 247.83333333333326,
+       "falling": false,
+       "poison": 0
+      }
+     ],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.116666666666717,
+     "gloveCooldown": 0
+    },
+    "54": {
+     "ants": [
+      {
+       "type": "digger",
+       "lane": 2,
+       "x": 450,
+       "y": 444.15238095238135,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1.3649837956763804
+      },
+      {
+       "type": "basic",
+       "lane": 1,
+       "x": 350,
+       "y": 448.75999999999976,
+       "health": 2995,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1.8899946948513389
+      }
+     ],
+     "marbles": [
+      {
+       "type": "steel",
+       "lane": 2,
+       "y": 416.83333333333326,
+       "health": 900,
+       "velocityY": 420,
+       "fallDistance": 261.83333333333326,
+       "falling": true,
+       "poison": 0
+      },
+      {
+       "type": "bomb",
+       "lane": 1,
+       "y": 402.83333333333326,
+       "health": 0.3333333333333334,
+       "velocityY": 75,
+       "fallDistance": 247.83333333333326,
+       "falling": false,
+       "poison": 0
+      }
+     ],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.10000000000005,
+     "gloveCooldown": 0
+    },
+    "55": {
+     "ants": [
+      {
+       "type": "digger",
+       "lane": 2,
+       "x": 450,
+       "y": 442.12857142857183,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1.3649837956763804
+      },
+      {
+       "type": "basic",
+       "lane": 1,
+       "x": 350,
+       "y": 448.75999999999976,
+       "health": 2995,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1.8899946948513389
+      }
+     ],
+     "marbles": [
+      {
+       "type": "steel",
+       "lane": 2,
+       "y": 423.83333333333326,
+       "health": 900,
+       "velocityY": 420,
+       "fallDistance": 268.83333333333326,
+       "falling": true,
+       "poison": 0
+      },
+      {
+       "type": "bomb",
+       "lane": 1,
+       "y": 402.83333333333326,
+       "health": 1.1102230246251565e-16,
+       "velocityY": 75,
+       "fallDistance": 247.83333333333326,
+       "falling": false,
+       "poison": 0
+      }
+     ],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.083333333333385,
+     "gloveCooldown": 0
+    },
+    "56": {
+     "ants": [
+      {
+       "type": "digger",
+       "lane": 2,
+       "x": 450,
+       "y": 440.1047619047623,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1.3649837956763804
+      },
+      {
+       "type": "basic",
+       "lane": 1,
+       "x": 350,
+       "y": 448.75999999999976,
+       "health": 2995,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1.8899946948513389
+      }
+     ],
+     "marbles": [
+      {
+       "type": "steel",
+       "lane": 2,
+       "y": 430.83333333333326,
+       "health": 900,
+       "velocityY": 420,
+       "fallDistance": 275.83333333333326,
+       "falling": true,
+       "poison": 0
+      },
+      {
+       "type": "bomb",
+       "lane": 1,
+       "y": 402.83333333333326,
+       "health": -0.3333333333333332,
+       "velocityY": 75,
+       "fallDistance": 247.83333333333326,
+       "falling": false,
+       "poison": 0
+      }
+     ],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.06666666666672,
+     "gloveCooldown": 0
+    },
+    "57": {
+     "ants": [
+      {
+       "type": "digger",
+       "lane": 2,
+       "x": 450,
+       "y": 438.0809523809528,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1.3649837956763804
+      }
+     ],
+     "marbles": [
+      {
+       "type": "steel",
+       "lane": 2,
+       "y": 437.83333333333326,
+       "health": 900,
+       "velocityY": 420,
+       "fallDistance": 282.83333333333326,
+       "falling": true,
+       "poison": 0
+      }
+     ],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.050000000000054,
+     "gloveCooldown": 0
+    },
+    "60": {
+     "ants": [
+      {
+       "type": "digger",
+       "lane": 2,
+       "x": 450,
+       "y": 432.0095238095242,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1.3649837956763804
+      }
+     ],
+     "marbles": [
+      {
+       "type": "steel",
+       "lane": 2,
+       "y": 458.83333333333326,
+       "health": 900,
+       "velocityY": 420,
+       "fallDistance": 303.83333333333326,
+       "falling": true,
+       "poison": 0
+      }
+     ],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 19.000000000000057,
+     "gloveCooldown": 0
+    },
+    "140": {
+     "ants": [
+      {
+       "type": "digger",
+       "lane": 2,
+       "x": 450,
+       "y": 277.8000000000004,
+       "health": 3000,
+       "armor": 0,
+       "slow": 0,
+       "emerging": false,
+       "spit": 1.3649837956763804
+      }
+     ],
+     "marbles": [
+      {
+       "type": "steel",
+       "lane": 2,
+       "y": 620,
+       "health": 900,
+       "velocityY": 75,
+       "fallDistance": 465,
+       "falling": false,
+       "poison": 0
+      }
+     ],
+     "shots": [],
+     "crumbs": [],
+     "shards": [],
+     "eater": null,
+     "eaterCooldown": 17.6666666666668,
      "gloveCooldown": 0
     }
    }

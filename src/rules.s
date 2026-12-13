@@ -269,7 +269,7 @@ D_TAP_SPRING       = 1638            ; $666
 
 ;; Wave schedules
 FREE_ANTS          = 60
-FREE_EXTRA_EVERY   = 20              ; ants 20 and 40 bring FREE_EXTRA basic ants
+FREE_EXTRA_EVERY   = 20              ; ants 20, 40: FREE_EXTRA basic more (in FREE_SCHEDULE)
 FREE_EXTRA         = 4
 T_FREE_EXTRA       = 48              ; apart
 FREE_ROLL_N        = 9

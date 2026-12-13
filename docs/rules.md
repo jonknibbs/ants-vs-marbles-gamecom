@@ -671,8 +671,8 @@ The port follows the code. `rules-checker` should not report these as drift.
   at spawn in this level), where the original draws one over every ant out of the hill: on
   a 200 x 160 screen a bar over each ant is clutter, and each costs drawing time. An ant
   raised above its spawn HP (a test's `OP_HP`) shows none. The fill counts whole HP, so a
-  fraction of an HP chewed off shows no bar yet. The Queen's wide bar comes with the Queen
-  (milestone 8).
+  fraction of an HP chewed off shows no bar yet. The Queen always shows her wide bar out of
+  the hill, damaged or not.
 - **The developers' switch** (`DEV_CASH`, the user's request; not in the original at
   `b7ae664`, whose sandbox mode is not ported): on, each level starts with 9999
   crumbs and buying costs nothing. Off in the release cart (`build_flags` bit 3 is 0 there);
@@ -807,8 +807,20 @@ one spawn far off, so that the original, like the port's carts, is never won and
 early. A level the original
 loses before its last spawn (no defence) is recorded from the next starting seed instead.
 
+Free play (the port's `LEVEL_FREE`): its schedule (`free_sched`), every type's climb at free
+play's speeds (`climb_free`, the Queen's emergence too), and boards: a digger burrowing
+under a Steel (`dig_steel`) and skipped by a Bomb beside it while it digs (`dig_bomb`); the
+Queen chewing a marble in every lane, a Bomb's 500, and her brood (`queen_chew`); shot
+inside her 30 px window (`queen_shot`); bitten once by the Ant Eater (`queen_eater`), and
+while she emerges (`queen_emerge_eater`); passed by shots while she emerges
+(`queen_emerge_shot`); slowed by Frost (`queen_frost`); cut by shards in another lane
+(`queen_glass`); and unhurt by a Bomb more than 130 px off (`queen_bomb_far`). A mite's
+chewing has no run: it spawns in a pack of 9, which a board cannot place.
+
 ## Not yet converted
 
 - Death and impact animations (0.7 s = 42 t, puffs, floating numbers): presentation, decided
   with the art.
 - Notification times (2.4 s, 1.5 s).
+- The Queen's laying puff (0.4 s), the spit effect (0.25 s), the bomb's flash (0.5 s) and
+  damage numbers (0.8 s): presentation, as above.

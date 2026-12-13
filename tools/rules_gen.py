@@ -334,7 +334,7 @@ def constants() -> list[tuple[str, int, str] | str]:
 
     c.append("Wave schedules")
     k("FREE_ANTS", 60)
-    k("FREE_EXTRA_EVERY", 20, "ants 20 and 40 bring FREE_EXTRA basic ants")
+    k("FREE_EXTRA_EVERY", 20, "ants 20, 40: FREE_EXTRA basic more (in FREE_SCHEDULE)")
     k("FREE_EXTRA", 4)
     k("T_FREE_EXTRA", ticks(0.8), "apart")
     k("FREE_ROLL_N", len(FREE_ROLLS))
