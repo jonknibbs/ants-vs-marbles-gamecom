@@ -3,7 +3,8 @@
 A port of [Ants vs Marbles](https://talkingdead.co.uk/avm/), a lane-defence game where you
 drop marbles on ants climbing a marble maze, to the Tiger Game.com. It is written in SM8521
 assembly and built with [Game.com Studio](https://github.com/jonknibbs/gamecom-studio)'s
-assembler, and tested headless on the COMplete emulator.
+assembler, and tested headless on the
+[COMplete emulator](https://github.com/jonknibbs/COMplete).
 
 <p>
 <img src="docs/screenshots/title.png" width="32%" alt="The title screen: Ants vs Marbles, with an ant and a rolling marble">
@@ -28,15 +29,37 @@ The release cart is `out/avm.tgc`.
 
 ## Playing it in the emulator
 
-To play the built cart in a window, run the emulator's desktop app (`gc-desktop`, built
-alongside `gc-cli`). It needs the console BIOS, which it looks for in `$GC_ROM_DIR` or the
-`Roms` folder of the `Game.com Recomp` repo:
+You need the cart, `avm.tgc`, from the
+[latest release](https://github.com/jonknibbs/avm-gamecom/releases/latest) (or build it as
+above, as `out/avm.tgc`), and the
+[COMplete emulator](https://github.com/jonknibbs/COMplete): take a ready-built app for
+Windows, macOS or Linux from its
+[releases page](https://github.com/jonknibbs/COMplete/releases).
 
-```
-cd "../Game.com Recomp/emulator"
-target/release/gc-desktop.exe --cart "../../Ants vs Marbles Game.com/out/avm.tgc"
-```
+The console's BIOS is not included with the emulator, but you don't need it: the game runs on
+the open BIOS that comes in COMplete's
+[`emulator/demo/`](https://github.com/jonknibbs/COMplete/tree/main/emulator/demo) folder.
 
-The console BIOS boots first: tap the cart's icon on its screen to start the game, and the
-title comes up a few seconds later. `check.py` rebuilds `out/avm.tgc`, so run it first if
-you have changed the source.
+1. Download `open-internal.bin` and `open-kernel.bin` from that folder.
+2. In the app, choose **File → BIOS → Load BIOS…** and pick `open-internal.bin`, then
+   `open-kernel.bin`.
+3. Open `avm.tgc`. The title comes up at once.
+
+If you have dumps of your own console's BIOS, you can load those instead. The console's menu
+boots first: tap the cart's icon, and the title comes up a few seconds later.
+
+## Controls
+
+The mouse is the stylus: click the screen to tap. Everything on the board can be done that
+way. The keys below are the emulator's defaults.
+
+| Game.com | Keyboard | In the game |
+|---|---|---|
+| Stylus | Left mouse button | Choose an item on the bar, place it in a lane at that height, collect crumbs, set a spring's strength |
+| Direction pad, left and right | Left and Right arrows | Move the cursor a lane, up to the highest drop |
+| Direction pad, up and down | Up and Down arrows | Previous or next item; move through menus |
+| C, D | A, S | Previous or next item |
+| A | Z | Place or collect at the cursor; choose in menus |
+| B | X | Cancel the selection or put back what the glove holds; back in menus; quit while paused |
+| Pause | Space | Pause |
+| Sound | M | Mute |
