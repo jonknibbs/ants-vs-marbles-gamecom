@@ -5,7 +5,15 @@ drop marbles on ants climbing a marble maze, to the Tiger Game.com. It is writte
 assembly and built with [Game.com Studio](https://github.com/jonknibbs/gamecom-studio)'s
 assembler, and tested headless on the COMplete emulator.
 
-Status: planning. See [docs/plan.md](docs/plan.md).
+<p>
+<img src="docs/screenshots/title.png" width="32%" alt="The title screen: Ants vs Marbles, with an ant and a rolling marble">
+<img src="docs/screenshots/level8.png" width="32%" alt="Level 8: ants chewing at marbles at the bottom of the board, two ramps above them and the item bar on the right">
+<img src="docs/screenshots/queen.png" width="32%" alt="Free play: the Queen spanning all five lanes">
+</p>
+
+Status: playable in the emulator. The campaign, free play, the tutorial and sound effects are
+in. Still to come is the hardware pass: speed on a full board (a busy one still drops ticks)
+and the final release cart. See [docs/plan.md](docs/plan.md).
 
 ## Building and testing
 
