@@ -436,7 +436,7 @@ ticks. An ant spawns on the first tick whose count is past its time (time 300.0:
 as the original's float timer). The 1/256-tick gaps and the truncated random part leave the
 sum at most 0.036 tick off the original's (levels 1 to 10, measured), so an ant the original
 times that near a whole tick can come a tick early (see Where the port differs). Its lane is drawn as it spawns. The schedule holds up to 20
-(`SCHED_SLOTS`); level 10's longest is 18 with the Queen. The release cart's generator starts
+(`SCHED_SLOTS`); level 10's longest is 18 with the boss. The release cart's generator starts
 from `RNG_TEST_SEED` at boot and, when the level menu starts a game, mixes the frame count into
 its low word, so that each game's schedule, lanes and crumbs differ.
 
@@ -656,6 +656,11 @@ The port follows the code. `rules-checker` should not report these as drift.
   play: milestone 8).
 - **A new game's seed:** the release cart mixes the frame count into the generator when
   the level menu starts a game, so games differ; test carts keep the fixed seed.
+- **The ants count** in the HUD is the ants still to spawn (`n_sched - sched_i`), with no
+  progress bar: it reads 0 while the last ants (the boss on level 10) are still on the
+  board. The original shows an invasion bar, then "ANTS LEFT" counting live ants too.
+- **The lose test** compares an ant's y to `Y_LOSE` in whole and 1/256 px, not the 8.16
+  fraction byte: under 1/256 px.
 - **The selected item's name** shows in the HUD under the ants count (the user's request,
   milestone 6.5), two lines of 7 characters (LEFT / RAMP, ANT / EATER).
 - **The item bar scrolls:** it shows `BAR_ROWS` (10) rows from `bar_top`, with arrows at

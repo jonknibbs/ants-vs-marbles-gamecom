@@ -1,0 +1,14 @@
+# Speed on a busy board of every campaign ant type: two swarm packs and fifteen singles
+# (basic, fast, tank, jumper, armored, spitter, red, boss: the bigger sprites, leaps and
+# spits) against 30 Golds. A measured baseline beside `crowd` (swarms in every lane, 71):
+# this one loses 64, partly because its chewers break 5 Golds by frame 300 (`crowd` keeps
+# all 30). A change that moves it either way makes it fail; then the new number goes here.
+# At 300 all 25 ants are on the board, 25 Golds left, and the game still on (no lose).
+description = "Busy board speed with mixed ant types: ticks lost (baseline)"
+source = "tests/carts/crowd-mix.s"
+open_bios = true
+frames = 300
+
+[[check]]
+frame = 300
+ram = ["@lost=00", "@lost+1=40", "@game_state=01", "@n_ants=19", "@n_marbles=19"]

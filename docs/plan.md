@@ -514,7 +514,20 @@ Each one ends with its scenarios passing and a review.
      ten other games. `intro-rows` moved to `menu-open.s` (every level open). Space: bank `$20`
      ends at `5F1D` (release) and `5F7F` (test carts: 129 bytes left); 7.8's and later code
      goes elsewhere.
-   - 7.8 `rules-checker`; `crowd` with mixed types.
+   - Done: 7.8 `rules-checker`: no number or mechanic drifted. Two small differences
+     written into docs/rules.md (the HUD's ants count is the ants still to spawn; the lose
+     test ignores y's 8.16 fraction byte) and one slip fixed (level 10's longest schedule
+     has the boss, not the Queen). Hazard for 8: `ant_tick` reads `ANT_SPDC` only, 0 for the
+     mite, digger and Queen. Test cart `crowd-mix.s` and scenario `crowd-mix`: two swarm
+     packs and fifteen singles of every other campaign type against 30 Golds lose 64
+     ticks by frame 300, under `crowd`'s 71 (swarms in every lane), which stays the worst
+     case; the mix's chewers break 5 Golds by then. Not tested (the checker's list; golden runs cover the climbs, schedules, leap
+     and spit timing): armor running out (the next shot on HP), Frost on armor, a bomb,
+     shard or the Ant Eater on an armored ant or the boss, the chew rates of fast, tank,
+     armored, red, swarm and boss, an emerging ant's immunity to shots, bombs, shards and
+     drops, marbles meeting a pack, the boss's chew, `load_save` with a level out of
+     range, `unlock_next` at level 10 (`reached` and the record unchanged), and
+     `build_sched` past `SCHED_SLOTS` (unreachable at today's gaps).
    Watch the banks: past 7.3, the boss, intro screens and saving need a bank of their own.
    Not MMU4 for code: the BIOS's clock interrupt (IE1 bit 4) may remap it without restoring
    it. A code bank at MMU3 reached by `farcall` (its code then can't read bank `$21`), or
