@@ -7,7 +7,7 @@
 description = "Bomb: chewed to death, it explodes: ants within a lane and D_BOMB_Y die"
 source = "tests/carts/bomb.s"
 open_bios = true
-frames = 62
+frames = 92
 
 [[check]]
 frame = 60
@@ -21,4 +21,15 @@ ram = ["@play_ticks+1=37", "@n_ants=05", "@n_marbles=01", "@marbles+10=00", "@sf
 [[check]]
 frame = 62
 ram = ["@play_ticks+1=38", "@n_ants=02", "@n_marbles=00", "@ants+1=04", "@ants+7=0B",
-       "@ants+8=B8", "@ants+27=03", "@ants+33=0B", "@ants+34=B8", "@sfx=05", "@sfx_t=1E"]
+       "@ants+8=B8", "@ants+27=03", "@ants+33=0B", "@ants+34=B8", "@sfx=05", "@sfx_t=1E",
+       "0040=84", "004A=18", "004C=00", "004D=C0"]
+
+# SFX_BOMB: noise on channel 2 (SGC $84) at NOISE_RUMBLE ($00C0), level 24, for 30 ticks;
+# then the sound off.
+[[check]]
+frame = 91
+ram = ["@sfx=05", "@sfx_t=01", "0040=84"]
+
+[[check]]
+frame = 92
+ram = ["@sfx=00", "0040=00"]

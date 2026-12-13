@@ -612,7 +612,12 @@ Each one ends with its scenarios passing and a review.
      kill, Ant Eater, bomb, lose, win. The state is in the status block (`E019-E01E`).
      Scenarios assert `sfx` where each event is already tested (`place`, `full-buy`,
      `crumbs`, `drop-damage`, `eater-button`, `bomb`, `lose`, `won-next`) and
-     `sound-mute`; the tones were checked once in a WAV (`gc-cli run --audio`).
+     `sound-mute`, `sound-unmute` (the Sound button, mid-effect too); `place`, `bomb` and
+     `eater-button` read the chip's registers through an effect and after it (`bomb` and
+     `lose` to its end), `eater-button` that a lower effect leaves a higher one playing,
+     and `tutorial` that an effect asked for during a slow screen still lasts its length.
+     The tones were checked once in a WAV (`gc-cli run --audio`). Bank `$20` has about 170
+     bytes left: the next code for it should go to `$26` or `$23`.
 9. **Hardware pass.** Full-board performance with `dma_timing`; the open BIOS and the
    console's BIOS; size and banks tidied; a release cart.
 

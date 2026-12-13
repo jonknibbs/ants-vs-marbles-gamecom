@@ -1,0 +1,24 @@
+# The Sound button pressed twice (20, 40) mutes and unmutes: bomb.s's bomb at 62 plays
+# SFX_BOMB on channel 2 (as in bomb.toml). Pressed again at 70, mid-effect, it mutes and
+# silences the effect at once.
+description = "Sound button: unmuted, effects play; muting mid-effect silences it"
+source = "tests/carts/bomb.s"
+open_bios = true
+frames = 75
+press = ["20:sound:3", "40:sound:3", "70:sound:3"]
+
+[[check]]
+frame = 45
+ram = ["@sfx_mute=00", "@sfx=00"]
+
+[[check]]
+frame = 62
+ram = ["@n_ants=02", "@sfx_mute=00", "@sfx=05", "0040=84"]
+
+[[check]]
+frame = 71
+ram = ["@sfx_mute=41", "@sfx=00", "0040=00"]
+
+[[check]]
+frame = 75
+ram = ["@sfx_mute=01", "@sfx=00"]

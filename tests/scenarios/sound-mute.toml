@@ -1,21 +1,25 @@
-# The Sound button mutes and unmutes (sfx_mute bit 0; bit 6 is the button held at the last
-# pass, so a held press toggles once). bomb.s's bomb goes off on frame 62 (bomb.toml, where
-# it plays SFX_BOMB): muted at 20, it asks for SFX_BOMB and nothing plays. A second press
-# at 64 unmutes.
-description = "Sound button: muted, an effect is not played; pressed again, unmuted"
-source = "tests/carts/bomb.s"
+# The Sound button mutes (sfx_mute bit 0; bit 6 is the button held at the last pass, so a
+# held press toggles once): eater.s's Ant Eater called at 46 (eater-button.toml, where it
+# plays SFX_EATER) and the ant it eats at 50 ask for their effects, and nothing plays. A
+# second press at 52 unmutes (sound-unmute.toml plays an effect after it).
+description = "Sound button: muted, effects asked for are not played"
+source = "tests/carts/eater.s"
 open_bios = true
-frames = 68
-press = ["20:sound:3", "64:sound:3"]
+frames = 55
+press = ["20:sound:3", "30:d:3", "35:d:3", "40:d:3", "46:a:3", "52:sound:3"]
 
 [[check]]
 frame = 22
 ram = ["@sfx_mute=41", "@sfx=00"]
 
 [[check]]
-frame = 62
-ram = ["@sfx_mute=01", "@sfx=00", "@sfx_req=00", "@n_ants=02", "@n_marbles=00"]
+frame = 47
+ram = ["@sfx_mute=01", "@eater_y=CE", "@sfx=00", "@sfx_req=00", "0040=00"]
 
 [[check]]
-frame = 68
-ram = ["@sfx_mute=00", "@sfx=00"]
+frame = 50
+ram = ["@ants_killed=01", "@sfx=00", "@sfx_req=00", "0040=00"]
+
+[[check]]
+frame = 55
+ram = ["@sfx_mute=40", "@sfx=00"]

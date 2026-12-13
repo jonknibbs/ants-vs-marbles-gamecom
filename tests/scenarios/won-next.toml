@@ -21,7 +21,7 @@ ram = ["@game_state=06", "@level=02", "@crumbs=01", "@crumbs+1=B8",
 
 [[check]]
 frame = 59
-ram = ["@game_state=06", "@screen=06"]
+ram = ["@game_state=06", "@screen=06", "@sfx=00", "0040=00"]
 
 [[check]]
 frame = 70

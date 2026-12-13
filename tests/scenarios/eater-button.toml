@@ -5,7 +5,7 @@
 description = "Ant Eater: D, D, D, then A calls it"
 source = "tests/carts/eater.s"
 open_bios = true
-frames = 47
+frames = 62
 press = ["30:d:3", "35:d:3", "40:d:3", "46:a:3"]
 
 [[check]]
@@ -16,4 +16,19 @@ ram = ["@play_ticks+1=28", "@selected=0D", "@eater_y=00", "@cooldowns+26=00",
 [[check]]
 frame = 47
 ram = ["@play_ticks+1=29", "@eater_y=CE", "@eater_y+1=FA", "@cooldowns+26=15",
-       "@cooldowns+27=18", "@selected=0D", "@sfx=04", "@sfx_t=0F"]
+       "@cooldowns+27=18", "@selected=0D", "@sfx=04", "@sfx_t=0F",
+       "0040=84", "004A=18", "004C=00", "004D=20"]
+
+# SFX_EATER: noise on channel 2 at NOISE_HISS ($0020) for 15 ticks. The ant it eats at 50
+# asks for SFX_KILL, lower: the Ant Eater's effect plays on, its count not restarted.
+[[check]]
+frame = 50
+ram = ["@ants_killed=01", "@sfx=04", "@sfx_t=0C"]
+
+[[check]]
+frame = 61
+ram = ["@sfx=04", "@sfx_t=01"]
+
+[[check]]
+frame = 62
+ram = ["@sfx=00", "0040=00"]
