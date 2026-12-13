@@ -11,8 +11,8 @@ scenario uses it:** add fields in the spare bytes, never in between. Words are b
 
 | Address | Label | Bytes | Holds |
 |---|---|---|---|
-| `E000` | `game_state` | 1 | 0 title, 1 play, 2 paused, 3 won, 4 lost, 5 the level menu (`ST_*`) |
-| `E001` | `screen` | 1 | the last screen drawn in full: 0 none, 1 title, 2 board, 3 won, 4 lost, 5 the level menu (`SCR_*`) |
+| `E000` | `game_state` | 1 | 0 title, 1 play, 2 paused, 3 won, 4 lost, 5 the level menu, 6 a level's intro (`ST_*`) |
+| `E001` | `screen` | 1 | the last screen drawn in full: 0 none, 1 title, 2 board, 3 won, 4 lost, 5 the level menu, 6 a level's intro (`SCR_*`) |
 | `E002` | `level` | 1 | campaign level, 1-10 |
 | `E003` | `crumbs` | 2 | crumbs, binary (milestone 4) |
 | `E005` | `ants_alive` | 1 | ants on the board (milestone 3) |

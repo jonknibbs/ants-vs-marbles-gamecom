@@ -1,11 +1,12 @@
-# The won screen after level 1, and A starts level 2 (docs/rules.md, Campaign): its 440
-# crumbs ($1B8), Gold, the Shooter and the glove (12) unlocked ($1003), the Shooter selected, the board
-# drawn. The press that left the won screen buys nothing in the new level.
-description = "Won screen; A starts the next level"
+# The won screen after level 1, and A starts level 2 (docs/rules.md, Campaign): its intro,
+# the level already made, as the original's startGame makes it: its 440 crumbs ($1B8),
+# Gold, the Shooter and the glove (12) unlocked ($1003), the Shooter selected. A on the
+# intro plays it: the board drawn. Neither press buys anything in the new level.
+description = "Won screen; A shows the next level's intro, made; A there plays it"
 source = "tests/carts/won.s"
 open_bios = true
-frames = 60
-press = ["40:a:3"]
+frames = 70
+press = ["40:a:3", "60:a:3"]
 
 [[check]]
 frame = 30
@@ -13,9 +14,13 @@ ram = ["@game_state=03", "@screen=03", "@level=01", "@build_flags=01"]
 
 [[check]]
 frame = 41
-ram = ["@game_state=01", "@level=02", "@crumbs=01", "@crumbs+1=B8",
+ram = ["@game_state=06", "@level=02", "@crumbs=01", "@crumbs+1=B8",
        "@unlocked=10", "@unlocked+1=03", "@selected=01"]
 
 [[check]]
-frame = 60
+frame = 59
+ram = ["@game_state=06", "@screen=06"]
+
+[[check]]
+frame = 70
 ram = ["@game_state=01", "@screen=02", "@n_marbles=00", "@crumbs=01", "@crumbs+1=B8"]

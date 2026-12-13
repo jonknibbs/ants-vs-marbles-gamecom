@@ -6,6 +6,7 @@
 The original's numbers (jonknibbs/PVZ-clone at b7ae664) are written here once, in the
 original's units, and converted with the formulas in docs/rules.md. Change a rule here and in
 docs/rules.md together, then regenerate. Never edit the generated files by hand.
+tables.s ends with the level intros' text and rows (INTRO_*, from LEVELS), in bank $23.
 """
 
 import math
@@ -115,6 +116,50 @@ LEVELS = [
     ("Queen's Court", [], ["boss"], False, False, True),
 ]
 HEALTH = [0.55, 0.6, 0.7, 0.7, 0.75, 0.8, 0.95, 1.1, 1.25, 1.3]
+
+# The intro screens (milestone 7.6): the original's words (definitions.ts ITEM_DEFINITIONS'
+# names and descriptions, ANT_DESCRIPTIONS, LEVEL_DEFINITIONS' tips; menus.ts for the glove
+# and the Ant Eater), cut to fit 200 px in the port's font (' ' to 'Z', no ';'): a name and
+# cost of up to 28 characters, a line of up to 28 under it, a tip of two lines of 32.
+INTRO_ITEMS = {  # key: name, line
+    "gold": ("GOLD", "MAKES CRUMBS"),
+    "red": ("SHOOTER", "SHOOTS"),
+    "blue": ("FROST", "SLOWS ANTS"),
+    "twin": ("TWIN", "SHOOTS X2"),
+    "steel": ("STEEL", "TOUGH WALL, HEAVY DROP"),
+    "bomb": ("BOMB", "EXPLODES ON CONTACT"),
+    "glass": ("GLASS", "SHATTERS: SHARDS CUT ANTS"),
+    "spring": ("SPRING", "BOUNCES MARBLES BACK UP"),
+    "rampL": ("LEFT RAMP", "SLIDES MARBLES A LANE LEFT"),
+    "rampR": ("RIGHT RAMP", "SLIDES MARBLES A LANE RIGHT"),
+    "boost": ("BOOST", "SPEEDS MARBLES: HITS HARDER"),
+    "ring": ("RING", "PASSING MARBLES EARN CRUMBS"),
+    "glove": ("GLOVE", "PICKS UP AND MOVES MARBLES"),
+    "eater": ("ANT EATER", "SWEEPS THE MAZE CLEAN"),
+}
+INTRO_ANTS = {
+    "basic": ("WORKER ANT", "CHEWS ANYTHING IN ITS WAY"),
+    "fast": ("SPRINTER", "QUICK BUT FRAGILE"),
+    "tank": ("TANK ANT", "SLOW AND VERY TOUGH"),
+    "jumper": ("HOPPER", "LEAPS THE FIRST MARBLE"),
+    "swarm": ("SWARM", "ARRIVES IN PACKS OF FIVE"),
+    "armored": ("ARMORED ANT", "ITS SHIELD SOAKS UP SHOTS"),
+    "spitter": ("SPITTER", "SPITS POISON FROM AFAR"),
+    "red": ("FIRE ANT", "HUGE, SLOW, DEVASTATING BITE"),
+    "boss": ("THE QUEEN", "ENORMOUS. BRING EVERYTHING!"),
+}
+INTRO_TIPS = [
+    ("TAP A LANE TO DROP A MARBLE.", "HIGHER DROPS HIT HARDER!"),
+    ("GOLD MARBLES MAKE CRUMBS.", "TAP CRUMBS TO COLLECT THEM."),
+    ("STEEL HITS HARD FROM HIGH UP.", "THE ANT EATER CLEARS THE MAZE."),
+    ("FROST SLOWS ANTS. HOPPERS SKIP", "THE FIRST MARBLE THEY MEET."),
+    ("TRACK PIECES STEER MARBLES.", "TAP A SPRING TO SET ITS POWER."),
+    ("BOMBS BLOW UP ON CONTACT AND", "IGNORE ARMOR."),
+    ("GLASS SHARDS CUT ANTS. BOOST", "MAKES MARBLES HIT HARDER."),
+    ("RINGS PAY CRUMBS EACH TIME A", "MARBLE PASSES THROUGH."),
+    ("EVERYTHING YOU HAVE LEARNED.", "BUILD A MACHINE!"),
+    ("THE QUEEN IS COMING.", "HOLD THE LINE!"),
+]
 
 FREE_ROLLS = [  # game.ts buildFreePlaySchedule, in order: index >, chance, type
     (6, 0.30, "fast"), (15, 0.25, "tank"), (9, 0.20, "jumper"), (20, 0.20, "armored"),
@@ -477,6 +522,74 @@ def tables_s() -> str:
     o.append("\nTABLES_END:\n")
     o.append("        .if (TABLES_START & $E000) != ((TABLES_END - 1) & $E000)\n"
              "        .error \"bank $21 (play.s code, then tables.s) is past 7FFF\"\n"
+             "        .endif\n")
+    o.append(intro_s())
+    return "".join(o)
+
+
+SCREEN_W, CHAR_W = 200, 6
+INTRO_ROW_BYTES = 12
+
+
+def intro_s() -> str:
+    """The intro screens' data, in bank $23 after game.s's code there (code23_end)."""
+    o = ["\n;; The intro screens (game.s, draw_intro), in bank $23 after its code: INTRO_LEVELS\n"
+         ";; points at each level's record: .dw its heading, its tip's two lines; .db their\n"
+         ";; screen x (centred), the rows; then each row (what the level brings: its items,\n"
+         ";; the glove, the Ant Eater, its ants, as the original's intro lists them),\n"
+         f";; {INTRO_ROW_BYTES} bytes: .db the icon's sheet x, y, w, h, its screen x and y offset\n"
+         ";; (centred on a 24 px column and the 16 px of text); .dw the cost (0: none), the\n"
+         ";; name, the line under it.\n"
+         "        .bank $23\n        .org code23_end\nINTRO_START:\nINTRO_LEVELS:\n"]
+    names = [f"intro_{i + 1}" for i in range(len(LEVELS))]
+    o.extend(f"        .dw {', '.join(names[i:i + 5])}\n" for i in range(0, len(names), 5))
+
+    def centred(s: str, width: int) -> int:
+        assert len(s) <= width, s
+        return (SCREEN_W - len(s) * CHAR_W) // 2
+
+    def asm_str(s: str) -> str:
+        assert all(" " <= ch <= "Z" and ch not in '";%&=@' for ch in s), s
+        return f'"{s}", 0'
+
+    strings: dict[str, str] = {}
+
+    def label(s: str) -> str:
+        if s not in strings:
+            strings[s] = f"is_{len(strings)}"
+        return strings[s]
+
+    def row(sprite: str, cost: str, name: str, line: str) -> str:
+        assert len(name) + (len(cost) and 4) <= 28 and len(line) <= 28, (name, line)
+        x = f"2 + (24 - {sprite}_W) / 2"
+        dy = f"((32 - {sprite}_H) / 2 - 8) & $FF"
+        return (f"        .db {sprite}_X, {sprite}_Y, {sprite}_W, {sprite}_H, {x}, {dy}\n"
+                f"        .dw {cost or 0}, {label(name)}, {label(line)}\n")
+
+    for i, (name, new_items, new_ants, g, e, boss) in enumerate(LEVELS):
+        head = f"LEVEL {i + 1}: {name.upper()}"
+        tip1, tip2 = INTRO_TIPS[i]
+        rows = []
+        for it in new_items:
+            suf = ITEMS[ITEM_INDEX[it]][1]
+            rows.append(row(f"I_{suf}", f"COST_{suf}", *INTRO_ITEMS[it]))
+        if g:
+            rows.append(row("I_GLOVE", "", *INTRO_ITEMS["glove"]))
+        if e:
+            rows.append(row("I_EATER", "", *INTRO_ITEMS["eater"]))
+        for a in new_ants:
+            rows.append(row(f"A_{ANTS[ANT_INDEX[a]][1]}", "", *INTRO_ANTS[a]))
+        assert len(rows) <= 4, "the intro has room for 4 rows"
+        o.append(f"intro_{i + 1}:\n")
+        o.append(f"        .dw {label(head)}, {label(tip1)}, {label(tip2)}\n")
+        o.append(f"        .db {centred(head, 32)}, {centred(tip1, 32)}, {centred(tip2, 32)}, "
+                 f"{len(rows)}\n")
+        o.extend(rows)
+    for s, lab in strings.items():
+        o.append(f"{lab}: .db {asm_str(s)}\n")
+    o.append("INTRO_END:\n"
+             "        .if INTRO_END > $8000\n"
+             "        .error \"bank $23 (game.s's code, then the intro's data) is past 7FFF\"\n"
              "        .endif\n")
     return "".join(o)
 

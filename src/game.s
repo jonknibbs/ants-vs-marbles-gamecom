@@ -5,7 +5,8 @@
 ; play.s and tables.s, in that order, and the sprite sheet (sheet.bin) in bank $24
 ; (`.include` paths are relative to the entry file). play.s's code continues this
 ; file's code in bank $20 (code20_end); tables.s continues its data in bank $21
-; (data21_end), and a test script has bank $22. Every TEST_* must be set, in each of them:
+; (data21_end), then puts the intro's data in bank $23 after this file's code there
+; (code23_end); a test script has bank $22. Every TEST_* must be set, in each of them:
 ;
 ;   TEST_STATE   the state the game boots into: ST_TITLE in the release cart; ST_PLAY starts
 ;                level TEST_LEVEL straight away; ST_WON and ST_LOST show those screens
@@ -47,6 +48,7 @@ BOARD_W = 77                    ; touch columns 3-7 (docs/plan.md, Lanes on the 
 BAR_X = BOARD_X + BOARD_W       ; the item bar's first column (124)
 PAUSED_X = BOARD_X + (BOARD_W - 6 * CHAR_W) / 2   ; "PAUSED", centred in the chute
 PAUSED_Y = 76
+PAUSED_QUIT_Y = PAUSED_Y + 8    ; "B QUIT" under it: B leaves the level for the level menu
 ; The item bar: a column right of the chute, one item a touch row (y = row x 16), in IT_*
 ; order. Each row: the icon, the cost (light when the crumbs are short), '<' if selected,
 ; and under the cost a bar that shrinks as the cooldown runs out. With more items than
@@ -80,6 +82,7 @@ ST_PAUSED = 2
 ST_WON = 3
 ST_LOST = 4
 ST_MENU = 5
+ST_INTRO = 6                    ; a level's intro (draw_intro), its board made, before play
 
 ; --- screens (status block: screen): the last one drawn in full
 SCR_NONE = 0
@@ -88,6 +91,7 @@ SCR_BOARD = 2
 SCR_WON = 3
 SCR_LOST = 4
 SCR_MENU = 5
+SCR_INTRO = 6
 
 ; --- error codes (status block: error); 0 = none
 ERR_NONE = 0
@@ -560,6 +564,8 @@ update: call read_input
         jmp z, paused_tick
         cmp r0, #ST_MENU
         jmp z, menu_tick
+        cmp r0, #ST_INTRO
+        jmp z, intro_tick
         call a_or_tap           ; title, won or lost: A or a tap moves on
         br z, .done
         mov r0, game_state
@@ -578,7 +584,7 @@ update: call read_input
         cmp r0, #CAMPAIGN_LEVELS
         br nc, .title
         inc r0
-        jmp start_level
+        jmp intro_level
 .title: mov r0, #ST_TITLE       ; lost, or the last level won: back to the title
         jmp show_state
 .done:  ret
@@ -615,7 +621,10 @@ play_tick:
         mov game_state, r0
         jmp draw_paused
 
+; Paused: Pause plays on, B quits the level for the level menu.
 paused_tick:
+        mov r0, pad2_new
+        bbs r0, #PAD2_B, to_menu
         mov r0, pad_new
         bbc r0, #PAD_PAUSE, .done
         mov r0, #ST_PLAY
@@ -623,8 +632,41 @@ paused_tick:
         jmp clear_paused
 .done:  ret
 
-; Start level r0: a fresh board, in play.
+; The intro: A or a tap plays the level, B goes back to the level menu.
+intro_tick:
+        mov r0, pad2_new
+        bbs r0, #PAD2_B, to_menu
+        call a_or_tap
+        br z, .done
+        br play_level
+.done:  ret
+
+; Back to the level menu, at this level (the intro's B, and the pause's).
+to_menu:
+        mov r0, level
+        mov menu_pick, r0
+        mov r0, #ST_MENU
+        jmp show_state
+
+; Start level r0 with its intro (the menu, the won screen): the board is made now, as the
+; original's startGame makes it, and the intro's A or tap plays it (intro_tick).
+intro_level:
+        call level_setup
+        mov r0, #ST_INTRO
+        mov game_state, r0
+        farcall draw_intro
+        ret
+
+; Start level r0 in play at once (a test cart's TEST_STATE ST_PLAY).
 start_level:
+        call level_setup
+play_level:
+        mov r0, #ST_PLAY
+        mov game_state, r0
+        jmp draw_board
+
+; A fresh board for level r0.
+level_setup:
         mov level, r0
         movw rr0, #0
         movw play_ticks, rr0
@@ -634,10 +676,7 @@ start_level:
         mov ants_alive, r0
         mov ants_left, r0
         mov ants_killed, r0
-        call level_init
-        mov r0, #ST_PLAY
-        mov game_state, r0
-        jmp draw_board
+        jmp level_init
 
 ; The level menu: Up and Down move the '>' (wrapping), A starts its level, a tap starts
 ; the level of the touch row tapped (row n - 1: level n), B goes back to the title.
@@ -660,7 +699,7 @@ menu_tick:
         xor r1, r3
         movw rng + 2, rr0
         mov r0, menu_pick
-        jmp start_level
+        jmp intro_level
 .move:  mov r2, menu_pick
         bbc r0, #PAD_UP, .dn
         dec r2
@@ -919,6 +958,7 @@ draw_lost:
 
 draw_paused:
         text PAUSED_X, PAUSED_Y, s_paused
+        text PAUSED_X, PAUSED_QUIT_Y, s_quit
         ret
 
 ; Draw the next character (name_pos, 0-13: line 1's 7, then line 2's) of hud_name's name
@@ -1130,11 +1170,13 @@ hud_update:
         jmp .row
 .done:  ret
 
-; Blanks the text's 36x8 block on both pages. Once the chute has sprites, render must
+; Blanks the text's two 36x8 blocks on both pages. Once the chute has sprites, render must
 ; redraw what was under it.
 clear_paused:
         movw rr12, #VRAM0 + PAUSED_X * COLUMN + PAUSED_Y / 4
-        clr r8
+        call .blank
+        movw rr12, #VRAM0 + PAUSED_X * COLUMN + PAUSED_QUIT_Y / 4
+.blank: clr r8
         clr r9
         mov r5, #6 * CHAR_W
 .c:     call put_column
@@ -1777,10 +1819,76 @@ put_column:
 
 code20_end:                     ; play.s's code goes on from here, in bank $20
 
+; The font: ' ' (32) to 'Z' (90), 7 rows a glyph, 5 bits a row, bit 4 on the left. The
+; studio's Starfall font, which was drawn for it. A macro: bank $21 and bank $23 each hold
+; a copy at 6000, so put_char reads one whichever of them is mapped at MMU3.
+        .macro font_glyphs
+        .db %00000, %00000, %00000, %00000, %00000, %00000, %00000  ; ' '
+        .db %00100, %00100, %00100, %00100, %00100, %00000, %00100  ; !
+        .ds 7, 0                                                    ; "
+        .db %00100, %01110, %11111, %00100, %00100, %00100, %00000  ; # (ours: the bar's up arrow)
+        .db %00000, %00100, %00100, %00100, %11111, %01110, %00100  ; $ (ours: the bar's down arrow)
+        .ds 7 * 2, 0                                                ; % &
+        .db %00100, %00100, %00000, %00000, %00000, %00000, %00000  ; '
+        .db %00010, %00100, %01000, %01000, %01000, %00100, %00010  ; (
+        .db %01000, %00100, %00010, %00010, %00010, %00100, %01000  ; )
+        .db %00000, %00100, %10101, %01110, %10101, %00100, %00000  ; *
+        .db %00000, %00100, %00100, %11111, %00100, %00100, %00000  ; +
+        .db %00000, %00000, %00000, %00000, %00110, %00100, %01000  ; ,
+        .db %00000, %00000, %00000, %11111, %00000, %00000, %00000  ; -
+        .db %00000, %00000, %00000, %00000, %00000, %01100, %01100  ; .
+        .db %00001, %00010, %00010, %00100, %01000, %01000, %10000  ; /
+        .db %01110, %10001, %10011, %10101, %11001, %10001, %01110  ; 0
+        .db %00100, %01100, %00100, %00100, %00100, %00100, %01110  ; 1
+        .db %01110, %10001, %00001, %00010, %00100, %01000, %11111  ; 2
+        .db %11111, %00010, %00100, %00010, %00001, %10001, %01110  ; 3
+        .db %00010, %00110, %01010, %10010, %11111, %00010, %00010  ; 4
+        .db %11111, %10000, %11110, %00001, %00001, %10001, %01110  ; 5
+        .db %00110, %01000, %10000, %11110, %10001, %10001, %01110  ; 6
+        .db %11111, %00001, %00010, %00100, %01000, %01000, %01000  ; 7
+        .db %01110, %10001, %10001, %01110, %10001, %10001, %01110  ; 8
+        .db %01110, %10001, %10001, %01111, %00001, %00010, %01100  ; 9
+        .db %00000, %01100, %01100, %00000, %01100, %01100, %00000  ; :
+        .ds 7, 0                                                    ; ;
+        .db %00010, %00100, %01000, %10000, %01000, %00100, %00010  ; < (ours: the bar's mark)
+        .ds 7, 0                                                    ; =
+        .db %01000, %00100, %00010, %00001, %00010, %00100, %01000  ; > (ours: the menu's mark)
+        .db %01110, %10001, %00001, %00010, %00100, %00000, %00100  ; ?
+        .ds 7, 0                                                    ; @
+        .db %01110, %10001, %10001, %11111, %10001, %10001, %10001  ; A
+        .db %11110, %10001, %10001, %11110, %10001, %10001, %11110  ; B
+        .db %01110, %10001, %10000, %10000, %10000, %10001, %01110  ; C
+        .db %11100, %10010, %10001, %10001, %10001, %10010, %11100  ; D
+        .db %11111, %10000, %10000, %11110, %10000, %10000, %11111  ; E
+        .db %11111, %10000, %10000, %11110, %10000, %10000, %10000  ; F
+        .db %01110, %10001, %10000, %10111, %10001, %10001, %01111  ; G
+        .db %10001, %10001, %10001, %11111, %10001, %10001, %10001  ; H
+        .db %01110, %00100, %00100, %00100, %00100, %00100, %01110  ; I
+        .db %00111, %00010, %00010, %00010, %00010, %10010, %01100  ; J
+        .db %10001, %10010, %10100, %11000, %10100, %10010, %10001  ; K
+        .db %10000, %10000, %10000, %10000, %10000, %10000, %11111  ; L
+        .db %10001, %11011, %10101, %10101, %10001, %10001, %10001  ; M
+        .db %10001, %10001, %11001, %10101, %10011, %10001, %10001  ; N
+        .db %01110, %10001, %10001, %10001, %10001, %10001, %01110  ; O
+        .db %11110, %10001, %10001, %11110, %10000, %10000, %10000  ; P
+        .db %01110, %10001, %10001, %10001, %10101, %10010, %01101  ; Q
+        .db %11110, %10001, %10001, %11110, %10100, %10010, %10001  ; R
+        .db %01111, %10000, %10000, %01110, %00001, %00001, %11110  ; S
+        .db %11111, %00100, %00100, %00100, %00100, %00100, %00100  ; T
+        .db %10001, %10001, %10001, %10001, %10001, %10001, %01110  ; U
+        .db %10001, %10001, %10001, %10001, %10001, %01010, %00100  ; V
+        .db %10001, %10001, %10001, %10101, %10101, %10101, %01010  ; W
+        .db %10001, %10001, %01010, %00100, %01010, %10001, %10001  ; X
+        .db %10001, %10001, %01010, %00100, %00100, %00100, %00100  ; Y
+        .db %11111, %00001, %00010, %00100, %01000, %10000, %11111  ; Z
+        .endm
+
 ; ================================================================= bank $21: data
 ; Mapped at MMU3, 6000-7FFF, by `start`. The CPU reads it there.
         .bank $21
         .org $6000
+font:                           ; first in the bank, as in bank $23 (font23)
+        font_glyphs
 
 ; The title's pictures (draw_title): sheet x, y, w, h, screen x, y.
 title_pics:
@@ -1795,6 +1903,7 @@ TITLE_PICS = ($ - title_pics) / 6
 s_press:  .db "PRESS A OR TAP", 0
 s_level:  .db "LEVEL", 0
 s_paused: .db "PAUSED", 0
+s_quit:   .db "B QUIT", 0
 s_won:    .db "LEVEL CLEAR", 0
 s_lost:   .db "GAME OVER", 0
 s_again:  .db "PRESS A", 0
@@ -1873,67 +1982,6 @@ spr_ant:
         .db A_BOSS_X, A_BOSS_Y, A_BOSS_W, A_BOSS_H
         .db A_BASIC_X, A_BASIC_Y, A_BASIC_W, A_BASIC_H
 
-; The font: ' ' (32) to 'Z' (90), 7 rows a glyph, 5 bits a row, bit 4 on the left. The
-; studio's Starfall font, which was drawn for it.
-font:
-        .db %00000, %00000, %00000, %00000, %00000, %00000, %00000  ; ' '
-        .db %00100, %00100, %00100, %00100, %00100, %00000, %00100  ; !
-        .ds 7, 0                                                    ; "
-        .db %00100, %01110, %11111, %00100, %00100, %00100, %00000  ; # (ours: the bar's up arrow)
-        .db %00000, %00100, %00100, %00100, %11111, %01110, %00100  ; $ (ours: the bar's down arrow)
-        .ds 7 * 2, 0                                                ; % &
-        .db %00100, %00100, %00000, %00000, %00000, %00000, %00000  ; '
-        .db %00010, %00100, %01000, %01000, %01000, %00100, %00010  ; (
-        .db %01000, %00100, %00010, %00010, %00010, %00100, %01000  ; )
-        .db %00000, %00100, %10101, %01110, %10101, %00100, %00000  ; *
-        .db %00000, %00100, %00100, %11111, %00100, %00100, %00000  ; +
-        .db %00000, %00000, %00000, %00000, %00110, %00100, %01000  ; ,
-        .db %00000, %00000, %00000, %11111, %00000, %00000, %00000  ; -
-        .db %00000, %00000, %00000, %00000, %00000, %01100, %01100  ; .
-        .db %00001, %00010, %00010, %00100, %01000, %01000, %10000  ; /
-        .db %01110, %10001, %10011, %10101, %11001, %10001, %01110  ; 0
-        .db %00100, %01100, %00100, %00100, %00100, %00100, %01110  ; 1
-        .db %01110, %10001, %00001, %00010, %00100, %01000, %11111  ; 2
-        .db %11111, %00010, %00100, %00010, %00001, %10001, %01110  ; 3
-        .db %00010, %00110, %01010, %10010, %11111, %00010, %00010  ; 4
-        .db %11111, %10000, %11110, %00001, %00001, %10001, %01110  ; 5
-        .db %00110, %01000, %10000, %11110, %10001, %10001, %01110  ; 6
-        .db %11111, %00001, %00010, %00100, %01000, %01000, %01000  ; 7
-        .db %01110, %10001, %10001, %01110, %10001, %10001, %01110  ; 8
-        .db %01110, %10001, %10001, %01111, %00001, %00010, %01100  ; 9
-        .db %00000, %01100, %01100, %00000, %01100, %01100, %00000  ; :
-        .ds 7, 0                                                    ; ;
-        .db %00010, %00100, %01000, %10000, %01000, %00100, %00010  ; < (ours: the bar's mark)
-        .ds 7, 0                                                    ; =
-        .db %01000, %00100, %00010, %00001, %00010, %00100, %01000  ; > (ours: the menu's mark)
-        .db %01110, %10001, %00001, %00010, %00100, %00000, %00100  ; ?
-        .ds 7, 0                                                    ; @
-        .db %01110, %10001, %10001, %11111, %10001, %10001, %10001  ; A
-        .db %11110, %10001, %10001, %11110, %10001, %10001, %11110  ; B
-        .db %01110, %10001, %10000, %10000, %10000, %10001, %01110  ; C
-        .db %11100, %10010, %10001, %10001, %10001, %10010, %11100  ; D
-        .db %11111, %10000, %10000, %11110, %10000, %10000, %11111  ; E
-        .db %11111, %10000, %10000, %11110, %10000, %10000, %10000  ; F
-        .db %01110, %10001, %10000, %10111, %10001, %10001, %01111  ; G
-        .db %10001, %10001, %10001, %11111, %10001, %10001, %10001  ; H
-        .db %01110, %00100, %00100, %00100, %00100, %00100, %01110  ; I
-        .db %00111, %00010, %00010, %00010, %00010, %10010, %01100  ; J
-        .db %10001, %10010, %10100, %11000, %10100, %10010, %10001  ; K
-        .db %10000, %10000, %10000, %10000, %10000, %10000, %11111  ; L
-        .db %10001, %11011, %10101, %10101, %10001, %10001, %10001  ; M
-        .db %10001, %10001, %11001, %10101, %10011, %10001, %10001  ; N
-        .db %01110, %10001, %10001, %10001, %10001, %10001, %01110  ; O
-        .db %11110, %10001, %10001, %11110, %10000, %10000, %10000  ; P
-        .db %01110, %10001, %10001, %10001, %10101, %10010, %01101  ; Q
-        .db %11110, %10001, %10001, %11110, %10100, %10010, %10001  ; R
-        .db %01111, %10000, %10000, %01110, %00001, %00001, %11110  ; S
-        .db %11111, %00100, %00100, %00100, %00100, %00100, %00100  ; T
-        .db %10001, %10001, %10001, %10001, %10001, %10001, %01110  ; U
-        .db %10001, %10001, %10001, %10001, %10001, %01010, %00100  ; V
-        .db %10001, %10001, %10001, %10101, %10101, %10101, %01010  ; W
-        .db %10001, %10001, %01010, %00100, %01010, %10001, %10001  ; X
-        .db %10001, %10001, %01010, %00100, %00100, %00100, %00100  ; Y
-        .db %11111, %00001, %00010, %00100, %01000, %10000, %11111  ; Z
 
 ; The entry file includes play.s next: its code goes in bank $20 after game.s's
 ; (code20_end), then it comes back here (data21_end) for tables.s (a test script has bank $22).
@@ -1941,3 +1989,138 @@ data21_end:
         .if TEST_SCRIPT == 0
 test_script = 0                 ; no script (a test cart defines one after tables.s)
         .endif
+
+; ================================================================= bank $23: screens
+; Code run outside the tick, called from bank $20 by `farcall`, which maps this bank at
+; MMU3 in place of bank $21 for the call. So it reads its own strings and its own copy of
+; the font (at the same address, for put_char), and never bank $21's data. tables.s puts
+; the intro's data after this code (code23_end).
+        .bank $23
+        .org $6000
+font23:
+        font_glyphs
+        .if font23 != font
+        .error "bank $23's font must be at bank $21's font's address"
+        .endif
+
+INTRO_HEAD_Y = 4                ; the heading, "LEVEL n: NAME", centred
+INTRO_TIP_Y = 16                ; the tip's two lines, centred
+INTRO_NEW_Y = 36                ; "NEW THIS LEVEL", if it brings anything
+INTRO_ROW_Y = 48                ; the first row: an icon, its name (and cost), a line
+INTRO_ROW_H = 24
+INTRO_TEXT_X = 28
+INTRO_KEYS_Y = 148
+
+; The intro before a level (milestone 7.6), as the original's: the level's number and
+; name, its tip, and a row for each thing it brings (its items, the glove, the Ant Eater,
+; its ants: INTRO_LEVELS, from tools/rules_gen.py), then the buttons. Uses r0-r15, and
+; hud_row and hud_item (hud_update's, free outside play: draw_board sets them up again).
+draw_intro:
+        call clear_screen
+        text (SCREEN_W - 15 * CHAR_W) / 2, INTRO_KEYS_Y, s_intro_keys
+        mov r0, level           ; rr6 -> the level's record
+        dec r0
+        clr r2
+        mov r3, r0
+        sll r3
+        addw rr2, #INTRO_LEVELS
+        movw rr6, @rr2
+        pushw rr6
+        movw rr0, @rr6          ; the heading
+        movw rr10, rr0
+        mov r0, 6(rr6)
+        mov r1, #INTRO_HEAD_Y
+        call put_at
+        popw rr6
+        pushw rr6
+        movw rr0, 2(rr6)        ; the tip
+        movw rr10, rr0
+        mov r0, 7(rr6)
+        mov r1, #INTRO_TIP_Y
+        call put_at
+        popw rr6
+        pushw rr6
+        movw rr0, 4(rr6)
+        movw rr10, rr0
+        mov r0, 8(rr6)
+        mov r1, #INTRO_TIP_Y + 8
+        call put_at
+        popw rr6
+        mov r0, 9(rr6)          ; the rows: hud_row counts them down, hud_item is their y
+        mov hud_row, r0
+        cmp r0, #0
+        jmp z, .done
+        pushw rr6
+        text (SCREEN_W - 14 * CHAR_W) / 2, INTRO_NEW_Y, s_intro_new
+        popw rr6
+        addw rr6, #10
+        mov r0, #INTRO_ROW_Y
+        mov hud_item, r0
+.row:   pushw rr6
+        mov r0, @rr6            ; the icon, see-through: sheet x, y, w, h
+        mov r8, r0
+        mov r0, 1(rr6)
+        mov r9, r0
+        mov r2, 2(rr6)
+        mov r3, 3(rr6)
+        mov r1, 5(rr6)          ; at the row's y + its offset, and its x
+        mov r0, hud_item
+        add r1, r0
+        mov r0, 4(rr6)
+        mov r7, #DMC_TRANSPARENT
+        call blit_both
+        popw rr6
+        pushw rr6
+        movw rr0, 8(rr6)        ; its name
+        movw rr10, rr0
+        mov r0, #INTRO_TEXT_X
+        mov r1, hud_item
+        call put_at
+        popw rr6
+        pushw rr6
+        movw rr0, 6(rr6)        ; its cost, if it has one, after the name
+        cmpw rr0, #0
+        br z, .line
+        pushw rr0
+        mov r0, #' '
+        call put_char
+        popw rr0
+        mov r15, #1
+        call put_u16
+.line:  popw rr6
+        pushw rr6
+        movw rr0, 10(rr6)       ; the line under it
+        movw rr10, rr0
+        mov r0, #INTRO_TEXT_X
+        mov r1, hud_item
+        add r1, #8
+        call put_at
+        popw rr6
+        addw rr6, #12
+        mov r0, hud_item
+        add r0, #INTRO_ROW_H
+        mov hud_item, r0
+        mov r0, hud_row
+        dec r0
+        mov hud_row, r0
+        jmp nz, .row
+.done:  mov r0, #SCR_INTRO
+        mov screen, r0
+        ret
+
+; Draw the string at rr10 at screen x r0, y r1 (a multiple of 4). Moves rr10 and rr12;
+; uses r0-r9.
+put_at: clr r4
+        mov r5, r0
+        mult rr4, #COLUMN
+        srl r1
+        srl r1
+        add r5, r1
+        adc r4, #0
+        addw rr4, #VRAM0
+        movw rr12, rr4
+        jmp put_string
+
+s_intro_keys: .db "A START  B BACK", 0
+s_intro_new:  .db "NEW THIS LEVEL", 0
+code23_end:                     ; tables.s's intro data goes on from here

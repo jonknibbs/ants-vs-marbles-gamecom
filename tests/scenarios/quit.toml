@@ -1,0 +1,34 @@
+# Quitting a level (milestone 7.6): paused, B goes back to the level menu at the level
+# played. The test cart plays level 3 (480 crumbs, $1E0): A buys a Shooter (380, $17C),
+# then B in play only deselects it; Pause shows "PAUSED" and "B QUIT" (the hash, blessed
+# after looking at it, 2026-12-13: re-bless only after looking again), and B there goes to
+# the menu, '>' at level 3. A there shows level 3's intro, the board made afresh (no marble,
+# 480 crumbs, the clock at 0), and A plays it.
+description = "Pause then B quits to the level menu at the level; it restarts fresh"
+source = "tests/carts/play.s"
+open_bios = true
+frames = 130
+press = ["30:a:3", "45:b:3", "60:pause:3", "80:b:3", "100:a:3", "120:a:3"]
+
+[[check]]
+frame = 59
+ram = ["@game_state=01", "@level=03", "@selected=FF", "@n_marbles=01", "@crumbs=01",
+       "@crumbs+1=7C"]
+
+[[check]]
+frame = 79
+hash = "E80343DB"
+ram = ["@game_state=02", "@play_ticks=00", "@play_ticks+1=35"]
+
+[[check]]
+frame = 99
+ram = ["@game_state=05", "@screen=05", "@menu_pick=03", "@level=03"]
+
+[[check]]
+frame = 119
+ram = ["@game_state=06", "@screen=06", "@level=03", "@n_marbles=00", "@crumbs=01",
+       "@crumbs+1=E0", "@play_ticks=00", "@play_ticks+1=00"]
+
+[[check]]
+frame = 130
+ram = ["@game_state=01", "@screen=02", "@level=03", "@play_ticks=00", "@play_ticks+1=06"]

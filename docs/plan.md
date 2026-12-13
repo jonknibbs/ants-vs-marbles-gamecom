@@ -479,9 +479,23 @@ Each one ends with its scenarios passing and a review.
      off. Kept, as close enough (docs/rules.md, Where the port differs); the trace now
      records each spawn's exact time and `golden.py` allows a tick early only less
      than `SCHED_NEAR` (0.04) past a whole tick. No game code changed.
-   - 7.6 Intro screens: a level's number, name and what it brings, before play; A or a tap
-     starts. In play, a way to quit the level back to level select (from the pause, say),
-     with a scenario that asserts the return.
+   - Done: 7.6 Intro screens and quitting. The menu and the won screen start a level at
+     its intro (`intro_level`, `ST_INTRO`): the board made first, as the original's
+     `startGame` does, then "LEVEL n: NAME", the tip, and a row for each new item (icon,
+     name, cost, a line), the glove, the Ant Eater and each new ant, in the original's
+     words cut to fit; A or a tap plays (`play_level`), B goes back to the menu at the
+     level. `tools/rules_gen.py` writes the text and rows (`INTRO_LEVELS`) from `LEVELS`, so
+     they follow the unlocks. Paused, B quits to the level menu (`to_menu`; "B QUIT" under
+     "PAUSED"). A test cart's `TEST_STATE` ST_PLAY still starts at once (`start_level`).
+     The intro is the first code in a bank of its own: bank `$23`, at MMU3 by `farcall`
+     (`draw_intro`), its data after its code (`tables.s` ends there); the font moved to the
+     start of bank `$21` and bank `$23` holds a copy at the same address (`font_glyphs`),
+     so `put_char` works under either. Scenarios `intro` (level 5's four rows, one hash,
+     B and a tap) and `quit` (a restarted level is fresh, one hash); `start-a`, `start-tap`,
+     `boot-console-bios`, `menu`, `menu-a`, `won-next`, `won-ninth` and `dev-cash` pass
+     through the intro. Drawing it drops 10 ticks, harmless on a still screen. Space: bank
+     `$20` ends at `5EAB` in a test cart (340 bytes left), bank `$21` at `7FC7` (57 left),
+     bank `$23` at `69F4` (5.5 KiB left): new screens go there.
    - 7.7 Saving progress: a BIOS save record of the levels reached (`program_id $4156`);
      whether the menu locks levels is the user's call.
    - 7.8 `rules-checker`; `crowd` with mixed types.

@@ -1,5 +1,5 @@
-# The won screen after level 9, one short of the last: A starts level 10 (760 crumbs, $2F8),
-# the other side of the check that sends level 10's win to the title (won-last).
+# The won screen after level 9, one short of the last: A starts level 10 at its intro
+# (760 crumbs, $2F8), the other side of the check that sends level 10's win to the title (won-last).
 description = "Won screen after level 9; A starts level 10"
 source = "tests/carts/won9.s"
 open_bios = true
@@ -12,4 +12,4 @@ ram = ["@game_state=03", "@level=09"]
 
 [[check]]
 frame = 41
-ram = ["@game_state=01", "@level=0A", "@crumbs=02", "@crumbs+1=F8"]
+ram = ["@game_state=06", "@level=0A", "@crumbs=02", "@crumbs+1=F8"]

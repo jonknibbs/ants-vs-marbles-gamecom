@@ -4,18 +4,19 @@
 # - Up: level 3; three more wrap 3, 2, 1 to 10. Down wraps 10 to 1.
 # - B goes to the title; A there comes back to the menu at the level last set (level, 4,
 #   from the test cart); Down: 5.
-# - A tap on touch row 9, the last, starts level 10 at once (start-tap taps row 0).
+# - A tap on touch row 9, the last, shows level 10's intro at once (start-tap taps row 0),
+#   and a tap there plays it.
 # The hash is frame 23's screen ("CHOOSE A LEVEL" left, LEVEL 1 to LEVEL 10, '>' at LEVEL
 # 3, "A PLAY" and "B BACK" right), blessed after looking at it (2026-12-12): re-bless only
 # after looking again. VRAM reads as 0 to checks, so the mark's moves are checked by
 # menu_pick, and the drawing by this one picture.
-description = "Level menu: Up and Down wrap, B to the title and back, a tap on the last row starts level 10"
+description = "Level menu: Up and Down wrap, B to the title and back, a tap on the last row starts level 10 (its intro)"
 source = "tests/carts/menu.s"
 open_bios = true
-frames = 120
+frames = 135
 press = ["20:up:3", "26:up:3", "32:up:3", "38:up:3", "44:down:3", "50:b:3", "70:a:3",
          "90:down:3"]
-tap = ["100:100:152:3"]
+tap = ["100:100:152:3", "120:100:80:3"]
 
 [[check]]
 frame = 10
@@ -47,5 +48,9 @@ frame = 93
 ram = ["@menu_pick=05"]
 
 [[check]]
-frame = 120
-ram = ["@game_state=01", "@screen=02", "@level=0A", "@menu_pick=0A"]
+frame = 119
+ram = ["@game_state=06", "@screen=06", "@level=0A", "@menu_pick=0A"]
+
+[[check]]
+frame = 135
+ram = ["@game_state=01", "@screen=02", "@level=0A"]

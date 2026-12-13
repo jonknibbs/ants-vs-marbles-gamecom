@@ -1,0 +1,34 @@
+# A level's intro (milestone 7.6), shown when the menu or the won screen starts a level:
+# "LEVEL n: NAME", the level's tip, and a row for each thing it brings (the original's
+# intro: its items with their costs, the glove, the Ant Eater, its ants), from INTRO_LEVELS
+# (tools/rules_gen.py). The test cart opens the menu at level 4; Down and A show level 5's,
+# the fullest: four rows (left ramp 25, right ramp 25, spring 75, swarm), so draw_intro
+# leaves the next row's y, hud_item, at 48 + 4 x 24 (144, $90). B goes back to the menu at
+# level 5; A shows the intro again, made afresh, and a tap anywhere plays it.
+# The hash is frame 49's screen (the heading and tip centred, the four rows with their
+# icons, "A START  B BACK" at the bottom), blessed after looking at it (2026-12-13):
+# re-bless only after looking again.
+description = "Intro: level 5's four rows, B back to the menu at its level, a tap plays it"
+source = "tests/carts/menu.s"
+open_bios = true
+frames = 100
+press = ["20:down:3", "30:a:3", "50:b:3", "70:a:3"]
+tap = ["90:100:80:3"]
+
+[[check]]
+frame = 49
+hash = "A5ABA862"
+ram = ["@game_state=06", "@screen=06", "@level=05", "@hud_item=90", "@play_ticks=00",
+       "@play_ticks+1=00"]
+
+[[check]]
+frame = 69
+ram = ["@game_state=05", "@screen=05", "@menu_pick=05"]
+
+[[check]]
+frame = 89
+ram = ["@game_state=06", "@screen=06", "@level=05"]
+
+[[check]]
+frame = 100
+ram = ["@game_state=01", "@screen=02", "@level=05", "@play_ticks=00", "@play_ticks+1=05"]

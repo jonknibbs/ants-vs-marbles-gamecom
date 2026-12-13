@@ -1874,7 +1874,7 @@ code20_top:                     ; the end of bank $20's code
         .bank $21
         .org data21_end
 
-; Reset the board for a new level (game.s's start_level has set level and the counts).
+; Reset the board for a new level (game.s's level_setup has set level and the counts).
 level_init:
         mov r0, #3              ; both lane lists: made from nothing on the first tick
         mov lanes_stale, r0

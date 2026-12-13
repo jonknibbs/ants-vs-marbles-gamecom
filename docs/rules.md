@@ -634,8 +634,14 @@ The port follows the code. `rules-checker` should not report these as drift.
   next level on a win and offers a level select. The port's title goes to a level menu
   (milestone 6.5) that offers all ten levels, none locked, as there are no saves yet (the
   user's choice, 2026-12-12): Up and Down pick, A or a tap on a level's row starts it, B
-  goes back. A level starts at once, with no intro; on the won screen A or a tap starts
-  the next level, and after level 10 goes back to the title. The lost screen goes back to
+  goes back. A level starts at its intro, as there (milestone 7.6): "LEVEL n: NAME", the
+  level's tip and a row for each new item (with its cost), the glove, the Ant Eater and
+  each new ant, in the original's words cut to fit (`tools/rules_gen.py`, `INTRO_*`); A or
+  a tap plays it, B goes back to the menu (the original's Start and Back). The board is
+  made before the intro, as the original's `startGame` makes it. On the won screen A or a
+  tap starts the next level, and after level 10 goes back to the title. Paused, B quits
+  the level for the level menu at that level; the original quits from its Menu button,
+  after a confirmation, to the main menu. The lost screen goes back to
   the title (and the menu opens at the level lost), where the original's "Try Again"
   restarts the level. Free play, the sandbox and How to Play are not reachable yet (free
   play: milestone 8). Saving progress comes later.

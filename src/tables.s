@@ -304,3 +304,173 @@ TABLES_END:
         .if (TABLES_START & $E000) != ((TABLES_END - 1) & $E000)
         .error "bank $21 (play.s code, then tables.s) is past 7FFF"
         .endif
+
+;; The intro screens (game.s, draw_intro), in bank $23 after its code: INTRO_LEVELS
+;; points at each level's record: .dw its heading, its tip's two lines; .db their
+;; screen x (centred), the rows; then each row (what the level brings: its items,
+;; the glove, the Ant Eater, its ants, as the original's intro lists them),
+;; 12 bytes: .db the icon's sheet x, y, w, h, its screen x and y offset
+;; (centred on a 24 px column and the 16 px of text); .dw the cost (0: none), the
+;; name, the line under it.
+        .bank $23
+        .org code23_end
+INTRO_START:
+INTRO_LEVELS:
+        .dw intro_1, intro_2, intro_3, intro_4, intro_5
+        .dw intro_6, intro_7, intro_8, intro_9, intro_10
+intro_1:
+        .dw is_6, is_7, is_8
+        .db 40, 16, 28, 3
+        .db I_SHOOTER_X, I_SHOOTER_Y, I_SHOOTER_W, I_SHOOTER_H, 2 + (24 - I_SHOOTER_W) / 2, ((32 - I_SHOOTER_H) / 2 - 8) & $FF
+        .dw COST_SHOOTER, is_0, is_1
+        .db I_GLOVE_X, I_GLOVE_Y, I_GLOVE_W, I_GLOVE_H, 2 + (24 - I_GLOVE_W) / 2, ((32 - I_GLOVE_H) / 2 - 8) & $FF
+        .dw 0, is_2, is_3
+        .db A_BASIC_X, A_BASIC_Y, A_BASIC_W, A_BASIC_H, 2 + (24 - A_BASIC_W) / 2, ((32 - A_BASIC_H) / 2 - 8) & $FF
+        .dw 0, is_4, is_5
+intro_2:
+        .dw is_13, is_14, is_15
+        .db 28, 25, 19, 2
+        .db I_GOLD_X, I_GOLD_Y, I_GOLD_W, I_GOLD_H, 2 + (24 - I_GOLD_W) / 2, ((32 - I_GOLD_H) / 2 - 8) & $FF
+        .dw COST_GOLD, is_9, is_10
+        .db A_FAST_X, A_FAST_Y, A_FAST_W, A_FAST_H, 2 + (24 - A_FAST_W) / 2, ((32 - A_FAST_H) / 2 - 8) & $FF
+        .dw 0, is_11, is_12
+intro_3:
+        .dw is_22, is_23, is_24
+        .db 46, 13, 10, 3
+        .db I_STEEL_X, I_STEEL_Y, I_STEEL_W, I_STEEL_H, 2 + (24 - I_STEEL_W) / 2, ((32 - I_STEEL_H) / 2 - 8) & $FF
+        .dw COST_STEEL, is_16, is_17
+        .db I_EATER_X, I_EATER_Y, I_EATER_W, I_EATER_H, 2 + (24 - I_EATER_W) / 2, ((32 - I_EATER_H) / 2 - 8) & $FF
+        .dw 0, is_18, is_19
+        .db A_TANK_X, A_TANK_Y, A_TANK_W, A_TANK_H, 2 + (24 - A_TANK_W) / 2, ((32 - A_TANK_H) / 2 - 8) & $FF
+        .dw 0, is_20, is_21
+intro_4:
+        .dw is_29, is_30, is_31
+        .db 46, 10, 19, 2
+        .db I_FROST_X, I_FROST_Y, I_FROST_W, I_FROST_H, 2 + (24 - I_FROST_W) / 2, ((32 - I_FROST_H) / 2 - 8) & $FF
+        .dw COST_FROST, is_25, is_26
+        .db A_JUMPER_X, A_JUMPER_Y, A_JUMPER_W, A_JUMPER_H, 2 + (24 - A_JUMPER_W) / 2, ((32 - A_JUMPER_H) / 2 - 8) & $FF
+        .dw 0, is_27, is_28
+intro_5:
+        .dw is_40, is_41, is_42
+        .db 46, 19, 10, 4
+        .db I_RAMP_L_X, I_RAMP_L_Y, I_RAMP_L_W, I_RAMP_L_H, 2 + (24 - I_RAMP_L_W) / 2, ((32 - I_RAMP_L_H) / 2 - 8) & $FF
+        .dw COST_RAMP_L, is_32, is_33
+        .db I_RAMP_R_X, I_RAMP_R_Y, I_RAMP_R_W, I_RAMP_R_H, 2 + (24 - I_RAMP_R_W) / 2, ((32 - I_RAMP_R_H) / 2 - 8) & $FF
+        .dw COST_RAMP_R, is_34, is_35
+        .db I_SPRING_X, I_SPRING_Y, I_SPRING_W, I_SPRING_H, 2 + (24 - I_SPRING_W) / 2, ((32 - I_SPRING_H) / 2 - 8) & $FF
+        .dw COST_SPRING, is_36, is_37
+        .db A_SWARM_X, A_SWARM_Y, A_SWARM_W, A_SWARM_H, 2 + (24 - A_SWARM_W) / 2, ((32 - A_SWARM_H) / 2 - 8) & $FF
+        .dw 0, is_38, is_39
+intro_6:
+        .dw is_47, is_48, is_49
+        .db 46, 16, 61, 2
+        .db I_BOMB_X, I_BOMB_Y, I_BOMB_W, I_BOMB_H, 2 + (24 - I_BOMB_W) / 2, ((32 - I_BOMB_H) / 2 - 8) & $FF
+        .dw COST_BOMB, is_43, is_44
+        .db A_ARMORED_X, A_ARMORED_Y, A_ARMORED_W, A_ARMORED_H, 2 + (24 - A_ARMORED_W) / 2, ((32 - A_ARMORED_H) / 2 - 8) & $FF
+        .dw 0, is_45, is_46
+intro_7:
+        .dw is_56, is_57, is_58
+        .db 52, 16, 25, 3
+        .db I_GLASS_X, I_GLASS_Y, I_GLASS_W, I_GLASS_H, 2 + (24 - I_GLASS_W) / 2, ((32 - I_GLASS_H) / 2 - 8) & $FF
+        .dw COST_GLASS, is_50, is_51
+        .db I_BOOST_X, I_BOOST_Y, I_BOOST_W, I_BOOST_H, 2 + (24 - I_BOOST_W) / 2, ((32 - I_BOOST_H) / 2 - 8) & $FF
+        .dw COST_BOOST, is_52, is_53
+        .db A_SPITTER_X, A_SPITTER_Y, A_SPITTER_W, A_SPITTER_H, 2 + (24 - A_SPITTER_W) / 2, ((32 - A_SPITTER_H) / 2 - 8) & $FF
+        .dw 0, is_54, is_55
+intro_8:
+        .dw is_65, is_66, is_67
+        .db 31, 16, 34, 3
+        .db I_TWIN_X, I_TWIN_Y, I_TWIN_W, I_TWIN_H, 2 + (24 - I_TWIN_W) / 2, ((32 - I_TWIN_H) / 2 - 8) & $FF
+        .dw COST_TWIN, is_59, is_60
+        .db I_RING_X, I_RING_Y, I_RING_W, I_RING_H, 2 + (24 - I_RING_W) / 2, ((32 - I_RING_H) / 2 - 8) & $FF
+        .dw COST_RING, is_61, is_62
+        .db A_RED_X, A_RED_Y, A_RED_W, A_RED_H, 2 + (24 - A_RED_W) / 2, ((32 - A_RED_H) / 2 - 8) & $FF
+        .dw 0, is_63, is_64
+intro_9:
+        .dw is_68, is_69, is_70
+        .db 43, 16, 52, 0
+intro_10:
+        .dw is_73, is_74, is_75
+        .db 31, 40, 58, 1
+        .db A_BOSS_X, A_BOSS_Y, A_BOSS_W, A_BOSS_H, 2 + (24 - A_BOSS_W) / 2, ((32 - A_BOSS_H) / 2 - 8) & $FF
+        .dw 0, is_71, is_72
+is_0: .db "SHOOTER", 0
+is_1: .db "SHOOTS", 0
+is_2: .db "GLOVE", 0
+is_3: .db "PICKS UP AND MOVES MARBLES", 0
+is_4: .db "WORKER ANT", 0
+is_5: .db "CHEWS ANYTHING IN ITS WAY", 0
+is_6: .db "LEVEL 1: GARDEN GATE", 0
+is_7: .db "TAP A LANE TO DROP A MARBLE.", 0
+is_8: .db "HIGHER DROPS HIT HARDER!", 0
+is_9: .db "GOLD", 0
+is_10: .db "MAKES CRUMBS", 0
+is_11: .db "SPRINTER", 0
+is_12: .db "QUICK BUT FRAGILE", 0
+is_13: .db "LEVEL 2: CRUMB COLLECTOR", 0
+is_14: .db "GOLD MARBLES MAKE CRUMBS.", 0
+is_15: .db "TAP CRUMBS TO COLLECT THEM.", 0
+is_16: .db "STEEL", 0
+is_17: .db "TOUGH WALL, HEAVY DROP", 0
+is_18: .db "ANT EATER", 0
+is_19: .db "SWEEPS THE MAZE CLEAN", 0
+is_20: .db "TANK ANT", 0
+is_21: .db "SLOW AND VERY TOUGH", 0
+is_22: .db "LEVEL 3: IRON WALL", 0
+is_23: .db "STEEL HITS HARD FROM HIGH UP.", 0
+is_24: .db "THE ANT EATER CLEARS THE MAZE.", 0
+is_25: .db "FROST", 0
+is_26: .db "SLOWS ANTS", 0
+is_27: .db "HOPPER", 0
+is_28: .db "LEAPS THE FIRST MARBLE", 0
+is_29: .db "LEVEL 4: COLD SNAP", 0
+is_30: .db "FROST SLOWS ANTS. HOPPERS SKIP", 0
+is_31: .db "THE FIRST MARBLE THEY MEET.", 0
+is_32: .db "LEFT RAMP", 0
+is_33: .db "SLIDES MARBLES A LANE LEFT", 0
+is_34: .db "RIGHT RAMP", 0
+is_35: .db "SLIDES MARBLES A LANE RIGHT", 0
+is_36: .db "SPRING", 0
+is_37: .db "BOUNCES MARBLES BACK UP", 0
+is_38: .db "SWARM", 0
+is_39: .db "ARRIVES IN PACKS OF FIVE", 0
+is_40: .db "LEVEL 5: TRACK DAY", 0
+is_41: .db "TRACK PIECES STEER MARBLES.", 0
+is_42: .db "TAP A SPRING TO SET ITS POWER.", 0
+is_43: .db "BOMB", 0
+is_44: .db "EXPLODES ON CONTACT", 0
+is_45: .db "ARMORED ANT", 0
+is_46: .db "ITS SHIELD SOAKS UP SHOTS", 0
+is_47: .db "LEVEL 6: BOOM TOWN", 0
+is_48: .db "BOMBS BLOW UP ON CONTACT AND", 0
+is_49: .db "IGNORE ARMOR.", 0
+is_50: .db "GLASS", 0
+is_51: .db "SHATTERS: SHARDS CUT ANTS", 0
+is_52: .db "BOOST", 0
+is_53: .db "SPEEDS MARBLES: HITS HARDER", 0
+is_54: .db "SPITTER", 0
+is_55: .db "SPITS POISON FROM AFAR", 0
+is_56: .db "LEVEL 7: SHATTER", 0
+is_57: .db "GLASS SHARDS CUT ANTS. BOOST", 0
+is_58: .db "MAKES MARBLES HIT HARDER.", 0
+is_59: .db "TWIN", 0
+is_60: .db "SHOOTS X2", 0
+is_61: .db "RING", 0
+is_62: .db "PASSING MARBLES EARN CRUMBS", 0
+is_63: .db "FIRE ANT", 0
+is_64: .db "HUGE, SLOW, DEVASTATING BITE", 0
+is_65: .db "LEVEL 8: DOUBLE TROUBLE", 0
+is_66: .db "RINGS PAY CRUMBS EACH TIME A", 0
+is_67: .db "MARBLE PASSES THROUGH.", 0
+is_68: .db "LEVEL 9: FULL SWING", 0
+is_69: .db "EVERYTHING YOU HAVE LEARNED.", 0
+is_70: .db "BUILD A MACHINE!", 0
+is_71: .db "THE QUEEN", 0
+is_72: .db "ENORMOUS. BRING EVERYTHING!", 0
+is_73: .db "LEVEL 10: QUEEN'S COURT", 0
+is_74: .db "THE QUEEN IS COMING.", 0
+is_75: .db "HOLD THE LINE!", 0
+INTRO_END:
+        .if INTRO_END > $8000
+        .error "bank $23 (game.s's code, then the intro's data) is past 7FFF"
+        .endif
