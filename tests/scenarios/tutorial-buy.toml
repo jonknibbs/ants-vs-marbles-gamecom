@@ -8,9 +8,9 @@
 description = "Tutorial: a marble bought in step 4 does not stall it"
 source = "src/main.s"
 open_bios = true
-frames = 625
+frames = 615
 press = ["50:a:3", "70:a:3", "110:a:3", "180:a:3", "380:a:3", "385:right:3", "395:d:3",
-         "540:a:3", "560:b:3", "605:a:3"]
+         "540:a:3", "560:b:3", "600:a:3"]
 tap = ["30:100:152:3", "150:84:40:3", "580:84:90:3"]
 
 [[check]]
@@ -23,5 +23,5 @@ frame = 600
 ram = ["@game_state=07", "@sched=05", "@n_drops=00", "@crumbs=00", "@crumbs+1=7D"]
 
 [[check]]
-frame = 625
+frame = 615
 ram = ["@game_state=06", "@level=01"]

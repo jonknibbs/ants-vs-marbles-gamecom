@@ -1,0 +1,14 @@
+# The tutorial's step 2 wants a marble in TUT_LANE: as in tutorial.toml to card 2, but the
+# tap drops the Shooter in another lane (x 108: lane 4, screen lane 5). It is bought (300 ->
+# 200) and play goes on, still step 2, with no card.
+description = "Tutorial: a marble in the wrong lane does not finish step 2"
+source = "src/main.s"
+open_bios = true
+frames = 175
+press = ["50:a:3", "70:a:3", "110:a:3"]
+tap = ["30:100:152:3", "150:108:40:3"]
+
+[[check]]
+frame = 175
+ram = ["@game_state=01", "@sched=02", "@n_marbles=01", "@marbles+1=04", "@crumbs=00",
+       "@crumbs+1=C8"]

@@ -1,7 +1,8 @@
 # The tutorial (milestone 8.5), played from the title (src/main.s): a tap on HOW TO PLAY
 # shows card 0 (ST_CARD, tut_step = sched 0). A shows card 1, then card 2, which spawns a
-# basic ant in TUT_LANE (lane 3 on the screen). A plays on: a tap in lane 3 drops the
-# Shooter (100 crumbs: 300 -> 200), and the tick it is in that lane card 3 shows. A plays
+# basic ant in TUT_LANE (lane 3 on the screen). A tap plays on (buying nothing); a tap in
+# lane 3 drops the Shooter (100 crumbs: 300 -> 200), and the tick it is in that lane card 3
+# shows (tutorial-lane.toml: not for another lane; tutorial-skip.toml: B there). A plays
 # on until the Shooter has finished the ant (tick $CD): card 4, which drops a crumb in that
 # lane from the chute (x $54, lane 2, y $2000.00, landing $60CD, V_TUT_CRUMB $8889, life
 # FFFF: it lasts). A plays on; the cursor, still in lane 3, collects it as it falls (200 ->
@@ -12,8 +13,8 @@ description = "Tutorial: its cards and steps, from the title to level 1"
 source = "src/main.s"
 open_bios = true
 frames = 495
-press = ["50:a:3", "70:a:3", "110:a:3", "180:a:3", "380:a:3", "480:a:3"]
-tap = ["30:100:152:3", "150:84:40:3"]
+press = ["50:a:3", "70:a:3", "180:a:3", "380:a:3", "480:a:3"]
+tap = ["30:100:152:3", "110:80:80:3", "150:84:40:3"]
 
 [[check]]
 frame = 40
