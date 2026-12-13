@@ -536,6 +536,15 @@ Each one ends with its scenarios passing and a review.
    The climb uses the campaign speeds (`ANT_SPDC`) today: free play needs `SPD_*` (and
    `ANT_SPDC` is 0 for the mite, digger and Queen). The Queen takes no random numbers at
    spawn and emerges over `T_EMERGE_Q` with `EASE108`; `spawn_ant` does neither yet.
+   In parts: 8.1 room, 8.2 free play (a main menu, the schedule, the speeds), 8.3 the mite
+   and the digger, 8.4 the Queen, 8.5 the tutorial, 8.6 sound effects, 8.7 `rules-checker`.
+   - Done: 8.1 Room. The title, the level menu, the won and lost screens (`draw_state`, a
+     `farcall` from `show_state`) and boot's `load_save` and `test_save` moved to bank `$23`
+     with their strings and the title's pictures (`s_level23` is the menu's copy of
+     "LEVEL"). A new bank `$26` (banks `$24-$25` are the sheet) holds tick code that reads
+     no bank `$21` data, by `farcall`: first the test carts' `run_snaps` and `copy_bytes`.
+     Space: bank `$20` ends at `5DCD` (release; 563 bytes left) and `5E37` (test carts);
+     bank `$21` at `7CC1` (release) and `7EA8` (test carts, 344 left).
 9. **Hardware pass.** Full-board performance with `dma_timing`; the open BIOS and the
    console's BIOS; size and banks tidied; a release cart.
 

@@ -9,7 +9,8 @@ milestones.
 
 - `src/game.s`: boot, main loop, input, screens, drawing (bank `$20`); `src/play.s`: the rules
   in play (bank `$20` too, after `game.s`'s code; bank `$21` holds the data and tables; bank
-  `$23` the screens run outside the tick, called by `farcall`, with their own font copy). `src/main.s` is the release cart's entry file (`out/avm.tgc`): it sets
+  `$23` the screens run outside the tick, called by `farcall`, with their own font copy;
+  bank `$26` tick code that reads no bank `$21` data, by `farcall`). `src/main.s` is the release cart's entry file (`out/avm.tgc`): it sets
   every `TEST_*` constant and `DEV_CASH` off, then includes `rules.s`, `sheet.s`, `game.s`, `play.s`,
   `tables.s`, and `sheet.bin` in bank `$24`.
   `src/rules.s` holds every game constant and `src/tables.s` the lookup tables, both

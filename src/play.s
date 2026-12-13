@@ -73,10 +73,9 @@ sim_tick:
         sub r0, r1
         mov ants_left, r0
         .if TEST_SCRIPT
-        jmp run_snaps
-        .else
-        ret
+        farcall run_snaps
         .endif
+        ret
 
 ; Phase 4, after the falling-crumb timer: each scheduled ant whose time has passed spawns
 ; in a lane drawn now (one draw, then spawn_ant's). The last one done, the schedule is.
@@ -1869,6 +1868,88 @@ code20_top:                     ; the end of bank $20's code
         .error "bank $20 code is past 5FFF"
         .endif
 
+; ================================================================= bank $26
+; Code run in the tick that reads no bank $21 data, called from bank $20 by `farcall`, which
+; maps this bank at MMU3 in place of bank $21 for the call. It reads RAM, its own tables,
+; and calls only bank $20 routines that read no bank $21 data either. (Banks $24-$25 are the
+; sprite sheet.)
+        .bank $26
+        .org $6000
+
+        .if TEST_SCRIPT
+; After phase 10 (sim_tick's end): each OP_SNAP whose tick has come copies the board as this
+; tick left it, so snapshot t is the state after t updates, as tools/golden.mts records.
+run_snaps:
+        movw rr2, script_ptr
+        cmpw rr2, #0
+        jmp z, .done
+.next:  mov r0, script_e + 2
+        cmp r0, #OP_SNAP
+        jmp nz, .done
+        movw rr0, script_e
+        movw rr4, play_ticks
+        cmpw rr4, rr0
+        jmp c, .done
+        pushw rr2
+        mov r0, snap_n          ; snaps[snap_n++] = the board's first records
+        cmp r0, #SNAP_SLOTS
+        br nc, .skip
+        clr r4
+        mov r5, r0
+        mult rr4, #SNAP_SIZE
+        addw rr4, #snaps
+        inc r0
+        mov snap_n, r0
+        mov r0, n_ants
+        mov (rr4)+, r0
+        mov r0, n_marbles
+        mov (rr4)+, r0
+        movw rr6, #ants
+        mov r1, #SNAP_ANTS * AS
+        call copy_bytes
+        movw rr6, #marbles
+        mov r1, #MS
+        call copy_bytes
+        movw rr6, #shots
+        mov r1, #2 * SS
+        call copy_bytes
+        mov r0, n_drops
+        mov (rr4)+, r0
+        movw rr6, #drops
+        mov r1, #SNAP_DROPS * DRS
+        call copy_bytes
+        movw rr6, #crumbs
+        mov r1, #2
+        call copy_bytes
+        movw rr6, #cooldowns
+        mov r1, #2 * N_BAR_ITEMS
+        call copy_bytes
+        mov r0, n_shards
+        mov (rr4)+, r0
+        movw rr6, #shards
+        mov r1, #SNAP_SHARDS * SHS
+        call copy_bytes
+        movw rr6, #eater_y
+        mov r1, #2
+        call copy_bytes
+.skip:  popw rr2
+        addw rr2, #6
+        call script_fetch
+        jmp .next
+.done:  ret
+; Copy r1 bytes (1-255) from rr6 to rr4; both move on. Uses r0; leaves r1 0.
+copy_bytes:
+        mov r0, (rr6)+
+        mov (rr4)+, r0
+        dbnz r1, copy_bytes
+        ret
+        .endif
+
+code26_top:
+        .if code26_top > $8000
+        .error "bank $26 code is past 7FFF"
+        .endif
+
 ; Back to bank $21 after game.s's data. Bank $21 stays mapped at 6000-7FFF for the whole run
 ; (start maps it; save_level maps it again after its BIOS call), so the code that runs once
 ; a level, on the player's input or only in tests lives here, after the data: level_init,
@@ -3390,66 +3471,6 @@ run_script:
         mov sched_done, r0
 .done:  ret
 
-; After phase 10 (sim_tick's end): each OP_SNAP whose tick has come copies the board as this
-; tick left it, so snapshot t is the state after t updates, as tools/golden.mts records.
-run_snaps:
-        movw rr2, script_ptr
-        cmpw rr2, #0
-        jmp z, .done
-.next:  mov r0, script_e + 2
-        cmp r0, #OP_SNAP
-        jmp nz, .done
-        movw rr0, script_e
-        movw rr4, play_ticks
-        cmpw rr4, rr0
-        jmp c, .done
-        pushw rr2
-        mov r0, snap_n          ; snaps[snap_n++] = the board's first records
-        cmp r0, #SNAP_SLOTS
-        br nc, .skip
-        clr r4
-        mov r5, r0
-        mult rr4, #SNAP_SIZE
-        addw rr4, #snaps
-        inc r0
-        mov snap_n, r0
-        mov r0, n_ants
-        mov (rr4)+, r0
-        mov r0, n_marbles
-        mov (rr4)+, r0
-        movw rr6, #ants
-        mov r1, #SNAP_ANTS * AS
-        call copy_bytes
-        movw rr6, #marbles
-        mov r1, #MS
-        call copy_bytes
-        movw rr6, #shots
-        mov r1, #2 * SS
-        call copy_bytes
-        mov r0, n_drops
-        mov (rr4)+, r0
-        movw rr6, #drops
-        mov r1, #SNAP_DROPS * DRS
-        call copy_bytes
-        movw rr6, #crumbs
-        mov r1, #2
-        call copy_bytes
-        movw rr6, #cooldowns
-        mov r1, #2 * N_BAR_ITEMS
-        call copy_bytes
-        mov r0, n_shards
-        mov (rr4)+, r0
-        movw rr6, #shards
-        mov r1, #SNAP_SHARDS * SHS
-        call copy_bytes
-        movw rr6, #eater_y
-        mov r1, #2
-        call copy_bytes
-.skip:  popw rr2
-        addw rr2, #6
-        call script_fetch
-        jmp .next
-.done:  ret
 .endif
 
 ; ================================================================= the schedule
@@ -3572,14 +3593,5 @@ build_sched:
         mov r0, #$FF
         mov SC_LANE(rr2), r0
 .done:  ret
-
-        .if TEST_SCRIPT
-; Copy r1 bytes (1-255) from rr6 to rr4; both move on. Uses r0; leaves r1 0.
-copy_bytes:
-        mov r0, (rr6)+
-        mov (rr4)+, r0
-        dbnz r1, copy_bytes
-        ret
-        .endif
 
 code21_top:                     ; the end of bank $21's code; tables.s follows

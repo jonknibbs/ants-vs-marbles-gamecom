@@ -476,11 +476,11 @@ start:  di
         mov r0, #BUILD_FLAGS
         mov build_flags, r0
         .if TEST_SAVE
-        call test_save
+        farcall test_save
         .endif
         mov r0, #1              ; the levels open: level 1, the save's, and the test cart's
         mov reached, r0         ; (every level with DEV_CASH)
-        call load_save
+        farcall load_save
         .if DEV_CASH
         mov r0, #CAMPAIGN_LEVELS
         .else
@@ -822,63 +822,12 @@ save_level:
         mov r7, #SVC_SAVE
         jmp SVC_GATE
 
-; reached = the saved level, if our record holds a valid one; else it stays as it is. Finds
-; the record itself: service 4C would make one, which could push out another game's.
-; Uses r0-r3, r7.
-load_save:
-        movw rr2, #RECORDS
-        mov r7, #RECORD_COUNT
-.rec:   movw rr0, @rr2
-        cmpw rr0, #PROGRAM_ID
-        br z, .found
-        addw rr2, #RECORD_SIZE
-        dbnz r7, .rec
-        ret
-.found: addw rr2, #RECORD_DATA
-        mov r0, @rr2
-        cmp r0, #SAVE_MAGIC
-        br nz, .bad
-        mov r1, 1(rr2)
-        mov r0, r1
-        xor r0, #SAVE_KEY
-        mov r3, 2(rr2)
-        cmp r0, r3
-        br nz, .bad
-        cmp r1, #0
-        br z, .bad
-        cmp r1, #CAMPAIGN_LEVELS + 1
-        br nc, .bad
-        mov reached, r1
-.bad:   ret
-
-        .if TEST_SAVE
-; TEST_SAVE: our record in the table's first slot, as a game played before would leave it.
-test_save:
-        movw rr2, #RECORDS
-        movw rr0, #PROGRAM_ID
-        mov (rr2)+, r0
-        mov (rr2)+, r1
-        clr r0
-        mov (rr2)+, r0
-        mov r0, #SAVE_MAGIC
-        mov (rr2)+, r0
-        mov r0, #TEST_SAVE & $7F
-        mov (rr2)+, r0
-        mov r0, #(TEST_SAVE & $7F) ^ SAVE_KEY ^ ((TEST_SAVE >> 7) & 1)
-        mov (rr2)+, r0
-        ret
-        .endif
-
-; Go to state r0 (ST_TITLE, ST_MENU, ST_WON or ST_LOST) and draw its screen.
+; Go to state r0 (ST_TITLE, ST_MENU, ST_WON or ST_LOST) and draw its screen (draw_state,
+; in bank $23). Uses r0-r15.
 show_state:
         mov game_state, r0
-        cmp r0, #ST_MENU
-        jmp z, draw_menu
-        cmp r0, #ST_WON
-        jmp z, draw_won
-        cmp r0, #ST_LOST
-        jmp z, draw_lost
-        jmp draw_title
+        farcall draw_state
+        ret
 
 ; ----------------------------------------------------------------- input
 ; The pad: write P1 = FF, P2 = 7F and read U D L R Menu Pause Sound A on P0 and B C on P1
@@ -973,84 +922,6 @@ TITLE_GROUND = 114              ; the title scene's ground line, a row of pen 2
         .error "draw_title draws the ground in pixels 2-3 of a VRAM byte"
         .endif
 
-; The title: the logo (ANTS, VS on a marble, MARBLES), an ant and a marble facing off over
-; two crumbs on a dotted ground line, and the prompt. It stays still (boot-open-bios's hash).
-draw_title:
-        call clear_screen
-        movw rr8, #VRAM0 + TITLE_GROUND / 4     ; the ground first (whole bytes): pen 2
-        clr r1                                  ; in its row, every third px below
-.g:     mov r2, #%00001000
-        cmp r1, #0
-        br nz, .one
-        mov r2, #%00001010
-.one:   mov @rr8, r2
-        mov PAGE1(rr8), r2
-        inc r1
-        cmp r1, #3
-        br nz, .next
-        clr r1
-.next:  addw rr8, #COLUMN
-        cmpw rr8, #VRAM0 + SCREEN_W * COLUMN
-        br c, .g
-        movw rr10, #title_pics  ; the pictures, see-through, on both pages
-        mov r6, #TITLE_PICS     ; blit_both keeps r5, r6, r10-r15
-.p:     mov r0, (rr10)+         ; sheet x, y, w, h, then screen x, y (loads take r0-r7)
-        mov r8, r0
-        mov r0, (rr10)+
-        mov r9, r0
-        mov r2, (rr10)+
-        mov r3, (rr10)+
-        mov r0, (rr10)+
-        mov r1, (rr10)+
-        mov r7, #DMC_TRANSPARENT
-        call blit_both
-        dbnz r6, .p
-        text 58, 132, s_press   ; 14 characters, centred
-        mov r0, #SCR_TITLE
-        mov screen, r0
-        ret
-
-; The level menu: "CHOOSE A LEVEL" on the left, "LEVEL 1" to "LEVEL 10" a touch row
-; each (light past reached: locked), '>' at menu_pick, and the buttons' help on the right.
-draw_menu:
-        call clear_screen
-        text 4, 4, s_choose
-        text 4, 20, s_a_level
-        text MENU_HELP_X, 68, s_a_play
-        text MENU_HELP_X, 84, s_b_back
-        clr r0
-        mov hud_row, r0
-.l:     mov r0, hud_row         ; row r0: "LEVEL r0 + 1"
-        clr r1
-        mov r2, reached
-        cmp r0, r2
-        br c, .open
-        mov r1, #2              ; locked: light
-.open:  mov text_dim, r1
-        clr r12
-        mov r13, r0
-        sll r13
-        sll r13
-        addw rr12, #VRAM0 + MENU_X * COLUMN + 4 / 4
-        movw rr10, #s_level
-        call put_string
-        mov r0, #' '
-        call put_char
-        mov r0, hud_row
-        inc r0
-        mov hud_row, r0
-        call put_num
-        mov r0, hud_row
-        cmp r0, #CAMPAIGN_LEVELS
-        br c, .l
-        clr r0
-        mov text_dim, r0
-        mov r0, #'>'
-        call menu_mark
-        mov r0, #SCR_MENU
-        mov screen, r0
-        ret
-
 ; The board: the chute's edges and the level in the HUD.
 draw_board:
         call clear_screen
@@ -1081,22 +952,6 @@ draw_board:
         mov dirty_n, r0
         mov dirty_n + 1, r0
         mov r0, #SCR_BOARD
-        mov screen, r0
-        ret
-
-draw_won:
-        call clear_screen
-        text 67, 60, s_won      ; 11
-        text 79, 100, s_again   ; 7
-        mov r0, #SCR_WON
-        mov screen, r0
-        ret
-
-draw_lost:
-        call clear_screen
-        text 73, 60, s_lost     ; 9
-        text 79, 100, s_again
-        mov r0, #SCR_LOST
         mov screen, r0
         ret
 
@@ -2034,29 +1889,11 @@ code20_end:                     ; play.s's code goes on from here, in bank $20
 font:                           ; first in the bank, as in bank $23 (font23)
         font_glyphs
 
-; The title's pictures (draw_title): sheet x, y, w, h, screen x, y.
-title_pics:
-        .db T_ANTS_X, T_ANTS_Y, T_ANTS_W, T_ANTS_H, 46, 6
-        .db T_VS_X, T_VS_Y, T_VS_W, T_VS_H, 125, 4
-        .db T_MARBLES_X, T_MARBLES_Y, T_MARBLES_W, T_MARBLES_H, 36, 36
-        .db T_ANT_X, T_ANT_Y, T_ANT_W, T_ANT_H, 30, TITLE_GROUND - T_ANT_H + 1
-        .db T_MARBLE_X, T_MARBLE_Y, T_MARBLE_W, T_MARBLE_H, 140, TITLE_GROUND - T_MARBLE_H + 1
-        .db CRUMB_X, CRUMB_Y, CRUMB_W, CRUMB_H, 93, TITLE_GROUND - CRUMB_H
-        .db CRUMB_X, CRUMB_Y, CRUMB_W, CRUMB_H, 105, TITLE_GROUND - CRUMB_H
-TITLE_PICS = ($ - title_pics) / 6
-s_press:  .db "PRESS A OR TAP", 0
 s_level:  .db "LEVEL", 0
 s_paused: .db "PAUSED", 0
 s_quit:   .db "B QUIT", 0
-s_won:    .db "LEVEL CLEAR", 0
-s_lost:   .db "GAME OVER", 0
-s_again:  .db "PRESS A", 0
 s_crumbs: .db "CRUMBS", 0
 s_ants:   .db "ANTS", 0
-s_choose: .db "CHOOSE", 0
-s_a_level: .db "A LEVEL", 0
-s_a_play: .db "A PLAY", 0
-s_b_back: .db "B BACK", 0
 ; Each item's and tool's name (IT_*) for the HUD: two lines of 7 characters, each ending in 0.
 item_names:
         .dw n_gold, n_shooter, n_frost, n_twin, n_steel, n_bomb, n_glass, n_spring
@@ -2265,6 +2102,180 @@ put_at: clr r4
         movw rr12, rr4
         jmp put_string
 
+; Draw game_state's screen: the title, the level menu, the won or the lost screen.
+draw_state:
+        mov r0, game_state
+        cmp r0, #ST_MENU
+        jmp z, draw_menu
+        cmp r0, #ST_WON
+        jmp z, draw_won
+        cmp r0, #ST_LOST
+        jmp z, draw_lost
+        jmp draw_title
+
+; The title: the logo (ANTS, VS on a marble, MARBLES), an ant and a marble facing off over
+; two crumbs on a dotted ground line, and the prompt. It stays still (boot-open-bios's hash).
+draw_title:
+        call clear_screen
+        movw rr8, #VRAM0 + TITLE_GROUND / 4     ; the ground first (whole bytes): pen 2
+        clr r1                                  ; in its row, every third px below
+.g:     mov r2, #%00001000
+        cmp r1, #0
+        br nz, .one
+        mov r2, #%00001010
+.one:   mov @rr8, r2
+        mov PAGE1(rr8), r2
+        inc r1
+        cmp r1, #3
+        br nz, .next
+        clr r1
+.next:  addw rr8, #COLUMN
+        cmpw rr8, #VRAM0 + SCREEN_W * COLUMN
+        br c, .g
+        movw rr10, #title_pics  ; the pictures, see-through, on both pages
+        mov r6, #TITLE_PICS     ; blit_both keeps r5, r6, r10-r15
+.p:     mov r0, (rr10)+         ; sheet x, y, w, h, then screen x, y (loads take r0-r7)
+        mov r8, r0
+        mov r0, (rr10)+
+        mov r9, r0
+        mov r2, (rr10)+
+        mov r3, (rr10)+
+        mov r0, (rr10)+
+        mov r1, (rr10)+
+        mov r7, #DMC_TRANSPARENT
+        call blit_both
+        dbnz r6, .p
+        text 58, 132, s_press   ; 14 characters, centred
+        mov r0, #SCR_TITLE
+        mov screen, r0
+        ret
+
+; The level menu: "CHOOSE A LEVEL" on the left, "LEVEL 1" to "LEVEL 10" a touch row
+; each (light past reached: locked), '>' at menu_pick, and the buttons' help on the right.
+draw_menu:
+        call clear_screen
+        text 4, 4, s_choose
+        text 4, 20, s_a_level
+        text MENU_HELP_X, 68, s_a_play
+        text MENU_HELP_X, 84, s_b_back
+        clr r0
+        mov hud_row, r0
+.l:     mov r0, hud_row         ; row r0: "LEVEL r0 + 1"
+        clr r1
+        mov r2, reached
+        cmp r0, r2
+        br c, .open
+        mov r1, #2              ; locked: light
+.open:  mov text_dim, r1
+        clr r12
+        mov r13, r0
+        sll r13
+        sll r13
+        addw rr12, #VRAM0 + MENU_X * COLUMN + 4 / 4
+        movw rr10, #s_level23
+        call put_string
+        mov r0, #' '
+        call put_char
+        mov r0, hud_row
+        inc r0
+        mov hud_row, r0
+        call put_num
+        mov r0, hud_row
+        cmp r0, #CAMPAIGN_LEVELS
+        br c, .l
+        clr r0
+        mov text_dim, r0
+        mov r0, #'>'
+        call menu_mark
+        mov r0, #SCR_MENU
+        mov screen, r0
+        ret
+
+draw_won:
+        call clear_screen
+        text 67, 60, s_won      ; 11
+        text 79, 100, s_again   ; 7
+        mov r0, #SCR_WON
+        mov screen, r0
+        ret
+
+draw_lost:
+        call clear_screen
+        text 73, 60, s_lost     ; 9
+        text 79, 100, s_again
+        mov r0, #SCR_LOST
+        mov screen, r0
+        ret
+
+; ----------------------------------------------------------------- saving progress
+; Read at boot (the writing, save_level, is in bank $20: the BIOS's call may move MMU3).
+
+; reached = the saved level, if our record holds a valid one; else it stays as it is. Finds
+; the record itself: service 4C would make one, which could push out another game's.
+; Uses r0-r3, r7.
+load_save:
+        movw rr2, #RECORDS
+        mov r7, #RECORD_COUNT
+.rec:   movw rr0, @rr2
+        cmpw rr0, #PROGRAM_ID
+        br z, .found
+        addw rr2, #RECORD_SIZE
+        dbnz r7, .rec
+        ret
+.found: addw rr2, #RECORD_DATA
+        mov r0, @rr2
+        cmp r0, #SAVE_MAGIC
+        br nz, .bad
+        mov r1, 1(rr2)
+        mov r0, r1
+        xor r0, #SAVE_KEY
+        mov r3, 2(rr2)
+        cmp r0, r3
+        br nz, .bad
+        cmp r1, #0
+        br z, .bad
+        cmp r1, #CAMPAIGN_LEVELS + 1
+        br nc, .bad
+        mov reached, r1
+.bad:   ret
+
+        .if TEST_SAVE
+; TEST_SAVE: our record in the table's first slot, as a game played before would leave it.
+test_save:
+        movw rr2, #RECORDS
+        movw rr0, #PROGRAM_ID
+        mov (rr2)+, r0
+        mov (rr2)+, r1
+        clr r0
+        mov (rr2)+, r0
+        mov r0, #SAVE_MAGIC
+        mov (rr2)+, r0
+        mov r0, #TEST_SAVE & $7F
+        mov (rr2)+, r0
+        mov r0, #(TEST_SAVE & $7F) ^ SAVE_KEY ^ ((TEST_SAVE >> 7) & 1)
+        mov (rr2)+, r0
+        ret
+        .endif
+
+; The title's pictures (draw_title): sheet x, y, w, h, screen x, y.
+title_pics:
+        .db T_ANTS_X, T_ANTS_Y, T_ANTS_W, T_ANTS_H, 46, 6
+        .db T_VS_X, T_VS_Y, T_VS_W, T_VS_H, 125, 4
+        .db T_MARBLES_X, T_MARBLES_Y, T_MARBLES_W, T_MARBLES_H, 36, 36
+        .db T_ANT_X, T_ANT_Y, T_ANT_W, T_ANT_H, 30, TITLE_GROUND - T_ANT_H + 1
+        .db T_MARBLE_X, T_MARBLE_Y, T_MARBLE_W, T_MARBLE_H, 140, TITLE_GROUND - T_MARBLE_H + 1
+        .db CRUMB_X, CRUMB_Y, CRUMB_W, CRUMB_H, 93, TITLE_GROUND - CRUMB_H
+        .db CRUMB_X, CRUMB_Y, CRUMB_W, CRUMB_H, 105, TITLE_GROUND - CRUMB_H
+TITLE_PICS = ($ - title_pics) / 6
+s_press:  .db "PRESS A OR TAP", 0
+s_won:    .db "LEVEL CLEAR", 0
+s_lost:   .db "GAME OVER", 0
+s_again:  .db "PRESS A", 0
+s_choose: .db "CHOOSE", 0
+s_a_level: .db "A LEVEL", 0
+s_a_play: .db "A PLAY", 0
+s_b_back: .db "B BACK", 0
+s_level23: .db "LEVEL", 0
 s_intro_keys: .db "A START  B BACK", 0
 s_intro_new:  .db "NEW THIS LEVEL", 0
 code23_end:                     ; tables.s's intro data goes on from here
