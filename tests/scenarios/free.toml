@@ -1,0 +1,64 @@
+# Free play (milestone 8.2), from its record (LEVEL_FREE, 11): 150 crumbs, every item and
+# both tools (14 bar rows), flags LV_GLOVE | LV_EATER | LV_FREE. Its schedule, built from the
+# test seed, is 69 types (sched, a byte each; the golden free_sched runs check them against
+# the original): ant 20's four extras (sched 21-24) basic, the Queen last (68). Times come
+# from FREE_SCHEDULE: the clock moved to 1734 (tests/carts/free.s), the first ant (stored
+# 1740) spawns on tick 1741, not before. It climbs at free play's speed: 10 ticks move it
+# 10 x SPD_BASIC (2097: 51EA in 8.16), where the campaign's would be 26210. The clock moved
+# to 11022 on tick 1830: ants 1-19 come on the next tick (sched_i 20; 32 ants: two are
+# swarm packs of 5), ant 20 and its first extra on 11028 (34), the other extras on 11076,
+# 11124 and 11172. The first falling crumb sets the next at free play's 421 + rand(180) ticks: 476 (the campaign's is at most 300).
+description = "Free play: its record, its schedule's types and times, free-play speeds and crumb interval"
+source = "tests/carts/free.s"
+open_bios = true
+frames = 254
+
+[[check]]
+frame = 15
+ram = ["@level=0B", "@reached=01", "@lv_flags=0B", "@crumbs=00", "@crumbs+1=96", "@n_bar=0E", "@n_sched=45",
+       "@sched+20=00", "@sched+21=00", "@sched+24=00", "@sched+68=0B", "@play_ticks=06",
+       "@play_ticks+1=CC", "@n_ants=00"]
+
+[[check]]
+frame = 16
+ram = ["@play_ticks+1=CD", "@n_ants=01", "@sched_i=01", "@ants+0=00", "@error=00"]
+
+[[check]]
+frame = 90
+ram = ["@play_ticks+1=18", "@ants+11=00", "@ants+4=AA", "@ants+5=0F", "@ants+6=5D"]
+
+[[check]]
+frame = 100
+ram = ["@play_ticks+1=22", "@ants+4=A9", "@ants+5=BD", "@ants+6=73"]
+
+[[check]]
+frame = 106
+ram = ["@play_ticks=2B", "@play_ticks+1=10", "@n_ants=20", "@sched_i=14"]
+
+[[check]]
+frame = 109
+ram = ["@play_ticks+1=13", "@n_ants=20"]
+
+[[check]]
+frame = 110
+ram = ["@play_ticks+1=14", "@n_ants=22", "@sched_i=16"]
+
+[[check]]
+frame = 157
+ram = ["@play_ticks+1=43", "@n_ants=22"]
+
+[[check]]
+frame = 158
+ram = ["@play_ticks+1=45", "@n_ants=23", "@sched_i=17"]
+
+[[check]]
+frame = 206
+ram = ["@play_ticks+1=75", "@n_ants=24", "@sched_i=18"]
+
+[[check]]
+frame = 248
+ram = ["@n_drops=01", "@next_crumb=01", "@next_crumb+1=DC"]
+
+[[check]]
+frame = 254
+ram = ["@play_ticks+1=A6", "@n_ants=25", "@sched_i=19", "@error=00"]

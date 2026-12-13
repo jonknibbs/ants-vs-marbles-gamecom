@@ -990,6 +990,540 @@
    }
   }
  },
+ "climb_free": {
+  "mite": {
+   "1": {
+    "ants": [
+     {
+      "type": "mite",
+      "lane": 2,
+      "x": 434,
+      "y": 671.3791935980302,
+      "health": 14,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.3649837956763804
+     },
+     {
+      "type": "mite",
+      "lane": 2,
+      "x": 450,
+      "y": 671.4,
+      "health": 14,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.8899946948513389
+     },
+     {
+      "type": "mite",
+      "lane": 2,
+      "x": 466,
+      "y": 671.4,
+      "health": 14,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.003368008416146
+     },
+     {
+      "type": "mite",
+      "lane": 2,
+      "x": 434,
+      "y": 671.4,
+      "health": 14,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.323682438582182
+     },
+     {
+      "type": "mite",
+      "lane": 2,
+      "x": 450,
+      "y": 671.4,
+      "health": 14,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.3907081414945424
+     },
+     {
+      "type": "mite",
+      "lane": 2,
+      "x": 466,
+      "y": 671.4,
+      "health": 14,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.7016940349712968
+     },
+     {
+      "type": "mite",
+      "lane": 2,
+      "x": 434,
+      "y": 671.4,
+      "health": 14,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.4825946814380586
+     },
+     {
+      "type": "mite",
+      "lane": 2,
+      "x": 450,
+      "y": 671.4,
+      "health": 14,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.960960378870368
+     },
+     {
+      "type": "mite",
+      "lane": 2,
+      "x": 466,
+      "y": 671.4,
+      "health": 14,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.5917844050563872
+     }
+    ],
+    "marbles": [],
+    "shots": [],
+    "crumbs": [],
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.983333333333334,
+    "gloveCooldown": 0
+   },
+   "12": {
+    "ants": [
+     {
+      "type": "mite",
+      "lane": 2,
+      "x": 434,
+      "y": 668.7939058171745,
+      "health": 14,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.3649837956763804
+     },
+     {
+      "type": "mite",
+      "lane": 2,
+      "x": 450,
+      "y": 671.4,
+      "health": 14,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.8899946948513389
+     },
+     {
+      "type": "mite",
+      "lane": 2,
+      "x": 466,
+      "y": 671.4,
+      "health": 14,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.003368008416146
+     },
+     {
+      "type": "mite",
+      "lane": 2,
+      "x": 434,
+      "y": 671.4,
+      "health": 14,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.323682438582182
+     },
+     {
+      "type": "mite",
+      "lane": 2,
+      "x": 450,
+      "y": 671.4,
+      "health": 14,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.3907081414945424
+     },
+     {
+      "type": "mite",
+      "lane": 2,
+      "x": 466,
+      "y": 671.4,
+      "health": 14,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.7016940349712968
+     },
+     {
+      "type": "mite",
+      "lane": 2,
+      "x": 434,
+      "y": 671.4,
+      "health": 14,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.4825946814380586
+     },
+     {
+      "type": "mite",
+      "lane": 2,
+      "x": 450,
+      "y": 671.4,
+      "health": 14,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.960960378870368
+     },
+     {
+      "type": "mite",
+      "lane": 2,
+      "x": 466,
+      "y": 671.4,
+      "health": 14,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.5917844050563872
+     }
+    ],
+    "marbles": [],
+    "shots": [],
+    "crumbs": [],
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.80000000000001,
+    "gloveCooldown": 0
+   },
+   "60": {
+    "ants": [
+     {
+      "type": "mite",
+      "lane": 2,
+      "x": 434,
+      "y": 647.56,
+      "health": 14,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false,
+      "spit": 1.3649837956763804
+     },
+     {
+      "type": "mite",
+      "lane": 2,
+      "x": 450,
+      "y": 650.5290149584488,
+      "health": 14,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.8899946948513389
+     },
+     {
+      "type": "mite",
+      "lane": 2,
+      "x": 466,
+      "y": 656.9726626038781,
+      "health": 14,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.003368008416146
+     },
+     {
+      "type": "mite",
+      "lane": 2,
+      "x": 434,
+      "y": 664.7291434903046,
+      "health": 14,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.323682438582182
+     },
+     {
+      "type": "mite",
+      "lane": 2,
+      "x": 450,
+      "y": 670.4005362880886,
+      "health": 14,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.3907081414945424
+     },
+     {
+      "type": "mite",
+      "lane": 2,
+      "x": 466,
+      "y": 671.4,
+      "health": 14,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.7016940349712968
+     },
+     {
+      "type": "mite",
+      "lane": 2,
+      "x": 434,
+      "y": 671.4,
+      "health": 14,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.4825946814380586
+     },
+     {
+      "type": "mite",
+      "lane": 2,
+      "x": 450,
+      "y": 671.4,
+      "health": 14,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.960960378870368
+     },
+     {
+      "type": "mite",
+      "lane": 2,
+      "x": 466,
+      "y": 671.4,
+      "health": 14,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.5917844050563872
+     }
+    ],
+    "marbles": [],
+    "shots": [],
+    "crumbs": [],
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.000000000000057,
+    "gloveCooldown": 0
+   },
+   "216": {
+    "ants": [
+     {
+      "type": "mite",
+      "lane": 2,
+      "x": 434,
+      "y": 593.4799999999959,
+      "health": 14,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false,
+      "spit": 1.3649837956763804
+     },
+     {
+      "type": "mite",
+      "lane": 2,
+      "x": 450,
+      "y": 598.3333333333296,
+      "health": 14,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false,
+      "spit": 1.8899946948513389
+     },
+     {
+      "type": "mite",
+      "lane": 2,
+      "x": 466,
+      "y": 602.8399999999966,
+      "health": 14,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false,
+      "spit": 1.003368008416146
+     },
+     {
+      "type": "mite",
+      "lane": 2,
+      "x": 434,
+      "y": 607.3466666666636,
+      "health": 14,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false,
+      "spit": 1.323682438582182
+     },
+     {
+      "type": "mite",
+      "lane": 2,
+      "x": 450,
+      "y": 611.8533333333306,
+      "health": 14,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false,
+      "spit": 1.3907081414945424
+     },
+     {
+      "type": "mite",
+      "lane": 2,
+      "x": 466,
+      "y": 616.3599999999976,
+      "health": 14,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false,
+      "spit": 1.7016940349712968
+     },
+     {
+      "type": "mite",
+      "lane": 2,
+      "x": 434,
+      "y": 621.2133333333313,
+      "health": 14,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false,
+      "spit": 1.4825946814380586
+     },
+     {
+      "type": "mite",
+      "lane": 2,
+      "x": 450,
+      "y": 625.7199999999983,
+      "health": 14,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false,
+      "spit": 1.960960378870368
+     },
+     {
+      "type": "mite",
+      "lane": 2,
+      "x": 466,
+      "y": 630.2266666666653,
+      "health": 14,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false,
+      "spit": 1.5917844050563872
+     }
+    ],
+    "marbles": [],
+    "shots": [],
+    "crumbs": [],
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 16.400000000000205,
+    "gloveCooldown": 0
+   }
+  },
+  "digger": {
+   "1": {
+    "ants": [
+     {
+      "type": "digger",
+      "lane": 2,
+      "x": 450,
+      "y": 689.9452463106057,
+      "health": 110,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.3649837956763804
+     }
+    ],
+    "marbles": [],
+    "shots": [],
+    "crumbs": [],
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.983333333333334,
+    "gloveCooldown": 0
+   },
+   "12": {
+    "ants": [
+     {
+      "type": "digger",
+      "lane": 2,
+      "x": 450,
+      "y": 683.1418574136171,
+      "health": 110,
+      "armor": 0,
+      "slow": 0,
+      "emerging": true,
+      "spit": 1.3649837956763804
+     }
+    ],
+    "marbles": [],
+    "shots": [],
+    "crumbs": [],
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.80000000000001,
+    "gloveCooldown": 0
+   },
+   "60": {
+    "ants": [
+     {
+      "type": "digger",
+      "lane": 2,
+      "x": 450,
+      "y": 629.6,
+      "health": 110,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false,
+      "spit": 1.3649837956763804
+     }
+    ],
+    "marbles": [],
+    "shots": [],
+    "crumbs": [],
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 19.000000000000057,
+    "gloveCooldown": 0
+   },
+   "216": {
+    "ants": [
+     {
+      "type": "digger",
+      "lane": 2,
+      "x": 450,
+      "y": 608.8000000000012,
+      "health": 110,
+      "armor": 0,
+      "slow": 0,
+      "emerging": false,
+      "spit": 1.3649837956763804
+     }
+    ],
+    "marbles": [],
+    "shots": [],
+    "crumbs": [],
+    "shards": [],
+    "eater": null,
+    "eaterCooldown": 16.400000000000205,
+    "gloveCooldown": 0
+   }
+  }
+ },
  "drop": {
   "gold": {
    "seed": 2072728374,
@@ -11088,6 +11622,7 @@
  },
  "start": [
   {
+   "mode": "campaign",
    "crumbs": 400,
    "items": [
     "red"
@@ -11107,6 +11642,7 @@
    }
   },
   {
+   "mode": "campaign",
    "crumbs": 440,
    "items": [
     "red",
@@ -11127,6 +11663,7 @@
    }
   },
   {
+   "mode": "campaign",
    "crumbs": 480,
    "items": [
     "red",
@@ -11148,6 +11685,7 @@
    }
   },
   {
+   "mode": "campaign",
    "crumbs": 520,
    "items": [
     "red",
@@ -11170,6 +11708,7 @@
    }
   },
   {
+   "mode": "campaign",
    "crumbs": 560,
    "items": [
     "red",
@@ -11195,6 +11734,7 @@
    }
   },
   {
+   "mode": "campaign",
    "crumbs": 600,
    "items": [
     "red",
@@ -11221,6 +11761,7 @@
    }
   },
   {
+   "mode": "campaign",
    "crumbs": 640,
    "items": [
     "red",
@@ -11249,6 +11790,7 @@
    }
   },
   {
+   "mode": "campaign",
    "crumbs": 680,
    "items": [
     "red",
@@ -11279,6 +11821,7 @@
    }
   },
   {
+   "mode": "campaign",
    "crumbs": 720,
    "items": [
     "red",
@@ -11309,6 +11852,7 @@
    }
   },
   {
+   "mode": "campaign",
    "crumbs": 760,
    "items": [
     "red",
@@ -11337,6 +11881,908 @@
     "swarm": 39,
     "boss": 1950
    }
+  },
+  {
+   "mode": "free",
+   "crumbs": 150,
+   "items": [
+    "gold",
+    "red",
+    "blue",
+    "twin",
+    "steel",
+    "bomb",
+    "glass",
+    "spring",
+    "rampL",
+    "rampR",
+    "boost",
+    "ring"
+   ],
+   "glove": true,
+   "eater": true,
+   "hp": {
+    "basic": 100,
+    "fast": 60,
+    "tank": 350,
+    "jumper": 80,
+    "armored": 150,
+    "spitter": 90,
+    "red": 600,
+    "swarm": 30,
+    "boss": 1500,
+    "mite": 14,
+    "digger": 110,
+    "queen": 6000
+   }
+  },
+  {
+   "mode": "tutorial",
+   "crumbs": 300,
+   "items": [
+    "red"
+   ],
+   "glove": false,
+   "eater": false,
+   "hp": {
+    "basic": 55.00000000000001,
+    "fast": 33,
+    "tank": 192.50000000000003,
+    "jumper": 44,
+    "armored": 82.5,
+    "spitter": 49.50000000000001,
+    "red": 330,
+    "swarm": 16.5,
+    "boss": 825.0000000000001,
+    "mite": 7.700000000000001,
+    "digger": 60.50000000000001,
+    "queen": 6000
+   }
+  }
+ ],
+ "free_sched": [
+  {
+   "seed": 123456,
+   "spawns": [
+    [
+     1741,
+     "basic"
+    ],
+    [
+     2273,
+     "basic"
+    ],
+    [
+     2799,
+     "basic"
+    ],
+    [
+     3317,
+     "basic"
+    ],
+    [
+     3829,
+     "basic"
+    ],
+    [
+     4333,
+     "basic"
+    ],
+    [
+     4829,
+     "basic"
+    ],
+    [
+     5319,
+     "fast"
+    ],
+    [
+     5801,
+     "fast"
+    ],
+    [
+     6277,
+     "fast"
+    ],
+    [
+     6745,
+     "jumper"
+    ],
+    [
+     7205,
+     "fast"
+    ],
+    [
+     7659,
+     "basic"
+    ],
+    [
+     8105,
+     "basic"
+    ],
+    [
+     8544,
+     "swarm"
+    ],
+    [
+     8976,
+     "fast"
+    ],
+    [
+     9401,
+     "swarm"
+    ],
+    [
+     9819,
+     "digger"
+    ],
+    [
+     10229,
+     "swarm"
+    ],
+    [
+     10632,
+     "tank"
+    ],
+    [
+     11028,
+     "basic"
+    ],
+    [
+     11028,
+     "basic"
+    ],
+    [
+     11076,
+     "basic"
+    ],
+    [
+     11124,
+     "basic"
+    ],
+    [
+     11172,
+     "basic"
+    ],
+    [
+     11417,
+     "swarm"
+    ],
+    [
+     11799,
+     "tank"
+    ],
+    [
+     12173,
+     "digger"
+    ],
+    [
+     12540,
+     "basic"
+    ],
+    [
+     12900,
+     "swarm"
+    ],
+    [
+     13253,
+     "red"
+    ],
+    [
+     13599,
+     "spitter"
+    ],
+    [
+     13937,
+     "digger"
+    ],
+    [
+     14268,
+     "jumper"
+    ],
+    [
+     14592,
+     "digger"
+    ],
+    [
+     14909,
+     "red"
+    ],
+    [
+     15219,
+     "swarm"
+    ],
+    [
+     15521,
+     "swarm"
+    ],
+    [
+     15816,
+     "armored"
+    ],
+    [
+     16104,
+     "tank"
+    ],
+    [
+     16385,
+     "armored"
+    ],
+    [
+     16659,
+     "jumper"
+    ],
+    [
+     16925,
+     "swarm"
+    ],
+    [
+     17184,
+     "basic"
+    ],
+    [
+     17436,
+     "red"
+    ],
+    [
+     17436,
+     "basic"
+    ],
+    [
+     17484,
+     "basic"
+    ],
+    [
+     17532,
+     "basic"
+    ],
+    [
+     17580,
+     "basic"
+    ],
+    [
+     17681,
+     "mite"
+    ],
+    [
+     17919,
+     "mite"
+    ],
+    [
+     18149,
+     "digger"
+    ],
+    [
+     18372,
+     "basic"
+    ],
+    [
+     18588,
+     "basic"
+    ],
+    [
+     18797,
+     "armored"
+    ],
+    [
+     18999,
+     "jumper"
+    ],
+    [
+     19193,
+     "digger"
+    ],
+    [
+     19380,
+     "spitter"
+    ],
+    [
+     19560,
+     "swarm"
+    ],
+    [
+     19733,
+     "basic"
+    ],
+    [
+     19899,
+     "tank"
+    ],
+    [
+     20057,
+     "spitter"
+    ],
+    [
+     20208,
+     "digger"
+    ],
+    [
+     20352,
+     "spitter"
+    ],
+    [
+     20489,
+     "digger"
+    ],
+    [
+     20621,
+     "basic"
+    ],
+    [
+     20753,
+     "digger"
+    ],
+    [
+     20885,
+     "spitter"
+    ],
+    [
+     21485,
+     "queen"
+    ]
+   ]
+  },
+  {
+   "seed": 7,
+   "spawns": [
+    [
+     1741,
+     "basic"
+    ],
+    [
+     2273,
+     "basic"
+    ],
+    [
+     2799,
+     "basic"
+    ],
+    [
+     3317,
+     "basic"
+    ],
+    [
+     3829,
+     "basic"
+    ],
+    [
+     4333,
+     "basic"
+    ],
+    [
+     4829,
+     "basic"
+    ],
+    [
+     5319,
+     "fast"
+    ],
+    [
+     5801,
+     "basic"
+    ],
+    [
+     6277,
+     "basic"
+    ],
+    [
+     6745,
+     "fast"
+    ],
+    [
+     7205,
+     "jumper"
+    ],
+    [
+     7659,
+     "basic"
+    ],
+    [
+     8105,
+     "basic"
+    ],
+    [
+     8544,
+     "basic"
+    ],
+    [
+     8976,
+     "jumper"
+    ],
+    [
+     9401,
+     "digger"
+    ],
+    [
+     9819,
+     "swarm"
+    ],
+    [
+     10229,
+     "fast"
+    ],
+    [
+     10632,
+     "tank"
+    ],
+    [
+     11028,
+     "digger"
+    ],
+    [
+     11028,
+     "basic"
+    ],
+    [
+     11076,
+     "basic"
+    ],
+    [
+     11124,
+     "basic"
+    ],
+    [
+     11172,
+     "basic"
+    ],
+    [
+     11417,
+     "tank"
+    ],
+    [
+     11799,
+     "basic"
+    ],
+    [
+     12173,
+     "red"
+    ],
+    [
+     12540,
+     "fast"
+    ],
+    [
+     12900,
+     "tank"
+    ],
+    [
+     13253,
+     "jumper"
+    ],
+    [
+     13599,
+     "digger"
+    ],
+    [
+     13937,
+     "armored"
+    ],
+    [
+     14268,
+     "fast"
+    ],
+    [
+     14592,
+     "mite"
+    ],
+    [
+     14909,
+     "mite"
+    ],
+    [
+     15219,
+     "digger"
+    ],
+    [
+     15521,
+     "fast"
+    ],
+    [
+     15816,
+     "fast"
+    ],
+    [
+     16104,
+     "spitter"
+    ],
+    [
+     16385,
+     "red"
+    ],
+    [
+     16659,
+     "digger"
+    ],
+    [
+     16925,
+     "tank"
+    ],
+    [
+     17184,
+     "armored"
+    ],
+    [
+     17436,
+     "armored"
+    ],
+    [
+     17436,
+     "basic"
+    ],
+    [
+     17484,
+     "basic"
+    ],
+    [
+     17532,
+     "basic"
+    ],
+    [
+     17580,
+     "basic"
+    ],
+    [
+     17681,
+     "red"
+    ],
+    [
+     17919,
+     "tank"
+    ],
+    [
+     18149,
+     "digger"
+    ],
+    [
+     18372,
+     "armored"
+    ],
+    [
+     18588,
+     "swarm"
+    ],
+    [
+     18797,
+     "digger"
+    ],
+    [
+     18999,
+     "red"
+    ],
+    [
+     19193,
+     "armored"
+    ],
+    [
+     19380,
+     "red"
+    ],
+    [
+     19560,
+     "basic"
+    ],
+    [
+     19733,
+     "swarm"
+    ],
+    [
+     19899,
+     "red"
+    ],
+    [
+     20057,
+     "digger"
+    ],
+    [
+     20208,
+     "swarm"
+    ],
+    [
+     20352,
+     "spitter"
+    ],
+    [
+     20489,
+     "fast"
+    ],
+    [
+     20621,
+     "basic"
+    ],
+    [
+     20753,
+     "red"
+    ],
+    [
+     20885,
+     "jumper"
+    ],
+    [
+     21485,
+     "queen"
+    ]
+   ]
+  },
+  {
+   "seed": 20261213,
+   "spawns": [
+    [
+     1741,
+     "basic"
+    ],
+    [
+     2273,
+     "basic"
+    ],
+    [
+     2799,
+     "basic"
+    ],
+    [
+     3317,
+     "basic"
+    ],
+    [
+     3829,
+     "basic"
+    ],
+    [
+     4333,
+     "basic"
+    ],
+    [
+     4829,
+     "basic"
+    ],
+    [
+     5319,
+     "basic"
+    ],
+    [
+     5801,
+     "basic"
+    ],
+    [
+     6277,
+     "basic"
+    ],
+    [
+     6745,
+     "fast"
+    ],
+    [
+     7205,
+     "jumper"
+    ],
+    [
+     7659,
+     "basic"
+    ],
+    [
+     8105,
+     "basic"
+    ],
+    [
+     8544,
+     "mite"
+    ],
+    [
+     8976,
+     "swarm"
+    ],
+    [
+     9401,
+     "swarm"
+    ],
+    [
+     9819,
+     "tank"
+    ],
+    [
+     10229,
+     "jumper"
+    ],
+    [
+     10632,
+     "digger"
+    ],
+    [
+     11028,
+     "swarm"
+    ],
+    [
+     11028,
+     "basic"
+    ],
+    [
+     11076,
+     "basic"
+    ],
+    [
+     11124,
+     "basic"
+    ],
+    [
+     11172,
+     "basic"
+    ],
+    [
+     11417,
+     "basic"
+    ],
+    [
+     11799,
+     "mite"
+    ],
+    [
+     12173,
+     "basic"
+    ],
+    [
+     12540,
+     "digger"
+    ],
+    [
+     12900,
+     "jumper"
+    ],
+    [
+     13253,
+     "digger"
+    ],
+    [
+     13599,
+     "jumper"
+    ],
+    [
+     13937,
+     "fast"
+    ],
+    [
+     14268,
+     "digger"
+    ],
+    [
+     14592,
+     "swarm"
+    ],
+    [
+     14909,
+     "fast"
+    ],
+    [
+     15219,
+     "mite"
+    ],
+    [
+     15521,
+     "basic"
+    ],
+    [
+     15816,
+     "spitter"
+    ],
+    [
+     16104,
+     "armored"
+    ],
+    [
+     16385,
+     "basic"
+    ],
+    [
+     16659,
+     "armored"
+    ],
+    [
+     16925,
+     "digger"
+    ],
+    [
+     17184,
+     "mite"
+    ],
+    [
+     17436,
+     "fast"
+    ],
+    [
+     17436,
+     "basic"
+    ],
+    [
+     17484,
+     "basic"
+    ],
+    [
+     17532,
+     "basic"
+    ],
+    [
+     17580,
+     "basic"
+    ],
+    [
+     17681,
+     "swarm"
+    ],
+    [
+     17919,
+     "basic"
+    ],
+    [
+     18149,
+     "jumper"
+    ],
+    [
+     18372,
+     "mite"
+    ],
+    [
+     18588,
+     "mite"
+    ],
+    [
+     18797,
+     "red"
+    ],
+    [
+     18999,
+     "digger"
+    ],
+    [
+     19193,
+     "red"
+    ],
+    [
+     19380,
+     "digger"
+    ],
+    [
+     19560,
+     "digger"
+    ],
+    [
+     19733,
+     "swarm"
+    ],
+    [
+     19899,
+     "armored"
+    ],
+    [
+     20057,
+     "digger"
+    ],
+    [
+     20208,
+     "armored"
+    ],
+    [
+     20352,
+     "jumper"
+    ],
+    [
+     20489,
+     "digger"
+    ],
+    [
+     20621,
+     "armored"
+    ],
+    [
+     20753,
+     "jumper"
+    ],
+    [
+     20885,
+     "digger"
+    ],
+    [
+     21485,
+     "queen"
+    ]
+   ]
   }
  ]
 }

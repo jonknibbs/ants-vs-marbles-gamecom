@@ -63,20 +63,22 @@ SNAP_SIZE = (2 + SNAP_ANTS * AS + MS + 2 * SS + 1 + SNAP_DROPS * DRS + 2 + 2 * N
 BOARD_X = 47                                    # game.s: the chute's first column
 ANT_TYPE = {"basic": "AT_BASIC", "fast": "AT_FAST", "tank": "AT_TANK", "jumper": "AT_JUMPER",
             "armored": "AT_ARMORED", "spitter": "AT_SPITTER", "red": "AT_RED",
-            "swarm": "AT_SWARM", "boss": "AT_BOSS"}
+            "swarm": "AT_SWARM", "mite": "AT_MITE", "digger": "AT_DIGGER", "boss": "AT_BOSS",
+            "queen": "AT_QUEEN"}
 ITEM = {"gold": "IT_GOLD", "red": "IT_SHOOTER", "blue": "IT_FROST", "twin": "IT_TWIN",
         "steel": "IT_STEEL", "bomb": "IT_BOMB", "glass": "IT_GLASS", "spring": "IT_SPRING",
         "rampL": "IT_RAMP_L", "rampR": "IT_RAMP_R", "boost": "IT_BOOST", "ring": "IT_RING",
         "eater": "IT_EATER"}
 PIECES = {"spring", "rampL", "rampR", "boost", "ring"}
-TYPE_NAMES = list(ANT_TYPE)                   # AT_* order: basic 0 .. boss 10 (rules.s)
 AT_INDEX = {"basic": 0, "fast": 1, "tank": 2, "jumper": 3, "armored": 4, "spitter": 5,
-            "red": 6, "swarm": 7, "boss": 10}
+            "red": 6, "swarm": 7, "mite": 8, "digger": 9, "boss": 10, "queen": 11}
+LEVEL_FREE = 11                                 # rules.s: free play's CAMPAIGN record
 IT_INDEX = {"gold": 0, "red": 1, "blue": 2, "twin": 3, "steel": 4, "bomb": 5, "glass": 6,
             "spring": 7, "rampL": 8, "rampR": 9, "boost": 10, "ring": 11}
 LV_GLOVE, LV_EATER = 1, 2                     # rules.s: CAMPAIGN flags
 DPS = {"basic": 20, "fast": 15, "tank": 25, "jumper": 18, "armored": 22, "spitter": 15,
-       "red": 90, "swarm": 8, "boss": 60}       # the original's damagePerSecond
+       "red": 90, "swarm": 8, "mite": 5, "digger": 20, "boss": 60,
+       "queen": 70}                             # the original's damagePerSecond
 
 
 def bite_drift(ant_type: str) -> float:
@@ -112,6 +114,8 @@ def setup(kind: str, what, seed: int = 0) -> list[str]:
                 f"        .dw 1\n        .db OP_MARBLE, {ITEM[what]}, 0, 44"] + seeded(seed)
     if kind == "sched":                      # the level-start seed, then the schedule
         return [CRUMBS_OFF] + seeded(seed) + ["        .dw 1\n        .db OP_SCHED, 0, 0, 0"]
+    if kind == "free_sched":                 # the same in free play (LEVEL_FREE)
+        return seeded(seed) + ["        .dw 1\n        .db OP_SCHED, 0, 0, 0"]
     if kind == "econ":                       # each buy the tick before the original's
         return [CRUMBS_OFF] + seeded(seed) + [
             f"        .dw {t - 1}\n        .db OP_BUY, {ITEM[item]}, {lane}, 44" for t, item, lane, _ in what]
@@ -351,6 +355,17 @@ def campaign_records() -> list[dict]:
     return out
 
 
+def free_schedule() -> list[int]:
+    """FREE_SCHEDULE in src/tables.s: every free-play spawn's time (bit 15: an extra)."""
+    lines = (ROOT / "src" / "tables.s").read_text().splitlines()
+    k = lines.index("FREE_SCHEDULE:") + 1
+    out = []
+    while k < len(lines) and lines[k].strip().startswith(".dw"):
+        out += [int(v.strip().lstrip("$"), 16) for v in lines[k].split(None, 1)[1].split(",")]
+        k += 1
+    return out
+
+
 def campaign_hp() -> list[list[float]]:
     """CAMPAIGN_HP in src/tables.s: a line a level, 16.8 HP in 3 bytes for each type to AT_BOSS."""
     lines = (ROOT / "src" / "tables.s").read_text().splitlines()
@@ -363,16 +378,31 @@ def campaign_hp() -> list[list[float]]:
     return out
 
 
+def full_hp() -> dict[str, int]:
+    """Each type's full HP: HP_A_* in src/rules.s, which ant_hp gives where CAMPAIGN_HP is 0
+    (and to the Queen, who has no column there)."""
+    out = {}
+    for line in (ROOT / "src" / "rules.s").read_text().splitlines():
+        if line.startswith("HP_A_"):
+            name, value = line.split(";")[0].split("=")
+            out[name.strip()[5:].lower()] = int(value)
+    return out
+
+
 def start_differences(start: list[dict]) -> list[str]:
+    """The campaign's levels, then free play's and the tutorial's records (LEVEL_FREE and
+    LEVEL_TUTOR)."""
     bad = []
     hps = campaign_hp()
+    full = full_hp()
     if len(hps) != len(start):
         return [f"start: port {len(hps)} levels of CAMPAIGN_HP, original {len(start)}"]
     for level, (o, p) in enumerate(zip(start, hps), 1):
         for type_, hp in o["hp"].items():     # 16.8 rounds to the nearest 1/256
-            if abs(p[AT_INDEX[type_]] - hp) > 0.5 / 256:
-                bad.append(f"start level {level} {type_} HP: port {p[AT_INDEX[type_]]},"
-                           f" original {hp}")
+            at = AT_INDEX[type_]
+            port = p[at] if at < len(p) and p[at] else full[type_]
+            if abs(port - hp) > 0.5 / 256:
+                bad.append(f"start level {level} {type_} HP: port {port}, original {hp}")
     recs = campaign_records()
     if len(recs) != len(start):
         return [f"start: port {len(recs)} levels, original {len(start)}"]
@@ -392,9 +422,12 @@ def differences(want: set[str] = frozenset()) -> tuple[int, int, list[str]]:
     runs = checks = 0
     bad: list[str] = []
     runs_list = [(f"climb_{what}", "climb", what, snaps, 0, 1) for what, snaps in trace["climb"].items()]
+    runs_list += [(f"climb_{what}", "climb", what, snaps, 0, LEVEL_FREE)
+                  for what, snaps in trace["climb_free"].items()]
     runs_list += [(f"drop_{what}", "drop", what, d["snaps"], d["seed"], 1)
                   for what, d in trace["drop"].items()]
-    runs_list += [(name, "board", b, b["snaps"], b["seed"], 1) for name, b in trace["board"].items()]
+    runs_list += [(name, "board", b, b["snaps"], b["seed"], LEVEL_FREE if b.get("free") else 1)
+                  for name, b in trace["board"].items()]
     runs_list.append(("crumbs_gold", "crumbs", "gold", trace["crumbs"]["snaps"],
                       trace["crumbs"]["seed"], 1))
     for key in (k for k in trace if k.startswith("econ")):   # econ (level 3), econ_frost, ...
@@ -443,6 +476,24 @@ def differences(want: set[str] = frozenset()) -> tuple[int, int, list[str]]:
             if p != o and not (near and p[1:] == o[1:]):
                 bad.append(f"{name} spawn {k} tick/type/lane: port {p}, original {o}")
                 break                           # the rest follow from the first
+    for k, run_ in enumerate(trace["free_sched"]):
+        name = f"free_sched_{k}"
+        if want and name not in want:
+            continue
+        spawns = run_["spawns"]
+        src = cart(name, "free_sched", "", [], run_["seed"], LEVEL_FREE)
+        head, table = run(src, 60, (("n_sched", 1), ("sched", len(spawns))))
+        times = free_schedule()
+        runs += 1
+        checks += 1
+        if head[0] != len(spawns) or len(times) != len(spawns):
+            bad.append(f"{name}: port {head[0]} spawns ({len(times)} times), original {len(spawns)}")
+            continue
+        for k2, ((tick, type_), t) in enumerate(zip(spawns, times)):
+            p = ((t & 0x7FFF) + 1, table[k2])       # it spawns the tick after its time
+            if p != (tick, AT_INDEX[type_]):
+                bad.append(f"{name} spawn {k2} tick/type: port {p}, original {(tick, AT_INDEX[type_])}")
+                break
     if not want or "start" in want:
         runs += 1
         checks += len(trace["start"])

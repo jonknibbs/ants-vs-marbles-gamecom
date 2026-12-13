@@ -195,20 +195,17 @@ SPRING_V:
         .db $02, $FE, $D7, $03, $02, $00, $03, $05, $25, $03, $08, $47, $03, $0B, $66, $03, $0E, $82
         .db $03, $11, $9A, $03, $14, $B0, $03, $17, $C2, $03, $1A, $D1
 
-;; free-play ant i arrives at this tick
+;; free play's FREE_N spawns, in order: each comes on the first tick after this one (bits 0-14); bit 15: an extra basic ant (no type roll); the last is the Queen
 FREE_SCHEDULE:
-        .dw $06CC, $08E1, $0AEE, $0CF5, $0EF4, $10EC, $12DD, $14C6
-        .dw $16A9, $1884, $1A58, $1C25, $1DEA, $1FA9, $2160, $2310
-        .dw $24B9, $265A, $27F5, $2988, $2B14, $2C99, $2E16, $2F8D
-        .dw $30FC, $3264, $33C5, $351E, $3671, $37BC, $3900, $3A3D
-        .dw $3B72, $3CA1, $3DC8, $3EE8, $4001, $4112, $421D, $4320
-        .dw $441C, $4511, $45FE, $46E5, $47C4, $489C, $496D, $4A36
-        .dw $4AF9, $4BB4, $4C68, $4D15, $4DBA, $4E59, $4EF0, $4F80
-        .dw $5009, $508D, $5111, $5195
-
-;; the Queen arrives at this tick
-FREE_QUEEN:
-        .dw $53ED
+        .dw $06CC, $08E0, $0AEE, $0CF4, $0EF4, $10EC, $12DC, $14C6
+        .dw $16A8, $1884, $1A58, $1C24, $1DEA, $1FA8, $215F, $230F
+        .dw $24B8, $265A, $27F4, $2987, $2B13, $AB13, $AB43, $AB73
+        .dw $ABA3, $2C98, $2E16, $2F8C, $30FB, $3263, $33C4, $351E
+        .dw $3670, $37BB, $38FF, $3A3C, $3B72, $3CA0, $3DC7, $3EE7
+        .dw $4000, $4112, $421C, $431F, $441B, $C41B, $C44B, $C47B
+        .dw $C4AB, $4510, $45FE, $46E4, $47C3, $489B, $496C, $4A36
+        .dw $4AF8, $4BB3, $4C67, $4D14, $4DBA, $4E58, $4EEF, $4F7F
+        .dw $5008, $508C, $5110, $5194, $53EC
 
 ;; in order: if index > first byte and rand16 < word, the type becomes the second byte (4 bytes each)
 FREE_ROLLS:
@@ -231,7 +228,7 @@ FREE_ROLLS:
         .db 18, AT_RED
         .dw 9830
 
-;; 14 bytes a level: crumbs, end tick, gap x0.8 and gap x0.4 in 1/256 tick; planned ants, forced from ant (0-based), new type ($FF none), flags (LV_*); unlocked items (bit = item)
+;; 14 bytes a level: crumbs, end tick, gap x0.8 and gap x0.4 in 1/256 tick; planned ants, forced from ant (0-based), new type ($FF none), flags (LV_*); unlocked items (bit = item). Then LEVEL_FREE's and LEVEL_TUTOR's
 CAMPAIGN:
         ; Garden Gate: 5 planned ants
         .dw 400, 1560, $C99A, $64CD
@@ -273,6 +270,14 @@ CAMPAIGN:
         .dw 760, 2370, $7CCD, $3E66
         .db 13, 5, $FF, 7
         .dw $0FFF
+        ; Free play: 0 planned ants
+        .dw 150, 0, $0000, $0000
+        .db 0, 0, $FF, 11
+        .dw $0FFF
+        ; Tutorial: 0 planned ants
+        .dw 300, 0, $0000, $0000
+        .db 0, 0, $FF, 16
+        .dw $0002
 
 ;; per level: count, then type ids, new types three times (pick = rand x count)
 CAMPAIGN_POOL:
@@ -299,6 +304,8 @@ CAMPAIGN_HP:
         .db $00, $6E, $00, $00, $42, $00, $01, $81, $00, $00, $58, $00, $00, $A5, $00, $00, $63, $00, $02, $94, $00, $00, $21, $00, $00, $00, $00, $00, $00, $00, $06, $72, $00
         .db $00, $7D, $00, $00, $4B, $00, $01, $B5, $80, $00, $64, $00, $00, $BB, $80, $00, $70, $80, $02, $EE, $00, $00, $25, $80, $00, $00, $00, $00, $00, $00, $07, $53, $00
         .db $00, $82, $00, $00, $4E, $00, $01, $C7, $00, $00, $68, $00, $00, $C3, $00, $00, $75, $00, $03, $0C, $00, $00, $27, $00, $00, $00, $00, $00, $00, $00, $07, $9E, $00
+        .db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
+        .db $00, $37, $00, $00, $21, $00, $00, $C0, $80, $00, $2C, $00, $00, $52, $80, $00, $31, $80, $01, $4A, $00, $00, $10, $80, $00, $07, $B3, $00, $3C, $80, $03, $39, $00
 
 TABLES_END:
         .if (TABLES_START & $E000) != ((TABLES_END - 1) & $E000)

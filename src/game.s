@@ -77,6 +77,22 @@ HUD_NAME_Y = 84                 ; the selected item's name, two lines of 7 chara
 MENU_X = 76
 MENU_MARK_X = MENU_X - 2 * CHAR_W
 MENU_HELP_X = 148
+; The title's menu (title_tick): CAMPAIGN, FREE PLAY and HOW TO PLAY in touch rows 7-9, under
+; the pictures, '>' before the one at title_pick.
+TITLE_ROW0 = 7                  ; the first one's touch row
+TITLE_ROWS = 3
+TITLE_Y = TITLE_ROW0 * 16 + 4   ; its text's y
+TITLE_X = 67
+TITLE_MARK_X = TITLE_X - 2 * CHAR_W
+TITLE_CAMPAIGN = 0              ; title_pick
+TITLE_FREE = 1
+TITLE_TUTOR = 2
+; lv_flags' bits (LV_* in rules.s): free play, the tutorial
+LVB_FREE = 3
+LVB_TUTOR = 4
+        .if ((1 << LVB_FREE) != LV_FREE) | ((1 << LVB_TUTOR) != LV_TUTOR)
+        .error "LVB_FREE, LVB_TUTOR must be LV_FREE's and LV_TUTOR's bits"
+        .endif
 
 ; --- game states (status block: game_state)
 ST_TITLE = 0
@@ -244,6 +260,8 @@ OP_STR = 14                     ; piece index, strength: a spring's strength set
 OP_CURSOR = 15                  ; lane, stored y (whole px): the cursor moved there
 OP_SCHED_TAIL = 16              ; k, high byte, low byte: keep only the schedule's last k
                                 ; ants, moved to its front, each that many ticks earlier
+OP_CLOCK = 17                   ; high byte, low byte: play_ticks set (a free-play spawn's time
+                                ; comes without the minutes before it)
 OP_END = $FF                    ; the schedule is done once its tick comes
 
 ; --- drawing
@@ -259,8 +277,8 @@ DEV_CRUMBS = 9999                ; DEV_CASH: the crumbs each level starts with
         .if (TEST_STATE == ST_PAUSED) | (TEST_STATE > ST_MENU)
         .error "TEST_STATE: ST_TITLE, ST_PLAY, ST_WON, ST_LOST or ST_MENU"
         .endif
-        .if (TEST_LEVEL < 1) | (TEST_LEVEL > 10)
-        .error "TEST_LEVEL: 1-10"
+        .if (TEST_LEVEL < 1) | (TEST_LEVEL > LEVEL_TUTOR)
+        .error "TEST_LEVEL: 1-10, LEVEL_FREE (11) or LEVEL_TUTOR (12)"
         .endif
         .if ((TEST_SAVE & $7F) > 10) | ((TEST_SAVE != 0) & ((TEST_SAVE & $7F) == 0))
         .error "TEST_SAVE: 0, 1-10 or $80 + 1-10"
@@ -315,7 +333,7 @@ STATUS = $E000
 STATUS_SIZE = 32
 game_state:  .ds 1              ; E000 ST_*
 screen:      .ds 1              ; E001 SCR_*: the last screen drawn in full
-level:       .ds 1              ; E002 campaign level 1-10
+level:       .ds 1              ; E002 campaign level 1-10; LEVEL_FREE, LEVEL_TUTOR
 crumbs:      .ds 2              ; E003 binary, big-endian
 ants_alive:  .ds 1              ; E005 ants on the board
 ants_left:   .ds 1              ; E006 ants still to come this level
@@ -354,6 +372,7 @@ selected:    .ds 1              ; the item A or a tap places (SEL_NONE: nothing)
 last_sel:    .ds 1              ; the item last placed, which C, D, Up or Down picks first
 menu_pick:   .ds 1              ; the level menu's level, 1-10
 unlocked:    .ds 2              ; this level's items, a bit for each IT_* (CP_ITEMS)
+lv_flags:    .ds 1              ; this level's LV_* (CP_FLAGS): LVB_FREE, LVB_TUTOR
 cooldowns:   .ds 2 * N_BAR_ITEMS ; ticks until each item can be placed again, then the
                                 ; glove's and the Ant Eater's (the bar's tools)
 eater_y:     .ds 2              ; the Ant Eater's stored y, 8.8, while it sweeps; 0: not out
@@ -373,6 +392,7 @@ hud_name:    .ds 1              ; the item whose name the HUD shows (SEL_NONE: n
 name_pos:    .ds 1              ; its next character to draw, 0-13 (14: all drawn)
 hud_dim:     .ds BAR_ROWS       ; each bar row: its cost drawn light (2) or not (0), a tool (4),
 hud_mark:    .ds BAR_ROWS       ; selected (1) or not,
+title_pick = hud_mark           ; the title's menu: TITLE_* (hud_mark is free outside play)
 hud_cd:      .ds BAR_ROWS       ; its cooldown bar's width
 hud_row:     .ds 1              ; hud_update's row and item
 hud_item:    .ds 1
@@ -484,7 +504,11 @@ start:  di
         .if DEV_CASH
         mov r0, #CAMPAIGN_LEVELS
         .else
+        .if TEST_LEVEL > CAMPAIGN_LEVELS
+        mov r0, #1              ; free play and the tutorial open no level
+        .else
         mov r0, #TEST_LEVEL
+        .endif
         .endif
         mov r1, reached
         cmp r1, r0
@@ -596,27 +620,20 @@ wait_vblank:
 update: call read_input
         mov r0, game_state
         cmp r0, #ST_PLAY
-        br z, play_tick
+        jmp z, play_tick
         cmp r0, #ST_PAUSED
         jmp z, paused_tick
         cmp r0, #ST_MENU
         jmp z, menu_tick
         cmp r0, #ST_INTRO
         jmp z, intro_tick
-        call a_or_tap           ; title, won or lost: A or a tap moves on
+        cmp r0, #ST_TITLE
+        jmp z, title_tick
+        call a_or_tap           ; won or lost: A or a tap moves on
         br z, .done
         mov r0, game_state
-        cmp r0, #ST_TITLE
-        br nz, .next
-        mov r0, level           ; the title: the level menu, at the last level played
-        cmp r0, #0              ; (level 1 after power-on)
-        br nz, .menu
-        inc r0
-.menu:  mov menu_pick, r0
-        mov r0, #ST_MENU
-        jmp show_state
-.next:  cmp r0, #ST_WON         ; won: the next level, the title after the last
-        br nz, .title
+        cmp r0, #ST_WON         ; won: the next level, the title after the last (and after
+        br nz, .title           ; free play)
         mov r0, level
         cmp r0, #CAMPAIGN_LEVELS
         br nc, .title
@@ -625,6 +642,72 @@ update: call read_input
 .title: mov r0, #ST_TITLE       ; lost, or the last level won: back to the title
         jmp show_state
 .done:  ret
+
+; The title's menu: Up and Down move '>' over CAMPAIGN, FREE PLAY and HOW TO PLAY,
+; wrapping; A chooses the one marked, a tap on one's touch row chooses it (a tap above
+; them, the one marked): the level menu (at the last campaign level played, else the last
+; open), free play, or the tutorial, at once (the original has no intro for them).
+title_tick:
+        mov r0, pad2_new
+        bbc r0, #PAD2_TAP, .a
+        mov r0, touch_row
+        sub r0, #TITLE_ROW0
+        br c, .go               ; above the rows: the one marked
+        mov title_pick, r0
+        br .go
+.a:     mov r0, pad_new
+        bbs r0, #PAD_A, .go
+        mov r2, title_pick
+        bbc r0, #PAD_UP, .dn
+        dec r2
+        bbc r2, #7, .dn
+        mov r2, #TITLE_ROWS - 1
+.dn:    bbc r0, #PAD_DOWN, .set
+        inc r2
+        cmp r2, #TITLE_ROWS
+        br c, .set
+        clr r2
+.set:   mov r1, title_pick
+        cmp r1, r2
+        br z, .done
+        mov hud_item, r2        ; the new pick, kept over the drawing
+        mov r0, #' '
+        call title_mark
+        mov r0, hud_item
+        mov title_pick, r0
+        mov r0, #'>'
+        jmp title_mark
+.done:  ret
+.go:    mov r0, title_pick
+        cmp r0, #TITLE_CAMPAIGN
+        br nz, .play
+        mov r0, level           ; the level menu, at the last campaign level played
+        cmp r0, #CAMPAIGN_LEVELS + 1
+        br nc, .last
+        cmp r0, #0              ; (level 1 after power-on)
+        br nz, .menu
+.last:  mov r0, reached
+.menu:  mov menu_pick, r0
+        mov r0, #ST_MENU
+        jmp show_state
+.play:  call mix_seed
+        mov r1, title_pick
+        mov r0, #LEVEL_FREE
+        cmp r1, #TITLE_FREE
+        br z, .start
+        mov r0, #LEVEL_TUTOR
+.start: jmp start_level
+
+; A new game: the frame count mixed into the seed, so that the schedule, the lanes and the
+; crumbs differ each time. Uses r0-r3.
+mix_seed:
+        movw rr0, rng + 2
+        mov r2, frames
+        mov r3, frames + 1
+        xor r0, r2
+        xor r1, r3
+        movw rng + 2, rr0
+        ret
 
 ; Z clear if A or the stylus went down this tick.
 a_or_tap:
@@ -679,10 +762,15 @@ intro_tick:
         br play_level
 .done:  ret
 
-; Back to the level menu, at this level (the intro's B, and the pause's).
+; Back to the level menu, at this level (the intro's B, and the pause's); from free play
+; or the tutorial, back to the title.
 to_menu:
         mov r0, level
-        mov menu_pick, r0
+        cmp r0, #CAMPAIGN_LEVELS + 1
+        br c, .menu
+        mov r0, #ST_TITLE
+        jmp show_state
+.menu:  mov menu_pick, r0
         mov r0, #ST_MENU
         jmp show_state
 
@@ -734,12 +822,7 @@ menu_tick:
         br .go
 .a:     mov r0, pad_new
         bbc r0, #PAD_A, .move
-.go:    movw rr0, rng + 2       ; a new game: the frame count mixed into the seed, so that
-        mov r2, frames          ; the schedule, the lanes and the crumbs differ each time
-        mov r3, frames + 1
-        xor r0, r2
-        xor r1, r3
-        movw rng + 2, rr0
+.go:    call mix_seed
         mov r0, menu_pick
         jmp intro_level
 .move:  mov r2, menu_pick
@@ -765,15 +848,22 @@ menu_tick:
         jmp menu_mark
 .done:  ret
 
+; Draw character r0 before the title's menu's title_pick row. Uses r0-r9, r12, r13.
+title_mark:
+        mov r1, title_pick
+        movw rr12, #VRAM0 + TITLE_MARK_X * COLUMN + TITLE_Y / 4
+        br mark_row
+
 ; Draw character r0 before menu_pick's row. Uses r0-r9, r12, r13.
 menu_mark:
         mov r1, menu_pick
         dec r1
-        clr r12
-        mov r13, r1
-        sll r13
-        sll r13
-        addw rr12, #VRAM0 + MENU_MARK_X * COLUMN + 4 / 4
+        movw rr12, #VRAM0 + MENU_MARK_X * COLUMN + 4 / 4
+mark_row:                       ; row r1 (16 px each) under rr12
+        sll r1
+        sll r1
+        add r13, r1
+        adc r12, #0
         jmp put_char
 
 ; ----------------------------------------------------------------- saving progress
@@ -929,10 +1019,19 @@ draw_board:
         call vline
         movw rr8, #VRAM0 + BAR_X * COLUMN
         call vline
-        text 4, 4, s_level
+        mov r0, level           ; "LEVEL n", or free play's or the tutorial's name
+        cmp r0, #LEVEL_FREE
+        br c, .camp
+        br nz, .tut
+        text 4, 4, s_free
+        br .hud
+.tut:   text 4, 4, s_tutor
+        br .hud
+.camp:  text 4, 4, s_level
         movw rr12, #VRAM0 + 4 * COLUMN + 12 / 4
         mov r0, level
         call put_num
+.hud:
         text HUD_X, HUD_CRUMBS_Y - 8, s_crumbs
         text HUD_X, HUD_LEFT_Y - 8, s_ants
         clr r0                  ; the bar's icons, on both pages, from its first item, on
@@ -1890,6 +1989,8 @@ font:                           ; first in the bank, as in bank $23 (font23)
         font_glyphs
 
 s_level:  .db "LEVEL", 0
+s_free:   .db "FREE", 0
+s_tutor:  .db "LEARN", 0
 s_paused: .db "PAUSED", 0
 s_quit:   .db "B QUIT", 0
 s_crumbs: .db "CRUMBS", 0
@@ -2145,7 +2246,13 @@ draw_title:
         mov r7, #DMC_TRANSPARENT
         call blit_both
         dbnz r6, .p
-        text 58, 132, s_press   ; 14 characters, centred
+        text TITLE_X, TITLE_Y, s_campaign
+        text TITLE_X, TITLE_Y + 16, s_free_play
+        text TITLE_X, TITLE_Y + 32, s_how
+        clr r0                  ; '>' at the campaign
+        mov title_pick, r0
+        mov r0, #'>'
+        call title_mark
         mov r0, #SCR_TITLE
         mov screen, r0
         ret
@@ -2267,7 +2374,9 @@ title_pics:
         .db CRUMB_X, CRUMB_Y, CRUMB_W, CRUMB_H, 93, TITLE_GROUND - CRUMB_H
         .db CRUMB_X, CRUMB_Y, CRUMB_W, CRUMB_H, 105, TITLE_GROUND - CRUMB_H
 TITLE_PICS = ($ - title_pics) / 6
-s_press:  .db "PRESS A OR TAP", 0
+s_campaign:  .db "CAMPAIGN", 0
+s_free_play: .db "FREE PLAY", 0
+s_how:       .db "HOW TO PLAY", 0
 s_won:    .db "LEVEL CLEAR", 0
 s_lost:   .db "GAME OVER", 0
 s_again:  .db "PRESS A", 0

@@ -1,8 +1,8 @@
 # The release cart under the open BIOS, which runs it at once with no menu. The hash is the
-# title screen (the logo, the ant and the marble over two crumbs, the prompt), blessed after
-# looking at it (2026-12-12): re-bless only after looking again. The title must stay still
-# at frame 30 (no blink or animation) for the hash to hold. Booting drops no ticks: the
-# title's blits turn interrupts on (dma_go), but the game counts ticks only once it runs.
+# title screen (the logo, the ant and the marble over two crumbs, and the menu: '>' at
+# CAMPAIGN, FREE PLAY, HOW TO PLAY), blessed after looking at it (2026-12-13, milestone
+# 8.2): re-bless only after looking again. The title must stay still at frame 30 (no blink
+# or animation) for the hash to hold. Drawing it drops one tick (the menu's three lines).
 description = "Release cart boots to the title under the open BIOS"
 source = "src/main.s"
 open_bios = true
@@ -10,6 +10,6 @@ frames = 30
 
 [[check]]
 frame = 30
-hash = "4E4A9FF1"
+hash = "2EC73EE4"
 ram = ["@game_state=00", "@screen=01", "@build_flags=00", "@error=00",
-       "@dropped=00", "@dropped+1=00"]
+       "@dropped=00", "@dropped+1=01", "@hud_mark=00"]

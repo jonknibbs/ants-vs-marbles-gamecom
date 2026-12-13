@@ -279,6 +279,11 @@ POOL_MAX           = 10              ; longest weighted pool (CAMPAIGN_POOL stri
 LV_GLOVE           = 1               ; CAMPAIGN flags
 LV_EATER           = 2
 LV_BOSS            = 4
+LV_FREE            = 8               ; free play: SPD_* speeds, T_CRUMB, the free schedule
+LV_TUTOR           = 16              ; the tutorial: no schedule, no falling crumbs
+LEVEL_FREE         = 11              ; free play's record in CAMPAIGN and CAMPAIGN_HP
+LEVEL_TUTOR        = 12              ; the tutorial's
+FREE_N             = 69              ; entries in FREE_SCHEDULE: ants, extras, the Queen
 
 ;; Random numbers: seed = seed x RNG_MUL + RNG_ADD (mod 2^32)
 RNG_MUL            = 1664525         ; $19660D

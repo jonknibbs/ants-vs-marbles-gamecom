@@ -3,13 +3,13 @@
 # ($A8) and the Shooter is stacked above Steel at $9B (marbles stack at the rest line).
 # - A tap on lane 2, row 8 (y 152) before tick 95 picks up the nearest, the Shooter, the
 #   middle record. The table closes up (Steel moves to slot 1), order[] is renumbered and
-#   lane 2's list, which started at Steel ($E6D9, slot 2: lowest first), starts at it in
-#   slot 1 ($E6BF); no Shooter bought.
+#   lane 2's list, which started at Steel ($E6DA, slot 2: lowest first), starts at it in
+#   slot 1 ($E6C0); no Shooter bought.
 # - A tap on lane 0, row 1 before tick 105 puts it down at Y_DROP_MIN in slot 2: it falls,
-#   and lane 0's list runs from Gold (slot 0) to it (Gold's M_NEXT $E6D9, slot 2).
+#   and lane 0's list runs from Gold (slot 0) to it (Gold's M_NEXT $E6DA, slot 2).
 # The tie-break (two marbles equally near: the first in the table) is no longer tested: two
 # marbles in one lane can no longer rest at the same y, and the glove looks only in its lane.
-# The list heads are addresses: marbles ($E6A5) + 26 x slot; they move if RAM before
+# The list heads are addresses: marbles ($E6A6) + 26 x slot; they move if RAM before
 # marbles does.
 description = "Glove: picking up the middle of three marbles keeps the table and lane lists whole"
 source = "tests/carts/glove-many.s"
@@ -20,18 +20,18 @@ tap = ["100:88:136:3", "110:56:24:3"]
 [[check]]
 frame = 100
 ram = ["@play_ticks+1=5E", "@n_marbles=03", "@marbles+1=00", "@marbles+27=02", "@marbles+28=9B",
-       "@marbles+26=01", "@marbles+52=04", "@marbles+54=A8", "@m_head+4=E6", "@m_head+5=D9"]
+       "@marbles+26=01", "@marbles+52=04", "@marbles+54=A8", "@m_head+4=E6", "@m_head+5=DA"]
 
 [[check]]
 frame = 101
 ram = ["@held=01", "@held_rec=01", "@held_rec+1=02", "@n_marbles=02", "@marbles=00",
        "@marbles+26=04", "@marbles+27=02", "@order=00", "@order+1=01", "@m_head=E6",
-       "@m_head+1=A5", "@m_head+4=E6", "@m_head+5=BF", "@marbles+50=00", "@marbles+51=00",
+       "@m_head+1=A6", "@m_head+4=E6", "@m_head+5=C0", "@marbles+50=00", "@marbles+51=00",
        "@crumbs=01", "@crumbs+1=90"]
 
 [[check]]
 frame = 112
 ram = ["@play_ticks+1=6A", "@held=00", "@n_marbles=03", "@marbles+52=01", "@marbles+53=00",
        "@marbles+54=29", "@marbles+66=01", "@order=00", "@order+1=01", "@order+2=02",
-       "@m_head=E6", "@m_head+1=A5", "@marbles+24=E6", "@marbles+25=D9", "@m_head+4=E6",
-       "@m_head+5=BF"]
+       "@m_head=E6", "@m_head+1=A6", "@marbles+24=E6", "@marbles+25=DA", "@m_head+4=E6",
+       "@m_head+5=C0"]

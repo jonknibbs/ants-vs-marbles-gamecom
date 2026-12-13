@@ -45,6 +45,17 @@ function campaignGame() {
   return game;
 }
 
+// Free play's (the port's LEVEL_FREE): the free-play speeds and full HP, for the mite, the
+// digger and the Queen, which have no campaign speed.
+function freeGame() {
+  const game = createGame({ random: seededRandom() });
+  startGame(game, 'free', 0);
+  game.state.spawnQueue = [[1e9, 'basic']];
+  game.state.nextCrumbIn = 1e9;
+  game.state.crumbs = 99999;
+  return game;
+}
+
 let recordCrumbs = false; // boardRun with crumbs: each snapshot has the crumb count too
 function snap(game: any) {
   const s = game.state;
@@ -108,6 +119,11 @@ for (const type of ['basic', 'fast', 'tank', 'jumper', 'armored', 'spitter', 're
   'boss']) {
   climb[type] = run((game) => spawnAnt(game, type, 2), [1, 12, 60, 216]);
 }
+// The free-play types climb in a free-play game (climb_free: the port's LEVEL_FREE).
+const climbFree: Record<string, unknown> = {};
+for (const type of ['mite', 'digger']) {
+  climbFree[type] = run((game) => spawnAnt(game, type, 2), [1, 12, 60, 216], freeGame());
+}
 
 // A basic ant out of the hill at y 455 (port stored y 124) with 3000 HP in lane 0, and an
 // item placed at y 155 (port 44) the same tick. ITEM_TYPE (steel_armored) drops it on
@@ -146,7 +162,7 @@ type AntSpec = [string, number, number, number];
 type ItemSpec = [string, number, number] | [string, number, number, number];
 type CallSpec = [number, 'eater'];
 function boardRun(ants: AntSpec[], items: ItemSpec[], at: number[], calls: CallSpec[] = [],
-  crumbs?: number) {
+  crumbs?: number, free = false) {
   recordCrumbs = crumbs !== undefined;
   const snaps = run((game) => {
     if (calls.length) {
@@ -166,13 +182,14 @@ function boardRun(ants: AntSpec[], items: ItemSpec[], at: number[], calls: CallS
       if (strength) game.state.trackPieces[game.state.trackPieces.length - 1].strength = strength;
     }
     if (crumbs !== undefined) game.state.crumbs = crumbs;
-  }, at, campaignGame(), (game, tick) => {
+  }, at, free ? freeGame() : campaignGame(), (game, tick) => {
     for (const [t] of calls) if (t === tick) callAnteater(game);
   });
   recordCrumbs = false;
   const out: Record<string, unknown> = { ants, items };
   if (calls.length) out.calls = calls;
   if (crumbs !== undefined) out.crumbs = crumbs;
+  if (free) out.free = true;
   return { ...out, seed0: runSeed0, seed: runSeed, snaps };
 }
 
@@ -388,18 +405,40 @@ const econRing = econRun(8, [[2, 'ring', 0], [3, 'ring', 1], [125, 'ring', 1]],
 // campaign type spawns with there (spawnAnt in a fresh game of that level).
 const CAMPAIGN_TYPES = ['basic', 'fast', 'tank', 'jumper', 'armored', 'spitter', 'red', 'swarm',
   'boss'];
-const start = CAMPAIGN_LEVELS.map((_: unknown, index: number) => {
+// Then free play's and the tutorial's (the port's LEVEL_FREE and LEVEL_TUTOR records), with
+// every type's HP: the mite, the digger and the Queen are free play's.
+const ALL_TYPES = [...CAMPAIGN_TYPES, 'mite', 'digger', 'queen'];
+function startOf(mode: string, index: number, types: string[]) {
   const game = createGame({ random: seededRandom() });
-  startGame(game, 'campaign', index);
+  startGame(game, mode, index);
   const s = game.state;
-  const hp = Object.fromEntries(CAMPAIGN_TYPES.map((type) => {
+  const hp = Object.fromEntries(types.map((type) => {
     const g = createGame({ random: seededRandom() });
-    startGame(g, 'campaign', index);
+    startGame(g, mode, index);
+    g.state.ants = []; // the tutorial's first steps spawn none, but be sure
     spawnAnt(g, type, 2);
     return [type, g.state.ants[0].health];
   }));
-  return { crumbs: s.crumbs, items: s.availableItems, glove: s.abilities.glove,
+  return { mode, crumbs: s.crumbs, items: s.availableItems, glove: s.abilities.glove,
     eater: s.abilities.eater, hp };
+}
+const start = CAMPAIGN_LEVELS.map((_: unknown, index: number) =>
+  startOf('campaign', index, CAMPAIGN_TYPES));
+start.push(startOf('free', 0, ALL_TYPES), startOf('tutorial', 0, ALL_TYPES));
+
+// Free play's schedule (buildFreePlaySchedule, which createGame runs from the fresh
+// generator): from three seeds, every spawn's type and the update it comes on, found by
+// adding up elapsed time as updateGame does.
+const freeSched = [123456, 7, 20261213].map((seed) => {
+  const game = createGame({ random: seededRandom(seed) });
+  const queue = game.state.spawnQueue as [number, string][];
+  const spawns: [number, string][] = [];
+  let elapsed = 0;
+  for (let tick = 1, k = 0; k < queue.length; tick++) {
+    elapsed += STEP;
+    for (; k < queue.length && queue[k][0] <= elapsed; k++) spawns.push([tick, queue[k][1]]);
+  }
+  return { seed, spawns };
 });
 
 console.log(
@@ -409,6 +448,7 @@ console.log(
       step: '1/60 s',
       mode: 'campaign level 1, schedule and crumbs off, seed 123456',
       climb,
+      climb_free: climbFree,
       drop,
       board,
       crumbs: { seed: crumbSeed, snaps: crumbs },
@@ -422,6 +462,7 @@ console.log(
       econ_boost: econBoost,
       econ_ring: econRing,
       start,
+      free_sched: freeSched,
     },
     null,
     1,

@@ -385,8 +385,15 @@ arrives at `20 + sum(max(2.2, 9 - 0.12 x j) for j <= i)` seconds:
 19193 19380 19560 19733 19898 20057 20208 20352 20489 20621 20753 20885
 ```
 
-The Queen comes 600 t after the last, at 21485. These go in a ROM table, `FREE_SCHEDULE`. Ants
-20 and 40 also bring 4 basic ants, at +0, +48, +96 and +144 t.
+The Queen comes 600 t after the last, at 21485. Ants 20 and 40 also bring 4 basic ants, at
++0, +48, +96 and +144 t. All 69 spawns go in a ROM table, `FREE_SCHEDULE` (`FREE_N`), in
+the original's order, an extra marked by bit 15. Each holds the tick before the update the
+original spawns it on: the first whose elapsed time, added up 1/60 s at a time in floats,
+reaches it (37.88 s is 2272.8 ticks: update 2273, stored 2272), so the port's rule (spawn
+on the first tick after the stored one) spawns each on the original's update; the times
+above are rounded, the table's are not. The golden `free_sched` runs compare every spawn's
+tick and type, from three seeds. The types are built at the level's start (`build_free`), a
+byte each in `sched` (69 of its 80 bytes; free play keeps no `SC_*` records, nor lanes).
 
 The type of ant `i` starts as basic. Then these rolls happen in this order, each one taking a
 random number, and each success replaces the type:
@@ -405,6 +412,15 @@ random number, and each success replaces the type:
 
 A roll whose `i` test fails takes no random number. Each new ant (or pack) goes to a random
 lane. Ants in free play keep full HP.
+
+Free play and the tutorial are records 11 and 12 of `CAMPAIGN` and `CAMPAIGN_HP`
+(`LEVEL_FREE`, `LEVEL_TUTOR`), so a level starts the same way for all three. Free play: 150
+crumbs, every item, the glove and the Ant Eater, flags `LV_FREE` (the speeds `ANT_SPD`, the
+falling-crumb interval `T_CRUMB` + rand `T_CRUMB_RAND`, the free schedule) and HP 0 in its
+`CAMPAIGN_HP` row (full HP). The tutorial: 300 crumbs, the Shooter alone, no tools, flags
+`LV_TUTOR` (no schedule and no falling crumbs), the campaign's speeds, and level 1's HP
+multiplier on every type (the original's `startGame` sets it for the tutorial). The golden
+`start` run compares both with the original's.
 
 ### Campaign
 
@@ -652,8 +668,13 @@ The port follows the code. `rules-checker` should not report these as drift.
   the level for the level menu at that level; the original quits from its Menu button,
   after a confirmation, to the main menu. The lost screen goes back to
   the title (and the menu opens at the level lost), where the original's "Try Again"
-  restarts the level. Free play, the sandbox and How to Play are not reachable yet (free
-  play: milestone 8).
+  restarts the level. The sandbox is not ported.
+- **The main menu is the title's** (milestone 8.2): CAMPAIGN, FREE PLAY and HOW TO PLAY
+  under the title's pictures, a touch row each; Up and Down move '>', A or a tap on a row
+  chooses (a tap above them chooses the one marked). The original's menu also has
+  Settings (the marble style: not ported). Free play and the tutorial start at once, with
+  no intro, as in the original; paused, B quits them to the title, and a free-play win
+  goes back to the title and opens no level. The HUD shows FREE or LEARN for the level.
 - **A new game's seed:** the release cart mixes the frame count into the generator when
   the level menu starts a game, so games differ; test carts keep the fixed seed.
 - **The ants count** in the HUD is the ants still to spawn (`n_sched - sched_i`), with no

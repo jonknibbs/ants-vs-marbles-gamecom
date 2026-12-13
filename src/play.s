@@ -80,6 +80,8 @@ sim_tick:
 ; Phase 4, after the falling-crumb timer: each scheduled ant whose time has passed spawns
 ; in a lane drawn now (one draw, then spawn_ant's). The last one done, the schedule is.
 ; Clobbers r0-r9 and what spawn_ant does.
+; Free play's time is FREE_SCHEDULE's and its type sched's byte (build_free), its lane not
+; kept.
 run_sched:
         mov r0, sched_i
         mov r1, n_sched
@@ -87,20 +89,31 @@ run_sched:
         br nc, .end
         clr r2
         mov r3, r0
+        mov r4, lv_flags
+        bbs r4, #LVB_FREE, .free
         sll r3
         sll r3
         addw rr2, #sched
-        movw rr0, SC_T(rr2)     ; play_ticks > its time: now
-        movw rr4, play_ticks
+        movw rr0, SC_T(rr2)
+        br .when
+.free:  movw rr6, rr2
+        sll r7                  ; i x 2 (i < FREE_N)
+        addw rr6, #FREE_SCHEDULE
+        movw rr0, @rr6
+        and r0, #$7F            ; bit 15: an extra
+        addw rr2, #sched - SC_TYPE      ; SC_TYPE(rr2): its type
+.when:  movw rr4, play_ticks    ; play_ticks > its time: now
         cmpw rr0, rr4
         br nc, .done
         pushw rr2
         mov r0, #LANES
         call rand_n
         popw rr2
-        mov SC_LANE(rr2), r0
         mov r1, r0
-        mov r0, sched_i
+        mov r4, lv_flags
+        bbs r4, #LVB_FREE, .sp
+        mov SC_LANE(rr2), r0
+.sp:    mov r0, sched_i
         inc r0
         mov sched_i, r0
         mov r0, SC_TYPE(rr2)
@@ -357,8 +370,11 @@ ant_tick:
 .move:  clr r2                  ; y -= speed, halved while slowed
         mov r3, r0
         sll r3
-        addw rr2, #ANT_SPDC
-        movw rr0, @rr2
+        addw rr2, #ANT_SPDC     ; free play's speeds are ANT_SPD's
+        mov r4, lv_flags
+        bbc r4, #LVB_FREE, .spd
+        addw rr2, #ANT_SPD - ANT_SPDC
+.spd:   movw rr0, @rr2
         mov r4, A_SLOW(rr12)
         cmp r4, #0
         br z, .full
@@ -1552,12 +1568,20 @@ crumb_timer:
         cmpw rr0, #0
         br z, .drop
         ret
-.drop:  mov r0, #T_CRUMB_C_RAND
+.drop:  mov r0, lv_flags        ; the next: free play's interval, or the campaign's
+        bbs r0, #LVB_FREE, .free
+        mov r0, #T_CRUMB_C_RAND
         call rand_n
         clr r2
         mov r3, r0
         addw rr2, #T_CRUMB_C
-        movw next_crumb, rr2
+        br .next
+.free:  mov r0, #T_CRUMB_RAND
+        call rand_n
+        clr r2
+        mov r3, r0
+        addw rr2, #T_CRUMB
+.next:  movw next_crumb, rr2
         movw rr0, #D_CRUMB_X    ; x = the board's left + X_CRUMB + rand x D_CRUMB_X (8.8)
         call rand16
         addw rr0, #X_CRUMB
@@ -1990,6 +2014,7 @@ level_init:
         .endif
         movw crumbs, rr0
         mov r4, CP_FLAGS(rr2)
+        mov lv_flags, r4
         movw rr0, CP_ITEMS(rr2) ; the level's items, then the tools
         mov r5, r4              ; the glove's bit
         and r5, #LV_GLOVE
@@ -2051,7 +2076,10 @@ level_init:
         cmp r0, #AT_QUEEN + 1
         br c, .mx
         movw rr0, #T_CRUMB_FIRST
-        movw next_crumb, rr0
+        mov r2, lv_flags        ; the tutorial: no falling crumbs (not for 18 minutes)
+        bbc r2, #LVB_TUTOR, .crumb
+        movw rr0, #$FFFF
+.crumb: movw next_crumb, rr0
         clr r0
         mov n_sched, r0
         mov sched_i, r0
@@ -3446,11 +3474,16 @@ run_script:
         mov P_STR(rr4), r6
         jmp .done1
 .cur:   cmp r0, #OP_CURSOR
-        br nz, .item
+        br nz, .clock
         mov cursor_lane, r1     ; lane, stored y (whole px)
         mov cursor_y, r4
         clr r0
         mov cursor_y + 1, r0
+        jmp .done1
+.clock: cmp r0, #OP_CLOCK
+        br nz, .item
+        mov play_ticks, r1      ; high byte, low byte
+        mov play_ticks + 1, r4
         jmp .done1
 .item:  mov arg_item, r1        ; item, lane, stored y (whole px)
         mov arg_lane, r4
@@ -3479,12 +3512,18 @@ run_script:
 ; level's end. Each ant's type: the level's new type if it has not come yet and this is
 ; ant CP_FORCED or later (no draw), else a pick from the level's weighted pool (one draw);
 ; then the gap's draw, the last ant's too. With LV_BOSS, the boss 240 ticks after that.
-; level must be 1-10. Clobbers r0-r9.
+; level must be 1-10. Clobbers r0-r9 (r0-r15 in free play: build_free).
 build_sched:
         clr r0
         mov n_sched, r0
         mov sched_i, r0
         mov sched_seen, r0
+        mov r0, lv_flags        ; the tutorial has none; free play its own
+        bbs r0, #LVB_TUTOR, .none
+        bbc r0, #LVB_FREE, .camp
+        jmp build_free
+.none:  ret
+.camp:
         mov r0, level           ; the record: CAMPAIGN + (level - 1) x CP_SIZE
         dec r0
         clr r2
@@ -3593,5 +3632,56 @@ build_sched:
         mov r0, #$FF
         mov SC_LANE(rr2), r0
 .done:  ret
+
+; Free play's schedule, as the original's buildFreePlaySchedule: FREE_N spawns, their times
+; in FREE_SCHEDULE, their types a byte each in sched (run_sched). Ant j (0-59) is basic, then
+; each roll of FREE_ROLLS whose index test (j > its byte) passes takes a number, and makes
+; its type on a success. The extras (bit 15) are basic and take none; the last is the Queen.
+; Clobbers r0-r15.
+        .if FREE_N > SCHED_SLOTS * SCS
+        .error "free play's types must fit in sched"
+        .endif
+build_free:
+        clr r14                 ; j: the ant's index
+        clr r15                 ; the spawn's
+.e:     mov r13, #AT_BASIC
+        clr r2
+        mov r3, r15
+        sll r3
+        addw rr2, #FREE_SCHEDULE
+        mov r0, @rr2
+        bbs r0, #7, .put        ; an extra: basic, no roll
+        cmp r15, #FREE_N - 1
+        br nz, .ant
+        mov r13, #AT_QUEEN
+        br .put
+.ant:   movw rr10, #FREE_ROLLS
+        mov r12, #FREE_ROLL_N
+.r:     mov r0, @rr10           ; j > its index: roll
+        cmp r0, r14
+        br nc, .nx
+        call random             ; rand < p: seed >> 16 < the word
+        movw rr0, rng
+        movw rr2, 2(rr10)
+        cmpw rr0, rr2
+        br nc, .nx
+        movw rr2, rr10
+        mov r0, 1(rr2)
+        mov r13, r0
+.nx:    addw rr10, #4
+        dec r12
+        br nz, .r
+        inc r14
+.put:   clr r2
+        mov r3, r15
+        addw rr2, #sched
+        mov r0, r13
+        mov @rr2, r0
+        inc r15
+        cmp r15, #FREE_N
+        br c, .e
+        mov r0, r15
+        mov n_sched, r0
+        ret
 
 code21_top:                     ; the end of bank $21's code; tables.s follows

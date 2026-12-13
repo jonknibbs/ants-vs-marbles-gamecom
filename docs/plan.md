@@ -545,6 +545,22 @@ Each one ends with its scenarios passing and a review.
      no bank `$21` data, by `farcall`: first the test carts' `run_snaps` and `copy_bytes`.
      Space: bank `$20` ends at `5DCD` (release; 563 bytes left) and `5E37` (test carts);
      bank `$21` at `7CC1` (release) and `7EA8` (test carts, 344 left).
+   - Done: 8.2 Free play. The title is the main menu (`title_tick`, `title_mark`,
+     `title_pick`): CAMPAIGN (the level menu), FREE PLAY and HOW TO PLAY. Free play and the
+     tutorial are `CAMPAIGN` records 11 and 12 (`LEVEL_FREE`, `LEVEL_TUTOR`, generated with
+     their `CAMPAIGN_HP` rows), started at once with no intro; `lv_flags` keeps the level's
+     `LV_*`: `LV_FREE` picks `ANT_SPD`, free play's crumb interval and `build_free` (69
+     types a byte each in `sched`, times in `FREE_SCHEDULE`, an extra marked by bit 15, the
+     Queen last); `LV_TUTOR` has no schedule or falling crumbs. Paused, B quits them to the
+     title; a win goes to the title. Test op `OP_CLOCK` sets `play_ticks`. Golden: `start`
+     now has free play's and the tutorial's starts (crumbs, items, tools, every type's HP)
+     and `free_sched` three seeds' schedules (every spawn's tick and type), all matching
+     once `FREE_SCHEDULE` held the original's spawn updates rather than rounded times.
+     Scenarios `free` (the record, schedule types and times, speed, crumb interval),
+     `title-menu`, `won-free`; `boot-open-bios`'s hash re-blessed with the menu (it drops a
+     tick drawing it); `full` checks tick 3 a frame later (its long tick 3 ran past frame
+     15). The Queen spawns as an ordinary ant until 8.4. Space: bank `$20` ends at `5EC3`
+     (release), `5F2D` (test carts: 211 bytes left); bank `$21` at `7DBF` and `7FB6` (73 bytes left).
 9. **Hardware pass.** Full-board performance with `dma_timing`; the open BIOS and the
    console's BIOS; size and banks tidied; a release cart.
 

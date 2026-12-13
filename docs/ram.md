@@ -17,7 +17,7 @@ scenario uses it:** add fields in the spare bytes, never in between. Words are b
 |---|---|---|---|
 | `E000` | `game_state` | 1 | 0 title, 1 play, 2 paused, 3 won, 4 lost, 5 the level menu, 6 a level's intro (`ST_*`) |
 | `E001` | `screen` | 1 | the last screen drawn in full: 0 none, 1 title, 2 board, 3 won, 4 lost, 5 the level menu, 6 a level's intro (`SCR_*`) |
-| `E002` | `level` | 1 | campaign level, 1-10 |
+| `E002` | `level` | 1 | campaign level, 1-10; 11 free play (`LEVEL_FREE`), 12 the tutorial (`LEVEL_TUTOR`) |
 | `E003` | `crumbs` | 2 | crumbs, binary (milestone 4) |
 | `E005` | `ants_alive` | 1 | ants on the board (milestone 3) |
 | `E006` | `ants_left` | 1 | ants still to come this level (milestone 3) |
@@ -50,7 +50,7 @@ from the `.sym` file, so scenarios name them by label. The big tables, at the en
 | `marbles` | 40 x 26 | the marbles, in placement order (`M_*`); `n_marbles` |
 | `shots` | 32 x 4 | shots (`S_*`); `n_shots` |
 | `cooldowns` | 14 x 2 | ticks until each item (by `IT_*`) can be bought again, then the glove's (`IT_GLOVE`) and the Ant Eater's (`IT_EATER`), the bar's tools; `unlocked` holds the level's items as bits, `selected` the item A or a tap buys (`SEL_NONE`, $FF: nothing) and `last_sel` the one C, D, Up or Down picks first; `menu_pick` is the level menu's level (1-10) |
-| `sched` | 20 x 4 | the level's schedule (`SC_*`): the whole tick after which each ant comes, its type, and its lane ($FF until it spawns); `n_sched` in it, `sched_i` the next to come (`ants_left` is the difference), `sched_done` once all have come. `sched_t`, `sched_seen`, `sched_rec` are `build_sched`'s |
+| `sched` | 20 x 4 | the level's schedule (`SC_*`): the whole tick after which each ant comes, its type, and its lane ($FF until it spawns); `n_sched` in it, `sched_i` the next to come (`ants_left` is the difference), `sched_done` once all have come. `sched_t`, `sched_seen`, `sched_rec` are `build_sched`'s. In free play (`lv_flags`, the level's `LV_*`, has `LV_FREE`) it holds instead a type a byte for each of the `FREE_N` (69) spawns, their times in `FREE_SCHEDULE` |
 | `eater_y` | 2 | the Ant Eater's stored y (8.8) while it sweeps; 0 when it is not out |
 | `ant_max`, `listed`, `bar_f` | 24, 1, 1 | health bars: each ant type's whole HP at spawn in this level (`level_init`, from `ant_hp`); `put_sprite` sets `listed` when it lists what it drew; `bar_f` is the last bar's filled px, for tests |
 | `held`, `held_rec`, `held_k` | 1, 26, 1 | `held` is 1 while the player holds a marble picked up with the glove, 2 a track piece; the marble's record (as `marbles`), off the board until it is put down or back; the piece's index in `pieces` (it keeps its slot, marked `P_HELD`) |

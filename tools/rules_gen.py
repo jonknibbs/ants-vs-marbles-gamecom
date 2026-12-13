@@ -344,6 +344,11 @@ def constants() -> list[tuple[str, int, str] | str]:
     k("LV_GLOVE", 1, "CAMPAIGN flags")
     k("LV_EATER", 2)
     k("LV_BOSS", 4)
+    k("LV_FREE", 8, "free play: SPD_* speeds, T_CRUMB, the free schedule")
+    k("LV_TUTOR", 16, "the tutorial: no schedule, no falling crumbs")
+    k("LEVEL_FREE", len(LEVELS) + 1, "free play's record in CAMPAIGN and CAMPAIGN_HP")
+    k("LEVEL_TUTOR", len(LEVELS) + 2, "the tutorial's")
+    k("FREE_N", len(free_schedule()), "entries in FREE_SCHEDULE: ants, extras, the Queen")
 
     c.append("Random numbers: seed = seed x RNG_MUL + RNG_ADD (mod 2^32)")
     k("RNG_MUL", 1664525)
@@ -370,11 +375,25 @@ def spring_v(strength: int, y: int) -> int:
 
 
 def free_schedule() -> list[int]:
-    t, out = 20.0, []
+    """Every free-play spawn in order (game.ts buildFreePlaySchedule): the 60 ants, with
+    ants 20 and 40 each followed by 4 extra basic ants (bit 15 set: no type roll), then the
+    Queen. Each time is the tick before the update the original spawns it on: the first
+    whose elapsed time, added up 1/60 s at a time in floats as updateGame does, reaches it
+    (so 37.88 s, 2272.8 ticks, spawns on update 2273: stored 2272)."""
+    t, times = 20.0, []
     for i in range(60):
         t += max(2.2, 9 - i * 0.12)
-        out.append(ticks(t))
-    return out + [ticks(t + 10)]
+        times.append((t, 0))
+        if i > 0 and i % 20 == 0:
+            times += [(t + k * 0.8, 0x8000) for k in range(4)]
+    times.append((t + 10, 0))
+    out, elapsed, tick = [], 0.0, 0
+    for when, flag in times:
+        while not when <= elapsed:
+            tick += 1
+            elapsed += 1 / 60
+        out.append((tick - 1) | flag)
+    return out
 
 
 def campaign() -> list[dict]:
@@ -489,8 +508,9 @@ def tables_s() -> str:
           "(strength - 1) x SPRING_N + (y - SPRING_Y0), y the integer stored y", triples(sv))
 
     fs = free_schedule()
-    table("FREE_SCHEDULE", "free-play ant i arrives at this tick", words(fs[:-1]))
-    table("FREE_QUEEN", "the Queen arrives at this tick", words(fs[-1:]))
+    table("FREE_SCHEDULE", "free play's FREE_N spawns, in order: each comes on the first tick "
+          "after this one (bits 0-14); bit 15: an extra basic ant (no type roll); the last is "
+          "the Queen", words(fs))
     rolls = []
     for gt, p, t in FREE_ROLLS:
         rolls += [f"        .db {gt}, AT_{ANTS[ANT_INDEX[t]][1]}\n", f"        .dw {rnd(p * 65536)}\n"]
@@ -499,14 +519,19 @@ def tables_s() -> str:
 
     cl = campaign()
     rec = []
-    for lv in cl:
+    every = sum(1 << ITEM_INDEX[it[0]] for it in ITEMS)
+    extra = [dict(name="Free play", crumbs=150, end=0, gap80=0, gap40=0, total=0, forced=0,
+                  new=0xFF, flags=1 | 2 | 8, items=every),
+             dict(name="Tutorial", crumbs=300, end=0, gap80=0, gap40=0, total=0, forced=0,
+                  new=0xFF, flags=16, items=1 << ITEM_INDEX["red"])]
+    for lv in cl + extra:
         rec.append(f"        ; {lv['name']}: {lv['total']} planned ants\n")
         rec.append(f"        .dw {lv['crumbs']}, {lv['end']}, ${lv['gap80']:04X}, ${lv['gap40']:04X}\n")
         rec.append(f"        .db {lv['total']}, {lv['forced']}, ${lv['new']:02X}, {lv['flags']}\n")
         rec.append(f"        .dw ${lv['items']:04X}\n")
     table("CAMPAIGN", "14 bytes a level: crumbs, end tick, gap x0.8 and gap x0.4 in 1/256 "
           "tick; planned ants, forced from ant (0-based), new type ($FF none), flags "
-          "(LV_*); unlocked items (bit = item)", rec)
+          "(LV_*); unlocked items (bit = item). Then LEVEL_FREE's and LEVEL_TUTOR's", rec)
     pool = []
     for lv in cl:
         assert len(lv["pool"]) <= 10
@@ -516,6 +541,9 @@ def tables_s() -> str:
     hp = []
     for i in range(len(LEVELS)):
         hp += [rnd(a[2] * HEALTH[i] * 256) if a[8] else 0 for a in ANTS[:11]]
+    hp += [0] * 11                               # free play: full HP
+    hp += [rnd(a[2] * HEALTH[0] * 256) for a in ANTS[:11]]   # the tutorial: level 1's
+    # multiplier on every type (game.ts startGame)
     table("CAMPAIGN_HP", "16.8 HP, 3 bytes, 11 types (to AT_BOSS) a level (0: not in "
           "the campaign)", triples(hp, per=11))
 
