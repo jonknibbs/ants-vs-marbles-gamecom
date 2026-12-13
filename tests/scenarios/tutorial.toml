@@ -1,0 +1,52 @@
+# The tutorial (milestone 8.5), played from the title (src/main.s): a tap on HOW TO PLAY
+# shows card 0 (ST_CARD, tut_step = sched 0). A shows card 1, then card 2, which spawns a
+# basic ant in TUT_LANE (lane 3 on the screen). A plays on: a tap in lane 3 drops the
+# Shooter (100 crumbs: 300 -> 200), and the tick it is in that lane card 3 shows. A plays
+# on until the Shooter has finished the ant (tick $CD): card 4, which drops a crumb in that
+# lane from the chute (x $54, lane 2, y $2000.00, landing $60CD, V_TUT_CRUMB $8889, life
+# FFFF: it lasts). A plays on; the cursor, still in lane 3, collects it as it falls (200 ->
+# 225), and card 5 shows (tutorial-buy.toml: a buy meanwhile does not stall it). A there
+# starts level 1, with its intro. Card 2 is hashed at frame 100 (blessed after looking at
+# it, 2026-12-13; re-bless only after looking again).
+description = "Tutorial: its cards and steps, from the title to level 1"
+source = "src/main.s"
+open_bios = true
+frames = 495
+press = ["50:a:3", "70:a:3", "110:a:3", "180:a:3", "380:a:3", "480:a:3"]
+tap = ["30:100:152:3", "150:84:40:3"]
+
+[[check]]
+frame = 40
+ram = ["@game_state=07", "@level=0C", "@sched=00", "@n_ants=00"]
+
+[[check]]
+frame = 60
+ram = ["@game_state=07", "@sched=01", "@n_ants=00"]
+
+[[check]]
+frame = 100
+hash = "CBDE0410"
+ram = ["@game_state=07", "@sched=02", "@n_ants=01", "@ants+1=02", "@play_ticks+1=00"]
+
+[[check]]
+frame = 140
+ram = ["@game_state=01", "@sched=02", "@n_marbles=00"]
+
+[[check]]
+frame = 175
+ram = ["@game_state=07", "@sched=03", "@n_marbles=01", "@marbles+1=02", "@crumbs=00",
+       "@crumbs+1=C8"]
+
+[[check]]
+frame = 360
+ram = ["@game_state=07", "@sched=04", "@n_ants=00", "@play_ticks+1=CD", "@n_drops=01",
+       "@drops=54", "@drops+1=02", "@drops+2=20", "@drops+3=00", "@drops+5=60",
+       "@drops+6=CD", "@drops+8=88", "@drops+9=89", "@drops+10=FF", "@drops+11=FF"]
+
+[[check]]
+frame = 440
+ram = ["@game_state=07", "@sched=05", "@n_drops=00", "@crumbs=00", "@crumbs+1=E1"]
+
+[[check]]
+frame = 495
+ram = ["@game_state=06", "@level=01"]

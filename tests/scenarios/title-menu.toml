@@ -4,16 +4,17 @@
 # again to FREE PLAY, and A starts free play at once (LEVEL_FREE: no intro, as in the
 # original). Paused, B goes back to the title (not the level menu), '>' at CAMPAIGN. A tap
 # on row 9 starts the tutorial (LEVEL_TUTOR, 12: 300 crumbs, the Shooter alone, no
-# schedule and no falling crumbs: next_crumb at FFFF less the 16 ticks run, FFEF). Quit to the
-# title again, a tap above the rows chooses the one marked: the level menu, at the last
-# level open (reached, 1), since the last level played is not the campaign's.
-description = "Title menu: Up and Down wrap, A starts free play, a tap on row 9 the tutorial, a tap elsewhere the level menu; B from pause goes back to the title"
+# schedule, no falling crumbs: next_crumb FFFF) at its first card (ST_CARD, step 0, no tick
+# run; milestone 8.5). B there skips it for level 1's intro; B goes back to the level menu
+# and B again to the title, where a tap above the rows chooses the one marked: the level
+# menu, at the last level played (1).
+description = "Title menu: Up and Down wrap, A starts free play, a tap on row 9 the tutorial's first card, a tap elsewhere the level menu; B from pause goes back to the title"
 source = "src/main.s"
 open_bios = true
-frames = 182
+frames = 215
 press = ["20:up:3", "30:down:3", "40:down:3", "50:a:3", "80:pause:3", "90:b:3",
-         "140:pause:3", "150:b:3"]
-tap = ["110:100:152:3", "170:100:20:3"]
+         "140:b:3", "160:b:3", "180:b:3"]
+tap = ["110:100:152:3", "200:100:20:3"]
 
 [[check]]
 frame = 25
@@ -38,14 +39,22 @@ ram = ["@game_state=00", "@screen=01", "@hud_mark=00"]
 
 [[check]]
 frame = 130
-ram = ["@game_state=01", "@level=0C", "@lv_flags=10", "@crumbs=01", "@crumbs+1=2C",
-       "@n_sched=00", "@n_bar=01", "@bar_items=01", "@play_ticks=00", "@play_ticks+1=10",
-       "@next_crumb=FF", "@next_crumb+1=EF"]
+ram = ["@game_state=07", "@level=0C", "@lv_flags=10", "@crumbs=01", "@crumbs+1=2C",
+       "@n_sched=00", "@n_bar=01", "@bar_items=01", "@play_ticks=00", "@play_ticks+1=00",
+       "@next_crumb=FF", "@next_crumb+1=FF", "@sched=00", "@n_ants=00"]
 
 [[check]]
-frame = 160
+frame = 150
+ram = ["@game_state=06", "@level=01"]
+
+[[check]]
+frame = 175
+ram = ["@game_state=05", "@screen=05"]
+
+[[check]]
+frame = 195
 ram = ["@game_state=00", "@screen=01"]
 
 [[check]]
-frame = 182
+frame = 215
 ram = ["@game_state=05", "@screen=05", "@menu_pick=01"]

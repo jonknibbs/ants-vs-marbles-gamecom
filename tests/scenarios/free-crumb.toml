@@ -1,0 +1,16 @@
+# Free play's falling-crumb interval (milestone 8.2), on a quiet board (tests/carts/free-crumb.s:
+# no ants, one tick a frame). The first crumb falls on tick T_CRUMB_FIRST (241, $F1) and
+# sets the next at free play's T_CRUMB + rand(T_CRUMB_RAND): 434 here, so 435 ($1B3) that
+# tick, counting it. The campaign's is 211 + rand(90): 300 at most.
+description = "Free play: the falling-crumb interval is free play's"
+source = "tests/carts/free-crumb.s"
+open_bios = true
+frames = 246
+
+[[check]]
+frame = 245
+ram = ["@play_ticks+1=F0", "@n_drops=00", "@next_crumb=00", "@next_crumb+1=01"]
+
+[[check]]
+frame = 246
+ram = ["@play_ticks+1=F1", "@n_drops=01", "@next_crumb=01", "@next_crumb+1=B3"]

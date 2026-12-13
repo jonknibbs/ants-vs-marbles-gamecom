@@ -422,6 +422,16 @@ falling-crumb interval `T_CRUMB` + rand `T_CRUMB_RAND`, the free schedule) and H
 multiplier on every type (the original's `startGame` sets it for the tutorial). The golden
 `start` run compares both with the original's.
 
+The tutorial's steps (milestone 8.5; the original's `tutorial.ts`): a card each (HOW TO PLAY
+and the step's text), read with A or a tap; B skips the tutorial. Card 2 spawns a basic ant
+in `TUT_LANE` (2, the third lane); play then goes on until a marble is in that lane. Card 3:
+until no ant is left. Card 4 drops a crumb in that lane's middle from the chute (board y 0,
+`Y_CHUTE`) to `Y_TUT_LAND` (board y 243, 0.45 of the lane) at `V_TUT_CRUMB` (120 px/s,
+three times a falling crumb's), lasting; play goes on until it is collected (the original
+waits for more crumbs than at the card, which a marble bought meanwhile can make never
+come: the port's test cannot stall). Cards 0, 1 and 5 have nothing to do; after card 5, or a skip, level 1 starts with its
+intro.
+
 ### Campaign
 
 | Level | Name | Crumbs | Ant HP x | Gap s (t) | Ends s (t) | Ants | New types forced from ant (0-based) |
@@ -690,9 +700,18 @@ The port follows the code. `rules-checker` should not report these as drift.
 - **The main menu is the title's** (milestone 8.2): CAMPAIGN, FREE PLAY and HOW TO PLAY
   under the title's pictures, a touch row each; Up and Down move '>', A or a tap on a row
   chooses (a tap above them chooses the one marked). The original's menu also has
-  Settings (the marble style: not ported). Free play and the tutorial start at once, with
-  no intro, as in the original; paused, B quits them to the title, and a free-play win
+  Settings (the marble style: not ported). Free play starts at once, with no intro, as in
+  the original, and the tutorial with its first card; paused, B quits them to the title, and a free-play win
   goes back to the title and opens no level. The HUD shows FREE or LEARN for the level.
+- **The tutorial is cards between play** (milestone 8.5), where the original shows each
+  step's text on a card over the running board, with a Next button on the steps that have
+  nothing to do. Here the board waits under a card (A closes it) and runs between cards
+  until the step is done. The original's "pick the Shooter" step is part of card 2 (the
+  port starts a level with the Shooter picked), so the port has six cards for its seven
+  steps; the texts are shortened for the screen and name the Game.com's keys. Finishing or
+  skipping does not save that the tutorial is done, and choosing level 1 does not open it
+  first: HOW TO PLAY is on the main menu. Paused, B quits it to the title, where the
+  original's menu button finishes it (level 1).
 - **A new game's seed:** the release cart mixes the frame count into the generator when
   the level menu starts a game, so games differ; test carts keep the fixed seed.
 - **The ants count** in the HUD is the ants still to spawn (`n_sched - sched_i`), with no
@@ -788,5 +807,4 @@ loses before its last spawn (no defence) is recorded from the next starting seed
 
 - Death and impact animations (0.7 s = 42 t, puffs, floating numbers): presentation, decided
   with the art.
-- Notification times (2.4 s, 1.5 s), the tutorial's steps, and its ant speed x1.25 (the
-  campaign's speeds) and HP x0.55 (level 1's): milestone 8.
+- Notification times (2.4 s, 1.5 s).

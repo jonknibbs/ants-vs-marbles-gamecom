@@ -591,6 +591,17 @@ Each one ends with its scenarios passing and a review.
      waiting for room, its same-tick climb, her sprite and bar). `crowd` 70, `crowd-mix` 64
      lost ticks. Space: bank `$20` ends at `5F03` (release) and `5F6D` (test carts: 146
      bytes left), bank `$21` at `7D34` and `7F39`, bank `$26` at `62A8` and `6353`.
+   - Done: 8.5 The tutorial. HOW TO PLAY makes the tutorial's board and shows its first
+     card (`ST_CARD`, `draw_card` in bank `$23` through `show_state`; the six cards' text in
+     `CARD_TEXT`). A or a tap goes on (`tut_next`), B skips to level 1's intro (`tut_done`).
+     Card 2 spawns the ant in `TUT_LANE`, card 4 drops the lasting crumb (`tut_card`); after
+     cards 2-4 play runs until `tut_check` (after each tick) sees the step done. The step
+     lives in `sched` (the tutorial has none); step 4 waits for its crumb to be collected. Room: `EASE108` and the
+     Queen's emergence (`queen_emerge`) moved to bank `$26`. Scenarios `tutorial` (from the
+     title to level 1, a card hashed), `free-crumb` (free play's crumb interval on a quiet
+     board, moved out of `free`, whose busy board runs two ticks in frames that move with the
+     code), `title-menu` (HOW TO PLAY's first card, B to level 1). Not done: saving that the
+     tutorial is done, and level 1 opening it first (docs/rules.md).
 9. **Hardware pass.** Full-board performance with `dma_timing`; the open BIOS and the
    console's BIOS; size and banks tidied; a release cart.
 

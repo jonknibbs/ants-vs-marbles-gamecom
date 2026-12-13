@@ -72,23 +72,6 @@ EASE57:
         .dw $CED0, $D425, $D941, $DE20, $E2BD, $E714, $EB20, $EEDE
         .dw $F24A, $F55E, $F816, $FA70, $FC65, $FDF2, $FF14, $FFC4
 
-;; smoothstep 0.16 after ticks 1..107 of 108
-EASE108:
-        .dw $0011, $0043, $0095, $0107, $0198, $0248, $0316, $0402
-        .dw $0509, $062E, $076D, $08C7, $0A3C, $0BCA, $0D71, $0F31
-        .dw $1108, $12F7, $14FB, $1716, $1946, $1B8A, $1DE3, $204F
-        .dw $22CD, $255E, $2800, $2AB3, $2D76, $3049, $332B, $361B
-        .dw $3919, $3C24, $3F3B, $425F, $458D, $48C7, $4C0A, $4F56
-        .dw $52AC, $5609, $596E, $5CDA, $604C, $63C3, $6740, $6AC1
-        .dw $6E46, $71CE, $7558, $78E4, $7C72, $8000, $838E, $871C
-        .dw $8AA8, $8E32, $91BA, $953F, $98C0, $9C3D, $9FB4, $A326
-        .dw $A692, $A9F7, $AD54, $B0AA, $B3F6, $B739, $BA73, $BDA1
-        .dw $C0C5, $C3DC, $C6E7, $C9E5, $CCD5, $CFB7, $D28A, $D54D
-        .dw $D800, $DAA2, $DD33, $DFB1, $E21D, $E476, $E6BA, $E8EA
-        .dw $EB05, $ED09, $EEF8, $F0CF, $F28F, $F436, $F5C4, $F739
-        .dw $F893, $F9D2, $FAF7, $FBFE, $FCEA, $FDB8, $FE68, $FEF9
-        .dw $FF6B, $FFBD, $FFEF
-
 ;; a jump's progress, linear 0.16, after ticks 1..35 of 36
 JUMP_EASE:
         .dw $071C, $0E39, $1555, $1C72, $238E, $2AAB, $31C7, $38E4
@@ -480,4 +463,29 @@ is_75: .db "HOLD THE LINE!", 0
 INTRO_END:
         .if INTRO_END > $8000
         .error "bank $23 (game.s's code, then the intro's data) is past 7FFF"
+        .endif
+
+;; The Queen's emergence (play.s, queen_emerge), in bank $26 after its code
+        .bank $26
+        .org code26_top
+
+;; smoothstep 0.16 after ticks 1..107 of 108
+EASE108:
+        .dw $0011, $0043, $0095, $0107, $0198, $0248, $0316, $0402
+        .dw $0509, $062E, $076D, $08C7, $0A3C, $0BCA, $0D71, $0F31
+        .dw $1108, $12F7, $14FB, $1716, $1946, $1B8A, $1DE3, $204F
+        .dw $22CD, $255E, $2800, $2AB3, $2D76, $3049, $332B, $361B
+        .dw $3919, $3C24, $3F3B, $425F, $458D, $48C7, $4C0A, $4F56
+        .dw $52AC, $5609, $596E, $5CDA, $604C, $63C3, $6740, $6AC1
+        .dw $6E46, $71CE, $7558, $78E4, $7C72, $8000, $838E, $871C
+        .dw $8AA8, $8E32, $91BA, $953F, $98C0, $9C3D, $9FB4, $A326
+        .dw $A692, $A9F7, $AD54, $B0AA, $B3F6, $B739, $BA73, $BDA1
+        .dw $C0C5, $C3DC, $C6E7, $C9E5, $CCD5, $CFB7, $D28A, $D54D
+        .dw $D800, $DAA2, $DD33, $DFB1, $E21D, $E476, $E6BA, $E8EA
+        .dw $EB05, $ED09, $EEF8, $F0CF, $F28F, $F436, $F5C4, $F739
+        .dw $F893, $F9D2, $FAF7, $FBFE, $FCEA, $FDB8, $FE68, $FEF9
+        .dw $FF6B, $FFBD, $FFEF
+EASE108_END:
+        .if EASE108_END > $8000
+        .error "bank $26 (play.s code, then EASE108) is past 7FFF"
         .endif

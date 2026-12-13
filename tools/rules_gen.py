@@ -6,7 +6,8 @@
 The original's numbers (jonknibbs/PVZ-clone at b7ae664) are written here once, in the
 original's units, and converted with the formulas in docs/rules.md. Change a rule here and in
 docs/rules.md together, then regenerate. Never edit the generated files by hand.
-tables.s ends with the level intros' text and rows (INTRO_*, from LEVELS), in bank $23.
+tables.s ends with the level intros' text and rows (INTRO_*, from LEVELS), in bank $23,
+and EASE108 in bank $26.
 """
 
 import math
@@ -188,7 +189,7 @@ def constants() -> list[tuple[str, int, str] | str]:
     for name, b in [("Y_CRUMB_SPAWN", -120), ("Y_EATER_END", -110), ("Y_LOSE", -5),
                     ("Y_DIG_TOP", -4), ("Y_CHUTE", 0), ("Y_DROP_MIN", 32), ("Y_DROP_MAX", 480),
                     ("Y_REST", 510), ("Y_EXIT", 540), ("Y_HILL", HILL), ("Y_BROOD_MAX", 580),
-                    ("Y_SHOT_GONE", 590), ("Y_EATER_START", 660)]:
+                    ("Y_SHOT_GONE", 590), ("Y_EATER_START", 660), ("Y_TUT_LAND", 243)]:
         k(name, y88(b), f"original board y {b}")
 
     c.append("Items, in bar order (ITEM_ORDER)")
@@ -346,6 +347,8 @@ def constants() -> list[tuple[str, int, str] | str]:
     k("LV_BOSS", 4)
     k("LV_FREE", 8, "free play: SPD_* speeds, T_CRUMB, the free schedule")
     k("LV_TUTOR", 16, "the tutorial: no schedule, no falling crumbs")
+    k("TUT_LANE", 2, "the tutorial's ant, and its crumb (the third lane)")
+    k("V_TUT_CRUMB", v816(120), "0.16 px per tick, 120 px/s: the tutorial's crumb, from Y_CHUTE")
     k("LEVEL_FREE", len(LEVELS) + 1, "free play's record in CAMPAIGN and CAMPAIGN_HP")
     k("LEVEL_TUTOR", len(LEVELS) + 2, "the tutorial's")
     k("FREE_N", len(free_schedule()), "entries in FREE_SCHEDULE: ants, extras, the Queen")
@@ -495,7 +498,6 @@ def tables_s() -> str:
     n, nq = ticks(EMERGE_S), ticks(EMERGE_Q_S)
     table("EASE57", f"smoothstep 0.16 after ticks 1..{n - 1} of {n}; tick {n} is the end",
           words(ease(n)))
-    table("EASE108", f"smoothstep 0.16 after ticks 1..{nq - 1} of {nq}", words(ease(nq)))
     nj = ticks(0.6)
     table("JUMP_EASE", f"a jump's progress, linear 0.16, after ticks 1..{nj - 1} of {nj}",
           words([rnd(kk / nj * 65536) for kk in range(1, nj)]))
@@ -552,6 +554,13 @@ def tables_s() -> str:
              "        .error \"bank $21 (play.s code, then tables.s) is past 7FFF\"\n"
              "        .endif\n")
     o.append(intro_s())
+    o.append("\n;; The Queen's emergence (play.s, queen_emerge), in bank $26 after its code\n"
+             "        .bank $26\n        .org code26_top\n")
+    table("EASE108", f"smoothstep 0.16 after ticks 1..{nq - 1} of {nq}", words(ease(nq)))
+    o.append("EASE108_END:\n"
+             "        .if EASE108_END > $8000\n"
+             "        .error \"bank $26 (play.s code, then EASE108) is past 7FFF\"\n"
+             "        .endif\n")
     return "".join(o)
 
 

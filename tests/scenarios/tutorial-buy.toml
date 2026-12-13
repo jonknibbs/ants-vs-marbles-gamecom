@@ -1,0 +1,27 @@
+# The tutorial's step 4 waits for its crumb to be collected, not for more crumbs than at the
+# card (the original's test): a Shooter bought meanwhile must not stall it. As in
+# tutorial.toml up to card 4 (A at 380). Right moves the cursor to lane 4 so the crumb lands
+# uncollected in lane 3; D picks the Shooter, and A at 540 (its cooldown over) buys it in
+# lane 4: 200 -> 100 crumbs, still step 4. B deselects (a tap with the Shooter selected
+# would try to buy), and a tap on the crumb collects it: 100 -> 125, fewer than the step's
+# 200, yet card 5 shows. A there starts level 1.
+description = "Tutorial: a marble bought in step 4 does not stall it"
+source = "src/main.s"
+open_bios = true
+frames = 625
+press = ["50:a:3", "70:a:3", "110:a:3", "180:a:3", "380:a:3", "385:right:3", "395:d:3",
+         "540:a:3", "560:b:3", "605:a:3"]
+tap = ["30:100:152:3", "150:84:40:3", "580:84:90:3"]
+
+[[check]]
+frame = 575
+ram = ["@game_state=01", "@sched=04", "@n_marbles=02", "@marbles+27=03", "@n_drops=01",
+       "@crumbs=00", "@crumbs+1=64", "@selected=FF"]
+
+[[check]]
+frame = 600
+ram = ["@game_state=07", "@sched=05", "@n_drops=00", "@crumbs=00", "@crumbs+1=7D"]
+
+[[check]]
+frame = 625
+ram = ["@game_state=06", "@level=01"]

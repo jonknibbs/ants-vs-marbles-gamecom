@@ -23,6 +23,7 @@ Y_HILL             = 45739           ; $B2AB, original board y 550
 Y_BROOD_MAX        = 47787           ; $BAAB, original board y 580
 Y_SHOT_GONE        = 48469           ; $BD55, original board y 590
 Y_EATER_START      = 53248           ; $D000, original board y 660
+Y_TUT_LAND         = 24781           ; $60CD, original board y 243
 
 ;; Items, in bar order (ITEM_ORDER)
 IT_GOLD            = 0
@@ -281,6 +282,8 @@ LV_EATER           = 2
 LV_BOSS            = 4
 LV_FREE            = 8               ; free play: SPD_* speeds, T_CRUMB, the free schedule
 LV_TUTOR           = 16              ; the tutorial: no schedule, no falling crumbs
+TUT_LANE           = 2               ; the tutorial's ant, and its crumb (the third lane)
+V_TUT_CRUMB        = 34953           ; $8889, 0.16 px per tick, 120 px/s: the tutorial's crumb, from Y_CHUTE
 LEVEL_FREE         = 11              ; free play's record in CAMPAIGN and CAMPAIGN_HP
 LEVEL_TUTOR        = 12              ; the tutorial's
 FREE_N             = 69              ; entries in FREE_SCHEDULE: ants, extras, the Queen

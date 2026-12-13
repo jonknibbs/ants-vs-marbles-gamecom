@@ -102,6 +102,7 @@ ST_WON = 3
 ST_LOST = 4
 ST_MENU = 5
 ST_INTRO = 6                    ; a level's intro (draw_intro), its board made, before play
+ST_CARD = 7                     ; a tutorial card (draw_card), play paused under it
 
 ; --- screens (status block: screen): the last one drawn in full
 SCR_NONE = 0
@@ -397,6 +398,7 @@ name_pos:    .ds 1              ; its next character to draw, 0-13 (14: all draw
 hud_dim:     .ds BAR_ROWS       ; each bar row: its cost drawn light (2) or not (0), a tool (4),
 hud_mark:    .ds BAR_ROWS       ; selected (1) or not,
 title_pick = hud_mark           ; the title's menu: TITLE_* (hud_mark is free outside play)
+tut_step = sched                ; the tutorial's step (play.s, tutorial: it has no schedule)
 hud_cd:      .ds BAR_ROWS       ; its cooldown bar's width
 hud_row:     .ds 1              ; hud_update's row and item
 hud_item:    .ds 1
@@ -633,6 +635,8 @@ update: call read_input
         jmp z, intro_tick
         cmp r0, #ST_TITLE
         jmp z, title_tick
+        cmp r0, #ST_CARD
+        jmp z, card_tick
         call a_or_tap           ; won or lost: A or a tap moves on
         br z, .done
         mov r0, game_state
@@ -699,7 +703,9 @@ title_tick:
         mov r0, #LEVEL_FREE
         cmp r1, #TITLE_FREE
         br z, .start
-        mov r0, #LEVEL_TUTOR
+        mov r0, #LEVEL_TUTOR    ; the tutorial: its first card
+        call level_setup
+        jmp tut_begin
 .start: jmp start_level
 
 ; A new game: the frame count mixed into the seed, so that the schedule, the lanes and the
@@ -737,10 +743,13 @@ play_tick:
         jmp show_state
 .won:   mov r0, won_flag
         cmp r0, #0
-        br z, .done
+        br z, .tut
         call unlock_next
         mov r0, #ST_WON
         jmp show_state
+.tut:   mov r0, lv_flags        ; the tutorial: has the player done its step?
+        bbc r0, #LVB_TUTOR, .done
+        jmp tut_check
 .done:  ret
 .pause: mov r0, #ST_PAUSED
         mov game_state, r0
@@ -756,6 +765,15 @@ paused_tick:
         mov game_state, r0
         jmp clear_paused
 .done:  ret
+
+; A tutorial card: A or a tap goes on (tut_next), B skips the tutorial for level 1.
+card_tick:
+        mov r0, pad2_new
+        bbc r0, #PAD2_B, .a
+        jmp tut_done
+.a:     call a_or_tap
+        jmp nz, tut_next
+        ret
 
 ; The intro: A or a tap plays the level, B goes back to the level menu.
 intro_tick:
@@ -916,7 +934,7 @@ save_level:
         mov r7, #SVC_SAVE
         jmp SVC_GATE
 
-; Go to state r0 (ST_TITLE, ST_MENU, ST_WON or ST_LOST) and draw its screen (draw_state,
+; Go to state r0 (ST_TITLE, ST_MENU, ST_WON, ST_LOST or ST_CARD) and draw its screen (draw_state,
 ; in bank $23). Uses r0-r15.
 show_state:
         mov game_state, r0
@@ -2217,7 +2235,8 @@ put_at: clr r4
         movw rr12, rr4
         jmp put_string
 
-; Draw game_state's screen: the title, the level menu, the won or the lost screen.
+; Draw game_state's screen: the title, the level menu, the won or the lost screen, or a
+; tutorial card.
 draw_state:
         mov r0, game_state
         cmp r0, #ST_MENU
@@ -2226,6 +2245,8 @@ draw_state:
         jmp z, draw_won
         cmp r0, #ST_LOST
         jmp z, draw_lost
+        cmp r0, #ST_CARD
+        jmp z, draw_card
         jmp draw_title
 
 ; The title: the logo (ANTS, VS on a marble, MARBLES), an ant and a marble facing off over
@@ -2391,6 +2412,7 @@ TITLE_PICS = ($ - title_pics) / 6
 s_campaign:  .db "CAMPAIGN", 0
 s_free_play: .db "FREE PLAY", 0
 s_how:       .db "HOW TO PLAY", 0
+s_card_keys: .db "A NEXT   B SKIP", 0
 s_won:    .db "LEVEL CLEAR", 0
 s_lost:   .db "GAME OVER", 0
 s_again:  .db "PRESS A", 0
@@ -2401,4 +2423,67 @@ s_b_back: .db "B BACK", 0
 s_level23: .db "LEVEL", 0
 s_intro_keys: .db "A START  B BACK", 0
 s_intro_new:  .db "NEW THIS LEVEL", 0
+CARD_HEAD_Y = 16
+CARD_TEXT_Y = 40                ; the first line; CARD_LINE_H apart
+CARD_LINE_H = 12
+
+; The tutorial's card for tut_step (ST_CARD, milestone 8.5): HOW TO PLAY, the step's lines
+; from CARD_TEXT, centred, and the keys. Uses r0-r15.
+draw_card:
+        call clear_screen
+        text (SCREEN_W - 11 * CHAR_W) / 2, CARD_HEAD_Y, s_how
+        text (SCREEN_W - 15 * CHAR_W) / 2, INTRO_KEYS_Y, s_card_keys
+        mov r0, tut_step
+        clr r2
+        mov r3, r0
+        sll r3
+        addw rr2, #CARD_TEXT
+        movw rr10, @rr2
+        mov r1, #CARD_TEXT_Y
+.line:  mov r0, @rr10           ; x, or $FF: the card's end
+        cmp r0, #$FF
+        br z, .done
+        incw rr10
+        push r1
+        call put_at             ; rr10 moves past the line's 0
+        pop r1
+        add r1, #CARD_LINE_H
+        br .line
+.done:  ret
+
+; Each tutorial card's lines (draw_card): x, the text, 0; $FF ends a card. Centred.
+CARD_TEXT:
+        .dw card_0, card_1, card_2, card_3, card_4, card_5
+card_0:
+        .db (SCREEN_W - 26 * CHAR_W) / 2, "ANTS DIG UP FROM THE HILLS", 0
+        .db (SCREEN_W - 20 * CHAR_W) / 2, "AND CLIMB THE LANES.", 0
+        .db (SCREEN_W - 23 * CHAR_W) / 2, "IF ONE REACHES THE TOP,", 0
+        .db (SCREEN_W - 9 * CHAR_W) / 2, "YOU LOSE.", 0
+        .db $FF
+card_1:
+        .db (SCREEN_W - 23 * CHAR_W) / 2, "CRUMBS PAY FOR MARBLES.", 0
+        .db (SCREEN_W - 29 * CHAR_W) / 2, "YOU COLLECT MORE AS YOU PLAY.", 0
+        .db $FF
+card_2:
+        .db (SCREEN_W - 27 * CHAR_W) / 2, "AN ANT IS COMING UP LANE 3.", 0
+        .db (SCREEN_W - 27 * CHAR_W) / 2, "DROP THE SHOOTER IN LANE 3,", 0
+        .db (SCREEN_W - 28 * CHAR_W) / 2, "ABOVE THE ANT: TAP THERE, OR", 0
+        .db (SCREEN_W - 28 * CHAR_W) / 2, "PRESS A THERE. THE HIGHER IT", 0
+        .db (SCREEN_W - 27 * CHAR_W) / 2, "DROPS, THE HARDER IT LANDS.", 0
+        .db $FF
+card_3:
+        .db (SCREEN_W - 28 * CHAR_W) / 2, "YOUR SHOOTER ALSO FIRES DOWN", 0
+        .db (SCREEN_W - 30 * CHAR_W) / 2, "ITS LANE AT ANYTHING BELOW IT.", 0
+        .db (SCREEN_W - 24 * CHAR_W) / 2, "WATCH IT FINISH THE ANT.", 0
+        .db $FF
+card_4:
+        .db (SCREEN_W - 30 * CHAR_W) / 2, "CRUMBS ALSO FALL FROM THE SKY.", 0
+        .db (SCREEN_W - 27 * CHAR_W) / 2, "TAP THIS ONE TO COLLECT IT,", 0
+        .db (SCREEN_W - 27 * CHAR_W) / 2, "OR MOVE THE CURSOR OVER IT.", 0
+        .db $FF
+card_5:
+        .db (SCREEN_W - 28 * CHAR_W) / 2, "PAUSE PAUSES THE GAME, AND B", 0
+        .db (SCREEN_W - 24 * CHAR_W) / 2, "PUTS BACK A HELD MARBLE.", 0
+        .db (SCREEN_W - 26 * CHAR_W) / 2, "YOU ARE READY FOR LEVEL 1.", 0
+        .db $FF
 code23_end:                     ; tables.s's intro data goes on from here

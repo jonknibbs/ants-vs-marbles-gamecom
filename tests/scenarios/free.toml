@@ -7,13 +7,14 @@
 # 10 x SPD_BASIC (2097: 51EA in 8.16), where the campaign's would be 26210. The clock moved
 # to 11022 on tick 1830: ants 1-19 come on the next tick (sched_i 20; 32 ants: two are
 # swarm packs of 5), ant 20 and its first extra on 11028 (34), the other extras on 11076,
-# 11124 and 11172. The first falling crumb (tick $9E) sets the next at free play's
-# 421 + rand(180) ticks: 476, so 477 ($1DD) that tick (the campaign's is at most 300). The
-# board runs two ticks in some frames here: the frames checked show the ticks named.
-description = "Free play: its record, its schedule's types and times, free-play speeds and crumb interval"
+# 11124 and 11172 (the golden free_sched runs check each spawn's tick). With 30-odd ants
+# the board runs two ticks in some frames, and which ones moves with any change to the
+# code, so the spawns from 11076 on are checked a few frames clear of their ticks. (Free
+# play's crumb interval is free-crumb's, on a quiet board.)
+description = "Free play: its record, its schedule's types and times, free-play speeds"
 source = "tests/carts/free.s"
 open_bios = true
-frames = 254
+frames = 265
 
 [[check]]
 frame = 15
@@ -46,21 +47,17 @@ frame = 110
 ram = ["@play_ticks+1=14", "@n_ants=22", "@sched_i=16"]
 
 [[check]]
-frame = 156
-ram = ["@play_ticks+1=42", "@n_ants=22"]
+frame = 150
+ram = ["@n_ants=22", "@sched_i=16"]
 
 [[check]]
-frame = 157
-ram = ["@play_ticks+1=44", "@n_ants=23", "@sched_i=17"]
+frame = 165
+ram = ["@n_ants=23", "@sched_i=17"]
 
 [[check]]
-frame = 205
-ram = ["@play_ticks+1=74", "@n_ants=24", "@sched_i=18"]
+frame = 215
+ram = ["@n_ants=24", "@sched_i=18"]
 
 [[check]]
-frame = 248
-ram = ["@play_ticks+1=9E", "@n_drops=01", "@next_crumb=01", "@next_crumb+1=DD"]
-
-[[check]]
-frame = 254
-ram = ["@play_ticks+1=A5", "@n_ants=25", "@sched_i=19", "@error=00"]
+frame = 265
+ram = ["@n_ants=25", "@sched_i=19", "@error=00"]

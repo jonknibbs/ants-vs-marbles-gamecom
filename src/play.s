@@ -472,12 +472,7 @@ emerge_tick:
         addw rr0, rr4
         movw rr2, @rr0
         br lerp_y
-.queen: movw rr4, #EASE108 - 2
-        cmpw rr0, #T_EMERGE_Q
-        br c, .ease
-        br nz, .end
-        mov r2, #$FF            ; tick T_EMERGE_Q: at A_TO, still emerging
-        br lerp_end
+.queen: farcall queen_emerge     ; her table is in bank $26
 .wait:  ret
 .end:   mov r2, #~(1 << AF_EMERGE)
         br lerp_end
@@ -2137,6 +2132,23 @@ eater_tick:
 .on:    ret
 
 ; ================================================================= the Queen
+; Tick t (rr0, 1 on) of the Queen's emergence (emerge_tick): EASE108[t - 1] of the way up to
+; T_EMERGE_Q - 1; at A_TO, still emerging, on T_EMERGE_Q; out on the next (the original's
+; float progress reaches 1 a tick late). Keeps rr12, r15.
+queen_emerge:
+        cmpw rr0, #T_EMERGE_Q
+        br nc, .end
+        sll r1
+        rlc r0
+        addw rr0, #EASE108 - 2
+        movw rr2, @rr0
+        jmp lerp_y
+.end:   br nz, .out
+        mov r2, #$FF            ; tick T_EMERGE_Q: at A_TO, still emerging
+        jmp lerp_end
+.out:   mov r2, #~(1 << AF_EMERGE)
+        jmp lerp_end
+
 ; The Queen's tick out of the hill (ant_tick, rr12), as the original's updateQueen: in every
 ; lane she chews the marble within D_CONTACT above her, DPT_QUEEN a tick; her brood timer
 ; counts down, and once it is out, with fewer than ANTS_MAX ants in the table, it starts
@@ -3918,5 +3930,122 @@ build_free:
         mov r0, r15
         mov n_sched, r0
         ret
+
+; ================================================================= the tutorial
+; How to Play (LEVEL_TUTOR, milestone 8.5), as the original's tutorial: a card for each step
+; (ST_CARD, draw_card in bank $23), which A or a tap closes and B skips for level 1. Cards
+; 0, 1 and 5 are read and done; after 2, 3 and 4 play goes on until the player has done
+; the step (tut_check): a marble in TUT_LANE, no ant left, the crumb collected. The original's
+; "pick the Shooter" step is in card 2: a level starts with it picked. Starting card 2
+; spawns a basic ant in TUT_LANE, card 4 drops a crumb there (V_TUT_CRUMB, from Y_CHUTE to
+; Y_TUT_LAND, lasting). tut_step is in sched (the tutorial has no schedule).
+TUT_DROP = 2                    ; the steps that wait for the player, and the last
+TUT_WATCH = 3
+TUT_CRUMB = 4
+TUT_READY = 5
+
+; The tutorial's board is made (level_setup): its first card.
+tut_begin:
+        clr r0
+        mov tut_step, r0
+; Start step tut_step: its action, then its card. Uses r0-r15.
+tut_card:
+        mov r0, tut_step
+        cmp r0, #TUT_DROP
+        br nz, .crumb
+        mov r0, #AT_BASIC
+        mov r1, #TUT_LANE
+        call spawn_ant
+        br .show
+.crumb: cmp r0, #TUT_CRUMB
+        br nz, .show
+        mov r0, #TUT_LANE       ; at the lane's middle, from the chute
+        call lane_x
+        mov dr_new + DR_X, r0
+        mov r0, #TUT_LANE
+        mov dr_new + DR_LANE, r0
+        mov r0, #hi(Y_CHUTE)
+        mov dr_new + DR_Y, r0
+        mov r0, #lo(Y_CHUTE)
+        mov dr_new + DR_Y + 1, r0
+        mov r0, #hi(Y_TUT_LAND)
+        mov dr_new + DR_TY, r0
+        mov r0, #lo(Y_TUT_LAND)
+        mov dr_new + DR_TY + 1, r0
+        clr r0
+        mov dr_new + DR_Y + 2, r0
+        mov dr_new + DR_TY + 2, r0
+        mov r0, #hi(V_TUT_CRUMB)
+        mov dr_new + DR_V, r0
+        mov r0, #lo(V_TUT_CRUMB)
+        mov dr_new + DR_V + 1, r0
+        mov r0, n_drops
+        push r0
+        call add_drop
+        pop r1
+        mov r0, n_drops         ; the copy just added, if there was room: it lasts (18
+        cmp r0, r1              ; minutes), as the original's never goes
+        br z, .show
+        dec r0
+        clr r4
+        mov r5, r0
+        mult rr4, #DRS
+        addw rr4, #drops + DR_LIFE
+        movw rr0, #$FFFF
+        movw @rr4, rr0
+.show:  mov r0, #ST_CARD         ; (show_state: bank $21 cannot farcall)
+        jmp show_state
+
+; A or a tap on a card: the last starts level 1; one to read shows the next; after one
+; with a step to do, play goes on.
+tut_next:
+        mov r0, tut_step
+        cmp r0, #TUT_READY
+        br z, tut_done
+        cmp r0, #TUT_DROP
+        br c, .next
+        mov r0, #ST_PLAY
+        mov game_state, r0
+        jmp draw_board
+.next:  inc r0
+        mov tut_step, r0
+        jmp tut_card
+
+; After each tick of the tutorial's play: its step done, the next card.
+tut_check:
+        mov r0, tut_step
+        cmp r0, #TUT_DROP
+        br nz, .watch
+        movw rr2, #marbles + M_LANE     ; a marble in TUT_LANE
+        mov r1, n_marbles
+.m:     cmp r1, #0
+        br z, .no
+        mov r0, @rr2
+        cmp r0, #TUT_LANE
+        br z, .yes
+        addw rr2, #MS
+        dec r1
+        br .m
+.watch: cmp r0, #TUT_WATCH
+        br nz, .crumb
+        mov r0, n_ants          ; no ant left
+        cmp r0, #0
+        br z, .yes
+.no:    ret
+.crumb: cmp r0, #TUT_CRUMB
+        br nz, .no
+        mov r0, n_drops         ; its crumb collected (the only one: no others fall)
+        cmp r0, #0
+        br nz, .no
+.yes:   mov r0, tut_step
+        inc r0
+        mov tut_step, r0
+        jmp tut_card
+
+; Finished or skipped: level 1, with its intro.
+tut_done:
+        call mix_seed
+        mov r0, #1
+        jmp intro_level
 
 code21_top:                     ; the end of bank $21's code; tables.s follows
