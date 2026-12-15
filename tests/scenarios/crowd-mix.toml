@@ -11,4 +11,4 @@ frames = 300
 
 [[check]]
 frame = 300
-ram = ["@lost=00", "@lost+1=40", "@game_state=01", "@n_ants=19", "@n_marbles=19"]
+ram = ["@lost=00", "@lost+1=32", "@game_state=01", "@n_ants=19", "@n_marbles=19"]

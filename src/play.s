@@ -592,6 +592,7 @@ dig_tick:
 ; rr10 = the nearest marble above the ant at rr12 in its lane, closer than rr8 (8.8); Z
 ; set if there is none. "Nearest" is the largest y; a tie keeps the first. Keeps rr12,
 ; r15; uses r0-r7.
+MA_SLACK = 7
 marble_ahead:
         clr r10
         clr r11
@@ -606,7 +607,12 @@ marble_ahead:
         sub r0, M_Y(rr2)
         br c, .next
         cmp r0, r7
-        br nc, .next
+        br c, .near
+        sub r0, r7              ; well past reach: the rest of the list (higher up, give or
+        cmp r0, #MA_SLACK       ; take the tick's moves since the sort) is out of reach too
+        br nc, .done
+        br .next
+.near:
         call ant_minus_marble   ; r4:r5:r6 = ant y - marble y; C if the marble is below
         br c, .next
         mov r0, r4
