@@ -1,0 +1,27 @@
+# Quit to the BIOS under the console's BIOS. On the title, Up from CAMPAIGN wraps to QUIT
+# (title_pick 3) and A quits (quit_bios): the BIOS's Timer1 vector (35FD, bank 02) back at
+# 0102 and 00A6, and the game's loop stopped (frames held at 006E from 1130 to 1160: no
+# page drawn). A tap on the cartridge icon at 1300 launches the game again from a clean
+# start: the title, '>' at CAMPAIGN, frames counted from 0 again, the game's vector set.
+description = "QUIT on the title returns to the BIOS's menu; the game relaunches from it"
+source = "src/main.s"
+frames = 1650
+tap = ["700:30:40:30", "1300:30:40:30"]
+press = ["1100:up:3", "1115:a:3"]
+
+[[check]]
+frame = 1112
+ram = ["@game_state=00", "@hud_mark=03", "0102=41", "0103=C5"]
+
+[[check]]
+frame = 1130
+ram = ["0102=35", "0103=FD", "00A6=02", "@frames=00", "@frames+1=6E"]
+
+[[check]]
+frame = 1160
+ram = ["@frames=00", "@frames+1=6E"]
+
+[[check]]
+frame = 1650
+ram = ["@game_state=00", "@screen=01", "@hud_mark=00", "@frames=00", "@frames+1=2F",
+       "0102=41", "0103=C5", "E000=F0", "E003=FF", "F3FC=AA", "@error=00"]

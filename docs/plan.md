@@ -645,19 +645,19 @@ Each one ends with its scenarios passing and a review.
      it. Not yet tried on real hardware. Left for this milestone: more speed (`crowd` is
      still owed its 0), the hardware checks (when LCDC bit 6 latches, the touch grid's
      edges), and saving that the tutorial is done (8.5).
-   - To do: quit to the BIOS (the user's request; other Game.com games do it). A QUIT item
-     on the title's main menu (and paused, a way out past the level menu) calls the BIOS's
-     "exit to BIOS" service, `6E` (the emulator's `docs/bios-map.md`: it silences the sound,
-     tells the active app and goes back to the system menu), by the usual `pushw rr6; mov
-     r7, #$6E; jmp $20F1`. Not documented, so found out first: what the cart must put back
-     before the call (the Timer1 vector and IE0/IE1 it took over at `start`, the MMU, the
-     LCD, the stack), whether the BIOS sends the cart a message on the way out, and whether
-     the BIOS's own power-off comes back once its tick is restored. Which button: Menu is
-     unused in play and the natural choice besides the menu item. Tested under the
-     console's BIOS only (the open BIOS has no menu to go back to): a scenario picks QUIT
-     and checks that the system menu is up again and the cart's code no longer runs
-     (`frames` in the status block stops, if the BIOS leaves that RAM alone), then taps
-     the cart's icon to check that it launches a second time from a clean state.
+   - Done: quit to the BIOS (the user's request; other Game.com games do it). QUIT is the
+     title's 4th row (the user's choice: the scene moved up 16 px, the rows now touch rows
+     6-9), and Menu on the title quits too. The BIOS's "exit to BIOS" service, `6E`, hung
+     when tried (in a loop near kernel `26F1`, with interrupts off), so `quit_bios` returns
+     from the cart's entry instead, as the BIOS called it: `start` keeps what it changes
+     (the Timer1 vector and bank, TM1C/TM1D, IE0/IE1, LCDC, MMU3 and the stack pointer),
+     and `quit_bios` puts it all back, silences the sound and returns. The system menu comes
+     back, the BIOS's tick and its Power button work again (it ignores Power for 100-150
+     frames after a cart returns, as just after it starts), and the cart launches again
+     from a clean start. `quit-bios` and `quit-menu-power` (console BIOS) check all of it;
+     dropping the vector, the timer, the QUIT row or Menu fails them. The restores of
+     IE0/IE1 and LCDC are not checked: the BIOS's values match ours there. Paused, B still
+     goes to the level menu and the title; no quit from there.
    - Done: keep the BIOS's battery RAM. Found under the console's BIOS (2026-12-16) by tracing
      its code in the emulator: `E000-F3FB` is the BIOS's store (the phone book's, it seems:
      the code is in the Phone Book's kernel bank), a chain from `E000` of `F0`-tagged entries
@@ -716,7 +716,7 @@ Each one ends with its scenarios passing and a review.
      release): the BIOS's battery RAM kept (the store left whole, the warning when it holds
      data), the Power button and the idle power-off, and our name and level in the High
      Score list; 0.2.0's saves still load. All 90 scenarios passed on it. Not yet tried on
-     real hardware. Left for this milestone: quit to the BIOS, more speed (`crowd` is still
+     real hardware. Left for this milestone: more speed (`crowd` is still
      owed its 0), the hardware checks (when LCDC bit 6 latches, the touch grid's edges, and
      now the BIOS's power-off and store on a real console), and saving that the tutorial is
      done (8.5).

@@ -1,24 +1,24 @@
-# The title's menu (milestone 8.2): CAMPAIGN, FREE PLAY and HOW TO PLAY in touch rows 7-9,
+# The title's menu (milestone 8.2): CAMPAIGN, FREE PLAY, HOW TO PLAY and QUIT in touch rows 6-9,
 # '>' at title_pick (hud_mark, free outside play; VRAM reads as 0, so the drawing is
-# boot-open-bios's hash). Up from CAMPAIGN wraps to HOW TO PLAY, Down wraps back, Down
+# boot-open-bios's hash). Up from CAMPAIGN wraps to QUIT, Down wraps back, Down
 # again to FREE PLAY, and A starts free play at once (LEVEL_FREE: no intro, as in the
 # original). Paused, B goes back to the title (not the level menu), '>' at CAMPAIGN. A tap
-# on row 9 starts the tutorial (LEVEL_TUTOR, 12: 300 crumbs, the Shooter alone, no
+# on row 8 starts the tutorial (LEVEL_TUTOR, 12: 300 crumbs, the Shooter alone, no
 # schedule, no falling crumbs: next_crumb FFFF) at its first card (ST_CARD, step 0, no tick
 # run; milestone 8.5). B there skips it for level 1's intro; B goes back to the level menu
 # and B again to the title, where a tap above the rows chooses the one marked: the level
 # menu, at the last level played (1).
-description = "Title menu: Up and Down wrap, A starts free play, a tap on row 9 the tutorial's first card, a tap elsewhere the level menu; B from pause goes back to the title"
+description = "Title menu: Up and Down wrap, A starts free play, a tap on row 8 the tutorial's first card, a tap elsewhere the level menu; B from pause goes back to the title"
 source = "src/main.s"
 open_bios = true
 frames = 215
 press = ["20:up:3", "30:down:3", "40:down:3", "50:a:3", "80:pause:3", "90:b:3",
          "140:b:3", "160:b:3", "180:b:3"]
-tap = ["110:100:152:3", "200:100:20:3"]
+tap = ["110:100:136:3", "200:100:20:3"]
 
 [[check]]
 frame = 25
-ram = ["@game_state=00", "@hud_mark=02"]
+ram = ["@game_state=00", "@hud_mark=03"]
 
 [[check]]
 frame = 35
