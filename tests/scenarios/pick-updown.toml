@@ -1,8 +1,8 @@
 # Up and Down pick the previous and next item or tool in the bar, as C and D do (the user's
-# choice, milestone 6.5); they leave the cursor's height. Level 8: all 14 items and tools
-# in the bar, the Shooter (1) selected to start, the cursor in lane 2 at the highest drop ($28, lr-top).
+# choice, milestone 6.5); they leave the cursor's height. Level 8: all 12 items and the
+# glove in the bar, the Shooter (1) selected to start, the cursor in lane 2 at the highest drop ($28, lr-top).
 # - Up held 10 frames: one step, to Gold (0); the cursor stays where it was.
-# - Up again wraps to the Ant Eater (13), the bar scrolling to its last ten (top 4); Down
+# - Up again wraps to the glove (12), the bar scrolling to its last ten (top 3); Down
 #   wraps back to Gold, the bar to 0; Down again, the Shooter.
 # - B deselects; Down then picks the item last placed (the Shooter, as the level started).
 # - Left still moves the cursor a lane, and keeps it at the highest drop.
@@ -26,7 +26,7 @@ ram = ["@selected=00", "@cursor_y=28", "@bar_top=00"]
 
 [[check]]
 frame = 36
-ram = ["@selected=0D", "@bar_top=04"]
+ram = ["@selected=0C", "@bar_top=03"]
 
 [[check]]
 frame = 41

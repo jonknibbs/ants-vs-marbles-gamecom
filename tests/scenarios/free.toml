@@ -1,5 +1,5 @@
 # Free play (milestone 8.2), from its record (LEVEL_FREE, 11): 150 crumbs, every item and
-# both tools (14 bar rows), flags LV_GLOVE | LV_EATER | LV_FREE. Its schedule, built from the
+# the glove (13 bar rows; the Ant Eater is off), flags LV_GLOVE | LV_FREE. Its schedule, built from the
 # test seed, is 69 types (sched, a byte each; the golden free_sched runs check them against
 # the original): ant 20's four extras (sched 21-24) basic, the Queen last (68). Times come
 # from FREE_SCHEDULE: the clock moved to 1734 (tests/carts/free.s), the first ant (stored
@@ -18,7 +18,7 @@ frames = 265
 
 [[check]]
 frame = 15
-ram = ["@level=0B", "@reached=01", "@lv_flags=0B", "@crumbs=00", "@crumbs+1=96", "@n_bar=0E", "@n_sched=45",
+ram = ["@level=0B", "@reached=01", "@lv_flags=09", "@crumbs=00", "@crumbs+1=96", "@n_bar=0D", "@n_sched=45",
        "@sched+20=00", "@sched+21=00", "@sched+24=00", "@sched+68=0B", "@play_ticks=06",
        "@play_ticks+1=CC", "@n_ants=00"]
 

@@ -323,6 +323,9 @@ nothing to collect.
 
 ## Glove and Ant Eater
 
+The Ant Eater is off in the port for now (see "Where the port differs on purpose"); the rules
+below are the original's, which its code still follows.
+
 | Rule | Original | Port | Constant |
 |---|---|---|---|
 | Glove cooldown, after putting down | 8 s | 480 t | `T_GLOVE` |
@@ -416,7 +419,7 @@ lane. Ants in free play keep full HP.
 
 Free play and the tutorial are records 11 and 12 of `CAMPAIGN` and `CAMPAIGN_HP`
 (`LEVEL_FREE`, `LEVEL_TUTOR`), so a level starts the same way for all three. Free play: 150
-crumbs, every item, the glove and the Ant Eater, flags `LV_FREE` (the speeds `ANT_SPD`, the
+crumbs, every item, the glove and the Ant Eater (off in the port for now), flags `LV_FREE` (the speeds `ANT_SPD`, the
 falling-crumb interval `T_CRUMB` + rand `T_CRUMB_RAND`, the free schedule) and HP 0 in its
 `CAMPAIGN_HP` row (full HP). The tutorial: 300 crumbs, the Shooter alone, no tools, flags
 `LV_TUTOR` (no schedule and no falling crumbs), the campaign's speeds, and level 1's HP
@@ -473,7 +476,7 @@ Unlocks (cumulative):
 |---|---|---|---|
 | 1 | Shooter | basic | glove |
 | 2 | Gold | fast | |
-| 3 | Steel | tank | Ant Eater |
+| 3 | Steel | tank | Ant Eater (off in the port) |
 | 4 | Frost | jumper | |
 | 5 | ramp left, ramp right, spring | swarm | |
 | 6 | Bomb | armored | |
@@ -572,6 +575,12 @@ The port follows the code. `rules-checker` should not report these as drift.
 
 ## Where the port differs on purpose
 
+- **The Ant Eater is off** (the user's choice, 2026-12-16: with marbles bouncing back up it
+  isn't needed). `EATER_ON = False` in `tools/rules_gen.py`: no level (the original's from
+  level 3) and not free play set `LV_EATER`, so it never joins the bar; level 3's intro has
+  no Ant Eater row and its tip's second line reads "TANK ANTS TAKE A LOT OF HITS." Its code
+  (`call_eater`, `eater_tick`, `draw_eater`, its sound) stays, and the golden runs that call
+  it through the test script still check it; `EATER_ON = True` brings it back.
 - **Marbles bounce off the rest line** (the user's choice, 2026-12-16), where the
   original's stop there. A marble at `Y_REST` that nothing stops (no ant under it, no
   held-up marble: those are checked first) bounces the next tick: `vy = -V_BOUNCE`, the

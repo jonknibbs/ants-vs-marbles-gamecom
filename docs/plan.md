@@ -749,6 +749,16 @@ Each one ends with its scenarios passing and a review.
      bouncing marbles move every tick, so `sort_marbles` runs every tick; 28 Golds bouncing
      on an empty board (`--dma-timing`, 900 frames) lose 8 ticks against 3 with the rest
      line, a case `crowd` (marbles on ants) does not cover.
+   - Done: the Ant Eater off (the user's choice, 2026-12-16; docs/rules.md, Where the port
+     differs): `EATER_ON = False` in `tools/rules_gen.py` leaves `LV_EATER` out of every
+     level and free play, and level 3's intro row and tip. Its code stays, checked by the
+     golden runs that call it. Scenarios `eater` and `eater-button` (calling it from the
+     bar and with A) and the `eater` cart are removed, to come back from git with it;
+     `sound-mute` moved to the bomb cart. The bar has one row fewer: `bar`, `bar-scroll`,
+     `item-name` (GLOVE where ANT / EATER was: no two-line name is checked now), `place`,
+     `pick-updown`, `unlocks`, `track-glove`, `free`, `title-menu`, `intro-rows` and
+     `quit` follow; `unlocks`, `place` and `free` fail if it is unlocked again. Hashes in
+     `bar`, `item-name` and `quit` re-blessed after looking.
 
 ## Risks
 

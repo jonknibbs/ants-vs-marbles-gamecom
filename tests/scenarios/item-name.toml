@@ -1,14 +1,14 @@
 # The selected item's name in the HUD (the user's request, milestone 6.5), under the ants
 # count: two lines of 7 characters at x 4, y 84 and 92, redrawn a character a frame
-# (name_pos, 14 frames) when the selection changes (hud_name: the item drawn). Level 3: Gold, the Shooter (selected), Steel, the
-# glove and the Ant Eater.
+# (name_pos, 14 frames) when the selection changes (hud_name: the item drawn). Level 3: Gold, the Shooter (selected), Steel and
+# the glove (the Ant Eater is off).
 # - SHOOTER to start. C: GOLD. B deselects: no name.
-# - Up picks the item last placed (the Shooter); Up again Gold, again wraps to the Ant
-#   Eater, two lines: ANT / EATER. Down wraps to Gold.
+# - Up picks the item last placed (the Shooter); Up again Gold, again wraps to the glove:
+#   GLOVE. Down wraps to Gold. (Two-line names, LEFT / RAMP and RIGHT / RAMP, are drawn by
+#   the same code; ANT / EATER covered them while the Ant Eater was on.)
 # VRAM reads as 0 to checks: the hashes are frame 27's screen (GOLD, done) and frame 63's,
-# the name done (ANT / EATER under the ants
-# count, the Ant Eater's row marked), blessed after looking at it (2026-12-12); bar.toml's
-# hash has SHOOTER. Re-bless only after looking again.
+# the name done (GLOVE under the ants count, the glove's row marked), blessed after looking
+# at them (2026-12-16, without the Ant Eater); bar.toml's hash has SHOOTER. Re-bless only after looking again.
 description = "The selected item's name is drawn under the ants count, redrawn as it changes"
 source = "tests/carts/play.s"
 open_bios = true
@@ -25,7 +25,7 @@ ram = ["@hud_name=00", "@name_pos=03"]
 
 [[check]]
 frame = 27
-hash = "02A1EA38"
+hash = "FC19DE28"
 ram = ["@hud_name=00", "@name_pos=0E"]
 
 [[check]]
@@ -38,12 +38,12 @@ ram = ["@hud_name=01"]
 
 [[check]]
 frame = 48
-ram = ["@hud_name=0D", "@name_pos=03"]
+ram = ["@hud_name=0C", "@name_pos=03"]
 
 [[check]]
 frame = 63
-hash = "817BC6AF"
-ram = ["@hud_name=0D", "@name_pos=0E"]
+hash = "A2ED6C71"
+ram = ["@hud_name=0C", "@name_pos=0E"]
 
 [[check]]
 frame = 68

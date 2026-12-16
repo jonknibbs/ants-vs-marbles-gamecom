@@ -1,7 +1,8 @@
 # Quitting a level (milestone 7.6): paused, B goes back to the level menu at the level
 # played. The test cart plays level 3 (480 crumbs, $1E0): A buys a Shooter (380, $17C),
 # then B in play only deselects it; Pause shows "PAUSED" and "B QUIT" (the hash, blessed
-# after looking at it, 2026-12-13: re-bless only after looking again), and B there goes to
+# after looking at it, 2026-12-16, the bar without the Ant Eater: re-bless only after
+# looking again), and B there goes to
 # the menu, '>' at level 3. A there shows level 3's intro, the board made afresh (no marble,
 # 480 crumbs, the clock at 0), and A plays it.
 description = "Pause then B quits to the level menu at the level; it restarts fresh"
@@ -17,7 +18,7 @@ ram = ["@game_state=01", "@level=03", "@selected=FF", "@n_marbles=01", "@crumbs=
 
 [[check]]
 frame = 79
-hash = "E80343DB"
+hash = "16BB77CB"
 ram = ["@game_state=02", "@play_ticks=00", "@play_ticks+1=35"]
 
 [[check]]
