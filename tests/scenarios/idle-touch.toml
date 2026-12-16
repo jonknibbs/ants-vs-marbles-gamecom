@@ -1,0 +1,13 @@
+# A touch clears the idle count too (the touch bit in pad2, a path apart from the buttons'):
+# the idle-off cart under the open BIOS, a tap on the HUD's corner (5, 5: nothing there to
+# use) from frame 80 for 3 frames; at frame 150 the count is 44, as after idle-press's Menu,
+# and play is as without it (crumbs 190, nothing placed).
+description = "Idle count: a touch clears it"
+source = "tests/carts/idle-off.s"
+open_bios = true
+frames = 150
+tap = ["80:5:5:3"]
+
+[[check]]
+frame = 150
+ram = ["@idle_t=00", "@idle_t+1=44", "@crumbs=01", "@crumbs+1=90", "@n_marbles=00"]
