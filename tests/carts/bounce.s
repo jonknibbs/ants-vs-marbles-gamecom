@@ -2,7 +2,8 @@
 ; with no ants bounces off the rest line to Y_DROP_MIN and back; a Gold dropped on a boost
 ; in lane 1 bounces without its boost; a Steel in lane 2, under a basic ant, rises through
 ; it and falls back onto it from the top; a Gold in lane 3 on the rest line with an ant
-; under it is held there, not bounced; a Glass in lane 4 bounces whole.
+; under it is held there, not bounced; a Glass in lane 4 bounces whole; a Gold placed under lane 2's Steel, once it is on the ant,
+; rises through both.
 TEST_STATE = 1                  ; ST_PLAY
 TEST_LEVEL = 1
 TEST_SCRIPT = 1
@@ -38,6 +39,8 @@ test_script:                    ; tick, op, arguments (game.s, OP_*)
         .db OP_MARBLE, IT_GOLD, 3, 160
         .dw 1
         .db OP_MARBLE, IT_GLASS, 4, 160
+        .dw 200
+        .db OP_MARBLE, IT_GOLD, 2, 160
         .dw 5000
         .db OP_END, 0, 0, 0
         .bank $24

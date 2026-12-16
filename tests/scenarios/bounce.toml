@@ -15,10 +15,13 @@
 #   never bounces (still there at frame 120). (A marble on an ant can't reach the rest line
 #   itself: D_CONTACT stops it first.)
 # - Lane 4: a Glass placed at 160 with nothing under it bounces whole (flags 01, no shards).
+# - Lane 2 again: a Gold placed at 160 on tick 200 (slot 5, +130) bounces and rises through
+#   the ant and the Steel held on it (by frame 250 at $58, above both, rising, flags 01):
+#   the Steel stays held (0C) and the ant's HP stays 2982. Lane 3's Gold is still held.
 description = "Bounce: off the rest line up to Y_DROP_MIN and down again; the boost lost; rising through an ant, then landing on it from the top; held on an ant at the bottom; Glass bounces whole"
 source = "tests/carts/bounce.s"
 open_bios = true
-frames = 180
+frames = 250
 
 [[check]]
 frame = 21
@@ -48,12 +51,18 @@ frame = 104
 ram = ["@marbles+5=00", "@marbles+6=05", "@marbles+7=08"]
 
 [[check]]
-frame = 180
-ram = ["@marbles+54=65", "@marbles+57=00", "@marbles+58=55", "@marbles+59=55", "@marbles+63=00",
-       "@marbles+64=3D", "@marbles+65=28", "@marbles+66=0C", "@ants+7=0B", "@ants+8=A6"]
-
-[[check]]
 frame = 120
 ram = ["@n_marbles=05", "@n_shards=00", "@marbles+80=A7", "@marbles+81=B4", "@marbles+82=0A",
        "@marbles+83=00", "@marbles+84=55", "@marbles+85=55", "@marbles+92=0C",
        "@marbles+106=2D", "@marbles+118=01"]
+
+[[check]]
+frame = 180
+ram = ["@marbles+54=65", "@marbles+57=00", "@marbles+58=55", "@marbles+59=55", "@marbles+63=00",
+       "@marbles+64=3D", "@marbles+65=28", "@marbles+66=0C", "@ants+7=0B", "@ants+8=A6",
+       "@marbles+80=A7", "@marbles+81=B4", "@marbles+92=0C"]
+
+[[check]]
+frame = 250
+ram = ["@n_marbles=06", "@marbles+54=65", "@marbles+66=0C", "@marbles+132=58", "@marbles+135=FE",
+       "@marbles+144=01", "@ants+7=0B", "@ants+8=A6", "@marbles+80=A7", "@marbles+92=0C"]
