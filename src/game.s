@@ -82,16 +82,17 @@ HUD_NAME_Y = 84                 ; the selected item's name, two lines of 7 chara
 MENU_X = 76
 MENU_MARK_X = MENU_X - 2 * CHAR_W
 MENU_HELP_X = 148
-; The title's menu (title_tick): CAMPAIGN, FREE PLAY and HOW TO PLAY in touch rows 7-9, under
-; the pictures, '>' before the one at title_pick.
-TITLE_ROW0 = 7                  ; the first one's touch row
-TITLE_ROWS = 3
+; The title's menu (title_tick): CAMPAIGN, FREE PLAY, HOW TO PLAY and QUIT in touch rows 6-9,
+; under the pictures, '>' before the one at title_pick.
+TITLE_ROW0 = 6                  ; the first one's touch row
+TITLE_ROWS = 4
 TITLE_Y = TITLE_ROW0 * 16 + 4   ; its text's y
 TITLE_X = 67
 TITLE_MARK_X = TITLE_X - 2 * CHAR_W
 TITLE_CAMPAIGN = 0              ; title_pick
 TITLE_FREE = 1
 TITLE_TUTOR = 2
+TITLE_QUIT = 3                  ; back to the BIOS's menu (quit_bios); Menu too, on the title
 ; lv_flags' bits (LV_* in rules.s): free play, the tutorial
 LVB_FREE = 3
 LVB_TUTOR = 4
@@ -502,6 +503,13 @@ q_prev = remap + 4 * LANES      ;   address, 0: none), and the last before it at
 dirty:       .ds DIRTY_MAX * 4  ; page 0's
 dirty1:      .ds DIRTY_MAX * 4  ; page 1's, straight after
 bios_t1_bank: .ds 1             ; and its bank
+bios_mmu3:   .ds 1              ; quit_bios: the rest of what start changed, as the BIOS had
+bios_sp:     .ds 2              ;   it (the stack pointer as it called our entry)
+bios_ie0:    .ds 1
+bios_ie1:    .ds 1
+bios_tm1c:   .ds 1
+bios_tm1d:   .ds 1
+bios_lcdc:   .ds 1
 idle_t:      .ds 2              ; read_input: ticks with nothing held or touched
 ram_end:                        ; boot clears STORE..ram_end and high_start..high_end
         .if TEST_SCRIPT
@@ -562,8 +570,14 @@ start:  di
         pop MMU3                ; B: back to the BIOS's menu, which called us (entry), with
         ei                      ; its bank at 6000
         ret
-.play:  pop r0                  ; (the BIOS's MMU3: not needed)
-        movw rr4, TIMER1_VECTOR ; the BIOS's, kept in rr4 and r6 until our RAM is clear
+.play:  pop r7                  ; the BIOS's MMU3, and the rest quit_bios puts back, kept
+        movw rr8, SP            ; in registers until our RAM is clear: the stack as the
+        mov r10, IE0            ; BIOS called us (its return address on top)
+        mov r11, IE1
+        mov r12, TM1C
+        mov r13, TM1D
+        mov r14, LCDC
+        movw rr4, TIMER1_VECTOR ; its Timer1 vector and bank
         mov r6, TIMER1_BANK
         movw rr0, #tick_irq     ; take over Timer1: the vector, then the handler's bank
         movw TIMER1_VECTOR, rr0
@@ -602,8 +616,20 @@ start:  di
         mov (rr0)+, r2
         mov (rr0)+, r2
         mov @rr0, r2
-        movw bios_t1, rr4       ; for power_off
+        movw bios_t1, rr4       ; for power_off and quit_bios
         mov bios_t1_bank, r6
+        mov bios_mmu3, r7
+        movw bios_sp, rr8
+        mov r0, r10
+        mov bios_ie0, r0
+        mov r0, r11
+        mov bios_ie1, r0
+        mov r0, r12
+        mov bios_tm1c, r0
+        mov r0, r13
+        mov bios_tm1d, r0
+        mov r0, r14
+        mov bios_lcdc, r0
         mov r0, #BUILD_FLAGS
         mov build_flags, r0
         .if TEST_SAVE & $BF
@@ -763,6 +789,10 @@ update: call read_input
 ; open), free play, or the tutorial, at once (the original has no intro for them).
 title_tick:
         farcall title_anim      ; the ant and the marble (bank $23)
+        mov r0, pad_new
+        bbc r0, #PAD_MENU, .stay
+        jmp quit_bios           ; Menu: QUIT, without moving to it
+.stay:
         mov r0, pad2_new
         bbc r0, #PAD2_TAP, .a
         mov r0, touch_row
@@ -805,7 +835,10 @@ title_tick:
 .menu:  mov menu_pick, r0
         mov r0, #ST_MENU
         jmp show_state
-.play:  call mix_seed
+.play:  cmp r0, #TITLE_QUIT
+        br nz, .new
+        jmp quit_bios
+.new:   call mix_seed
         mov r1, title_pick
         mov r0, #LEVEL_FREE
         cmp r1, #TITLE_FREE
@@ -1120,6 +1153,34 @@ read_input:
         jmp power_off
 .awake: ret
 
+; Quit: back to the BIOS's menu, by returning from our entry as the BIOS called it, with
+; what start changed put back: the Timer1 vector and bank, the timer, IE0/IE1, the LCD, the
+; bank at 6000 and the stack. Sound off. The BIOS's store is whole (as always), so it keeps
+; battery RAM. Under the open BIOS the shell ends in a halt loop. Never returns.
+quit_bios:
+        di
+        clr SGC
+        movw rr0, bios_t1
+        movw TIMER1_VECTOR, rr0
+        mov r0, bios_t1_bank
+        mov TIMER1_BANK, r0
+        mov r0, bios_tm1d       ; the limit first: writing TM1C restarts the count
+        mov TM1D, r0
+        mov r0, bios_tm1c
+        mov TM1C, r0
+        mov r0, bios_ie0
+        mov IE0, r0
+        mov r0, bios_ie1
+        mov IE1, r0
+        mov r0, bios_lcdc
+        mov LCDC, r0
+        mov r0, bios_mmu3
+        mov MMU3, r0
+        movw rr0, bios_sp
+        movw SP, rr0
+        ei
+        ret                     ; to the BIOS, from entry
+
 ; Power: the console's BIOS's own power-off, kernel BIOS_POWER_OFF at MMU1 (where its shell
 ; goes for the Power key, kernel 26B7, after telling the app): sound and interrupts off, the
 ; LCD off, `stop` until Power is pressed again, then the BIOS starts again with battery RAM
@@ -1200,7 +1261,7 @@ touch_cols:                     ; P1, P2 for each column
         call put_string
         .endm
 
-TITLE_GROUND = 114              ; the title scene's ground line, a row of pen 2
+TITLE_GROUND = 98               ; the title scene's ground line, a row of pen 2
 TITLE_ANT_X = 30
 TITLE_MARBLE_X = 140
         .if TITLE_GROUND % 4 != 2
@@ -2421,6 +2482,7 @@ draw_title:
         text TITLE_X, TITLE_Y, s_campaign
         text TITLE_X, TITLE_Y + 16, s_free_play
         text TITLE_X, TITLE_Y + 32, s_how
+        text TITLE_X, TITLE_Y + 48, s_bios
         clr r0                  ; the animation from its first frame, '>' at the campaign
         mov title_t, r0
         mov title_pick, r0
@@ -2638,6 +2700,7 @@ TITLE_PICS = ($ - title_pics) / 6
 s_campaign:  .db "CAMPAIGN", 0
 s_free_play: .db "FREE PLAY", 0
 s_how:       .db "HOW TO PLAY", 0
+s_bios:      .db "QUIT", 0
 s_card_keys: .db "A NEXT   B SKIP", 0
 s_won:    .db "LEVEL CLEAR", 0
 s_lost:   .db "GAME OVER", 0

@@ -1,0 +1,22 @@
+# Menu on the title quits to the BIOS too (quit_bios, without moving '>' to QUIT): the
+# BIOS's Timer1 vector back by 1112 and frames held. The BIOS then runs as before the game:
+# Power at 1250 (the BIOS ignores it for a while after a cart returns, as just after it
+# starts) runs its power-off, the LCD off (LCDC, 0030, 00) by 1270.
+description = "Menu on the title quits to the BIOS; Power then turns the console off from its menu"
+source = "src/main.s"
+frames = 1270
+tap = ["700:30:40:30"]
+press = ["1100:menu:3", "1250:power:3"]
+
+[[check]]
+frame = 1112
+ram = ["@game_state=00", "@hud_mark=00", "0102=35", "0103=FD", "00A6=02", "@frames=00",
+       "@frames+1=5F"]
+
+[[check]]
+frame = 1245
+ram = ["@frames=00", "@frames+1=5F"]
+
+[[check]]
+frame = 1270
+ram = ["0030=00"]

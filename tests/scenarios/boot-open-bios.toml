@@ -11,14 +11,14 @@ frames = 62
 
 [[check]]
 frame = 30
-hash = "75B4FD03"
+hash = "EE1992E8"
 ram = ["@game_state=00", "@screen=01", "@build_flags=00", "@error=00", "@hud_mark=00"]
 
 [[check]]
 frame = 46
-hash = "28FE3E0B"
+hash = "A252228E"
 
 [[check]]
 frame = 62
-hash = "75B4FD03"
+hash = "EE1992E8"
 ram = ["@dropped=00", "@dropped+1=01", "@lost=00", "@lost+1=00"]
