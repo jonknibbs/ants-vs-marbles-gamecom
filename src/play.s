@@ -2511,17 +2511,14 @@ sound_tick:
         mov sfx_note, r0
         mov r0, #1
         mov sfx_t, r0
-        clr SGC                 ; the square wave in channel 0's wave RAM: 16 steps of 7,
-        clr r2                  ; then 16 of -8
+        clr SGC                 ; sfx_wave into channel 0's wave RAM
+        clr r2
         mov r3, #SG0W0
-        mov r4, #8
-        mov r5, #$77
-.w1:    mov (rr2)+, r5
-        dbnz r4, .w1
-        mov r4, #8
-        mov r5, #$88
-.w2:    mov (rr2)+, r5
-        dbnz r4, .w2
+        movw rr4, #sfx_wave
+        mov r6, #16
+.w:     mov r0, (rr4)+
+        mov (rr2)+, r0
+        dbnz r6, .w
         call .step              ; its first note now, timed from now
         mov r0, ticks
         mov sfx_seen, r0
@@ -2574,6 +2571,11 @@ sound_tick:
         mov sfx, r0
         ret
 
+; Channel 0's wave: one period of a sine, 32 signed 4-bit steps (-8 to 7), the earlier step
+; in each byte's low nibble. A square's odd harmonics made every note shrill; a sine has none.
+sfx_wave:
+        .db $20, $43, $65, $77, $77, $56, $34, $02, $DF, $BC, $9A, $88, $88, $A9, $CB, $FD
+
 ; Each effect's first note in sfx_notes (SFX_PLACE first).
 sfx_start:
         .db sfx_place - sfx_notes, sfx_crumb - sfx_notes, sfx_kill - sfx_notes
@@ -2584,7 +2586,7 @@ sfx_notes:
 sfx_place:
         .db 3, hi(NOTE_G5), lo(NOTE_G5), 0
 sfx_crumb:
-        .db 3, hi(NOTE_E6), lo(NOTE_E6), 5, hi(NOTE_A6), lo(NOTE_A6), 0
+        .db 3, hi(NOTE_E5), lo(NOTE_E5), 5, hi(NOTE_A5), lo(NOTE_A5), 0
 sfx_kill:
         .db 2, hi(NOTE_C5), lo(NOTE_C5), 2, hi(NOTE_G4), lo(NOTE_G4)
         .db 4, hi(NOTE_C4), lo(NOTE_C4), 0
