@@ -755,7 +755,7 @@ Each one ends with its scenarios passing and a review.
      golden runs that call it. Scenarios `eater` and `eater-button` (calling it from the
      bar and with A) and the `eater` cart are removed, to come back from git with it;
      `sound-mute` moved to the bomb cart. The bar has one row fewer: `bar`, `bar-scroll`,
-     `item-name` (GLOVE where ANT / EATER was: no two-line name is checked now), `place`,
+     `item-name` (GLOVE where ANT / EATER was; new `item-name-ramp` checks a two-line name, RIGHT / RAMP), `place`,
      `pick-updown`, `unlocks`, `track-glove`, `free`, `title-menu`, `intro-rows` and
      `quit` follow; `unlocks`, `place` and `free` fail if it is unlocked again. Hashes in
      `bar`, `item-name` and `quit` re-blessed after looking.

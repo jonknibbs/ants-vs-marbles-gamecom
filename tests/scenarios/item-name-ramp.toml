@@ -1,0 +1,20 @@
+# A two-line item name (item-name.toml has one-line names; ANT / EATER was level 3's
+# two-line one until the Ant Eater went off): level 5, C three times from the Shooter
+# (Gold, the glove, the right ramp: unlocks.toml's order) selects the right ramp (9), and
+# its name is redrawn a character a frame, 14 in all (name_pos), over two lines: RIGHT /
+# RAMP under the ants count. VRAM reads as 0 to checks: the hash is frame 50's screen, the
+# name done, blessed after looking at it (2026-12-16). Re-bless only after looking again.
+description = "A two-line item name is drawn under the ants count: RIGHT / RAMP"
+source = "tests/carts/level5.s"
+open_bios = true
+frames = 50
+press = ["20:c:3", "25:c:3", "30:c:3"]
+
+[[check]]
+frame = 31
+ram = ["@selected=09", "@hud_name=09", "@name_pos=01"]
+
+[[check]]
+frame = 50
+hash = "CF3781C0"
+ram = ["@hud_name=09", "@name_pos=0E"]
