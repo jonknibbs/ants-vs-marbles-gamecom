@@ -645,6 +645,19 @@ Each one ends with its scenarios passing and a review.
      it. Not yet tried on real hardware. Left for this milestone: more speed (`crowd` is
      still owed its 0), the hardware checks (when LCDC bit 6 latches, the touch grid's
      edges), and saving that the tutorial is done (8.5).
+   - To do: quit to the BIOS (the user's request; other Game.com games do it). A QUIT item
+     on the title's main menu (and paused, a way out past the level menu) calls the BIOS's
+     "exit to BIOS" service, `6E` (the emulator's `docs/bios-map.md`: it silences the sound,
+     tells the active app and goes back to the system menu), by the usual `pushw rr6; mov
+     r7, #$6E; jmp $20F1`. Not documented, so found out first: what the cart must put back
+     before the call (the Timer1 vector and IE0/IE1 it took over at `start`, the MMU, the
+     LCD, the stack), whether the BIOS sends the cart a message on the way out, and whether
+     the BIOS's own power-off comes back once its tick is restored. Which button: Menu is
+     unused in play and the natural choice besides the menu item. Tested under the
+     console's BIOS only (the open BIOS has no menu to go back to): a scenario picks QUIT
+     and checks that the system menu is up again and the cart's code no longer runs
+     (`frames` in the status block stops, if the BIOS leaves that RAM alone), then taps
+     the cart's icon to check that it launches a second time from a clean state.
 
 ## Risks
 
