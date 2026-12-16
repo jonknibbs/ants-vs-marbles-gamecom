@@ -679,13 +679,20 @@ Each one ends with its scenarios passing and a review.
      `set_battery_ram`, which warm-boots with our record kept when those bytes are whole).
      The studio's guide said `E000-F7FF` is the game's, and its engine and Starfall use
      `E000`: the studio's to fix.
-   - To do: the Power button. Our Timer1 handler replaces the BIOS's tick, which reads Power
-     and runs the auto power-off, so Power does nothing in our game (held a second in the
-     emulator). Find the BIOS's power-off (kernel `26C5`, which loops on `stop`, the
-     emulator's `docs/bios-map.md`) and a way to reach it, with the same exit as quit to the
-     BIOS needs; an idle power-off too, if the BIOS's own one can't run. Found on the way:
-     returning from the entry call before `start` takes Timer1 goes back to the menu, while
-     service `6E` called there (interrupts off) ends near `26F1`, in the power-off code.
+   - Done: the Power button. Our Timer1 handler replaces the BIOS's tick, whose key scan
+     sends Power (key code `$88`, kernel `5538`) to its power-off, so Power did nothing in
+     our game. Now `read_input` sends a new Power press to `power_off`, which jumps to the
+     BIOS's own power-off, kernel `26C5` at MMU1 (`26B7` is the shell's way in, after
+     telling the app with message 2): sound and interrupts off, waits for Power to be let
+     go, the LCD off, `stop` until Power, then the BIOS starts again (its stack, its RAM at
+     `0080-00FF` and `0130-0197`, its timers) with battery RAM as it was. Its restart
+     doesn't set the Timer1 vector, so `start` keeps the BIOS's (`bios_t1`,
+     `bios_t1_bank`) and `power_off` puts them back first. Under the open BIOS, which has
+     no power-off, the bytes at `26C5` aren't the console's BIOS's and Power does nothing.
+     Scenarios `power-cycle` (the console's BIOS: win level 1, off, on, launch again, the
+     save kept; fails without the vector put back) and `power-open` (fails without the
+     check). Not done: an idle power-off. The BIOS's own (its countdown at `0165`, by its
+     tick) can't run while our tick replaces it.
    - To do: our name in the BIOS's High Score list. The BIOS lists every save record there,
      reading the bytes after the record's id as the game's name: ours shows as "º◄X" (our
      check byte, level and check value) with no score. The record gets "ANT MARBLES" ended

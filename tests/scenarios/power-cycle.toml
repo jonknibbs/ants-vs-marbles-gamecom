@@ -1,0 +1,30 @@
+# Power under the console's BIOS, end to end. sched-win wins level 1 (the save record made,
+# FC64 the level reached); Power at 1330 runs the BIOS's own power-off (power_off: its Timer1
+# vector and bank put back, 35FD and 02 as at launch, then kernel 26C5): the LCD off (LCDC,
+# 0030, 00). Power at 1360
+# wakes it and the BIOS starts again; battery RAM is as it was, the store whole. A tap on
+# the cartridge icon at 1900 launches the game again: boot ran (game_state from 03, the won
+# screen, to 01, sched-win's play) and the save opened level 2 (reached 02). Without the
+# vector put back, or with the store broken, the relaunch or the record fails.
+description = "Power: the BIOS's power-off and restart, then the game relaunched with its save"
+source = "tests/carts/sched-win.s"
+frames = 2250
+tap = ["700:30:40:30", "1900:30:40:30"]
+press = ["1330:power:3", "1360:power:3"]
+
+[[check]]
+frame = 1325
+ram = ["@game_state=03", "@reached=02", "FC64=02"]
+
+[[check]]
+frame = 1340
+ram = ["0030=00", "0102=35", "0103=FD", "00A6=02"]
+
+[[check]]
+frame = 1358
+ram = ["0030=00"]                # still off just before the wake press
+
+[[check]]
+frame = 2250
+ram = ["@game_state=01", "@reached=02", "@level=01", "FC60=41", "FC61=56", "FC64=02",
+       "E000=F0", "E003=FF", "F3FC=AA", "@error=00"]
