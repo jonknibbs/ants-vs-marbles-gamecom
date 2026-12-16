@@ -64,10 +64,12 @@ def build(source: Path) -> tuple[Path, str | None]:
 
 def icon_header() -> str:
     """The menu icon `gcs cartinfo` should show: art/icon.txt where tools/art.py put it in
-    the sheet, the image bank at cart bank $24 (src/main.s)."""
+    the sheet, in the image bank at the sheet's cart bank (src/main.s's `.bank`)."""
     sheet = (ROOT / "src" / "sheet.s").read_text()
     x, y = (int(re.search(rf"^ICON_{c}\s*=\s*(\d+)", sheet, re.M)[1]) for c in "XY")
-    return f"icon Image {{ image_bank: {0x24 // 2}, x: {x}, y: {y} }}"
+    main = (ROOT / "src" / "main.s").read_text()
+    bank = int(re.search(r"^\s*\.bank\s+\$([0-9a-f]+)", main, re.M | re.I)[1], 16)
+    return f"icon Image {{ image_bank: {bank // 2}, x: {x}, y: {y} }}"
 
 
 def symbols(cart: Path) -> dict[str, int]:
