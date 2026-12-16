@@ -1,0 +1,17 @@
+# The idle power-off under the console's BIOS: level 1 in play, nothing pressed, idle_t
+# wound on to 100 ticks short of IDLE_OFF (5 minutes) at tick 1 (the idle-off cart's
+# script). At frame 1100 the game still runs, the count 464B (18000 is 4650); by 1125
+# power_off has run: the count cleared, the BIOS's Timer1 vector back (35FD) and the LCD
+# off (LCDC, 0030, 00).
+description = "Idle power-off: 5 minutes with nothing held or touched turns the console off"
+source = "tests/carts/idle-off.s"
+frames = 1125
+tap = ["700:30:40:30"]
+
+[[check]]
+frame = 1100
+ram = ["0030=B0", "@idle_t=46", "@idle_t+1=4B", "@game_state=01"]
+
+[[check]]
+frame = 1125
+ram = ["0030=00", "@idle_t=00", "@idle_t+1=00", "0102=35", "0103=FD"]

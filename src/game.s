@@ -298,6 +298,8 @@ DEV_CRUMBS = 9999                ; DEV_CASH: the crumbs each level starts with
 ; --- timing: Timer1 ticks 60 times a second
 TICK_SELECT = $81               ; TM1C: Timer1 on, prescaler selection 1
 TICK_LIMIT = 81                 ; TM1D: 60.3 Hz in the emulator's clock model
+IDLE_OFF = 5 * 60 * TICKS_PER_S  ; ticks with nothing held or touched before power_off (the
+                                ; BIOS's own auto power-off can't run: our tick replaces its)
 MAX_CATCH_UP = 4                ; logic ticks run per frame at most
 IE0_RUN = $00                   ; LCDC (vblank) and DMA requests are polled, not taken
 IE1_RUN = $50                   ; Timer1 (our tick) and the clock timer (the BIOS's clock)
@@ -495,6 +497,7 @@ q_prev = remap + 4 * LANES      ;   address, 0: none), and the last before it at
 dirty:       .ds DIRTY_MAX * 4  ; page 0's
 dirty1:      .ds DIRTY_MAX * 4  ; page 1's, straight after
 bios_t1_bank: .ds 1             ; and its bank
+idle_t:      .ds 2              ; read_input: ticks with nothing held or touched
 ram_end:                        ; boot clears STORE..ram_end and high_start..high_end
         .if TEST_SCRIPT
 ; OP_SNAP's copies, for comparing with the original's trace: n_ants, n_marbles, the first
@@ -1073,7 +1076,23 @@ read_input:
         mov pad2_new, r3
         mov pad2, r1
         bbs r3, #PAD2_POWER, power_off  ; Power pressed: the console goes off
+        mov r0, pad             ; anything held or touched (r1: pad2): not idle
+        or r0, r1
+        br z, .idle
+        clr r2
+        clr r3
+        movw idle_t, rr2
         ret
+.idle:  movw rr2, idle_t        ; IDLE_OFF ticks idle: the console goes off (under the open
+        incw rr2                ; BIOS power_off returns, and the count starts again)
+        movw idle_t, rr2
+        cmpw rr2, #IDLE_OFF
+        br c, .awake
+        clr r2
+        clr r3
+        movw idle_t, rr2
+        jmp power_off
+.awake: ret
 
 ; Power: the console's BIOS's own power-off, kernel BIOS_POWER_OFF at MMU1 (where its shell
 ; goes for the Power key, kernel 26B7, after telling the app): sound and interrupts off, the
