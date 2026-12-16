@@ -1056,12 +1056,18 @@ contact_ants:
 contact_queue:
         mov r0, M_LANE(rr10)
         call marble_head        ; rr2 -> each marble of the lane
+        mov r7, M_Y(rr10)       ; whole px first: its y - this y must be 0..hi(D_SPACING) + 1
 .m:     cmpw rr2, rr10
         br z, .done             ; itself: the rest are above
         cmpw rr2, #0            ; (it is always in its lane's list; this is a guard)
         br z, .done
         mov r0, M_FLAGS(rr2)
         bbc r0, #MF_HELD, .next
+        mov r0, M_Y(rr2)
+        sub r0, r7
+        br c, .next
+        cmp r0, #hi(D_SPACING) + 2
+        br nc, .next
         mov r4, M_Y(rr2)        ; r4:r5:r6 = its y - this y, > 0 and < D_SPACING
         mov r5, M_Y + 1(rr2)
         mov r6, M_Y + 2(rr2)
