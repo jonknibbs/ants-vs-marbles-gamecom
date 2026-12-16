@@ -37,7 +37,12 @@ ram = ["@play_ticks+1=01", "@n_drops=05", "@crumbs+1=00",
 [[check]]
 frame = 9
 ram = ["@n_drops=04", "@crumbs=00", "@crumbs+1=19", "@drops+1=00", "@sfx=02",
-       "@sfx_note=07", "@sfx_t=03"]
+       "@sfx_note=07", "@sfx_t=03", "0046=00", "0047=EE"]
+
+# The crumb sound: E5 (time constant $00EE) for 3 ticks, then A5 ($00B3) for 5.
+[[check]]
+frame = 12
+ram = ["@sfx=02", "@sfx_t=05", "0046=00", "0047=B3"]
 
 [[check]]
 frame = 31
