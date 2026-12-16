@@ -645,6 +645,53 @@ Each one ends with its scenarios passing and a review.
      it. Not yet tried on real hardware. Left for this milestone: more speed (`crowd` is
      still owed its 0), the hardware checks (when LCDC bit 6 latches, the touch grid's
      edges), and saving that the tutorial is done (8.5).
+   - To do: quit to the BIOS (the user's request; other Game.com games do it). A QUIT item
+     on the title's main menu (and paused, a way out past the level menu) calls the BIOS's
+     "exit to BIOS" service, `6E` (the emulator's `docs/bios-map.md`: it silences the sound,
+     tells the active app and goes back to the system menu), by the usual `pushw rr6; mov
+     r7, #$6E; jmp $20F1`. Not documented, so found out first: what the cart must put back
+     before the call (the Timer1 vector and IE0/IE1 it took over at `start`, the MMU, the
+     LCD, the stack), whether the BIOS sends the cart a message on the way out, and whether
+     the BIOS's own power-off comes back once its tick is restored. Which button: Menu is
+     unused in play and the natural choice besides the menu item. Tested under the
+     console's BIOS only (the open BIOS has no menu to go back to): a scenario picks QUIT
+     and checks that the system menu is up again and the cart's code no longer runs
+     (`frames` in the status block stops, if the BIOS leaves that RAM alone), then taps
+     the cart's icon to check that it launches a second time from a clean state.
+   - Done: keep the BIOS's battery RAM. Found under the console's BIOS (2026-12-16) by tracing
+     its code in the emulator: `E000-F3FB` is the BIOS's store (the phone book's, it seems:
+     the code is in the Phone Book's kernel bank), a chain from `E000` of `F0`-tagged entries
+     ending in `FF` (`F0 00 00 FF` empty), signed `AA AA AA AA` at `F3FC`. At power-on
+     (kernel `4BE7`, the walk at `5685`) the BIOS keeps battery RAM only if both are whole,
+     and otherwise clears it all, the save records at `FC60` too. Our boot cleared
+     `E000-F44A`, so a power cycle after any game wiped every save, ours included; seven
+     commercial carts tried write nothing in `E000-F7FF`. Now (the user's choices) the
+     status block moved to `E004` and our RAM is `E004-F3FB` and `F400-F7FF` (`shots`,
+     `drops`, `shards`, `pieces`, `sched` past the signature; test carts' `SNAP_SLOTS` 5 to
+     4 for room), and boot writes the empty store and its signature after its clear, so they
+     are whole whatever happens. With data in the store at launch (`store_check`, bank
+     `$23`, registers only, before boot writes anything) a screen says playing erases it: A
+     empties it and plays, B returns from the cart's entry to the BIOS's menu. New
+     `TEST_SAVE` bit `$40` puts an entry in the store at launch (`test_store`). Scenarios
+     `store-warn` and `store-back` (the console's BIOS, the warning and the menu hashed);
+     `boot-console-bios` checks the store in play. Not tested end to end: a power cycle
+     (`gc-cli` can't keep battery RAM through one; checked once with gc-core's
+     `set_battery_ram`, which warm-boots with our record kept when those bytes are whole).
+     The studio's guide said `E000-F7FF` is the game's, and its engine and Starfall use
+     `E000`: the studio's to fix.
+   - To do: the Power button. Our Timer1 handler replaces the BIOS's tick, which reads Power
+     and runs the auto power-off, so Power does nothing in our game (held a second in the
+     emulator). Find the BIOS's power-off (kernel `26C5`, which loops on `stop`, the
+     emulator's `docs/bios-map.md`) and a way to reach it, with the same exit as quit to the
+     BIOS needs; an idle power-off too, if the BIOS's own one can't run. Found on the way:
+     returning from the entry call before `start` takes Timer1 goes back to the menu, while
+     service `6E` called there (interrupts off) ends near `26F1`, in the power-off code.
+   - To do: our name in the BIOS's High Score list. The BIOS lists every save record there,
+     reading the bytes after the record's id as the game's name: ours shows as "º◄X" (our
+     check byte, level and check value) with no score. The record gets "ANT MARBLES" ended
+     by `$01` first and our data after it (`load_save` taking the old layout too, or
+     treating it as no save). We keep no score, so the score column stays empty unless a
+     score is added.
 
 ## Risks
 
