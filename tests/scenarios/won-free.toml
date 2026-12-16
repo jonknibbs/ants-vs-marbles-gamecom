@@ -8,8 +8,10 @@ open_bios = true
 frames = 60
 press = ["40:a:3"]
 
+# The hash: frame 30's screen, YOU WIN!, YOU DEFENDED THE MAZE!, the marble by a flattened ant (blessed after looking).
 [[check]]
 frame = 30
+hash = "79CF602E"
 ram = ["@game_state=03", "@screen=03", "@level=0B", "@reached=05", "FC73=05"]
 
 [[check]]

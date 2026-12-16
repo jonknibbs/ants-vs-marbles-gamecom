@@ -777,7 +777,8 @@ update: call read_input
         jmp z, title_tick
         cmp r0, #ST_CARD
         jmp z, card_tick
-        call a_or_tap           ; won or lost: A or a tap moves on
+        farcall title_anim      ; won or lost: the marble or the ant moves (bank $23)
+        call a_or_tap           ; A or a tap moves on
         br z, .done
         mov r0, game_state
         cmp r0, #ST_WON         ; won: the next level, the title after the last (and after
@@ -1282,6 +1283,12 @@ touch_cols:                     ; P1, P2 for each column
 TITLE_GROUND = 98               ; the title scene's ground line, a row of pen 2
 TITLE_ANT_X = 30
 TITLE_MARBLE_X = 140
+END_MARBLE_X = 50               ; the won screen's marble, on the title's ground line
+END_ANT_X = 70                  ; the lost screen's ant
+END_CRUMB_X = END_ANT_X + 41    ; the crumb in the lost screen's ant's jaws
+END_CRUMB_Y = TITLE_GROUND - T_ANT_H + 11
+END_HEAD_Y = 44                 ; the heading under the big word, centred
+END_KEYS_Y = 128                ; PRESS A, under the ground line
         .if TITLE_GROUND % 4 != 2
         .error "draw_title draws the ground in pixels 2-3 of a VRAM byte"
         .endif
@@ -2469,7 +2476,27 @@ draw_state:
 ; two crumbs on a dotted ground line, and the menu. The ant and the marble move (title_anim).
 draw_title:
         call clear_screen
-        movw rr8, #VRAM0 + TITLE_GROUND / 4     ; the ground first (whole bytes): pen 2
+        call draw_ground
+        movw rr10, #title_pics
+        mov r6, #TITLE_PICS
+        call draw_pics
+        text TITLE_X, TITLE_Y, s_campaign
+        text TITLE_X, TITLE_Y + 16, s_free_play
+        text TITLE_X, TITLE_Y + 32, s_how
+        text TITLE_X, TITLE_Y + 48, s_bios
+        clr r0                  ; the animation from its first frame, '>' at the campaign
+        mov title_t, r0
+        mov title_pick, r0
+        mov r0, #'>'
+        call title_mark
+        mov r0, #SCR_TITLE
+        mov screen, r0
+        ret
+
+; The title's ground line at TITLE_GROUND, pen 2, and every third pixel row below it, on
+; both pages (whole bytes, so before anything else is drawn). Uses r1, r2, r8, r9.
+draw_ground:
+        movw rr8, #VRAM0 + TITLE_GROUND / 4
         clr r1                                  ; in its row, every third px below
 .g:     mov r2, #%00001000
         cmp r1, #0
@@ -2484,8 +2511,11 @@ draw_title:
 .next:  addw rr8, #COLUMN
         cmpw rr8, #VRAM0 + SCREEN_W * COLUMN
         br c, .g
-        movw rr10, #title_pics  ; the pictures, see-through, on both pages
-        mov r6, #TITLE_PICS     ; blit_both keeps r5, r6, r10-r15
+        ret
+
+; The r6 pictures in the table at rr10 (sheet x, y, w, h, then screen x, y each),
+; see-through, on both pages. Uses r0-r4, r6-r11.
+draw_pics:                      ; blit_both keeps r5, r6, r10-r15
 .p:     mov r0, (rr10)+         ; sheet x, y, w, h, then screen x, y (loads take r0-r7)
         mov r8, r0
         mov r0, (rr10)+
@@ -2497,23 +2527,13 @@ draw_title:
         mov r7, #DMC_TRANSPARENT
         call blit_both
         dbnz r6, .p
-        text TITLE_X, TITLE_Y, s_campaign
-        text TITLE_X, TITLE_Y + 16, s_free_play
-        text TITLE_X, TITLE_Y + 32, s_how
-        text TITLE_X, TITLE_Y + 48, s_bios
-        clr r0                  ; the animation from its first frame, '>' at the campaign
-        mov title_t, r0
-        mov title_pick, r0
-        mov r0, #'>'
-        call title_mark
-        mov r0, #SCR_TITLE
-        mov screen, r0
         ret
 
 ; The title's animation, one call a tick (title_tick): every TITLE_STEP ticks the next of
 ; TITLE_FRAMES frames of the ant (walking in place) and the marble (rolling). Opaque copies
 ; on both pages, all but each picture's bottom row, which stays on the ground line as
-; draw_title left it. Uses r0-r4, r7-r9.
+; draw_title left it. The won screen has the marble alone (at END_MARBLE_X), the lost one
+; the ant alone (at END_ANT_X) with a crumb drawn back in its jaws. Uses r0-r4, r7-r9.
 TITLE_STEP = 8                  ; a power of 2
 TITLE_FRAMES = 4                ; a power of 2
         .if (T_ANT_FRAMES != TITLE_FRAMES) | (T_ANT_COLS != TITLE_FRAMES) | (T_MARBLE_FRAMES != TITLE_FRAMES) | (T_MARBLE_COLS != TITLE_FRAMES)
@@ -2538,21 +2558,42 @@ title_anim:
         add r1, #T_MARBLE_W
         dec r0
         br .f
-.draw:  push r1
+.draw:  mov r0, game_state
+        cmp r0, #ST_WON
+        br z, .won              ; won: the marble alone
+        push r1
         mov r9, #T_ANT_Y
         mov r2, #T_ANT_W
         mov r3, #T_ANT_H - 1
-        mov r0, #TITLE_ANT_X
         mov r1, #TITLE_GROUND - T_ANT_H + 1
         mov r7, #DMC_OPAQUE
+        cmp r0, #ST_LOST
+        br z, .lost
+        mov r0, #TITLE_ANT_X
         call blit_both
         pop r0
         mov r8, r0
+        mov r0, #TITLE_MARBLE_X
+        br .marble
+.lost:  mov r0, #END_ANT_X      ; lost: the ant alone, a crumb in its jaws
+        call blit_both
+        pop r0
+        mov r8, #CRUMB_X
+        mov r9, #CRUMB_Y
+        mov r2, #CRUMB_W
+        mov r3, #CRUMB_H
+        mov r0, #END_CRUMB_X
+        mov r1, #END_CRUMB_Y
+        mov r7, #DMC_TRANSPARENT
+        jmp blit_both
+.won:   mov r8, r1
+        mov r0, #END_MARBLE_X
+.marble:
         mov r9, #T_MARBLE_Y
         mov r2, #T_MARBLE_W
         mov r3, #T_MARBLE_H - 1
-        mov r0, #TITLE_MARBLE_X
         mov r1, #TITLE_GROUND - T_MARBLE_H + 1
+        mov r7, #DMC_OPAQUE
         jmp blit_both
 .done:  ret
 
@@ -2597,25 +2638,60 @@ draw_menu:
         mov screen, r0
         ret
 
+; The won screen, as the title's scene: YOU WIN! in big letters, the original's heading for
+; the win (LEVEL n COMPLETE!, CAMPAIGN COMPLETE! after the last level, YOU DEFENDED THE MAZE!
+; after free play), the marble rolling away from a flattened ant over scattered crumbs.
 draw_won:
-        mov r0, #SFX_WIN
-        call play_sfx
         call clear_screen
-        text 67, 60, s_won      ; 11
-        text 79, 100, s_again   ; 7
-        mov r0, #SCR_WON
-        mov screen, r0
-        ret
+        call draw_ground
+        movw rr10, #won_pics
+        mov r6, #WON_PICS
+        call draw_pics
+        mov r0, level
+        cmp r0, #CAMPAIGN_LEVELS
+        br c, .level
+        br nz, .free
+        text (SCREEN_W - 18 * CHAR_W) / 2, END_HEAD_Y, s_campaign_done
+        br .keys
+.free:  text (SCREEN_W - 22 * CHAR_W) / 2, END_HEAD_Y, s_defended
+        br .keys
+.level: text (SCREEN_W - 17 * CHAR_W) / 2, END_HEAD_Y, s_level_head
+        .if CAMPAIGN_LEVELS > 10
+        .error "draw_won: LEVEL n COMPLETE! draws n as one digit"
+        .endif
+        mov r0, level           ; 1-9: one digit
+        add r0, #'0'
+        call put_char
+        movw rr10, #s_complete
+        call put_string
+.keys:  mov r0, #SCR_WON
+        mov r1, #SFX_WIN
+        br end_keys
 
+; The lost screen, as the title's scene: GAME OVER in big letters, THE ANTS BROKE THROUGH!,
+; a cracked marble left behind and the ant walking off with a crumb.
 draw_lost:
-        mov r0, #SFX_LOSE
-        call play_sfx
         call clear_screen
-        text 73, 60, s_lost     ; 9
-        text 79, 100, s_again
+        call draw_ground
+        movw rr10, #lost_pics
+        mov r6, #LOST_PICS
+        call draw_pics
+        text (SCREEN_W - 23 * CHAR_W) / 2, END_HEAD_Y, s_broke
         mov r0, #SCR_LOST
+        mov r1, #SFX_LOSE
+
+; Both end screens: screen = r0, PRESS A, the marble or the ant drawn at once, its
+; animation from its first frame, then the sound r1 (last: the drawing takes several ticks,
+; which would lengthen its first note).
+end_keys:
         mov screen, r0
-        ret
+        push r1
+        text (SCREEN_W - 7 * CHAR_W) / 2, END_KEYS_Y, s_again
+        mov r0, #$FF            ; title_anim's next tick is 0: a frame is drawn
+        mov title_t, r0
+        call title_anim
+        pop r0
+        jmp play_sfx
 
 ; ----------------------------------------------------------------- saving progress
 ; Read at boot (the writing, save_level, is in bank $20: the BIOS's call may move MMU3).
@@ -2727,8 +2803,26 @@ s_free_play: .db "FREE PLAY", 0
 s_how:       .db "HOW TO PLAY", 0
 s_bios:      .db "QUIT", 0
 s_card_keys: .db "A NEXT   B SKIP", 0
-s_won:    .db "LEVEL CLEAR", 0
-s_lost:   .db "GAME OVER", 0
+; The end screens' pictures (draw_won, draw_lost), as title_pics; the marble and the ant
+; are title_anim's.
+won_pics:
+        .db E_WIN_X, E_WIN_Y, E_WIN_W, E_WIN_H, (SCREEN_W - E_WIN_W) / 2, 10
+        .db E_FLAT_X, E_FLAT_Y, E_FLAT_W, E_FLAT_H, 122, TITLE_GROUND - E_FLAT_H + 1
+        .db CRUMB_X, CRUMB_Y, CRUMB_W, CRUMB_H, 106, TITLE_GROUND - CRUMB_H
+        .db CRUMB_X, CRUMB_Y, CRUMB_W, CRUMB_H, 174, TITLE_GROUND - CRUMB_H
+        .db CRUMB_X, CRUMB_Y, CRUMB_W, CRUMB_H, 182, TITLE_GROUND - CRUMB_H
+WON_PICS = ($ - won_pics) / 6
+lost_pics:
+        .db E_OVER_X, E_OVER_Y, E_OVER_W, E_OVER_H, (SCREEN_W - E_OVER_W) / 2, 10
+        .db E_CRACK_X, E_CRACK_Y, E_CRACK_W, E_CRACK_H, 20, TITLE_GROUND - E_CRACK_H + 1
+        .db CRUMB_X, CRUMB_Y, CRUMB_W, CRUMB_H, 150, TITLE_GROUND - CRUMB_H
+        .db CRUMB_X, CRUMB_Y, CRUMB_W, CRUMB_H, 162, TITLE_GROUND - CRUMB_H
+LOST_PICS = ($ - lost_pics) / 6
+s_level_head:    .db "LEVEL ", 0                ; then the level's digit and s_complete
+s_complete:      .db " COMPLETE!", 0
+s_campaign_done: .db "CAMPAIGN COMPLETE!", 0
+s_defended:      .db "YOU DEFENDED THE MAZE!", 0
+s_broke:         .db "THE ANTS BROKE THROUGH!", 0
 s_again:  .db "PRESS A", 0
 s_choose: .db "CHOOSE", 0
 s_a_level: .db "A LEVEL", 0

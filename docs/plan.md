@@ -759,6 +759,18 @@ Each one ends with its scenarios passing and a review.
      `pick-updown`, `unlocks`, `track-glove`, `free`, `title-menu`, `intro-rows` and
      `quit` follow; `unlocks`, `place` and `free` fail if it is unlocked again. Hashes in
      `bar`, `item-name` and `quit` re-blessed after looking.
+   - Done: the won and lost screens prettied up (the user's request, 2026-12-16), in the
+     title's style (the user's choice): a big word (`art/e_win.txt` YOU WIN! in MARBLES'
+     glassy letters, `art/e_over.txt` GAME OVER in ANTS' dark ones), the original's heading
+     (LEVEL n COMPLETE!, CAMPAIGN COMPLETE! after level 10, YOU DEFENDED THE MAZE! after free
+     play, THE ANTS BROKE THROUGH!), and the title's ground line: won, the marble rolling
+     away from a flattened ant (`art/e_flat.txt`) among crumbs; lost, a cracked marble
+     (`art/e_crack.txt`) and the ant walking off with a crumb. `title_anim` runs on both
+     screens (the marble alone or the ant alone); `draw_title`'s ground and picture loops
+     became `draw_ground` and `draw_pics`. The drawing takes a tick, so the sounds start a
+     tick later (`lose` moved by a frame). Hashes blessed after looking: `won-next`,
+     `won-last`, `won-free`, `lost-to-title` (one per heading; and a second, 8 ticks on, for
+     the ant's next frame).
 
 ## Risks
 
