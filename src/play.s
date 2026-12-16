@@ -4362,9 +4362,18 @@ tut_check:
         mov tut_step, r0
         jmp tut_card
 
-; Finished or skipped: level 1, with its intro.
+; Finished or skipped: the tutorial done (saved, the first time), then level 1, with its
+; intro.
 tut_done:
-        call mix_seed
+        mov r0, tut_seen
+        cmp r0, #0
+        br nz, .seen
+        mov r0, #1
+        mov tut_seen, r0
+        .if DEV_CASH == 0
+        call save_level         ; (bank $20; it maps this bank, $21, at MMU3 again)
+        .endif
+.seen:  call mix_seed
         mov r0, #1
         jmp intro_level
 

@@ -1,6 +1,6 @@
 # B on a later card skips the tutorial: as in tutorial.toml to card 3 (an ant, a Shooter on
 # the board), then B starts level 1 (its intro) with the board cleared and level 1's 400
-# crumbs: nothing from the tutorial leaks in.
+# crumbs: nothing from the tutorial leaks in. A skip counts as done (tut_seen 01, saved).
 description = "Tutorial: B on card 3 starts level 1 on a clear board"
 source = "src/main.s"
 open_bios = true
@@ -15,4 +15,4 @@ ram = ["@game_state=07", "@sched=03", "@n_ants=01", "@n_marbles=01"]
 [[check]]
 frame = 200
 ram = ["@game_state=06", "@level=01", "@n_ants=00", "@n_marbles=00", "@n_drops=00",
-       "@crumbs=01", "@crumbs+1=90"]
+       "@crumbs=01", "@crumbs+1=90", "@tut_seen=01", "FC73=81"]

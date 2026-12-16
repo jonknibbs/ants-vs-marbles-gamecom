@@ -1,8 +1,9 @@
 # A save record whose check byte is wrong is ignored (game.s, load_save): the save-bad cart
 # writes level 6 with a wrong check byte (TEST_SAVE $86), so only level 1 is open (reached
-# 01). Down and Up stay on level 1; a tap on touch row 1 (level 2) is refused; a tap on row
-# 0 shows level 1's intro.
-description = "Saving: a record with a wrong check byte is ignored; only level 1 is open"
+# 01) and the tutorial is not done (tut_seen 00). Down and Up stay on level 1; a tap on
+# touch row 1 (level 2) is refused; a tap on row 0 picks level 1, which opens the tutorial's
+# first card (level 12).
+description = "Saving: a record with a wrong check byte is ignored; only level 1 is open, the tutorial not done"
 source = "tests/carts/save-bad.s"
 open_bios = true
 frames = 62
@@ -11,7 +12,7 @@ tap = ["40:100:24:3", "50:100:8:3"]
 
 [[check]]
 frame = 10
-ram = ["@game_state=05", "@reached=01", "@menu_pick=01", "FC73=06", "FC74=5D"]
+ram = ["@game_state=05", "@reached=01", "@tut_seen=00", "@menu_pick=01", "FC73=06", "FC74=5D"]
 
 [[check]]
 frame = 48
@@ -19,4 +20,4 @@ ram = ["@game_state=05", "@menu_pick=01"]
 
 [[check]]
 frame = 62
-ram = ["@game_state=06", "@level=01"]
+ram = ["@game_state=07", "@level=0C"]

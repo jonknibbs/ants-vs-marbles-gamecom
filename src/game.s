@@ -15,7 +15,8 @@
 ;                reached into the BIOS's table, as a game played before would have left it
 ;                (test_save); $80 + n: the same with a wrong check byte, to be ignored;
 ;                $20 + n: the record in 0.2.0's layout (our three bytes first, no name),
-;                $A0 + n the same with a wrong check byte;
+;                $A0 + n the same with a wrong check byte; $10 (with the new layout): the
+;                record says the tutorial is done (SAVE_TUTOR);
 ;                $40 (with or without those): the BIOS's store holds an entry at launch, as
 ;                the phone book might leave it (test_store), so store_check asks first
 ;   TEST_SCRIPT  1: the entry file defines `test_script` (after tables.s, at `.bank $22`,
@@ -294,8 +295,8 @@ DEV_CRUMBS = 9999                ; DEV_CASH: the crumbs each level starts with
         .if (TEST_LEVEL < 1) | (TEST_LEVEL > LEVEL_TUTOR)
         .error "TEST_LEVEL: 1-10, LEVEL_FREE (11) or LEVEL_TUTOR (12)"
         .endif
-        .if ((TEST_SAVE & $1F) > 10) | (((TEST_SAVE & $BF) != 0) & ((TEST_SAVE & $1F) == 0))
-        .error "TEST_SAVE: 0, 1-10, $80 + 1-10 or $20 + 1-10, and $40 or not"
+        .if ((TEST_SAVE & $0F) > 10) | (((TEST_SAVE & $BF) != 0) & ((TEST_SAVE & $0F) == 0)) | ((TEST_SAVE & $30) == $30)
+        .error "TEST_SAVE: 0, 1-10, $80 + 1-10 or $20 + 1-10, $10 or not (not with $20), and $40 or not"
         .endif
 
 ; --- timing: Timer1 ticks 60 times a second
@@ -354,9 +355,11 @@ RECORD_COUNT = 10               ; every game, most recently used first
 RECORD_SIZE = 64
 RECORD_DATA = 3                 ; the id (a word) and a byte of the BIOS's, then 61 of ours
 PROGRAM_ID = $4156              ; our record's id ('AV'), in the header too
-; Our record's data (save_level, load_save): SAVE_MAGIC, the level reached (1-10), and that
-; level XOR SAVE_KEY. A new record's data is not cleared, so anything else is no save.
+; Our record's data (save_level, load_save): SAVE_MAGIC, the level reached (1-10, with
+; SAVE_TUTOR once the tutorial is done), and that byte XOR SAVE_KEY. A new record's data is
+; not cleared, so anything else is no save.
 SAVE_MAGIC = $A7
+SAVE_TUTOR = $80                ; in the level's byte: the tutorial finished or skipped
 SAVE_NAME_LEN = 11              ; the BIOS's High Score list shows a record's data as a name
 SAVE_AT = SAVE_NAME_LEN + 4     ; ending in $01, then a score, text ending in 0: ours is the
                                 ; level reached; our three bytes come after (save_level)
@@ -406,6 +409,7 @@ sfx_note:    .ds 1              ; E01F the playing effect's next note, an offset
 sfx_t:       .ds 1              ; E020 ticks left in its note
 sfx_mute:    .ds 1              ; E021 bit 0: muted; bit 6: the Sound button held at the last pass
 sfx_seen:    .ds 1              ; E022 `ticks` at sound_tick's last pass
+tut_seen:    .ds 1              ; E023 1 once the tutorial is finished or skipped (saved), else 0
         .if $ > STATUS + STATUS_SIZE
         .error "the status block is full"
         .endif
@@ -639,6 +643,8 @@ start:  di
         mov reached, r0         ; (every level with DEV_CASH)
         farcall load_save
         .if DEV_CASH
+        mov r0, #1              ; and the tutorial done, so level 1 starts at once
+        mov tut_seen, r0
         mov r0, #CAMPAIGN_LEVELS
         .else
         .if TEST_LEVEL > CAMPAIGN_LEVELS
@@ -842,11 +848,12 @@ title_tick:
         mov r1, title_pick
         mov r0, #LEVEL_FREE
         cmp r1, #TITLE_FREE
-        br z, .start
-        mov r0, #LEVEL_TUTOR    ; the tutorial: its first card
+        jmp z, start_level
+; The tutorial, from its first card (HOW TO PLAY; level 1 before it is done).
+tut_start:
+        mov r0, #LEVEL_TUTOR
         call level_setup
         jmp tut_begin
-.start: jmp start_level
 
 ; A new game: the frame count mixed into the seed, so that the schedule, the lanes and the
 ; crumbs differ each time. Uses r0-r3.
@@ -986,7 +993,12 @@ menu_tick:
         bbc r0, #PAD_A, .move
 .go:    call mix_seed
         mov r0, menu_pick
-        jmp intro_level
+        cmp r0, #1              ; level 1 before the tutorial is done: the tutorial first,
+        br nz, .intro           ; as the original (its finish or skip starts level 1)
+        mov r1, tut_seen
+        cmp r1, #0
+        jmp z, tut_start
+.intro: jmp intro_level
 .move:  mov r2, menu_pick
         mov r3, reached
         bbc r0, #PAD_UP, .dn
@@ -1082,7 +1094,11 @@ save_level:
         mov r0, #SAVE_MAGIC     ; then ours, at SAVE_AT
         mov (rr8)+, r0
         mov r0, reached
-        mov (rr8)+, r0
+        mov r1, tut_seen
+        cmp r1, #0
+        br z, .lv
+        or r0, #SAVE_TUTOR
+.lv:    mov (rr8)+, r0
         xor r0, #SAVE_KEY
         mov @rr8, r0
         ret
@@ -2602,7 +2618,8 @@ draw_lost:
 ; ----------------------------------------------------------------- saving progress
 ; Read at boot (the writing, save_level, is in bank $20: the BIOS's call may move MMU3).
 
-; reached = the saved level, if our record holds a valid one; else it stays as it is. Finds
+; reached = the saved level and tut_seen its SAVE_TUTOR, if our record holds a valid one;
+; else they stay as they are. Finds
 ; the record itself: service 4C would make one, which could push out another game's.
 ; Uses r0-r3, r7.
 load_save:
@@ -2628,11 +2645,16 @@ load_save:
         mov r3, 2(rr2)
         cmp r0, r3
         br nz, .bad
+        mov r0, r1
+        and r1, #$7F            ; the level, without SAVE_TUTOR
         cmp r1, #0
         br z, .bad
         cmp r1, #CAMPAIGN_LEVELS + 1
         br nc, .bad
         mov reached, r1
+        bbc r0, #7, .bad        ; SAVE_TUTOR
+        mov r0, #1
+        mov tut_seen, r0
 .bad:   ret
 
         .if TEST_SAVE & $40
@@ -2662,8 +2684,9 @@ test_store:
         .if TEST_SAVE & $BF
 ; TEST_SAVE: our record in the table's first slot, as a game played before would leave it
 ; (in 0.2.0's layout with $20).
-TS_LEVEL = TEST_SAVE & $1F
-TS_CHECK = TS_LEVEL ^ SAVE_KEY ^ ((TEST_SAVE >> 7) & 1)
+TS_LEVEL = TEST_SAVE & $0F
+TS_BYTE = TS_LEVEL | ((TEST_SAVE & $10) << 3)  ; and SAVE_TUTOR with $10
+TS_CHECK = TS_BYTE ^ SAVE_KEY ^ ((TEST_SAVE >> 7) & 1)
 test_save:
         movw rr2, #RECORDS
         movw rr0, #test_record
@@ -2683,7 +2706,7 @@ test_record:
         .endif
         .db 0
         .endif
-        .db SAVE_MAGIC, TS_LEVEL, TS_CHECK
+        .db SAVE_MAGIC, TS_BYTE, TS_CHECK
 test_record_end:
         .endif
 
