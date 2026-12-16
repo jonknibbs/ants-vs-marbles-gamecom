@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="470" color="#1f2a12" fill="#1f2a12" font-family="Helvetica, Arial, sans-serif" font-size="12" viewBox="0 0 1000 470" role="img" aria-label="Pipeline: rules.md and art text files are generated into rules.s, tables.s, sheet.s and sheet.bin; main.s and the test carts include them and gcs asm builds avm.tgc and the test carts; check.py runs scenarios through gc-cli which reads RAM labels via the sym file and prints one line per failure."><rect width="1000" height="470" fill="#d8dfbb"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="470" color="#1f2a12" fill="#1f2a12" font-family="Helvetica, Arial, sans-serif" font-size="12" viewBox="0 0 1000 470" role="img" aria-label="Pipeline: rules.md and art text files are generated into rules.s, tables.s, sheet.s and sheet.bin; main.s and the test carts include them and gcs asm builds Ants vs Marbles (2026) (Homebrew).tgc and the test carts; check.py runs scenarios through gc-cli which reads RAM labels via the sym file and prints one line per failure."><rect width="1000" height="470" fill="#d8dfbb"/>
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
 <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b8361c"/></marker></defs>
 <g fill="none" stroke="currentColor" stroke-width="2">
@@ -28,7 +28,7 @@
 <text x="515" y="53" font-weight="700">rules.s · tables.s</text><text x="515" y="70">named constants</text>
 <text x="515" y="153" font-weight="700">sheet.s · sheet.bin</text><text x="515" y="170">sprite sheet, bank $24</text>
 <text x="515" y="298" font-weight="800" font-size="14">gcs asm</text><text x="515" y="318">main.s or a test cart</text><text x="515" y="332" font-size="11">includes all of the above</text>
-<text x="725" y="253" font-weight="700">out/avm.tgc</text><text x="725" y="270">release, flags off</text>
+<text x="725" y="247" font-weight="700">Ants vs Marbles</text><text x="725" y="262" font-weight="700">(2026) (Homebrew).tgc</text><text x="725" y="277" font-size="11">release, flags off</text>
 <text x="725" y="353" font-weight="700">out/carts/*.tgc</text><text x="725" y="370">34 test carts + .sym</text>
 <text x="915" y="153" font-weight="700">check.py</text><text x="915" y="170">builds, cartinfo, runs</text>
 <text x="915" y="305" font-weight="800">gc-cli check</text><text x="915" y="323">45 scenarios, headless</text><text x="915" y="339" font-size="11">ram = ["@crumbs=96"]</text>

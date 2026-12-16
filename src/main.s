@@ -1,4 +1,4 @@
-; ANTS VS MARBLES for the Game.com: the release cart (out/avm.tgc). Every TEST_* is off,
+; ANTS VS MARBLES for the Game.com: the release cart (out/Ants vs Marbles (2026) (Homebrew).tgc). Every TEST_* is off,
 ; and DEV_CASH;
 ; tests/carts/*.s set them otherwise. src/game.s is the game, and says what each one does.
 TEST_STATE = 0                  ; ST_TITLE: boot into the title

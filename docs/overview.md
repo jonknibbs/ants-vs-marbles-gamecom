@@ -25,7 +25,7 @@ and you drop marbles (and place items) to stop them getting out. This project po
 The web game's TypeScript can't be carried across, so the game is rewritten from scratch in
 hand-written SM8521 assembly. The rules, numbers and art are converted to fit.
 
-The output is one file, `out/avm.tgc`: a 256 KiB cartridge image, the size of a real Game.com
+The output is one file, `out/Ants vs Marbles (2026) (Homebrew).tgc`: a 256 KiB cartridge image, the size of a real Game.com
 cart chip. It runs in the COMplete emulator (with the console's BIOS or an open stand-in) and
 is meant to run on real hardware from a flash cart.
 
@@ -38,7 +38,7 @@ is meant to run on real hardware from a flash cart.
 | The console | SM8521 CPU, 200x160 2-bit LCD with two VRAM pages, a 13x10 touch grid, buttons, a simple sound chip, a DMA blitter, and a BIOS that shows the menu, starts carts and keeps save records | The hardware, or the emulator |
 | The game's source | About 7,000 lines of SM8521 assembly, plus the rules and the art as text | `src/`, `art/` |
 | The toolchain | Python generators, and Game.com Studio's assembler (`gcs asm`) | `tools/`, and the sibling repo `../Game.com development tooling` |
-| The ROM | The cartridge image and its symbol file | `out/avm.tgc`, `out/avm.sym` |
+| The ROM | The cartridge image and its symbol file | `out/Ants vs Marbles (2026) (Homebrew).tgc`, `.sym` beside it |
 | The emulator | COMplete, and its headless command-line runner `gc-cli`, which the tests drive | Sibling repo `../Game.com Recomp/emulator` |
 
 ### Why hand-written assembly?
@@ -77,7 +77,8 @@ and binary data, and one assembler call per entry file links everything into a R
               gcs asm   (Game.com Studio's assembler)
                       |
                       v
-              out/avm.tgc  +  out/avm.sym (a map of names to addresses)
+              out/Ants vs Marbles (2026) (Homebrew).tgc
+              + its .sym (a map of names to addresses)
 ```
 
 Step by step:
@@ -98,7 +99,7 @@ Step by step:
    then pulls in the rules, the art, the code and the tables, and puts the sprite sheet in
    its own bank.
 5. **The assembler.** `gcs asm` assembles the whole include tree in one pass and writes the
-   ROM, the header and its checksums included. It also writes `avm.sym`, every label's
+   ROM, the header and its checksums included. It also writes the `.sym` beside it, every label's
    address, which the tests and the profiler use to find things by name.
 
 One command does all of this and then runs every test:

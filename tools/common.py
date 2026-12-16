@@ -18,7 +18,7 @@ GC_CLI = Path(os.environ.get("GC_CLI", EMULATOR / "target" / "release" / f"gc-cl
 
 # The release cart and where it is built.
 GAME_SOURCE = ROOT / "src" / "main.s"
-GAME_CART = OUT / "avm.tgc"
+GAME_CART = OUT / "Ants vs Marbles (2026) (Homebrew).tgc"
 
 
 def need(tool: Path, how: str) -> None:
@@ -39,7 +39,7 @@ def source_path(spec: str) -> Path:
 
 
 def cart_for(source: Path) -> Path:
-    """Where a source's cart goes: out/avm.tgc for the game, out/carts/<stem>.tgc otherwise."""
+    """Where a source's cart goes: out/Ants vs Marbles (2026) (Homebrew).tgc for the game, out/carts/<stem>.tgc otherwise."""
     if source.resolve() == GAME_SOURCE.resolve():
         return GAME_CART
     return OUT / "carts" / f"{source.stem}.tgc"
