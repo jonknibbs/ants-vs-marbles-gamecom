@@ -3,12 +3,12 @@
 # as it was and the system menu is up, hashed (looked at once, 2026-12-16).
 description = "Data in the BIOS's store: B on the warning goes back to the BIOS's menu, the store kept"
 source = "tests/carts/store-warn.s"
-frames = 1250
+frames = 1130
 tap = ["700:30:40:30"]
 press = ["1100:b:3"]
 
 [[check]]
-frame = 1250
+frame = 1130
 hash = "EB1F2E82"
 ram = ["E000=F0", "E001=01", "E002=58", "E003=00", "E004=FF",
        "F3FC=AA", "F3FD=AA", "F3FE=AA", "F3FF=AA"]

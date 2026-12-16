@@ -6,7 +6,7 @@
 # and signed (F0 00 00 FF, AA AA AA AA), so the BIOS keeps battery RAM, and the title is up.
 description = "Data in the BIOS's store: the warning before RAM is touched; A empties the store and plays"
 source = "tests/carts/store-warn.s"
-frames = 1130
+frames = 1110
 tap = ["700:30:40:30"]
 press = ["1100:a:3"]
 
@@ -17,6 +17,6 @@ ram = ["E000=F0", "E001=01", "E002=58", "E003=00", "E004=FF",
        "F3FC=AA", "F3FD=AA", "F3FE=AA", "F3FF=AA"]
 
 [[check]]
-frame = 1130
+frame = 1110
 ram = ["E000=F0", "E001=00", "E002=00", "E003=FF", "F3FC=AA", "F3FD=AA", "F3FE=AA",
        "F3FF=AA", "@game_state=00", "@screen=01", "@build_flags=10", "@error=00"]
