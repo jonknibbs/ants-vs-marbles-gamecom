@@ -8,7 +8,10 @@
 # digger's (each chewing ant's type test, milestone 8.3) to 72; the Queen's (milestone 8.4,
 # though it adds work: where the frames fall moves it a tick or two either way) to 70.
 # Milestone 9: marble_ahead stops walking a lane's marbles once one is out of reach (the
-# list is sorted, MA_SLACK covers the tick's moves): 70 to 46.
+# list is sorted, MA_SLACK covers the tick's moves): 70 to 46. contact_ants skips a lane
+# whose ants are all out of the marble's reach (ant_spans, each lane's ant y range): 46 to 43.
+# sort_marbles runs only after a marble moved or came (lanes_stale bit 2): 43 to 41.
+# ant_alive inline in ant_tick and contact_ants, queue_note called only for a held marble: 41 to 40.
 description = "Busy board speed: ticks lost with 25 ants and 30 marbles (baseline)"
 source = "tests/carts/crowd.s"
 open_bios = true
@@ -16,4 +19,4 @@ frames = 300
 
 [[check]]
 frame = 300
-ram = ["@lost=00", "@lost+1=2E"]
+ram = ["@lost=00", "@lost+1=28"]

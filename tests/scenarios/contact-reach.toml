@@ -1,0 +1,21 @@
+# contact_ants at the edges of ant_spans' skip (tests/carts/contact-reach.s; milestone 9):
+# a lane is walked only when an ant could pass the whole-px test (ant - marble 0..13), so
+# each edge has a lane. Lane 0, the same whole px (the ant 0.5 lower), and lane 1, 13 whole
+# px but 12.1 in full (under D_CONTACT's 12.27): on the ant from tick 1, held and touching
+# (flags 0C), neither marble nor ant moved. Lane 2, 14 px: the marble falls on tick 1, then
+# rests on its climbing ant by tick 5 at y 101.70 (the ant at 113.88). From tick 5 nothing
+# moves, so frame 20 does not depend on where the frames fall. A skip one px short at
+# either edge lets lane 0's or 1's marble fall.
+description = "Contact at the edges of contact_ants' lane skip: level, 13 px, 14 px"
+source = "tests/carts/contact-reach.s"
+open_bios = true
+frames = 20
+
+[[check]]
+frame = 20
+ram = ["@n_marbles=03", "@n_ants=03",
+       "@marbles+2=64", "@marbles+3=00", "@marbles+4=00", "@marbles+14=0C",
+       "@marbles+28=64", "@marbles+29=E6", "@marbles+30=00", "@marbles+40=0C",
+       "@marbles+54=65", "@marbles+55=B4", "@marbles+56=22", "@marbles+66=0C",
+       "@ants+4=64", "@ants+5=80", "@ants+30=71", "@ants+31=00",
+       "@ants+56=71", "@ants+57=E1", "@ants+58=49"]

@@ -446,7 +446,7 @@ sp_type:     .ds 1              ; spawn_ant's working values
 sp_lane:     .ds 1
 sp_count:    .ds 1
 sp_k:        .ds 1
-order_ptr:   .ds 2
+spare_2:     .ds 2              ; free (order_ptr's, until update_marbles kept it on the stack)
 script_k:    .ds 1              ; run_script: the first ant OP_ANT spawned
 script_y:    .ds 1
         .if TEST_SCRIPT
@@ -477,10 +477,17 @@ shards:      .ds SHARD_SLOTS * SHS
 pieces:      .ds PIECE_SLOTS * PSZ
 sched:       .ds SCHED_SLOTS * SCS
 order:       .ds MARBLE_SLOTS   ; marble indexes, lowest first (play.s, sort_marbles)
-lanes_stale: .ds 1              ; bit 0: the ants' lane lists need making again; bit 1: the marbles'
+lanes_stale: .ds 1              ; bit 0: the ants' lane lists need making again; bit 1: the marbles'; bit 2: order[] may be out of order
 a_head:      .ds 2 * LANES      ; each lane's first ant (its address, 0: none), table order
 m_head:      .ds 2 * LANES      ; each lane's first marble, in order[]'s order
 remap:       .ds MARBLE_SLOTS   ; update_marbles: old marble index -> new ($FF: gone)
+a_ymin = remap                  ; phase 5 until purge_marbles, which then uses remap: each
+a_ymax = remap + LANES          ;   lane's lowest ant y, whole px ($FF: none), and highest
+q_last = remap + 2 * LANES      ; phase 5 too: each lane's last held marble so far (its
+q_prev = remap + 4 * LANES      ;   address, 0: none), and the last before it at another
+        .if 6 * LANES > MARBLE_SLOTS    ;   y, for contact_queue (queue_note); a_ymin and
+        .error "a_ymin, a_ymax, q_last and q_prev need 6 * LANES bytes of remap"
+        .endif                  ;   a_ymax are for contact_ants (ant_spans)
 dirty:       .ds DIRTY_MAX * 4  ; page 0's
 dirty1:      .ds DIRTY_MAX * 4  ; page 1's, straight after
 ram_end:                        ; boot clears ram_start..ram_end

@@ -51,7 +51,7 @@ sim_tick:
         call run_sched
         mov r0, lanes_stale     ; the ants of each lane, for phases 5-7, if they changed
         bbc r0, #0, .lanes
-        call lane_ants
+        farcall lane_ants       ; (bank $26)
 .lanes:
         call update_marbles     ; 5
         call update_shots       ; 6
@@ -326,7 +326,11 @@ update_ants:
 
 ; One ant's tick (rr12). Keeps rr12, and r15 but for the Queen's brood (queen_tick).
 ant_tick:
-        call ant_alive
+        mov r0, A_HP(rr12)      ; no HP left: nothing (ant_alive, inline)
+        mov r1, A_HP + 1(rr12)
+        or r0, r1
+        mov r1, A_HP + 2(rr12)
+        or r0, r1
         br nz, .live
         ret
 .live:  mov r0, A_SLOW(rr12)    ; the slow and flash timers
@@ -700,22 +704,32 @@ remove_ants:
 ; ================================================================= marbles
 ; Phase 5: every marble, lowest first (largest y; a tie in table order), then the dead go.
 update_marbles:
-        call sort_marbles
+        farcall ant_spans       ; each lane's ant y range, for contact_ants (bank $26)
+        farcall sort_marbles    ; (bank $26)
         mov r0, lanes_stale     ; the lane lists follow order[] when it changed
         bbc r0, #1, .lanes
         call lane_marbles
 .lanes:
-        movw rr0, #order
-        movw order_ptr, rr0
+        movw rr2, #q_last       ; no held marble in any lane yet
+        clr r0
+        mov r1, #4 * LANES
+.qz:    mov (rr2)+, r0
+        dbnz r1, .qz
+        movw rr2, #order        ; rr2 -> order[i], kept on the stack through the tick
         mov r0, n_marbles
         mov r15, r0
 .loop:  cmp r15, #0
         br z, .dead
-        movw rr2, order_ptr
         mov r0, (rr2)+
-        movw order_ptr, rr2
+        pushw rr2
         call marble_at
+        pushw rr10
         call marble_tick
+        popw rr10
+        mov r0, M_FLAGS(rr10)   ; held up: its lane's record (contact_queue)
+        bbc r0, #MF_HELD, .nq
+        call queue_note
+.nq:    popw rr2
         dec r15
         br .loop
 .dead:  movw rr10, #marbles     ; no HP left: gone, a Bomb not yet exploded exploding first
@@ -790,140 +804,12 @@ purge_marbles:
         mov n_marbles, r0
         jmp lane_marbles        ; the ants' phase walks the lanes as they are now
 
-; order[] = the marbles' indexes, largest y first; equal y in table order. order[] is kept
-; from the last tick (place_item appends to it, update_marbles renumbers it), so it is
-; nearly sorted and this insertion sort costs about one compare a marble. The key is y,
-; then the index, so the result is the same as a stable sort of the table.
-sort_marbles:
-        mov r14, #1             ; i
-        movw rr8, #0            ; order[i - 1]'s marble, when known (0: not)
-.i:     mov r0, n_marbles
-        cmp r14, r0
-        jmp nc, .done
-        movw rr2, #order        ; r7 = order[i]: its y in r4:r5:r6
-        add r3, r14
-        adc r2, #0
-        mov r0, @rr2
-        mov r7, r0
-        call marble_at
-        movw rr12, rr10
-        mov r4, M_Y(rr10)
-        mov r5, M_Y + 1(rr10)
-        mov r6, M_Y + 2(rr10)
-        mov r15, r14            ; j: move order[j-1] up while it comes after order[i]
-        cmpw rr8, #0            ; usually order[i] already follows order[i - 1]: no move
-        br z, .j
-        mov r1, M_Y(rr8)
-        cmp r1, r4
-        br c, .j
-        br nz, .stay
-        mov r1, M_Y + 1(rr8)
-        cmp r1, r5
-        br c, .j
-        br nz, .stay
-        mov r1, M_Y + 2(rr8)
-        cmp r1, r6
-        br c, .j
-        br nz, .stay
-        decw rr2                ; equal y: by index (order[i - 1])
-        mov r0, @rr2
-        cmp r7, r0
-        br c, .j
-.stay:  movw rr8, rr12          ; in place: the next one compares with this
-        inc r14
-        br .i
-.j:     cmp r15, #0
-        br z, .put
-        movw rr2, #order - 1
-        add r3, r15
-        adc r2, #0
-        mov r0, @rr2            ; order[j - 1]
-        call marble_at          ; rr10 -> it
-        mov r1, M_Y(rr10)
-        cmp r1, r4
-        br c, .move
-        br nz, .put
-        mov r1, M_Y + 1(rr10)
-        cmp r1, r5
-        br c, .move
-        br nz, .put
-        mov r1, M_Y + 2(rr10)
-        cmp r1, r6
-        br c, .move
-        br nz, .put
-        cmp r7, r0              ; equal y: the lower index first
-        br nc, .put
-.move:  mov 1(rr2), r0          ; order[j] = order[j - 1]
-        mov r0, lanes_stale     ; the order changed: so do the lane lists
-        or r0, #2
-        mov lanes_stale, r0
-        dec r15
-        br .j
-.put:   movw rr2, #order
-        add r3, r15
-        adc r2, #0
-        mov @rr2, r7
-        movw rr8, #0            ; order[i]'s marble: known only if nothing moved
-        cmp r15, r14
-        br nz, .moved
-        movw rr8, rr12
-.moved: inc r14
-        jmp .i
-.done:  ret
-
 ; ----------------------------------------------------------------- lane lists
 ; Each lane's records as a list linked by address through A_NEXT / M_NEXT (0 at the end),
 ; from a_head / m_head, so a check walks one lane, not the whole table: the sim's time
 ; grows with the board's ants and marbles, not with their product. Made by pushing each
 ; record onto the front of its lane's list, last first, so a lane keeps the source order.
 ; A walk: rr = the head; loop while rr != 0; step with movw rr4, A_NEXT(rr) / movw rr, rr4.
-
-; The ants of each lane, in table order. The Queen, who spans every lane, ends every lane's
-; list (in free play: the only level she is in), so each walk meets her, after the lane's
-; own ants rather than in table order (docs/rules.md). Uses r0-r7, rr12.
-lane_ants:
-        mov r0, lanes_stale
-        and r0, #~1
-        mov lanes_stale, r0
-        clr r6                  ; rr6 -> the Queen, or 0
-        clr r7
-        mov r0, lv_flags
-        bbc r0, #LVB_FREE, .heads
-        movw rr12, #ants
-        mov r1, n_ants
-.q:     cmp r1, #0
-        br z, .heads
-        mov r0, A_TYPE(rr12)
-        cmp r0, #AT_QUEEN
-        br z, .queen
-        addw rr12, #AS
-        dec r1
-        br .q
-.queen: movw A_NEXT(rr12), rr6  ; 0: she is last
-        movw rr6, rr12
-.heads: movw rr2, #a_head       ; every list starts as her, or empty
-        mov r1, #LANES
-.h:     mov (rr2)+, r6
-        mov (rr2)+, r7
-        dbnz r1, .h
-        mov r0, n_ants
-        call ant_at             ; rr12 -> the end of the table
-.k:     cmp r0, #0
-        br z, .done
-        dec r0
-        subw rr12, #AS
-        cmpw rr12, rr6          ; the Queen is in already
-        br z, .k
-        clr r2                  ; rr2 -> a_head[lane]
-        mov r3, A_LANE(rr12)
-        sll r3
-        addw rr2, #a_head
-        movw rr4, @rr2          ; this ant first, the old first after it
-        movw A_NEXT(rr12), rr4
-        movw rr4, rr12
-        movw @rr2, rr4
-        br .k
-.done:  ret
 
 ; The marbles of each lane, in order[]'s order (lowest first when it was sorted). Uses
 ; r0-r5, rr10, r14.
@@ -1021,9 +907,21 @@ marble_tick:
 ; Every ant this marble rests on: blocked, touching and held up, and the first one it
 ; falls onto takes the drop damage. Sets r14. Keeps rr10, r15.
 contact_ants:
-        mov r0, M_LANE(rr10)
-        call ant_head           ; rr12 -> each ant of the lane
         mov r7, M_Y(rr10)       ; whole px first: ant - marble must be 0..hi(D_CONTACT) + 1
+        clr r2                  ; none of the lane's ants can be (ant_spans): no walk
+        mov r3, M_LANE(rr10)
+        addw rr2, #a_ymax
+        mov r0, @rr2
+        cmp r0, r7
+        jmp c, .done            ; every ant above the marble
+        subw rr2, #a_ymax - a_ymin
+        mov r0, @rr2
+        sub r0, r7
+        br c, .walk             ; some above, some at or below
+        cmp r0, #hi(D_CONTACT) + 2
+        jmp nc, .done           ; every ant too far below
+.walk:  mov r0, M_LANE(rr10)
+        call ant_head           ; rr12 -> each ant of the lane
         br .a
 .r7:    mov r7, M_Y(rr10)       ; drop_damage and sub_hp use r7
 .next:  movw rr4, A_NEXT(rr12)  ; the next ant (up here, in reach of the tests' branches)
@@ -1057,7 +955,11 @@ contact_ants:
         or r0, r5
         or r0, r6
         br z, .next
-        call ant_alive
+        mov r0, A_HP(rr12)      ; no HP left: not there (ant_alive, inline)
+        mov r1, A_HP + 1(rr12)
+        or r0, r1
+        mov r1, A_HP + 2(rr12)
+        or r0, r1
         br z, .next
         mov r14, #1
         mov r0, M_FLAGS(rr10)
@@ -1082,47 +984,82 @@ contact_ants:
 .done:  ret
 
 ; A marble not on an ant is held up by a held-up marble below it within D_SPACING in its
-; lane. Sets r14. Keeps rr10, r15.
-; Only the marbles before this one in the lane list can be below it: the list is in the
-; order the marbles are processed, largest y first, and neither this marble nor any after
-; it has moved yet this tick, so those after it are level with it or above. The walk
-; stops at itself.
+; lane. Sets r14. Keeps rr10, r15; uses r0-r6, rr8.
+; The candidates are the lane's marbles already processed this tick (the lane list is in
+; processing order, largest y first). A held one has not moved this tick (blocked: no move,
+; no track piece), so their y never rises down the list, and this marble's y is at most
+; theirs. The nearest below it is then the last held one at another y: q_last, or q_prev
+; when q_last is level with it (queue_note keeps both).
 contact_queue:
-        mov r0, M_LANE(rr10)
-        call marble_head        ; rr2 -> each marble of the lane
-.m:     cmpw rr2, rr10
-        br z, .done             ; itself: the rest are above
-        cmpw rr2, #0            ; (it is always in its lane's list; this is a guard)
+        clr r2
+        mov r3, M_LANE(rr10)
+        sll r3
+        addw rr2, #q_last
+        movw rr8, @rr2
+        cmpw rr8, #0
+        br z, .done             ; none held in the lane yet
+        call .dy
+        br c, .done
+        mov r0, r4
+        or r0, r5
+        or r0, r6
+        br nz, .near
+        addw rr2, #q_prev - q_last      ; level with it: the one before, at another y
+        movw rr8, @rr2
+        cmpw rr8, #0
         br z, .done
-        mov r0, M_FLAGS(rr2)
-        bbc r0, #MF_HELD, .next
-        mov r4, M_Y(rr2)        ; r4:r5:r6 = its y - this y, > 0 and < D_SPACING
-        mov r5, M_Y + 1(rr2)
-        mov r6, M_Y + 2(rr2)
+        call .dy
+        br c, .done
+.near:  cmp r4, #hi(D_SPACING)
+        br c, .in
+        br nz, .done
+        cmp r5, #lo(D_SPACING)
+        br nc, .done
+.in:    mov r14, #1
+        mov r0, M_FLAGS(rr10)
+        or r0, #1 << MF_HELD
+        mov M_FLAGS(rr10), r0
+.done:  ret
+.dy:    mov r4, M_Y(rr8)        ; r4:r5:r6 = its y - this y; C if negative
+        mov r5, M_Y + 1(rr8)
+        mov r6, M_Y + 2(rr8)
         mov r0, M_Y + 2(rr10)
         sub r6, r0
         mov r0, M_Y + 1(rr10)
         sbc r5, r0
         mov r0, M_Y(rr10)
         sbc r4, r0
-        br c, .next
-        mov r0, r4
-        or r0, r5
-        or r0, r6
-        br z, .next
-        cmp r4, #hi(D_SPACING)
-        br c, .in
-        br nz, .next
-        cmp r5, #lo(D_SPACING)
-        br nc, .next
-.in:    mov r14, #1
-        mov r0, M_FLAGS(rr10)
-        or r0, #1 << MF_HELD
-        mov M_FLAGS(rr10), r0
-.next:  movw rr4, M_NEXT(rr2)
-        movw rr2, rr4
-        br .m
-.done:  ret
+        ret
+
+; After the tick of a held-up marble (rr10; update_marbles tests MF_HELD): it is its lane's
+; q_last; the q_last before it becomes q_prev unless the two are level (then q_prev, at
+; another y, stays). Uses r0-r5.
+queue_note:
+        clr r2
+        mov r3, M_LANE(rr10)
+        sll r3
+        addw rr2, #q_last
+        movw rr4, @rr2
+        cmpw rr4, #0
+        br z, .put
+        mov r0, M_Y(rr4)
+        mov r1, M_Y(rr10)
+        cmp r0, r1
+        br nz, .prev
+        mov r0, M_Y + 1(rr4)
+        mov r1, M_Y + 1(rr10)
+        cmp r0, r1
+        br nz, .prev
+        mov r0, M_Y + 2(rr4)
+        mov r1, M_Y + 2(rr10)
+        cmp r0, r1
+        br z, .put
+.prev:  addw rr2, #q_prev - q_last
+        movw @rr2, rr4
+        subw rr2, #q_prev - q_last
+.put:   movw rr4, rr10
+        movw @rr2, rr4
+        ret
 
 ; rr0 = the drop damage of the marble at rr10: round(mass x d x 3/80), x 9/160 boosted,
 ; d its fall distance in port px (16.8). Keeps rr10, rr12, r14, r15.
@@ -1237,6 +1174,9 @@ move_marble:
 .set:   mov M_Y(rr10), r0
         mov M_Y + 1(rr10), r1
         mov M_Y + 2(rr10), r2
+        mov r3, lanes_stale     ; a marble moved: order[] may need sorting
+        or r3, #4
+        mov lanes_stale, r3
         ret
 
 ; The marble's ability: a Shooter, Frost or Twin with an ant below it fires every T_FIRE
@@ -1935,6 +1875,179 @@ code20_top:                     ; the end of bank $20's code
 ; sprite sheet.)
         .bank $26
         .org $6000
+
+; The ants of each lane, in table order. The Queen, who spans every lane, ends every lane's
+; list (in free play: the only level she is in), so each walk meets her, after the lane's
+; own ants rather than in table order (docs/rules.md). Bank $26, by farcall. Uses r0-r7, rr12.
+lane_ants:
+        mov r0, lanes_stale
+        and r0, #~1
+        mov lanes_stale, r0
+        clr r6                  ; rr6 -> the Queen, or 0
+        clr r7
+        mov r0, lv_flags
+        bbc r0, #LVB_FREE, .heads
+        movw rr12, #ants
+        mov r1, n_ants
+.q:     cmp r1, #0
+        br z, .heads
+        mov r0, A_TYPE(rr12)
+        cmp r0, #AT_QUEEN
+        br z, .queen
+        addw rr12, #AS
+        dec r1
+        br .q
+.queen: movw A_NEXT(rr12), rr6  ; 0: she is last
+        movw rr6, rr12
+.heads: movw rr2, #a_head       ; every list starts as her, or empty
+        mov r1, #LANES
+.h:     mov (rr2)+, r6
+        mov (rr2)+, r7
+        dbnz r1, .h
+        mov r0, n_ants
+        call ant_at             ; rr12 -> the end of the table
+.k:     cmp r0, #0
+        br z, .done
+        dec r0
+        subw rr12, #AS
+        cmpw rr12, rr6          ; the Queen is in already
+        br z, .k
+        clr r2                  ; rr2 -> a_head[lane]
+        mov r3, A_LANE(rr12)
+        sll r3
+        addw rr2, #a_head
+        movw rr4, @rr2          ; this ant first, the old first after it
+        movw A_NEXT(rr12), rr4
+        movw rr4, rr12
+        movw @rr2, rr4
+        br .k
+.done:  ret
+
+; order[] = the marbles' indexes, largest y first; equal y in table order. order[] is kept
+; from the last tick (place_item appends to it, update_marbles renumbers it), so it is
+; nearly sorted and this insertion sort costs about one compare a marble. The key is y,
+; then the index, so the result is the same as a stable sort of the table. Bank $26, by
+; farcall. Uses r0-r8, rr10, rr12, r14, r15.
+; It runs only when lanes_stale's bit 2 says order[] may be out of order: a marble moved
+; (move_marble) or came (place_item, unhold, then put_down's y). Nothing else changes a
+; key: purge_marbles keeps the order, renumbered in step.
+sort_marbles:
+        mov r0, lanes_stale
+        bbs r0, #2, .sort
+        ret
+.sort:  and r0, #~4
+        mov lanes_stale, r0
+        mov r14, #1             ; i
+        movw rr8, #0            ; order[i - 1]'s marble, when known (0: not)
+.i:     mov r0, n_marbles
+        cmp r14, r0
+        jmp nc, .done
+        movw rr2, #order        ; r7 = order[i]: its y in r4:r5:r6
+        add r3, r14
+        adc r2, #0
+        mov r0, @rr2
+        mov r7, r0
+        call marble_at
+        movw rr12, rr10
+        mov r4, M_Y(rr10)
+        mov r5, M_Y + 1(rr10)
+        mov r6, M_Y + 2(rr10)
+        mov r15, r14            ; j: move order[j-1] up while it comes after order[i]
+        cmpw rr8, #0            ; usually order[i] already follows order[i - 1]: no move
+        br z, .j
+        mov r1, M_Y(rr8)
+        cmp r1, r4
+        br c, .j
+        br nz, .stay
+        mov r1, M_Y + 1(rr8)
+        cmp r1, r5
+        br c, .j
+        br nz, .stay
+        mov r1, M_Y + 2(rr8)
+        cmp r1, r6
+        br c, .j
+        br nz, .stay
+        decw rr2                ; equal y: by index (order[i - 1])
+        mov r0, @rr2
+        cmp r7, r0
+        br c, .j
+.stay:  movw rr8, rr12          ; in place: the next one compares with this
+        inc r14
+        br .i
+.j:     cmp r15, #0
+        br z, .put
+        movw rr2, #order - 1
+        add r3, r15
+        adc r2, #0
+        mov r0, @rr2            ; order[j - 1]
+        call marble_at          ; rr10 -> it
+        mov r1, M_Y(rr10)
+        cmp r1, r4
+        br c, .move
+        br nz, .put
+        mov r1, M_Y + 1(rr10)
+        cmp r1, r5
+        br c, .move
+        br nz, .put
+        mov r1, M_Y + 2(rr10)
+        cmp r1, r6
+        br c, .move
+        br nz, .put
+        cmp r7, r0              ; equal y: the lower index first
+        br nc, .put
+.move:  mov 1(rr2), r0          ; order[j] = order[j - 1]
+        mov r0, lanes_stale     ; the order changed: so do the lane lists
+        or r0, #2
+        mov lanes_stale, r0
+        dec r15
+        br .j
+.put:   movw rr2, #order
+        add r3, r15
+        adc r2, #0
+        mov @rr2, r7
+        movw rr8, #0            ; order[i]'s marble: known only if nothing moved
+        cmp r15, r14
+        br nz, .moved
+        movw rr8, rr12
+.moved: inc r14
+        jmp .i
+.done:  ret
+
+; Phase 5's start: each lane's lowest and highest ant y (whole px) in a_ymin and a_ymax
+; ($FF and 0 for a lane with none), from its list, so the Queen counts in every lane.
+; Nothing moves an ant in phase 5, so they hold through it: contact_ants skips a lane
+; whose ants are all out of a marble's reach. Uses r0-r5, rr12.
+ant_spans:
+        clr r1                  ; the lane
+.l:     clr r2                  ; rr12 = a_head[lane]
+        mov r3, r1
+        sll r3
+        addw rr2, #a_head
+        movw rr12, @rr2
+        mov r4, #$FF            ; r4 = lowest y, r5 = highest
+        clr r5
+.a:     cmpw rr12, #0
+        br z, .put
+        mov r0, A_Y(rr12)
+        cmp r0, r4
+        br nc, .hi
+        mov r4, r0
+.hi:    cmp r0, r5
+        br c, .n
+        mov r5, r0
+.n:     movw rr2, A_NEXT(rr12)
+        movw rr12, rr2
+        br .a
+.put:   clr r2
+        mov r3, r1
+        addw rr2, #a_ymin
+        mov @rr2, r4
+        addw rr2, #a_ymax - a_ymin
+        mov @rr2, r5
+        inc r1
+        cmp r1, #LANES
+        br nz, .l
+        ret
 
         .if TEST_SCRIPT
 ; After phase 10 (sim_tick's end): each OP_SNAP whose tick has come copies the board as this
@@ -2805,8 +2918,8 @@ unhold: mov r0, n_marbles
         mov @rr2, r0
         inc r0
         mov n_marbles, r0
-        mov r0, lanes_stale
-        or r0, #2
+        mov r0, lanes_stale     ; the lanes change, and order[] needs sorting
+        or r0, #6
         mov lanes_stale, r0
         movw rr2, #held_rec
         movw rr4, rr10
@@ -3238,8 +3351,8 @@ place_item:
         mov r3, r0
         addw rr2, #order
         mov @rr2, r0
-        mov r1, lanes_stale
-        or r1, #2
+        mov r1, lanes_stale     ; the lanes change, and order[] needs sorting
+        or r1, #6
         mov lanes_stale, r1
         inc r0
         mov n_marbles, r0
@@ -3894,6 +4007,9 @@ run_script:
         mov r6, r1              ; @(r1:r4) = r5
         mov r7, r4
         mov @rr6, r5
+        mov r0, lanes_stale     ; it may be a marble's y: sort them next tick
+        or r0, #4
+        mov lanes_stale, r0
         jmp .done1
 .item:  mov arg_item, r1        ; item, lane, stored y (whole px)
         mov arg_lane, r4

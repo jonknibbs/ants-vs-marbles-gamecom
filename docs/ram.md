@@ -67,6 +67,8 @@ from the `.sym` file, so scenarios name them by label. The big tables, at the en
 | `order` | 40 | marble indexes, lowest first (largest y; equal y by index). Kept from tick to tick and re-sorted in place, so it costs about one compare a marble |
 | `a_head`, `m_head` | 10 each | each lane's first ant and marble: lists linked through each record's `A_NEXT` / `M_NEXT` word (24-25), so a check walks one lane. Made again only when they change (`lanes_stale`) |
 | `remap` | 40 | old marble index to new while dead marbles are removed |
+| `a_ymin`, `a_ymax` | 5 each | `remap`'s first 10 bytes, in phase 5 before `purge_marbles` uses it: each lane's lowest and highest ant y, whole px (`ant_spans`), so `contact_ants` skips a lane out of reach |
+| `q_last`, `q_prev` | 10 each | `remap`'s next 20 bytes, in phase 5 too: each lane's last held marble so far (its address, 0: none) and the last before it at another y (`queue_note`), for `contact_queue` |
 | `dirty`, `dirty1` | 186 x 4 each | the rectangles drawn on VRAM page 0 and page 1, erased two frames later; `dirty_n`. Room for every ant, marble, shot, crumb and shard, the Ant Eater in each lane, and the cursor at once |
 | `snap_n`, `snaps`, `script_e` | 1, 5 x 188, 6 | test carts only (`TEST_SCRIPT`), past `ram_end` so boot does not clear them: `OP_SNAP`'s copies, taken at the end of their tick, of `n_ants`, `n_marbles`, the first 2 ants, the first marble, the first 2 shots, `n_drops`, the first 4 crumbs, `crumbs`, `cooldowns` (the tools' too), `n_shards`, the first 2 shards and `eater_y`, for `tools/golden.py`. Slots past the live counts hold stale bytes. `level_init` zeroes `snap_n`. `script_e`: `script_fetch`'s copy of the script entry at `script_ptr`, out of bank `$22` |
 
