@@ -21,6 +21,10 @@ frame = 1340
 ram = ["0030=00", "0102=35", "0103=FD", "00A6=02"]
 
 [[check]]
+frame = 1358
+ram = ["0030=00"]                # still off just before the wake press
+
+[[check]]
 frame = 2250
 ram = ["@game_state=01", "@reached=02", "@level=01", "FC60=41", "FC61=56", "FC64=02",
        "E000=F0", "E003=FF", "F3FC=AA", "@error=00"]
