@@ -483,9 +483,11 @@ m_head:      .ds 2 * LANES      ; each lane's first marble, in order[]'s order
 remap:       .ds MARBLE_SLOTS   ; update_marbles: old marble index -> new ($FF: gone)
 a_ymin = remap                  ; phase 5 until purge_marbles, which then uses remap: each
 a_ymax = remap + LANES          ;   lane's lowest ant y, whole px ($FF: none), and highest
-        .if 2 * LANES > MARBLE_SLOTS    ;   (0: none), for contact_ants (ant_spans)
-        .error "a_ymin and a_ymax need 2 * LANES bytes of remap"
-        .endif
+q_last = remap + 2 * LANES      ; phase 5 too: each lane's last held marble so far (its
+q_prev = remap + 4 * LANES      ;   address, 0: none), and the last before it at another
+        .if 6 * LANES > MARBLE_SLOTS    ;   y, for contact_queue (queue_note); a_ymin and
+        .error "a_ymin, a_ymax, q_last and q_prev need 6 * LANES bytes of remap"
+        .endif                  ;   a_ymax are for contact_ants (ant_spans)
 dirty:       .ds DIRTY_MAX * 4  ; page 0's
 dirty1:      .ds DIRTY_MAX * 4  ; page 1's, straight after
 ram_end:                        ; boot clears ram_start..ram_end

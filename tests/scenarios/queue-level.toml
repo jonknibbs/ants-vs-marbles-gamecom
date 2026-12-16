@@ -1,0 +1,18 @@
+# contact_queue's records (tests/carts/queue-level.s; milestone 9's queue_note): Gold X at
+# rest in lane 0 (y 168, $A8); on tick 40 Golds A and B, level, 10 px above it (y 158),
+# and Z level with them in lane 2. A is held by X (its lane's last held marble); B by X
+# too, through q_prev, because the last held one, A, is level with it; both stay at 158,
+# held (flags 04). Z has nothing held under it in its own lane, so it falls to the rest
+# line: A and B, held in lane 0, don't hold it. From tick 60 or so nothing moves.
+description = "Queue: two level marbles held by the one below, another lane's not held"
+source = "tests/carts/queue-level.s"
+open_bios = true
+frames = 90
+
+[[check]]
+frame = 90
+ram = ["@n_marbles=04", "@error=00",
+       "@marbles+2=A8", "@marbles+14=04",
+       "@marbles+28=9E", "@marbles+29=00", "@marbles+30=00", "@marbles+40=04",
+       "@marbles+54=9E", "@marbles+55=00", "@marbles+56=00", "@marbles+66=04",
+       "@marbles+80=A8", "@marbles+81=00", "@marbles+82=00", "@marbles+92=04"]
