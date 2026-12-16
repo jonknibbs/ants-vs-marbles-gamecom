@@ -51,7 +51,7 @@ sim_tick:
         call run_sched
         mov r0, lanes_stale     ; the ants of each lane, for phases 5-7, if they changed
         bbc r0, #0, .lanes
-        call lane_ants
+        farcall lane_ants       ; (bank $26)
 .lanes:
         call update_marbles     ; 5
         call update_shots       ; 6
@@ -700,6 +700,7 @@ remove_ants:
 ; ================================================================= marbles
 ; Phase 5: every marble, lowest first (largest y; a tie in table order), then the dead go.
 update_marbles:
+        farcall ant_spans       ; each lane's ant y range, for contact_ants (bank $26)
         call sort_marbles
         mov r0, lanes_stale     ; the lane lists follow order[] when it changed
         bbc r0, #1, .lanes
@@ -878,53 +879,6 @@ sort_marbles:
 ; record onto the front of its lane's list, last first, so a lane keeps the source order.
 ; A walk: rr = the head; loop while rr != 0; step with movw rr4, A_NEXT(rr) / movw rr, rr4.
 
-; The ants of each lane, in table order. The Queen, who spans every lane, ends every lane's
-; list (in free play: the only level she is in), so each walk meets her, after the lane's
-; own ants rather than in table order (docs/rules.md). Uses r0-r7, rr12.
-lane_ants:
-        mov r0, lanes_stale
-        and r0, #~1
-        mov lanes_stale, r0
-        clr r6                  ; rr6 -> the Queen, or 0
-        clr r7
-        mov r0, lv_flags
-        bbc r0, #LVB_FREE, .heads
-        movw rr12, #ants
-        mov r1, n_ants
-.q:     cmp r1, #0
-        br z, .heads
-        mov r0, A_TYPE(rr12)
-        cmp r0, #AT_QUEEN
-        br z, .queen
-        addw rr12, #AS
-        dec r1
-        br .q
-.queen: movw A_NEXT(rr12), rr6  ; 0: she is last
-        movw rr6, rr12
-.heads: movw rr2, #a_head       ; every list starts as her, or empty
-        mov r1, #LANES
-.h:     mov (rr2)+, r6
-        mov (rr2)+, r7
-        dbnz r1, .h
-        mov r0, n_ants
-        call ant_at             ; rr12 -> the end of the table
-.k:     cmp r0, #0
-        br z, .done
-        dec r0
-        subw rr12, #AS
-        cmpw rr12, rr6          ; the Queen is in already
-        br z, .k
-        clr r2                  ; rr2 -> a_head[lane]
-        mov r3, A_LANE(rr12)
-        sll r3
-        addw rr2, #a_head
-        movw rr4, @rr2          ; this ant first, the old first after it
-        movw A_NEXT(rr12), rr4
-        movw rr4, rr12
-        movw @rr2, rr4
-        br .k
-.done:  ret
-
 ; The marbles of each lane, in order[]'s order (lowest first when it was sorted). Uses
 ; r0-r5, rr10, r14.
 lane_marbles:
@@ -1021,9 +975,21 @@ marble_tick:
 ; Every ant this marble rests on: blocked, touching and held up, and the first one it
 ; falls onto takes the drop damage. Sets r14. Keeps rr10, r15.
 contact_ants:
-        mov r0, M_LANE(rr10)
-        call ant_head           ; rr12 -> each ant of the lane
         mov r7, M_Y(rr10)       ; whole px first: ant - marble must be 0..hi(D_CONTACT) + 1
+        clr r2                  ; none of the lane's ants can be (ant_spans): no walk
+        mov r3, M_LANE(rr10)
+        addw rr2, #a_ymax
+        mov r0, @rr2
+        cmp r0, r7
+        jmp c, .done            ; every ant above the marble
+        subw rr2, #a_ymax - a_ymin
+        mov r0, @rr2
+        sub r0, r7
+        br c, .walk             ; some above, some at or below
+        cmp r0, #hi(D_CONTACT) + 2
+        jmp nc, .done           ; every ant too far below
+.walk:  mov r0, M_LANE(rr10)
+        call ant_head           ; rr12 -> each ant of the lane
         br .a
 .r7:    mov r7, M_Y(rr10)       ; drop_damage and sub_hp use r7
 .next:  movw rr4, A_NEXT(rr12)  ; the next ant (up here, in reach of the tests' branches)
@@ -1935,6 +1901,89 @@ code20_top:                     ; the end of bank $20's code
 ; sprite sheet.)
         .bank $26
         .org $6000
+
+; The ants of each lane, in table order. The Queen, who spans every lane, ends every lane's
+; list (in free play: the only level she is in), so each walk meets her, after the lane's
+; own ants rather than in table order (docs/rules.md). Bank $26, by farcall. Uses r0-r7, rr12.
+lane_ants:
+        mov r0, lanes_stale
+        and r0, #~1
+        mov lanes_stale, r0
+        clr r6                  ; rr6 -> the Queen, or 0
+        clr r7
+        mov r0, lv_flags
+        bbc r0, #LVB_FREE, .heads
+        movw rr12, #ants
+        mov r1, n_ants
+.q:     cmp r1, #0
+        br z, .heads
+        mov r0, A_TYPE(rr12)
+        cmp r0, #AT_QUEEN
+        br z, .queen
+        addw rr12, #AS
+        dec r1
+        br .q
+.queen: movw A_NEXT(rr12), rr6  ; 0: she is last
+        movw rr6, rr12
+.heads: movw rr2, #a_head       ; every list starts as her, or empty
+        mov r1, #LANES
+.h:     mov (rr2)+, r6
+        mov (rr2)+, r7
+        dbnz r1, .h
+        mov r0, n_ants
+        call ant_at             ; rr12 -> the end of the table
+.k:     cmp r0, #0
+        br z, .done
+        dec r0
+        subw rr12, #AS
+        cmpw rr12, rr6          ; the Queen is in already
+        br z, .k
+        clr r2                  ; rr2 -> a_head[lane]
+        mov r3, A_LANE(rr12)
+        sll r3
+        addw rr2, #a_head
+        movw rr4, @rr2          ; this ant first, the old first after it
+        movw A_NEXT(rr12), rr4
+        movw rr4, rr12
+        movw @rr2, rr4
+        br .k
+.done:  ret
+
+; Phase 5's start: each lane's lowest and highest ant y (whole px) in a_ymin and a_ymax
+; ($FF and 0 for a lane with none), from its list, so the Queen counts in every lane.
+; Nothing moves an ant in phase 5, so they hold through it: contact_ants skips a lane
+; whose ants are all out of a marble's reach. Uses r0-r5, rr12.
+ant_spans:
+        clr r1                  ; the lane
+.l:     clr r2                  ; rr12 = a_head[lane]
+        mov r3, r1
+        sll r3
+        addw rr2, #a_head
+        movw rr12, @rr2
+        mov r4, #$FF            ; r4 = lowest y, r5 = highest
+        clr r5
+.a:     cmpw rr12, #0
+        br z, .put
+        mov r0, A_Y(rr12)
+        cmp r0, r4
+        br nc, .hi
+        mov r4, r0
+.hi:    cmp r0, r5
+        br c, .n
+        mov r5, r0
+.n:     movw rr2, A_NEXT(rr12)
+        movw rr12, rr2
+        br .a
+.put:   clr r2
+        mov r3, r1
+        addw rr2, #a_ymin
+        mov @rr2, r4
+        addw rr2, #a_ymax - a_ymin
+        mov @rr2, r5
+        inc r1
+        cmp r1, #LANES
+        br nz, .l
+        ret
 
         .if TEST_SCRIPT
 ; After phase 10 (sim_tick's end): each OP_SNAP whose tick has come copies the board as this

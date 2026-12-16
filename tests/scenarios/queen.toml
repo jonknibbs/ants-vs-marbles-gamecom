@@ -6,7 +6,8 @@
 #   not 0: SPD_SWARM's $BE taken from 0); her timer starts again at T_BROOD + 1 ($012D).
 # - On tick 10 five mite packs make 49 ants: her timer, poked to 2, runs out on tick 11 and
 #   waits at 0 while there are ANTS_MAX or more (tick 19: 49 ants, still 0). Five mites go
-#   on tick 20 (44 left), and she broods on 21: 47, her timer $012D again.
+#   on tick 20 (44 left), and she broods on 21: 47, her timer $012D again ($012C at tick
+#   22, checked there: frame 29 ends inside tick 21, frame 30 after 22).
 # - Drawn: her 71 x 77 sprite with her head (stored y 99 then) 19 rows down, and her bar,
 #   45 px, always shown, 3 rows above it: the erase list's first entry is x 49 (lane 2's
 #   centre - 35), y 61, 71 x 80 (frame 14: the hash, blessed after looking at it,
@@ -30,9 +31,9 @@ hash = "26758264"
 ram = ["@dirty=31", "@dirty+1=3D", "@dirty+2=47", "@dirty+3=50"]
 
 [[check]]
-frame = 26
+frame = 28
 ram = ["@play_ticks+1=13", "@n_ants=31", "@ants+22=00", "@ants+23=00"]
 
 [[check]]
 frame = 30
-ram = ["@play_ticks+1=15", "@n_ants=2F", "@ants+22=01", "@ants+23=2D", "@error=00"]
+ram = ["@play_ticks+1=16", "@n_ants=2F", "@ants+22=01", "@ants+23=2C", "@error=00"]

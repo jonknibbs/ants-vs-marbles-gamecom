@@ -1,12 +1,12 @@
 # Seven mite packs (63 ants) at tick 1, 41 Golds at tick 2 and 21 crumbs at tick 3: the ant
 # table fills at ANT_SLOTS = 56 ($38) and says so (error 1, ERR_ANTS_FULL), then the marble
 # table at MARBLE_SLOTS = 40 ($28) (error 2, ERR_MARBLES_FULL), then the crumbs at
-# DROP_SLOTS = 20 ($14) (error 3, ERR_DROPS_FULL). Tick 3 runs long on this board: frame 15
-# ends inside it (since milestone 8.2's speed-table test), so it is checked at frame 16.
+# DROP_SLOTS = 20 ($14) (error 3, ERR_DROPS_FULL). Tick 3 runs long on this board: from
+# milestone 8.2 to 9's ant_spans, frame 15 ended inside it; now frame 15 ends just after it.
 description = "Full tables: 56 ants, 40 marbles, 20 crumbs, and the error code for each"
 source = "tests/carts/full.s"
 open_bios = true
-frames = 16
+frames = 15
 
 [[check]]
 frame = 10
@@ -17,5 +17,5 @@ frame = 13
 ram = ["@play_ticks+1=02", "@n_ants=38", "@n_marbles=28", "@n_drops=00", "@error=02"]
 
 [[check]]
-frame = 16
+frame = 15
 ram = ["@play_ticks+1=03", "@n_drops=14", "@error=03"]

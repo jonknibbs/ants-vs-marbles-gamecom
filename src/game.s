@@ -481,6 +481,11 @@ lanes_stale: .ds 1              ; bit 0: the ants' lane lists need making again;
 a_head:      .ds 2 * LANES      ; each lane's first ant (its address, 0: none), table order
 m_head:      .ds 2 * LANES      ; each lane's first marble, in order[]'s order
 remap:       .ds MARBLE_SLOTS   ; update_marbles: old marble index -> new ($FF: gone)
+a_ymin = remap                  ; phase 5 until purge_marbles, which then uses remap: each
+a_ymax = remap + LANES          ;   lane's lowest ant y, whole px ($FF: none), and highest
+        .if 2 * LANES > MARBLE_SLOTS    ;   (0: none), for contact_ants (ant_spans)
+        .error "a_ymin and a_ymax need 2 * LANES bytes of remap"
+        .endif
 dirty:       .ds DIRTY_MAX * 4  ; page 0's
 dirty1:      .ds DIRTY_MAX * 4  ; page 1's, straight after
 ram_end:                        ; boot clears ram_start..ram_end
