@@ -1,0 +1,16 @@
+# A win keeps the tutorial's bit in the save (game.s, save_level): the save-tut-win cart has
+# a save of level 1 with the tutorial done (TEST_SAVE $11: level byte 81, check DB), read at
+# boot (tut_seen 01), and wins level 1 on tick 302. The record written opens level 2 and
+# keeps SAVE_TUTOR: its score " 2", the level byte 82 and its check D8 (82 XOR 5A).
+description = "Saving: a win with the tutorial done keeps SAVE_TUTOR in the record"
+source = "tests/carts/save-tut-win.s"
+open_bios = true
+frames = 306
+
+[[check]]
+frame = 10
+ram = ["@reached=01", "@tut_seen=01", "FC73=81", "FC74=DB"]
+
+[[check]]
+frame = 306
+ram = ["@game_state=03", "@reached=02", "FC70=32", "FC72=A7", "FC73=82", "FC74=D8"]
