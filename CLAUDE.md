@@ -10,7 +10,7 @@ milestones.
 - `src/game.s`: boot, main loop, input, screens, drawing (bank `$20`); `src/play.s`: the rules
   in play (bank `$20` too, after `game.s`'s code; bank `$21` holds the data and tables; bank
   `$23` the screens run outside the tick, called by `farcall`, with their own font copy;
-  bank `$26` tick code that reads no bank `$21` data, by `farcall`). `src/main.s` is the release cart's entry file (`out/avm.tgc`): it sets
+  bank `$26` tick code that reads no bank `$21` data, by `farcall`). `src/main.s` is the release cart's entry file (`out/Ants vs Marbles (2026) (Homebrew).tgc`): it sets
   every `TEST_*` constant and `DEV_CASH` off, then includes `rules.s`, `sheet.s`, `game.s`, `play.s`,
   `tables.s`, and `sheet.bin` in bank `$24`.
   `src/rules.s` holds every game constant and `src/tables.s` the lookup tables, both
@@ -35,7 +35,7 @@ python tools/check.py                 # build, header checks, every scenario: fa
 python tools/check.py NAME...         # the named scenarios
 python tools/peek.py crumbs game_state --frames 1500 --tap 700:30:40:30   # labels first
 python tools/peek.py game_state --open-bios --frames 100 --press 40:a:3   # no launch needed
-"../Game.com Recomp/emulator/target/release/gc-cli.exe" run --cart out/avm.tgc \
+"../Game.com Recomp/emulator/target/release/gc-cli.exe" run --cart "out/Ants vs Marbles (2026) (Homebrew).tgc" \
     --frames 1500 --tap 700:30:40:30 --sheet out/sheet.png --every 60    # for a person
 "../Game.com Recomp/emulator/target/release/gc-cli.exe" profile --cart out/carts/crowd.tgc \
     --roms "../Game.com Recomp/emulator/demo" --skip 300 --frames 300 --top 25   # cycles by routine

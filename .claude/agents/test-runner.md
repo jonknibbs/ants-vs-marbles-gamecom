@@ -14,7 +14,7 @@ You run the Ants vs Marbles (Game.com port) tests and report briefly. You never 
    - `ASM` lines are assembler errors: quote the file, line and message.
    - `HDR` lines are header or security-check failures: quote them.
    - `FAIL` lines name a frame, the RAM address, the value found and the value wanted, and a
-     PNG. Look up which label the address is: `grep -i "<ADDR>" out/avm.sym` or
+     PNG. Look up which label the address is: `grep -i "<ADDR>" "out/Ants vs Marbles (2026) (Homebrew).sym"` or
      `out/carts/<name>.sym`. Open the PNG with Read and describe what is on screen in one
      sentence (for example "title screen still showing, no board", or "board with two ants
      in lane 3, crumbs 50").

@@ -25,13 +25,13 @@ You need the studio and the emulator checked out beside this repo and built in r
 python tools/check.py      # build the carts, check their headers, run every scenario
 ```
 
-The release cart is `out/avm.tgc`.
+The release cart is `out/Ants vs Marbles (2026) (Homebrew).tgc`.
 
 ## Playing it in the emulator
 
-You need the cart, `avm.tgc`, from the
+You need the cart, `Ants vs Marbles (2026) (Homebrew).tgc`, from the
 [latest release](https://github.com/jonknibbs/avm-gamecom/releases/latest) (or build it as
-above, as `out/avm.tgc`), and the
+above), and the
 [COMplete emulator](https://github.com/jonknibbs/COMplete): take a ready-built app for
 Windows, macOS or Linux from its
 [releases page](https://github.com/jonknibbs/COMplete/releases).
@@ -43,7 +43,7 @@ the open BIOS that comes in COMplete's
 1. Download `open-internal.bin` and `open-kernel.bin` from that folder.
 2. In the app, choose **File → BIOS → Load BIOS…** and pick `open-internal.bin`, then
    `open-kernel.bin`.
-3. Open `avm.tgc`. The title comes up at once.
+3. Open the cart. The title comes up at once.
 
 If you have dumps of your own console's BIOS, you can load those instead. The console's menu
 boots first: tap the cart's icon, and the title comes up a few seconds later.
