@@ -5,9 +5,16 @@ open_bios = true
 frames = 80
 tap = ["40:100:80:3"]
 
+# The hash: frame 30's screen, GAME OVER, THE ANTS BROKE THROUGH!, a cracked marble, the ant with a crumb (blessed after looking).
 [[check]]
 frame = 30
+hash = "8E333B4A"
 ram = ["@game_state=04", "@screen=04", "@build_flags=01"]
+
+# 8 ticks on, the ant's next walking frame (title_anim): another picture.
+[[check]]
+frame = 38
+hash = "994E9ED4"
 
 [[check]]
 frame = 80

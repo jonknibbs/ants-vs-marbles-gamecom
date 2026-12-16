@@ -9,10 +9,17 @@ open_bios = true
 frames = 100
 press = ["40:a:3", "60:a:3", "75:pause:3", "85:b:3"]
 
+# The hash: frame 30's screen, YOU WIN!, LEVEL 1 COMPLETE!, the marble by a flattened ant (blessed after looking).
 [[check]]
 frame = 30
+hash = "A8587524"
 ram = ["@game_state=03", "@screen=03", "@level=01", "@build_flags=01", "@sfx=07",
        "@sfx_note=36"]
+
+# 8 ticks on, the marble's next rolling frame (title_anim): another picture.
+[[check]]
+frame = 38
+hash = "EE14DC8E"
 
 [[check]]
 frame = 41

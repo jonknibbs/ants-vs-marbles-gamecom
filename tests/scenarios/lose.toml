@@ -3,7 +3,7 @@
 description = "An unopposed ant crosses the lose line and the game is lost"
 source = "tests/carts/lose.s"
 open_bios = true
-frames = 298
+frames = 299
 
 [[check]]
 frame = 238
@@ -18,12 +18,13 @@ ram = ["@game_state=04", "@play_ticks=00", "@play_ticks+1=EA",
 frame = 250
 ram = ["@screen=04", "@sfx=06", "@sfx_note=20"]
 
-# SFX_LOSE's four notes (10, 10, 10 and 24 ticks) end at frame 298: past its last note
+# SFX_LOSE's four notes (10, 10, 10 and 24 ticks) end at frame 299 (the lost screen's
+# drawing takes a tick, so its sound starts a tick later): past its last note
 # (sfx_note $29), the sound off.
 [[check]]
-frame = 297
+frame = 298
 ram = ["@sfx=06", "@sfx_note=29", "@sfx_t=01"]
 
 [[check]]
-frame = 298
+frame = 299
 ram = ["@sfx=00", "0040=00"]

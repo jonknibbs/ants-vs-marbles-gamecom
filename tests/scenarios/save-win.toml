@@ -5,7 +5,7 @@
 # 00), then SAVE_MAGIC (A7), the level (02) and the level XOR SAVE_KEY (5A: 58) at
 # FC72-FC74. The sched-win cart wins level 1 on tick 302, with no save at boot (reached 01,
 # no record). The won screen drawn after the BIOS call is checked by one hash (frame 320:
-# "LEVEL CLEAR" and the prompt, as before the call), blessed after looking at it
+# YOU WIN!, LEVEL 1 COMPLETE!, the scene and the prompt, as before the call), blessed after looking at it
 # (2026-12-13): its text comes from the font in bank $21 at MMU3, which the call could
 # remap (save_level maps it again), so the hash is that guard.
 description = "Saving: winning level 1 opens level 2 and writes the save record"
@@ -26,5 +26,5 @@ ram = ["@game_state=03", "@reached=02", "FC60=41", "FC61=56",
 
 [[check]]
 frame = 320
-hash = "3AD8880B"
+hash = "E6AEA45D"
 ram = ["@screen=03"]
