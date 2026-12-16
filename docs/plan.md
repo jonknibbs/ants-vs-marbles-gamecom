@@ -639,6 +639,12 @@ Each one ends with its scenarios passing and a review.
      ICON_Y` (a new directive in the studio's assembler) points the header at it: byte `0x0E`
      the image bank (`$12`), `0x0F-0x10` its x and y. `tools/common.py`'s build checks it in
      every cart's `gcs cartinfo`. Looked at once in the chooser (`gc-cli run --cart2`).
+   - Done: release 0.2.0 (tag `0.2.0` on `3044712`, `out/avm.tgc` attached to the GitHub
+     release): the cart's icon and the contact and sort speed-ups (`crowd` drops 40 ticks
+     where it dropped 46, `crowd-mix` 27 where it dropped 50). All 79 scenarios passed on
+     it. Not yet tried on real hardware. Left for this milestone: more speed (`crowd` is
+     still owed its 0), the hardware checks (when LCDC bit 6 latches, the touch grid's
+     edges), and saving that the tutorial is done (8.5).
 
 ## Risks
 
