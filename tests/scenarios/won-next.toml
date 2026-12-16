@@ -16,6 +16,11 @@ hash = "A8587524"
 ram = ["@game_state=03", "@screen=03", "@level=01", "@build_flags=01", "@sfx=07",
        "@sfx_note=36"]
 
+# 8 ticks on, the marble's next rolling frame (title_anim): another picture.
+[[check]]
+frame = 38
+hash = "EE14DC8E"
+
 [[check]]
 frame = 41
 ram = ["@game_state=06", "@level=02", "@crumbs=01", "@crumbs+1=B8",
