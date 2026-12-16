@@ -33,6 +33,7 @@
         .title "ANTMARBLE"      ; the name on the BIOS menu (9 characters at most)
         .program_id PROGRAM_ID
         .chip 256K
+        .icon bank(sheet), ICON_X, ICON_Y       ; the picture on the BIOS's two-cart chooser
 
 ; ================================================================= constants
 ; --- the screen

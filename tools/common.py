@@ -56,7 +56,18 @@ def build(source: Path) -> tuple[Path, str | None]:
     r = subprocess.run([GCS, "cartinfo", cart], capture_output=True, text=True)
     if r.returncode != 0:
         return cart, f"HDR  {source.name}: {(r.stdout + r.stderr).strip()}"
+    icon = icon_header()
+    if icon not in r.stdout:
+        return cart, f"HDR  {source.name}: the icon is not {icon}: {r.stdout.strip()}"
     return cart, None
+
+
+def icon_header() -> str:
+    """The menu icon `gcs cartinfo` should show: art/icon.txt where tools/art.py put it in
+    the sheet, the image bank at cart bank $24 (src/main.s)."""
+    sheet = (ROOT / "src" / "sheet.s").read_text()
+    x, y = (int(re.search(rf"^ICON_{c}\s*=\s*(\d+)", sheet, re.M)[1]) for c in "XY")
+    return f"icon Image {{ image_bank: {0x24 // 2}, x: {x}, y: {y} }}"
 
 
 def symbols(cart: Path) -> dict[str, int]:

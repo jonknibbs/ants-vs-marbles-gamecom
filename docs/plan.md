@@ -627,15 +627,13 @@ Each one ends with its scenarios passing and a review.
      Shooter fire at her then), and the tutorial's campaign speeds (the campaign's branch).
 9. **Hardware pass.** Full-board performance with `dma_timing`; the open BIOS and the
    console's BIOS; size and banks tidied; a release cart.
-   - To do: the cart's icon. The header has none today (`gcs cartinfo`: `icon None`). The
-     BIOS draws a cart's own icon only in its chooser with carts in both slots (the studio's
-     `docs/CONTEXT.md`, Icon); the one-cart menu shows its own Cartridge icon. Draw it for 4
-     shades in `art/`, packed into the sprite sheet (memory bank `$24`, image bank `$12`), and
-     point the header at it: byte `0x0E` the image bank, `0x0F-0x10` its x and y in the
-     sheet. `gcs asm` has no directive for it yet: add `.icon` to the studio's assembler
-     (`gc-pack` already reads and writes the field) rather than poking the header's bytes.
-     Test: `check.py`'s `cartinfo` step asserts the icon, and a look once at the two-cart
-     chooser in the emulator if it can boot with two carts.
+   - Done: the cart's icon (`art/icon.txt`, 64x64: the title's ant and marble face to face
+     in a frame). The BIOS draws a cart's own icon only in its chooser with carts in both
+     slots (the studio's `docs/CONTEXT.md`, Icon); the one-cart menu shows its own Cartridge
+     icon. `tools/art.py` packs it into the sprite sheet and `.icon bank(sheet), ICON_X,
+     ICON_Y` (a new directive in the studio's assembler) points the header at it: byte `0x0E`
+     the image bank (`$12`), `0x0F-0x10` its x and y. `tools/common.py`'s build checks it in
+     every cart's `gcs cartinfo`. Looked at once in the chooser (`gc-cli run --cart2`).
 
 ## Risks
 
