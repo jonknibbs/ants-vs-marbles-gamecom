@@ -477,7 +477,7 @@ shards:      .ds SHARD_SLOTS * SHS
 pieces:      .ds PIECE_SLOTS * PSZ
 sched:       .ds SCHED_SLOTS * SCS
 order:       .ds MARBLE_SLOTS   ; marble indexes, lowest first (play.s, sort_marbles)
-lanes_stale: .ds 1              ; bit 0: the ants' lane lists need making again; bit 1: the marbles'
+lanes_stale: .ds 1              ; bit 0: the ants' lane lists need making again; bit 1: the marbles'; bit 2: order[] may be out of order
 a_head:      .ds 2 * LANES      ; each lane's first ant (its address, 0: none), table order
 m_head:      .ds 2 * LANES      ; each lane's first marble, in order[]'s order
 remap:       .ds MARBLE_SLOTS   ; update_marbles: old marble index -> new ($FF: gone)

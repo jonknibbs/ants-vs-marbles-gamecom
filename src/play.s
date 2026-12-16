@@ -1166,6 +1166,9 @@ move_marble:
 .set:   mov M_Y(rr10), r0
         mov M_Y + 1(rr10), r1
         mov M_Y + 2(rr10), r2
+        mov r3, lanes_stale     ; a marble moved: order[] may need sorting
+        or r3, #4
+        mov lanes_stale, r3
         ret
 
 ; The marble's ability: a Shooter, Frost or Twin with an ant below it fires every T_FIRE
@@ -1917,7 +1920,15 @@ lane_ants:
 ; nearly sorted and this insertion sort costs about one compare a marble. The key is y,
 ; then the index, so the result is the same as a stable sort of the table. Bank $26, by
 ; farcall. Uses r0-r8, rr10, rr12, r14, r15.
+; It runs only when lanes_stale's bit 2 says order[] may be out of order: a marble moved
+; (move_marble) or came (place_item, unhold, then put_down's y). Nothing else changes a
+; key: purge_marbles keeps the order, renumbered in step.
 sort_marbles:
+        mov r0, lanes_stale
+        bbs r0, #2, .sort
+        ret
+.sort:  and r0, #~4
+        mov lanes_stale, r0
         mov r14, #1             ; i
         movw rr8, #0            ; order[i - 1]'s marble, when known (0: not)
 .i:     mov r0, n_marbles
@@ -2899,8 +2910,8 @@ unhold: mov r0, n_marbles
         mov @rr2, r0
         inc r0
         mov n_marbles, r0
-        mov r0, lanes_stale
-        or r0, #2
+        mov r0, lanes_stale     ; the lanes change, and order[] needs sorting
+        or r0, #6
         mov lanes_stale, r0
         movw rr2, #held_rec
         movw rr4, rr10
@@ -3332,8 +3343,8 @@ place_item:
         mov r3, r0
         addw rr2, #order
         mov @rr2, r0
-        mov r1, lanes_stale
-        or r1, #2
+        mov r1, lanes_stale     ; the lanes change, and order[] needs sorting
+        or r1, #6
         mov lanes_stale, r1
         inc r0
         mov n_marbles, r0
@@ -3988,6 +3999,9 @@ run_script:
         mov r6, r1              ; @(r1:r4) = r5
         mov r7, r4
         mov @rr6, r5
+        mov r0, lanes_stale     ; it may be a marble's y: sort them next tick
+        or r0, #4
+        mov lanes_stale, r0
         jmp .done1
 .item:  mov arg_item, r1        ; item, lane, stored y (whole px)
         mov arg_lane, r4

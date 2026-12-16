@@ -1,0 +1,18 @@
+# sort_marbles runs only when lanes_stale's bit 2 says order[] may be out of order
+# (milestone 9; tests/carts/sort-unhold.s). A Gold rests on the rest line in lane 0 (y $A8)
+# and one on an ant in lane 3, both held. A tap picks the lane-0 Gold up (tick 115) and B
+# puts it back as it was (frame 130): it comes back as marble 1, last in order[] but the
+# lowest, held at once, so nothing moves after it. unhold's flag sorts it first: order[]
+# 01 00. Without the flag it stays 00 01 for good (marble_ahead's walk, which stops early,
+# needs the order).
+description = "The marble order after the glove's B, with nothing moving: sorted"
+source = "tests/carts/sort-unhold.s"
+open_bios = true
+frames = 140
+tap = ["115:57:152:3"]
+press = ["130:b:3"]
+
+[[check]]
+frame = 140
+ram = ["@held=00", "@n_marbles=02", "@order=01", "@order+1=00",
+       "@marbles+27=00", "@marbles+28=A8", "@marbles+40=04"]
