@@ -627,6 +627,11 @@ Each one ends with its scenarios passing and a review.
      Shooter fire at her then), and the tutorial's campaign speeds (the campaign's branch).
 9. **Hardware pass.** Full-board performance with `dma_timing`; the open BIOS and the
    console's BIOS; size and banks tidied; a release cart.
+   - Done: the banks tidied. `explode`, `shatter`, `update_shots`, `update_drops`,
+     `remove_ants`, `collect` and `cool_down` moved from bank `$20` to `$26` (by `farcall`;
+     `collect` returns Z, which `farcall`'s `pop MMU3` keeps): bank `$20` went from 70 bytes
+     left in the fullest test cart to about 0.9 KiB. Bank `$21` is left as it is (Risks, Code
+     space).
    - Done: the cart's icon (`art/icon.txt`, 64x64: the title's ant and marble face to face
      in a frame). The BIOS draws a cart's own icon only in its chooser with carts in both
      slots (the studio's `docs/CONTEXT.md`, Icon); the one-cart menu shows its own Cartridge
@@ -647,13 +652,15 @@ Each one ends with its scenarios passing and a review.
   next draw instead of after the flip if the page switch latches at vblank (the wait is
   14% of a busy run), and fewer pair tests (ants and marbles sorted by y in each lane).
   Every milestone adds work to the tick: re-run `crowd` and the profiler at each one.
-- **Code space.** The code run every frame (`game.s`, then `play.s`) is in bank `$20`, mapped
-  for good at `4000-5FFF`; it ends at about `5CD5` with the track pieces (0.8 KiB left; the
-  build fails past `5FFF`). The data (strings, font, sprite tables, `tables.s`) and the code run once a
-  level are in bank `$21` at `6000-7FFF`, also mapped for good, ending at about `7A0A` in the
-  release cart (1.5 KiB left; test carts' scripts take it to `7C78`); new code that need not be in bank `$20` goes there (the Ant
-  Eater's). Next to move there: screens that run outside the tick. After
-  that, banks of their own, called with `farcall`.
+- **Code space.** Bank `$20` (`4000-5FFF`, always mapped) holds the hot code; since
+  milestone 9's tidy it ends at about `5BF4` in the release cart and `5C68` at most in a test
+  cart (about 0.9 KiB left). Bank `$21` (`6000-7FFF`, mapped unless a `farcall` maps another)
+  holds the data and the code run once a level or from it; it ends at about `7D62` in the
+  release cart but `7F72` in a test cart (142 bytes left: `run_script`), and its code can't
+  move, as it reads bank `$21` tables or is called from bank `$21` code, which can't
+  `farcall`. New code goes to bank `$26` (tick code reading no bank `$21` data, about 5.5 KiB
+  left) or `$23` (screens outside the tick, with their own font, about 4 KiB left), called by
+  `farcall`. Every bank's end is guarded by an `.error`.
 
 - **DMA budget.** About 120 sprites plus their erases per frame may not fit in a 60 Hz
   frame. Measure in milestone 3 with `gc-cli profile`; the fallbacks are drawing at 30 Hz,

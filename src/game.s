@@ -1408,7 +1408,7 @@ play_input:
         swap r1
         mov r2, r1
         add r2, #15
-        call collect
+        farcall collect
         jmp nz, .done           ; a crumb: nothing else
         mov r0, touch_row       ; row 0 is above the chute: nothing more
         cmp r0, #0
@@ -1461,7 +1461,7 @@ play_input:
         mov r2, r1
         sub r1, #CRUMB_REACH
         add r2, #CRUMB_REACH
-        call collect
+        farcall collect
 .a:
         .if TEST_SCRIPT
         mov r0, script_buy      ; OP_BUY's A, once
@@ -1498,45 +1498,6 @@ pick:   mov r2, selected
         dbnz r5, .s
         ret
 .got:   mov selected, r2
-        ret
-
-; Collect the first crumb (the oldest) in lane r0 whose stored y's whole px is r1 to r2:
-; it is worth CRUMB_VALUE and goes at once. Z clear if one was collected. Uses r0-r9.
-collect:
-        movw rr4, #drops
-        mov r3, n_drops
-.c:     cmp r3, #0
-        br z, .none
-        mov r6, DR_LANE(rr4)
-        cmp r6, r0
-        br nz, .next
-        mov r6, DR_Y(rr4)
-        cmp r6, r1
-        br c, .next
-        cmp r2, r6
-        br c, .next
-        mov r0, #$FF            ; gone, and the crumbs counted
-        mov DR_X(rr4), r0
-        movw rr0, crumbs
-        addw rr0, #CRUMB_VALUE
-        br nc, .sum
-        movw rr0, #$FFFF
-.sum:   movw crumbs, rr0
-        mov r0, #SFX_CRUMB
-        call play_sfx
-        movw rr2, #drops
-        mov r0, n_drops
-        mov r1, #DRS
-        call compact
-        mov n_drops, r0
-        mov r0, #1              ; Z clear
-        cmp r0, #0
-        ret
-.next:  addw rr4, #DRS
-        dec r3
-        br .c
-.none:  clr r0                  ; Z set
-        cmp r0, #0
         ret
 
 ; ----------------------------------------------------------------- play: drawing
