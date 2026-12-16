@@ -446,7 +446,7 @@ sp_type:     .ds 1              ; spawn_ant's working values
 sp_lane:     .ds 1
 sp_count:    .ds 1
 sp_k:        .ds 1
-order_ptr:   .ds 2
+spare_2:     .ds 2              ; free (order_ptr's, until update_marbles kept it on the stack)
 script_k:    .ds 1              ; run_script: the first ant OP_ANT spawned
 script_y:    .ds 1
         .if TEST_SCRIPT

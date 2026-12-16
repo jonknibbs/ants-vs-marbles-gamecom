@@ -326,7 +326,11 @@ update_ants:
 
 ; One ant's tick (rr12). Keeps rr12, and r15 but for the Queen's brood (queen_tick).
 ant_tick:
-        call ant_alive
+        mov r0, A_HP(rr12)      ; no HP left: nothing (ant_alive, inline)
+        mov r1, A_HP + 1(rr12)
+        or r0, r1
+        mov r1, A_HP + 2(rr12)
+        or r0, r1
         br nz, .live
         ret
 .live:  mov r0, A_SLOW(rr12)    ; the slow and flash timers
@@ -711,20 +715,21 @@ update_marbles:
         mov r1, #4 * LANES
 .qz:    mov (rr2)+, r0
         dbnz r1, .qz
-        movw rr0, #order
-        movw order_ptr, rr0
+        movw rr2, #order        ; rr2 -> order[i], kept on the stack through the tick
         mov r0, n_marbles
         mov r15, r0
 .loop:  cmp r15, #0
         br z, .dead
-        movw rr2, order_ptr
         mov r0, (rr2)+
-        movw order_ptr, rr2
+        pushw rr2
         call marble_at
         pushw rr10
         call marble_tick
         popw rr10
+        mov r0, M_FLAGS(rr10)   ; held up: its lane's record (contact_queue)
+        bbc r0, #MF_HELD, .nq
         call queue_note
+.nq:    popw rr2
         dec r15
         br .loop
 .dead:  movw rr10, #marbles     ; no HP left: gone, a Bomb not yet exploded exploding first
@@ -950,7 +955,11 @@ contact_ants:
         or r0, r5
         or r0, r6
         br z, .next
-        call ant_alive
+        mov r0, A_HP(rr12)      ; no HP left: not there (ant_alive, inline)
+        mov r1, A_HP + 1(rr12)
+        or r0, r1
+        mov r1, A_HP + 2(rr12)
+        or r0, r1
         br z, .next
         mov r14, #1
         mov r0, M_FLAGS(rr10)
@@ -1022,11 +1031,10 @@ contact_queue:
         sbc r4, r0
         ret
 
-; After a marble's tick (rr10): held up, it is its lane's q_last; the q_last before it
-; becomes q_prev unless the two are level (then q_prev, at another y, stays). Uses r0-r5.
+; After the tick of a held-up marble (rr10; update_marbles tests MF_HELD): it is its lane's
+; q_last; the q_last before it becomes q_prev unless the two are level (then q_prev, at
+; another y, stays). Uses r0-r5.
 queue_note:
-        mov r0, M_FLAGS(rr10)
-        bbc r0, #MF_HELD, .done
         clr r2
         mov r3, M_LANE(rr10)
         sll r3
@@ -1051,7 +1059,7 @@ queue_note:
         subw rr2, #q_prev - q_last
 .put:   movw rr4, rr10
         movw @rr2, rr4
-.done:  ret
+        ret
 
 ; rr0 = the drop damage of the marble at rr10: round(mass x d x 3/80), x 9/160 boosted,
 ; d its fall distance in port px (16.8). Keeps rr10, rr12, r14, r15.
