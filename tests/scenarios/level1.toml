@@ -8,6 +8,11 @@
 # the win: tick 2653 ($A5D), all six ants killed, no crumbs left. The taps are timed in
 # frames, so how long a frame takes to draw can move the win by a tick (the health bars
 # moved it from 2654).
+# With the bounce (docs/rules.md, Where the port differs) the taps are the same but the
+# board is not: a Shooter that reaches the bottom comes back up, so the first one also
+# kills the second and third ants, and the tap at 1026 picks up a bouncing Shooter near
+# the top with the glove (held at 1030) instead of buying one. Four Shooters bought, 200
+# crumbs ($C8) left at the win, still on tick $A5D.
 description = "Level 1 won through the player's taps: drops, crumbs, cooldowns, the win"
 source = "tests/carts/level1.s"
 open_bios = true
@@ -22,15 +27,15 @@ ram = ["@n_marbles=01", "@crumbs=01", "@crumbs+1=2C", "@ants_killed=01"]
 
 [[check]]
 frame = 1030
-ram = ["@n_marbles=03", "@crumbs=00", "@crumbs+1=96", "@ants_killed=02"]
+ram = ["@n_marbles=01", "@crumbs=00", "@crumbs+1=FA", "@ants_killed=03", "@held=01"]
 
 [[check]]
 frame = 1650
-ram = ["@n_marbles=04", "@crumbs=00", "@crumbs+1=19", "@ants_killed=04"]
+ram = ["@n_marbles=03", "@crumbs=00", "@crumbs+1=E1", "@ants_killed=04"]
 
 [[check]]
 frame = 2475
-ram = ["@n_marbles=05", "@crumbs=00", "@crumbs+1=00", "@ants_killed=05"]
+ram = ["@n_marbles=04", "@crumbs=00", "@crumbs+1=C8", "@ants_killed=05"]
 
 [[check]]
 frame = 2636
@@ -39,4 +44,4 @@ ram = ["@game_state=01", "@n_ants=01"]
 [[check]]
 frame = 2637
 ram = ["@game_state=03", "@won_flag=01", "@play_ticks=0A", "@play_ticks+1=5D", "@n_ants=00",
-       "@ants_killed=06", "@crumbs=00", "@crumbs+1=00"]
+       "@ants_killed=06", "@crumbs=00", "@crumbs+1=C8"]

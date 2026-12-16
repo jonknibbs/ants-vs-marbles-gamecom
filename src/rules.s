@@ -87,6 +87,7 @@ V_ROLL             = 21845           ; $5555, 75 px/s
 GRAVITY            = 2427            ; $97B, 500 px/s/s, added each tick
 V_MAX              = 122334          ; $1DDDE, 420 px/s
 V_BOOST            = 209715          ; $33333, 720 px/s
+V_BOUNCE           = 202580          ; $31754, the port's: up from Y_REST to Y_DROP_MIN
 D_CONTACT          = 3140            ; $C44
 D_SPACING          = 3686            ; $E66
 T_SLIDE            = 21              ; 0.35 s across one lane

@@ -21,7 +21,9 @@
 ;                the phone book might leave it (test_store), so store_check asks first
 ;   TEST_SCRIPT  1: the entry file defines `test_script` (after tables.s, at `.bank $22`,
 ;                `.org $6000`), a list of timed spawns and drops that replaces the level's
-;                schedule (play.s, run_script; script_fetch maps it at MMU3 to read it)
+;                schedule (play.s, run_script; script_fetch maps it at MMU3 to read it);
+;                2: the same, with the original's rest line (marbles stop there, no bounce:
+;                marble_tick), for the golden runs' carts (tools/golden.py)
 ;
 ; and DEV_CASH, the developers' switch: 1 starts each level with DEV_CRUMBS crumbs and buying
 ; costs nothing (cooldowns still run), to try any item in the emulator. 0 in the release
@@ -199,7 +201,7 @@ M_NEXT = 24                     ; word: the next marble in its lane (lane_marble
 MS = 26
 MF_FALL = 0                     ; falling: it deals drop damage when it lands on an ant
 MF_BOOST = 1
-MF_HELD = 2                     ; held up: on an ant, at the rest line, or queued behind a held-up marble
+MF_HELD = 2                     ; held up: on an ant, or queued behind a held-up marble
 MF_TOUCH = 3                    ; on an ant
 MARBLE_SLOTS = 40
 ; Shots (S_*): SS bytes each.

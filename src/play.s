@@ -840,23 +840,53 @@ marble_tick:
         clr r14                 ; r14 = blocked
         mov r0, M_VY(rr10)
         bbs r0, #7, .move       ; rising: nothing blocks it
-        mov r0, M_Y(rr10)       ; at the rest line: blocked and held up, so marbles
-        cmp r0, #hi(Y_REST)     ; stack behind it (the port's own rule: docs/rules.md)
+        .if TEST_SCRIPT == 2
+        mov r0, M_Y(rr10)       ; the golden runs (tools/golden.py): the original's rest line,
+        cmp r0, #hi(Y_REST)     ; blocked and held up there, no bounce
         br c, .ants
         inc r14
         mov r0, M_FLAGS(rr10)
         or r0, #1 << MF_HELD
         mov M_FLAGS(rr10), r0
-.ants:  call contact_ants
+.ants:
+        .endif
+        call contact_ants
         mov r0, M_FLAGS(rr10)
         bbs r0, #MF_HELD, .move
         call contact_queue
+        cmp r14, #0
+        br nz, .move
+        mov r0, M_Y(rr10)       ; at the rest line with nothing stopping it: it bounces
+        cmp r0, #hi(Y_REST)     ; (the port's own rule: docs/rules.md)
+        br c, .move
+        call bounce
 .move:  call move_marble
         mov r0, n_pieces        ; track pieces: with none, not even the call
         cmp r0, #0
         br z, .ab
         call track_tick
 .ab:    jmp ability
+
+; The marble at rr10 bounces off the rest line, back up to Y_DROP_MIN (V_BOUNCE, rising):
+; its boost lost, falling again with no fall yet, so its fall back down counts from the top.
+; Uses r0.
+BOUNCE_UP = $1000000 - V_BOUNCE ; -V_BOUNCE, 8.16 signed
+bounce:
+        mov r0, #BOUNCE_UP >> 16
+        mov M_VY(rr10), r0
+        mov r0, #(BOUNCE_UP >> 8) & $FF
+        mov M_VY + 1(rr10), r0
+        mov r0, #BOUNCE_UP & $FF
+        mov M_VY + 2(rr10), r0
+        clr r0
+        mov M_DIST(rr10), r0
+        mov M_DIST + 1(rr10), r0
+        mov M_DIST + 2(rr10), r0
+        mov r0, M_FLAGS(rr10)
+        and r0, #~(1 << MF_BOOST)
+        or r0, #1 << MF_FALL
+        mov M_FLAGS(rr10), r0
+        ret
 
 ; Every ant this marble rests on: blocked, touching and held up, and the first one it
 ; falls onto takes the drop damage. Sets r14. Keeps rr10, r15.
@@ -1051,8 +1081,8 @@ drop_damage:
         ret
 
 ; Move the marble at rr10: blocked (r14), it rolls at V_ROLL and stops falling; else it
-; speeds up by GRAVITY to its top speed and moves, no lower than Y_REST, adding what it
-; falls to its fall distance. Keeps rr10, r14, r15.
+; speeds up by GRAVITY to its top speed and moves, no lower than Y_REST (the next tick
+; bounces it there), adding what it falls to its fall distance. Keeps rr10, r14, r15.
 move_marble:
         cmp r14, #0
         br z, .free
