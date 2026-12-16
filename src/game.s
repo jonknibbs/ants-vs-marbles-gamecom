@@ -455,7 +455,7 @@ sp_type:     .ds 1              ; spawn_ant's working values
 sp_lane:     .ds 1
 sp_count:    .ds 1
 sp_k:        .ds 1
-spare_2:     .ds 2              ; free (order_ptr's, until update_marbles kept it on the stack)
+bios_t1:     .ds 2              ; the BIOS's Timer1 vector, put back by power_off
 script_k:    .ds 1              ; run_script: the first ant OP_ANT spawned
 script_y:    .ds 1
         .if TEST_SCRIPT
@@ -494,6 +494,7 @@ q_prev = remap + 4 * LANES      ;   address, 0: none), and the last before it at
         .endif                  ;   a_ymax are for contact_ants (ant_spans)
 dirty:       .ds DIRTY_MAX * 4  ; page 0's
 dirty1:      .ds DIRTY_MAX * 4  ; page 1's, straight after
+bios_t1_bank: .ds 1             ; and its bank
 ram_end:                        ; boot clears STORE..ram_end and high_start..high_end
         .if TEST_SCRIPT
 ; OP_SNAP's copies, for comparing with the original's trace: n_ants, n_marbles, the first
@@ -554,6 +555,8 @@ start:  di
         ei                      ; its bank at 6000
         ret
 .play:  pop r0                  ; (the BIOS's MMU3: not needed)
+        movw rr4, TIMER1_VECTOR ; the BIOS's, kept in rr4 and r6 until our RAM is clear
+        mov r6, TIMER1_BANK
         movw rr0, #tick_irq     ; take over Timer1: the vector, then the handler's bank
         movw TIMER1_VECTOR, rr0
         mov TIMER1_BANK, #bank(tick_irq)
@@ -591,6 +594,8 @@ start:  di
         mov (rr0)+, r2
         mov (rr0)+, r2
         mov @rr0, r2
+        movw bios_t1, rr4       ; for power_off
+        mov bios_t1_bank, r6
         mov r0, #BUILD_FLAGS
         mov build_flags, r0
         .if TEST_SAVE & $BF
@@ -1067,7 +1072,34 @@ read_input:
         and r3, r1
         mov pad2_new, r3
         mov pad2, r1
+        bbs r3, #PAD2_POWER, power_off  ; Power pressed: the console goes off
         ret
+
+; Power: the console's BIOS's own power-off, kernel BIOS_POWER_OFF at MMU1 (where its shell
+; goes for the Power key, kernel 26B7, after telling the app): sound and interrupts off, the
+; LCD off, `stop` until Power is pressed again, then the BIOS starts again with battery RAM
+; as it was (its store whole, so it keeps it). Its Timer1 vector and bank go back first, as
+; it found them at launch: its restart doesn't set them. The open BIOS has no power-off: if
+; the bytes there aren't the console's BIOS's, nothing happens. Never returns otherwise.
+BIOS_POWER_OFF = $26C5
+power_off:
+        movw rr0, #BIOS_POWER_OFF
+        mov r2, (rr0)+          ; the console's BIOS: clr r0, then mov $0169, r0
+        or r2, (rr0)+
+        br nz, .no
+        mov r2, (rr0)+
+        cmp r2, #$39
+        br nz, .no
+        mov r2, @rr0
+        cmp r2, #$80
+        br nz, .no
+        di
+        movw rr0, bios_t1
+        movw TIMER1_VECTOR, rr0
+        mov r0, bios_t1_bank
+        mov TIMER1_BANK, r0
+        jmp BIOS_POWER_OFF
+.no:    ret
 
 ; Scan the touch screen's 13 columns. Each is selected by clearing its bit (2-14) in the
 ; P2:P1 input mux; its rows then read active low, 0-7 on P0 and 8-9 on P1 bits 0-1. On a

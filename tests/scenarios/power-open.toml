@@ -1,0 +1,16 @@
+# Power under the open BIOS, which has no power-off: power_off finds no console BIOS at
+# kernel 26C5 and returns, so play goes on (the press read in pad2, play_ticks at frame 100
+# as without it). Jumping there anyway would leave the game.
+description = "Power under the open BIOS: nothing happens, play goes on"
+source = "tests/carts/sched-win.s"
+open_bios = true
+frames = 100
+press = ["50:power:3"]
+
+[[check]]
+frame = 51
+ram = ["@pad2=04"]
+
+[[check]]
+frame = 100
+ram = ["@game_state=01", "@play_ticks=00", "@play_ticks+1=5E", "@error=00"]
