@@ -1,24 +1,23 @@
 # The item bar scrolls (docs/rules.md, Where the port differs: the item bar), level 8: all
-# 14 items and tools in the bar ($0E), 10 rows shown from bar_top. The bar keeps the
-# selected item in view with one row past it, while there is one:
+# 12 items and the glove in the bar ($0D; the Ant Eater is off), 10 rows shown from bar_top.
+# The bar keeps the selected item in view with one row past it, while there is one:
 # - D from the Shooter (1): Spring (8) in row 8 needs no scroll; the left ramp (9) scrolls
-#   the bar to 1, and each D after that one more, to 4 at the glove (12): the last ten.
-#   The Ant Eater (13) is the last: still 4. Its tools' rows (8, 9) show their cooldowns,
-#   dimmed (hud_dim 4).
-# - A tap on row 0 selects bar_top + 0, Steel (4): one row above it stays in view, top 3.
-#   A tap on row 9 selects the glove (3 + 9 = 12): top 4 again.
-# - D past the Ant Eater wraps to Gold (0), and the bar to 0.
+#   the bar to 1, and each D after that one more, to 3 at the Ring (11): the last ten. The
+#   glove (12) is the last: still 3. Its row (9) shows its cooldown, dimmed (hud_dim 4).
+# - A tap on row 0 selects bar_top + 0, the Twin (3): one row above it stays in view, top 2.
+#   A tap on row 9 selects the Ring (2 + 9 = 11): top 3 again.
+# - D to the glove keeps top 3; D past it wraps to Gold (0), and the bar to 0.
 description = "The item bar scrolls to keep the selection in view; taps select bar_top + row"
 source = "tests/carts/level8.s"
 open_bios = true
 frames = 96
 press = ["20:d:3", "25:d:3", "30:d:3", "35:d:3", "40:d:3", "45:d:3", "50:d:3", "55:d:3",
-         "60:d:3", "65:d:3", "70:d:3", "75:d:3", "90:d:3", "95:d:3"]
+         "60:d:3", "65:d:3", "70:d:3", "90:d:3", "95:d:3"]
 tap = ["78:140:8:3", "84:140:152:3"]
 
 [[check]]
 frame = 10
-ram = ["@n_bar=0E", "@selected=01", "@bar_top=00"]
+ram = ["@n_bar=0D", "@selected=01", "@bar_top=00"]
 
 [[check]]
 frame = 51
@@ -29,20 +28,24 @@ frame = 56
 ram = ["@selected=09", "@bar_top=01"]
 
 [[check]]
-frame = 71
-ram = ["@selected=0C", "@bar_top=04"]
+frame = 66
+ram = ["@selected=0B", "@bar_top=03"]
 
 [[check]]
-frame = 76
-ram = ["@selected=0D", "@bar_top=04", "@hud_dim+8=04", "@hud_dim+9=04"]
+frame = 71
+ram = ["@selected=0C", "@bar_top=03", "@hud_dim+9=04"]
 
 [[check]]
 frame = 79
-ram = ["@selected=04", "@bar_top=03"]
+ram = ["@selected=03", "@bar_top=02"]
 
 [[check]]
 frame = 85
-ram = ["@selected=0C", "@bar_top=04"]
+ram = ["@selected=0B", "@bar_top=03"]
+
+[[check]]
+frame = 91
+ram = ["@selected=0C", "@bar_top=03"]
 
 [[check]]
 frame = 96

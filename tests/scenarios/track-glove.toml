@@ -9,7 +9,7 @@
 #   A tap on row 7 puts it down in lane 3 at y 136 ($88), and the glove's cooldown T_GLOVE
 #   (480) is 479 ($1DF) after that tick.
 # - With the glove cooling, a tap still cycles the spring (2 -> 3).
-# - The script cuts the cooldown to 0 on tick 50; C three times selects the glove (12); a
+# - The script cuts the cooldown to 0 on tick 50; C twice selects the glove (12); a
 #   tap on the spring then picks it up (piece 0, $87); B puts it back as it was, and B again
 #   deselects ($FF); A with nothing selected cycles the spring at the cursor (3 -> 4).
 # - A tap on row 9 (middle 168, 8 px below the boost: past D_GLOVE_PIECE) reaches it: the
@@ -20,7 +20,7 @@ open_bios = true
 frames = 101
 tap = ["20:72:72:3", "26:72:72:3", "32:88:72:3", "38:104:72:3", "44:104:120:3", "50:72:72:3",
        "76:72:72:3", "100:120:152:3"]
-press = ["60:c:3", "65:c:3", "70:c:3", "82:b:3", "88:b:3", "94:a:3"]
+press = ["60:c:3", "65:c:3", "82:b:3", "88:b:3", "94:a:3"]
 
 [[check]]
 frame = 19

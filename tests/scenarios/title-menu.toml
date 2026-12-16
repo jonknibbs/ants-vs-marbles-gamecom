@@ -30,8 +30,8 @@ ram = ["@hud_mark=01"]
 
 [[check]]
 frame = 70
-ram = ["@game_state=01", "@screen=02", "@level=0B", "@lv_flags=0B", "@crumbs=00",
-       "@crumbs+1=96", "@n_sched=45", "@n_bar=0E"]
+ram = ["@game_state=01", "@screen=02", "@level=0B", "@lv_flags=09", "@crumbs=00",
+       "@crumbs+1=96", "@n_sched=45", "@n_bar=0D"]
 
 [[check]]
 frame = 100

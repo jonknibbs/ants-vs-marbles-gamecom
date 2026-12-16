@@ -1,18 +1,17 @@
 # Level 5's record (CAMPAIGN) gives 560 crumbs ($230) and unlocks Gold, Shooter, Frost and
-# Steel and the spring ($97 in the low byte), both ramps, the glove (12, LV_GLOVE) and the Ant
-# Eater (13, LV_EATER from level 3 on): $33 in the high byte. C steps back from the Shooter
-# through the unlocked items and tools, wrapping past them: Gold, the Ant Eater, the glove,
+# Steel and the spring ($97 in the low byte), both ramps and the glove (12, LV_GLOVE): $13 in
+# the high byte (the Ant Eater, 13, is off: tools/rules_gen.py, EATER_ON). C steps back from
+# the Shooter through the unlocked items and the glove, wrapping past them: Gold, the glove,
 # the right ramp (9), the left ramp (8), the spring (7), Steel, Frost, Shooter.
 description = "A level's crumbs and unlocks; C and D pass over what is not unlocked"
 source = "tests/carts/level5.s"
 open_bios = true
-frames = 61
-press = ["20:c:3", "25:c:3", "30:c:3", "35:c:3", "40:c:3", "45:c:3", "50:c:3", "55:c:3",
-         "60:c:3"]
+frames = 56
+press = ["20:c:3", "25:c:3", "30:c:3", "35:c:3", "40:c:3", "45:c:3", "50:c:3", "55:c:3"]
 
 [[check]]
 frame = 10
-ram = ["@crumbs=02", "@crumbs+1=30", "@unlocked=33", "@unlocked+1=97", "@selected=01"]
+ram = ["@crumbs=02", "@crumbs+1=30", "@unlocked=13", "@unlocked+1=97", "@selected=01"]
 
 [[check]]
 frame = 21
@@ -20,32 +19,28 @@ ram = ["@selected=00"]
 
 [[check]]
 frame = 26
-ram = ["@selected=0D"]
-
-[[check]]
-frame = 31
 ram = ["@selected=0C"]
 
 [[check]]
-frame = 36
+frame = 31
 ram = ["@selected=09"]
 
 [[check]]
-frame = 41
+frame = 36
 ram = ["@selected=08"]
 
 [[check]]
-frame = 46
+frame = 41
 ram = ["@selected=07"]
 
 [[check]]
-frame = 51
+frame = 46
 ram = ["@selected=04"]
 
 [[check]]
-frame = 56
+frame = 51
 ram = ["@selected=02"]
 
 [[check]]
-frame = 61
+frame = 56
 ram = ["@selected=01"]

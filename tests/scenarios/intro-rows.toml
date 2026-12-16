@@ -1,10 +1,10 @@
 # Every level's intro lists what it brings (milestone 7.6): draw_intro leaves hud_item at
 # the next row's y, 48 + 24 x the rows, so each level's row count is checked: 3 (Shooter,
-# glove, worker), 2, 3 (Steel, Ant Eater, tank), 2, 4, 2, 3, 3, 0 (level 9 brings nothing:
+# glove, worker), 2, 2 (Steel, tank: the Ant Eater is off), 2, 4, 2, 3, 3, 0 (level 9 brings nothing:
 # 48, $30) and 1 (the Queen). The menu-open cart (every level open, and the tutorial done in its save,
 # SAVE_TUTOR read back as tut_seen: so level 1's row shows its intro, not the tutorial) taps
 # each level's row (row n - 1: level n), and B goes back from its intro. intro hashes level 5's screen.
-description = "Each level's intro draws its rows: 3 2 3 2 4 2 3 3 0 1"
+description = "Each level's intro draws its rows: 3 2 2 2 4 2 3 3 0 1"
 source = "tests/carts/menu-open.s"
 open_bios = true
 frames = 320
@@ -25,7 +25,7 @@ ram = ["@game_state=06", "@level=02", "@hud_item=60"]
 
 [[check]]
 frame = 94
-ram = ["@game_state=06", "@level=03", "@hud_item=78"]
+ram = ["@game_state=06", "@level=03", "@hud_item=60"]
 
 [[check]]
 frame = 124

@@ -103,6 +103,11 @@ ANT_INDEX = {key: i for i, (key, *_rest) in enumerate(ANTS)}
 HILL = 550                       # board-local: exit (540) + 10
 EMERGE_S, EMERGE_Q_S = 0.95, 1.8
 
+# The Ant Eater is off for now (the user's choice, 2026-12-16: with marbles bouncing back up,
+# it isn't needed): no level and not free play unlock it, and level 3's intro leaves it out.
+# Its code stays; True brings it back as the original has it.
+EATER_ON = False
+
 # Campaign (definitions.ts): new items, new ants, glove, eater, boss, per level.
 LEVELS = [
     ("Garden Gate", ["red"], ["basic"], True, False, False),
@@ -152,7 +157,8 @@ INTRO_ANTS = {
 INTRO_TIPS = [
     ("TAP A LANE TO DROP A MARBLE.", "HIGHER DROPS HIT HARDER!"),
     ("GOLD MARBLES MAKE CRUMBS.", "TAP CRUMBS TO COLLECT THEM."),
-    ("STEEL HITS HARD FROM HIGH UP.", "THE ANT EATER CLEARS THE MAZE."),
+    ("STEEL HITS HARD FROM HIGH UP.", "THE ANT EATER CLEARS THE MAZE.")
+    if EATER_ON else ("STEEL HITS HARD FROM HIGH UP.", "TANK ANTS TAKE A LOT OF HITS."),
     ("FROST SLOWS ANTS. HOPPERS SKIP", "THE FIRST MARBLE THEY MEET."),
     ("TRACK PIECES STEER MARBLES.", "TAP A SPRING TO SET ITS POWER."),
     ("BOMBS BLOW UP ON CONTACT AND", "IGNORE ARMOR."),
@@ -425,7 +431,7 @@ def campaign() -> list[dict]:
     for i, (name, new_items, new_ants, g, e, boss) in enumerate(LEVELS):
         items += new_items
         pool += new_ants
-        glove, eater = glove or g, eater or e
+        glove, eater = glove or g, eater or (e and EATER_ON)
         gap = max(2.6, 4.2 - i * 0.18)
         end = 26 + i * 1.5
         total = math.floor((end - 5) / gap)
@@ -543,7 +549,7 @@ def tables_s() -> str:
     rec = []
     every = sum(1 << ITEM_INDEX[it[0]] for it in ITEMS)
     extra = [dict(name="Free play", crumbs=150, end=0, gap80=0, gap40=0, total=0, forced=0,
-                  new=0xFF, flags=1 | 2 | 8, items=every),
+                  new=0xFF, flags=1 | (2 if EATER_ON else 0) | 8, items=every),
              dict(name="Tutorial", crumbs=300, end=0, gap80=0, gap40=0, total=0, forced=0,
                   new=0xFF, flags=16, items=1 << ITEM_INDEX["red"])]
     for lv in cl + extra:
@@ -632,7 +638,7 @@ def intro_s() -> str:
             rows.append(row(f"I_{suf}", f"COST_{suf}", *INTRO_ITEMS[it]))
         if g:
             rows.append(row("I_GLOVE", "", *INTRO_ITEMS["glove"]))
-        if e:
+        if e and EATER_ON:
             rows.append(row("I_EATER", "", *INTRO_ITEMS["eater"]))
         for a in new_ants:
             rows.append(row(f"A_{ANTS[ANT_INDEX[a]][1]}", "", *INTRO_ANTS[a]))
