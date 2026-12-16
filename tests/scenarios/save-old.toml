@@ -1,6 +1,7 @@
 # A save in 0.2.0's layout (our three bytes first in the record's data, no name for the High
 # Score list) is still read (game.s, load_save): the save-old cart writes level 6 that way
-# (TEST_SAVE $26), so levels 1-6 are open (reached 06), at the old offsets FC63-FC65.
+# (TEST_SAVE $26), so levels 1-6 are open (reached 06), at the old offsets FC63-FC65; 0.2.0 saved no
+# tutorial, so it is not done (tut_seen 00: level 1 opens it first).
 description = "Saving: a record in 0.2.0's layout is still read"
 source = "tests/carts/save-old.s"
 open_bios = true
@@ -8,4 +9,4 @@ frames = 10
 
 [[check]]
 frame = 10
-ram = ["@game_state=05", "@reached=06", "FC63=A7", "FC64=06", "FC65=5C"]
+ram = ["@game_state=05", "@reached=06", "@tut_seen=00", "FC63=A7", "FC64=06", "FC65=5C"]

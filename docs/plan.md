@@ -720,6 +720,20 @@ Each one ends with its scenarios passing and a review.
      owed its 0), the hardware checks (when LCDC bit 6 latches, the touch grid's edges, and
      now the BIOS's power-off and store on a real console), and saving that the tutorial is
      done (8.5).
+   - Done: saving that the tutorial is done (left from 8.5), as the original's
+     `tutorialDone`: finishing or skipping it (`tut_done`) sets `tut_seen` (status block
+     `E023`) and, the first time, writes our record (`save_level`) with `SAVE_TUTOR` (`$80`)
+     in its level byte, which the check byte covers; `load_save` reads it back (in 0.2.0's
+     layout too, which never has it). Until then level 1 in the level menu opens the
+     tutorial (`menu_tick`, `tut_start`), whose finish or skip leads into level 1 as before.
+     `DEV_CASH` counts it done; `TEST_SAVE` `$10` writes a record with it (levels now
+     `$0F`). Saves from 0.2.0 and 0.3.0 keep their levels with the tutorial not done; a
+     record with the bit reads as no save in 0.3.0's cart (its level byte over 10).
+     Scenario `tutorial-first` (the release cart: level 1 opens the card, B saves `81`/`DB`,
+     level 1 then starts at once); `tutorial` and `tutorial-skip` check the save,
+     `intro-rows` (`menu-open`, now `TEST_SAVE $1A`) the bit read back, `save-old` and
+     `save-bad` its absence. `start-a`, `start-tap` and `boot-console-bios` (the console's
+     service 4C writing the record) now skip the tutorial on the way to level 1.
 
 ## Risks
 

@@ -1,0 +1,30 @@
+# Level 1 opens the tutorial until it is done, as the original's level select does (game.s,
+# menu_tick; play.s, tut_done). The release cart, a first play (no save): A on the title,
+# A on level 1 in the level menu shows the tutorial's first card (level 12, tut_seen 00, no
+# record yet). B skips it to level 1's intro and saves that it is done: tut_seen 01, our
+# record made at FC60 (id 4156), its score " 1" (FC6F-FC71: the level reached, unchanged),
+# then SAVE_MAGIC A7, the level byte 81 (level 1 and SAVE_TUTOR) and its check DB (81 XOR
+# 5A). B on the intro goes back to the level menu, and A on level 1 now shows its intro at
+# once. Loading the bit is in intro-rows.toml (a save with it) and save-old.toml (without).
+description = "Level 1 opens the tutorial until it is done; skipping it saves that, and level 1 then starts at once"
+source = "src/main.s"
+open_bios = true
+frames = 139
+press = ["40:a:3", "60:a:3", "80:b:3", "100:b:3", "120:a:3"]
+
+[[check]]
+frame = 79
+ram = ["@game_state=07", "@level=0C", "@tut_seen=00", "FC60=00", "FC73=00"]
+
+[[check]]
+frame = 99
+ram = ["@game_state=06", "@level=01", "@tut_seen=01", "FC60=41", "FC61=56", "FC6F=20",
+       "FC70=31", "FC71=00", "FC72=A7", "FC73=81", "FC74=DB"]
+
+[[check]]
+frame = 119
+ram = ["@game_state=05", "@menu_pick=01"]
+
+[[check]]
+frame = 139
+ram = ["@game_state=06", "@screen=06", "@level=01"]

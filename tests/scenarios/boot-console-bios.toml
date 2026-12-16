@@ -1,12 +1,15 @@
 # The release cart under the console's BIOS: launched from the menu, it shows the title
-# with every test constant off; A goes to the level menu, A there to level 1's intro, and
-# A there plays it. The BIOS's store (E000-E003, F3FC-F3FF) is still empty and signed in
-# play, so the BIOS would keep battery RAM through a power cycle.
-description = "Release cart boots to the title under the console BIOS; A, A on the level menu and A on the intro start a game"
+# with every test constant off; A goes to the level menu, A there picks level 1, which on a
+# first play opens the tutorial's first card; B skips it, which saves that the tutorial is
+# done through the BIOS's service 4C (our record made at FC60: id 4156, the level byte 81,
+# level 1 and SAVE_TUTOR, its check DB), and shows level 1's intro; A there plays it. The
+# BIOS's store (E000-E003, F3FC-F3FF) is still empty and signed in play, so the BIOS would
+# keep battery RAM through a power cycle.
+description = "Release cart boots to the title under the console BIOS; A, A, B past the tutorial and A on the intro start a game"
 source = "src/main.s"
-frames = 1146
+frames = 1160
 tap = ["700:30:40:30"]
-press = ["1100:a:3", "1115:a:3", "1130:a:3"]
+press = ["1100:a:3", "1115:a:3", "1135:b:3", "1150:a:3"]
 
 [[check]]
 frame = 1099
@@ -19,9 +22,14 @@ ram = ["@game_state=05", "@screen=05", "@menu_pick=01"]
 
 [[check]]
 frame = 1129
-ram = ["@game_state=06", "@screen=06", "@level=01"]
+ram = ["@game_state=07", "@level=0C", "@tut_seen=00", "FC60=00"]
 
 [[check]]
-frame = 1146
+frame = 1144
+ram = ["@game_state=06", "@level=01", "@tut_seen=01", "FC60=41", "FC61=56", "FC72=A7",
+       "FC73=81", "FC74=DB"]
+
+[[check]]
+frame = 1160
 ram = ["@game_state=01", "@screen=02", "@level=01", "E000=F0", "E001=00", "E002=00", "E003=FF",
        "F3FC=AA", "F3FD=AA", "F3FE=AA", "F3FF=AA"]

@@ -709,8 +709,10 @@ The port follows the code. `rules-checker` should not report these as drift.
   until the step is done. The original's "pick the Shooter" step is part of card 2 (the
   port starts a level with the Shooter picked), so the port has six cards for its seven
   steps; the texts are shortened for the screen and name the Game.com's keys. Finishing or
-  skipping does not save that the tutorial is done, and choosing level 1 does not open it
-  first: HOW TO PLAY is on the main menu. Paused, B quits it to the title, where the
+  skipping saves that the tutorial is done (bit 7 of our save record's level byte), and
+  until then choosing level 1 in the level menu opens it first, as the original does; HOW
+  TO PLAY on the main menu opens it at any time. A save from 0.2.0 or 0.3.0 has no such
+  bit, so the tutorial counts as not done after updating. Paused, B quits it to the title, where the
   original's menu button finishes it (level 1).
 - **Sound effects** (milestone 8.6), where the original has none (its SPEC.md lists sound
   as future work): short square-wave notes or noise for a marble or piece bought, a crumb

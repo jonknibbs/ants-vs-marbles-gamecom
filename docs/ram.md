@@ -60,6 +60,7 @@ the BIOS's: scenarios name fields by label, so none changed.)
 | `E020` | `sfx_t` | 1 | Timer1 ticks left in its note |
 | `E021` | `sfx_mute` | 1 | bit 0: muted (the Sound button toggles it); bit 6: the Sound button held at the last pass |
 | `E022` | `sfx_seen` | 1 | `ticks` at `sound_tick`'s last pass |
+| `E023` | `tut_seen` | 1 | 1 once the tutorial is finished or skipped (saved: `SAVE_TUTOR`, bit 7 of our record's level byte, read at boot; 1 with `DEV_CASH`), else 0. Level 1 in the level menu opens the tutorial while it is 0 |
 | `E023` | | 1 | spare |
 
 `dropped` counts every frame the game fell behind, a screen change included: clearing both

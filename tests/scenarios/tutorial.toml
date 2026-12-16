@@ -7,7 +7,8 @@
 # lane from the chute (x $54, lane 2, y $2000.00, landing $60CD, V_TUT_CRUMB $8889, life
 # FFFF: it lasts). A plays on; the cursor, still in lane 3, collects it as it falls (200 ->
 # 225), and card 5 shows (tutorial-buy.toml: a buy meanwhile does not stall it). A there
-# starts level 1, with its intro. Card 2 is hashed at frame 100 (blessed after looking at
+# starts level 1, with its intro, and saves that the tutorial is done (tut_seen 01, our
+# record's level byte 81: level 1 and SAVE_TUTOR). Card 2 is hashed at frame 100 (blessed after looking at
 # it, 2026-12-13; re-bless only after looking again).
 description = "Tutorial: its cards and steps, from the title to level 1"
 source = "src/main.s"
@@ -60,4 +61,5 @@ ram = ["@game_state=07", "@sched=05", "@n_drops=00", "@crumbs=00", "@crumbs+1=E1
 
 [[check]]
 frame = 495
-ram = ["@game_state=06", "@level=01"]
+ram = ["@game_state=06", "@level=01", "@tut_seen=01", "FC60=41", "FC61=56", "FC72=A7",
+       "FC73=81", "FC74=DB"]
