@@ -19,8 +19,10 @@ ram = ["@game_state=01", "@reached=01", "FC73=00"]
 
 [[check]]
 frame = 306
-ram = ["@game_state=03", "@reached=02", "FC60=41", "FC61=56", "FC63=41", "FC6D=53", "FC6E=01", "FC6F=20",
-       "FC70=32", "FC71=00", "FC72=A7", "FC73=02", "FC74=58"]
+ram = ["@game_state=03", "@reached=02", "FC60=41", "FC61=56",
+       "FC63=41", "FC64=4E", "FC65=54", "FC66=20", "FC67=4D", "FC68=41", "FC69=52", "FC6A=42",
+       "FC6B=4C", "FC6C=45", "FC6D=53", "FC6E=01", "FC6F=20", "FC70=32", "FC71=00",
+       "FC72=A7", "FC73=02", "FC74=58"]
 
 [[check]]
 frame = 320

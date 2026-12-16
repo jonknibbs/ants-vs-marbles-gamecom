@@ -1,0 +1,11 @@
+# A save in 0.2.0's layout whose check byte is wrong is ignored, as in the new layout
+# (save-bad): the save-old-bad cart writes level 6 the old way with the check flipped
+# (A7 06 5D at FC63), so only level 1 is open.
+description = "Saving: a 0.2.0 record with a wrong check byte is ignored"
+source = "tests/carts/save-old-bad.s"
+open_bios = true
+frames = 10
+
+[[check]]
+frame = 10
+ram = ["@game_state=05", "@reached=01", "FC63=A7", "FC64=06", "FC65=5D"]

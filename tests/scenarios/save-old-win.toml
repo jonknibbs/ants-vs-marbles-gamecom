@@ -1,0 +1,16 @@
+# A win after loading a save in 0.2.0's layout rewrites it in the new one: the save-old-win
+# cart (sched-win with level 1 reached in the old layout, A7 01 5B at FC63) wins level 1, and
+# the record is then the name, its 01, the score and our bytes at FC72-FC74 (A7 02 58).
+description = "Saving: a win after a 0.2.0 save writes the record in the new layout"
+source = "tests/carts/save-old-win.s"
+open_bios = true
+frames = 306
+
+[[check]]
+frame = 10
+ram = ["@reached=01", "FC63=A7", "FC64=01", "FC65=5B"]
+
+[[check]]
+frame = 306
+ram = ["@game_state=03", "@reached=02", "FC63=41", "FC6E=01", "FC6F=20", "FC70=32", "FC71=00",
+       "FC72=A7", "FC73=02", "FC74=58"]
