@@ -735,7 +735,7 @@ The port follows the code. `rules-checker` should not report these as drift.
   bit, so the tutorial counts as not done after updating. Paused, B quits it to the title, where the
   original's menu button finishes it (level 1).
 - **Sound effects** (milestone 8.6), where the original has none (its SPEC.md lists sound
-  as future work): short square-wave notes or noise for a marble or piece bought, a crumb
+  as future work): short sine-wave notes or low noise for a marble or piece bought, a crumb
   collected, ants finished, the Ant Eater called, a bomb, GAME OVER and LEVEL CLEAR. Of
   two in one tick the later in that list plays. The Sound button mutes them (not saved).
 - **A new game's seed:** the release cart mixes the frame count into the generator when

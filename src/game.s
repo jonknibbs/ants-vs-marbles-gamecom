@@ -333,8 +333,8 @@ SFX_EATER = 4                   ; the Ant Eater called
 SFX_BOMB = 5                    ; a bomb goes off
 SFX_LOSE = 6                    ; GAME OVER
 SFX_WIN = 7                     ; LEVEL CLEAR
-SFX_LEVEL = 20                  ; a tone's level, 0-31
-SFX_NOISE_LEVEL = 24
+SFX_LEVEL = 22                  ; a tone's level, 0-31 (a sine: softer than a square's)
+SFX_NOISE_LEVEL = 12            ; noise is a full-height square: kept low
 ; a tone is 5 MHz / (32 x (n - 1)) Hz for a time constant n
 NOTE_G3 = 798
 NOTE_C4 = 598
@@ -343,11 +343,11 @@ NOTE_G4 = 400
 NOTE_C5 = 300
 NOTE_E5 = 238
 NOTE_G5 = 200
+NOTE_A5 = 179
 NOTE_C6 = 150
-NOTE_E6 = 120
-NOTE_A6 = 90
-NOISE_HISS = $020               ; noise rates
-NOISE_RUMBLE = $0C0
+; noise shifts at 5 MHz / (n - 1): a fast rate is a shrill hiss, a slow one a low crackle
+NOISE_HISS = $100
+NOISE_RUMBLE = $900
 
 ; --- the BIOS
 SVC_GATE = $20F1                ; system calls: pushw rr6; mov r7, #service; jmp SVC_GATE

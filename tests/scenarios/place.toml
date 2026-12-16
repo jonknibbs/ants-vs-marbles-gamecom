@@ -34,10 +34,13 @@ ram = ["@play_ticks+1=17", "@n_marbles=01", "@marbles=01", "@crumbs=01", "@crumb
        "@sfx_t=03"]
 
 # The place sound's one note (G5, time constant $00C8, SG0TH first) on channel 0 (SGC $81:
-# the chip and channel 0) for 3 ticks, then the sound off (SGC 0).
+# the chip and channel 0) at level 22 for 3 ticks, then the sound off (SGC 0). Channel 0's
+# wave RAM (0060-006F) holds sfx_wave's sine, not a square: its first, peak, trough and last
+# bytes.
 [[check]]
 frame = 33
-ram = ["@sfx=01", "@sfx_t=01", "0040=81", "0042=14", "0046=00", "0047=C8"]
+ram = ["@sfx=01", "@sfx_t=01", "0040=81", "0042=16", "0046=00", "0047=C8", "0060=20",
+       "0063=77", "006B=88", "006F=FD"]
 
 [[check]]
 frame = 34
