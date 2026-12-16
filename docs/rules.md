@@ -93,6 +93,7 @@ glass, spring, ramp left, ramp right, boost, ring. Constants: `COST_*`, `HP_*`, 
 | Gravity | 500 px/s² | 8.16 `$00097B` per tick | `GRAVITY` |
 | Top speed | 420 px/s | 1.86667 px/t, 8.16 `$01DDDE` | `V_MAX` |
 | Boosted top speed | 720 px/s | 3.2 px/t, 8.16 `$033333` | `V_BOOST` |
+| Bounce off the rest line (the port's own) | | 3.0911 px/t, 8.16 `$031754`, rising | `V_BOUNCE` |
 | Contact with an ant below | < 46 | < 12.267 px, 8.8 `3140` | `D_CONTACT` |
 | Queue spacing behind a blocked marble | < 54 | < 14.4 px, 8.8 `3686` | `D_SPACING` |
 | Ramp slide across one lane | 0.35 s | 21 t, 15 px: 8.8 `183` a tick | `T_SLIDE`, `V_SLIDE` |
@@ -100,10 +101,10 @@ glass, spring, ramp left, ramp right, boost, ring. Constants: `COST_*`, `HP_*`, 
 Each tick, a marble that is not blocked does `vy = min(top, vy + GRAVITY)`, then
 `y = min(Y_REST, y + vy)`. Fall distance grows by the y moved while the marble `isFalling`. A
 blocked marble gets `vy = V_ROLL`, stops falling and loses its boost. A marble is blocked when
-(not rising) it is at `Y_REST`, or a live, non-emerging, non-traversing ant is below it within
+(not rising) it is at `Y_REST` (in the original; the port bounces it instead: see "Where the
+port differs on purpose"), or a live, non-emerging, non-traversing ant is below it within
 `D_CONTACT` in its lane (or the Queen anywhere), or a marble with the "held up" flag is below
-it within `D_SPACING` in its lane. An ant contact, a queue and the rest line all set "held
-up" (the rest line only in the port: see "Where the port differs on purpose"), so a queue
+it within `D_SPACING` in its lane. An ant contact and a queue set "held up", so a queue
 grows up a chain of marbles. Marbles are processed lowest first (largest y first), so a queue
 forms in one tick. A queued marble is not "touching an ant": it deals no drop damage and its
 bomb fuse does not run, but a queued Glass still shatters. Any contact with an ant ends the
@@ -157,8 +158,8 @@ Notes:
   marble at 0 HP or below therefore still acts, blocks and is chewed until then, and a Bomb
   chewed to death explodes at the end of the next tick's marble phase.
 - The Twin's second shot fires 10 t after the first whether or not an ant is still below.
-- Glass shatters the first tick it is blocked while not rising (ant, rest line or a queue),
-  before moving. It still deals its drop damage that tick.
+- Glass shatters the first tick it is blocked while not rising (ant, rest line or a queue;
+  in the port an ant or a queue, since the rest line bounces it), before moving. It still deals its drop damage that tick.
 
 ### Damage to marbles
 
@@ -556,7 +557,8 @@ The port follows the code. `rules-checker` should not report these as drift.
   armored #21, spitter #26" and "mite ~9th, digger ~15th" are each one early. The code's tests
   are `index > 6` and so on, 0-based, so the first ant that can be fast is the 8th. The order
   of the rolls decides which type wins.
-- **Where marbles stop:** at 30 above the exit (`Y_REST`), not at the exit.
+- **Where marbles stop:** at 30 above the exit (`Y_REST`), not at the exit (the port bounces
+  them there instead).
 - **Queues:** marbles queue behind any held-up marble, not only one an ant is stopping, and
   Glass shatters in a queue too.
 - **Bomb and Queen:** the 1.6-lane reach does not apply to the Queen; she is hit by y distance
@@ -570,12 +572,21 @@ The port follows the code. `rules-checker` should not report these as drift.
 
 ## Where the port differs on purpose
 
-- **Marbles stack at the rest line.** A marble at `Y_REST` is "held up", as one on an ant
-  is, so marbles that follow it down its lane queue `D_SPACING` apart above it, where the
-  original's pass through and overlap there (the user's choice, 2026-12-13). A queued Glass
-  shatters, as in any queue (at the top of the stack, not the rest line); a queue deals no
-  drop damage and runs no fuse. A stacked marble stops above any track piece lower in its
-  lane, so the piece never acts on it.
+- **Marbles bounce off the rest line** (the user's choice, 2026-12-16), where the
+  original's stop there. A marble at `Y_REST` that nothing stops (no ant under it, no
+  held-up marble: those are checked first) bounces the next tick: `vy = -V_BOUNCE`, the
+  least speed that carries it from `Y_REST` up to `Y_DROP_MIN` (the highest drop line) as
+  the port steps it (`tools/rules_gen.py`, `bounce_v`), so it always gets back to the top.
+  It rises under gravity through everything, as a sprung marble does: ants, marbles and
+  track pieces stop, hurt or trigger only a marble moving down (an ant still chews a rising
+  marble for the few ticks it is within `D_CONTACT` above it, as for a sprung one). Then it
+  falls again and bounces again, for
+  as long as nothing stops it. The bounce clears its boost and its fall distance and
+  leaves it falling, so its fall back down counts for drop damage from the top. A Glass
+  bounces too, and shatters only on an ant or a queue. With nothing at the rest line,
+  marbles no longer stack there (the port's earlier rule, 2026-12-13: a marble at `Y_REST`
+  was held up and marbles queued above it). The golden runs keep the original's rest line
+  (`TEST_SCRIPT` 2), as do the test carts that use it only to hold a marble still.
 - **Fixed 60 Hz step.** The original steps by the frame's real time, capped at 0.05 s. The
   port steps 1/60 s every tick.
 - **Timers are whole ticks,** `round(s x 60)`. The original at a 1/60 s step counts a float

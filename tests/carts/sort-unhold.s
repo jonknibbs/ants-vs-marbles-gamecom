@@ -4,7 +4,7 @@
 ; nothing moves after, so only unhold's flag (lanes_stale bit 2) gets it sorted.
 TEST_STATE = 1                  ; ST_PLAY
 TEST_LEVEL = 1
-TEST_SCRIPT = 1
+TEST_SCRIPT = 2                 ; a script, and the original's rest line (no bounce) to hold a marble
 DEV_CASH = 0
 TEST_SAVE = 0
         .include "../../src/rules.s"

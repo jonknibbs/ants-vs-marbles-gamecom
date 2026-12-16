@@ -212,6 +212,7 @@ def constants() -> list[tuple[str, int, str] | str]:
     k("GRAVITY", rnd(500 * S / FPS / FPS * 65536), "500 px/s/s, added each tick")
     k("V_MAX", v816(420), "420 px/s")
     k("V_BOOST", v816(720), "720 px/s")
+    k("V_BOUNCE", bounce_v(), "the port's: up from Y_REST to Y_DROP_MIN")
     k("D_CONTACT", d88(46))
     k("D_SPACING", d88(54))
     k("T_SLIDE", ticks(0.35), "0.35 s across one lane")
@@ -367,6 +368,25 @@ def ease(n: int) -> list[int]:
         p = kk / n
         out.append(rnd(p * p * (3 - 2 * p) * 65536))
     return out
+
+
+def bounce_v() -> int:
+    """The port's own bounce (docs/rules.md, where the port differs): the least speed, 8.16 px
+    a tick, that carries a marble from Y_REST up to Y_DROP_MIN, stepped as the cart steps it
+    (vy += GRAVITY, then y += vy, in 8.16)."""
+    g = rnd(500 * S / FPS / FPS * 65536)
+    rest, top = y88(510) << 8, y88(32) << 8
+    def apex(v: int) -> int:
+        y, vy = rest, -v
+        while True:
+            vy += g
+            if vy >= 0:
+                return y
+            y += vy
+    v = 0
+    while apex(v) > top:
+        v += 1
+    return v
 
 
 def spring_v(strength: int, y: int) -> int:

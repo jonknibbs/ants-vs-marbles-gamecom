@@ -1,0 +1,68 @@
+# The bounce (the port's own rule: docs/rules.md, Where the port differs; play.s, bounce),
+# tests/carts/bounce.s. Records MS (26) bytes apart: y +2, vy +5, fall distance +11, flags +14.
+# - Lane 0, no ants: a Gold placed at 160 reaches the rest line (168, $A80000) on tick 14.
+#   Tick 15 bounces it: vy -V_BOUNCE + GRAVITY ($FCF227), y $A4F227, fall distance 0, still
+#   falling (MF_FALL, flags 01). It rises to $2888AE on tick 97, just above Y_DROP_MIN
+#   ($2889.00), the least speed that reaches it; tick 98 it falls again (vy $000508).
+# - Lane 1: a Gold dropped at 80 on a boost (y 100) is boosted (flags 03, V_BOOST $033333);
+#   the bounce clears the boost (flags 01) and its fall distance.
+# - Lane 2: a Steel placed at 160 under a basic ant (3000 HP, $BB8, at 119) bounces and
+#   rises through it untouched (flags 01, the ant's HP whole); it falls back from the top
+#   and lands on the ant: 61.16 px fallen ($3D28), 18 drop damage (3000 -> 2982, $BA6),
+#   held and touching (flags 0C), V_ROLL.
+# - Lane 3: a Gold placed at 160 over a basic ant at 180 (3000 HP) lands on it at $A7B40A,
+#   0.3 px above the rest line, 11.8 px over the ant: held and touching (0C), V_ROLL, and it
+#   never bounces (still there at frame 120). (A marble on an ant can't reach the rest line
+#   itself: D_CONTACT stops it first.)
+# - Lane 4: a Glass placed at 160 with nothing under it bounces whole (flags 01, no shards).
+# - Lane 2 again: a Gold placed at 160 on tick 200 (slot 5, +130) bounces and rises through
+#   the ant and the Steel held on it (by frame 250 at $58, above both, rising, flags 01):
+#   the Steel stays held (0C) and the ant's HP stays 2982. Lane 3's Gold is still held.
+description = "Bounce: off the rest line up to Y_DROP_MIN and down again; the boost lost; rising through an ant, then landing on it from the top; held on an ant at the bottom; Glass bounces whole"
+source = "tests/carts/bounce.s"
+open_bios = true
+frames = 250
+
+[[check]]
+frame = 21
+ram = ["@play_ticks+1=0E", "@marbles+2=A8", "@marbles+3=00", "@marbles+4=00", "@marbles+14=01"]
+
+[[check]]
+frame = 22
+ram = ["@marbles+2=A4", "@marbles+3=F2", "@marbles+4=27", "@marbles+5=FC", "@marbles+6=F2",
+       "@marbles+7=27", "@marbles+11=00", "@marbles+12=00", "@marbles+13=00", "@marbles+14=01"]
+
+[[check]]
+frame = 40
+ram = ["@marbles+31=03", "@marbles+32=33", "@marbles+33=33", "@marbles+40=03",
+       "@marbles+54=71", "@marbles+57=FD", "@marbles+66=01", "@ants+7=0B", "@ants+8=B8"]
+
+[[check]]
+frame = 60
+ram = ["@marbles+31=FD", "@marbles+37=00", "@marbles+38=00", "@marbles+39=00", "@marbles+40=01"]
+
+[[check]]
+frame = 103
+ram = ["@play_ticks+1=61", "@marbles+2=28", "@marbles+3=88", "@marbles+4=AE", "@marbles+5=FF",
+       "@marbles+6=FB", "@marbles+7=8D"]
+
+[[check]]
+frame = 104
+ram = ["@marbles+5=00", "@marbles+6=05", "@marbles+7=08"]
+
+[[check]]
+frame = 120
+ram = ["@n_marbles=05", "@n_shards=00", "@marbles+80=A7", "@marbles+81=B4", "@marbles+82=0A",
+       "@marbles+83=00", "@marbles+84=55", "@marbles+85=55", "@marbles+92=0C",
+       "@marbles+106=2D", "@marbles+118=01"]
+
+[[check]]
+frame = 180
+ram = ["@marbles+54=65", "@marbles+57=00", "@marbles+58=55", "@marbles+59=55", "@marbles+63=00",
+       "@marbles+64=3D", "@marbles+65=28", "@marbles+66=0C", "@ants+7=0B", "@ants+8=A6",
+       "@marbles+80=A7", "@marbles+81=B4", "@marbles+92=0C"]
+
+[[check]]
+frame = 250
+ram = ["@n_marbles=06", "@marbles+54=65", "@marbles+66=0C", "@marbles+132=58", "@marbles+135=FE",
+       "@marbles+144=01", "@ants+7=0B", "@ants+8=A6", "@marbles+80=A7", "@marbles+92=0C"]
