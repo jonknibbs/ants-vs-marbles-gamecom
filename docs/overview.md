@@ -310,17 +310,23 @@ that overflows its 8 KiB, or a font that lands at the wrong address, fails the b
  6000-7FFF  MMU3: bank $21 data, or $23 / $26 / $22 during a farcall
  A000-BFFF  VRAM page 0   } 200x160 at 2 bits a pixel, column-major:
  C000-DFFF  VRAM page 1   } 40 bytes per screen column
- E000-F7FF  the game's working memory (6 KiB)
+ E000-E003  the BIOS's store (empty: F0 00 00 FF)
+ E004-F3FB  the game's working memory
+ F3FC-F3FF  the store's signature (AA AA AA AA)
+ F400-F7FF  the game's working memory
  F800-FFFF  the BIOS's, including the save records
 ```
 
 ### The game's working memory
 
-All live state fits in the 6 KiB at `E000-F7FF`. Everything is statically allocated at
+All live state fits in `E004-F3FB` and `F400-F7FF`, about 6 KiB. The rest of `E000-F3FF` is
+the BIOS's battery-backed store (the phone book's) and its signature: the game keeps them as
+an empty, signed store, or the BIOS would wipe battery RAM, every save, at the next power-on.
+With data in the store at launch the game asks first. Everything is statically allocated at
 assembly time; there is no heap. The full map is in
 `docs/ram.md`:
 
-- **The status block** (`E000-E01F`, 32 bytes) holds the numbers the tests read: the state,
+- **The status block** (`E004-E023`, 32 bytes) holds the numbers the tests read: the state,
   the level, crumbs, ants alive and left, the last hit's damage, an error code, frame and tick
   counters, the buttons held, the last touch, and sound. Its addresses **never move**, so a
   test written months ago still reads the right byte.
@@ -416,7 +422,7 @@ scenarios compare the port's numbers to them (after the 4/15 scale).
 | **`gcs`** | Game.com Studio's command-line tool: the assembler (`gcs asm`), the image packer (`gcs img`), the header checker (`gcs cartinfo`) |
 | **Scenario** | One headless test: a cart, inputs over time, and expected RAM values (TOML) |
 | **SM8521** | The Game.com's Sharp 8-bit CPU |
-| **Status block** | `E000-E01F`: the RAM fields tests read, at addresses that never move |
+| **Status block** | `E004-E023`: the RAM fields tests read, at addresses that never move |
 | **Test cart** | A ROM built from the same sources with `TEST_*` switches set |
 | **Tick** | One step of game logic, about 1/60 s, counted from Timer1 |
 | **Timer1** | The hardware timer whose interrupt paces the game |

@@ -51,7 +51,7 @@ OUT = ROOT / "out" / "golden"
 
 AS, MS, SS, DRS, SHS = 26, 26, 4, 12, 9        # game.s: record sizes
 SNAP_ANTS, SNAP_DROPS, SNAP_SHARDS = 2, 4, 2    # game.s: what OP_SNAP copies
-SNAP_SLOTS = 5                                  # game.s: snapshots a run (more: run again)
+SNAP_SLOTS = 4                                  # game.s: snapshots a run (more: run again)
 SCS = 4                                         # game.s: a schedule record
 # The port sums spawn times in 16.8 ticks (1/256-tick gaps, the random part truncated); in
 # levels 1 to 10 they are at most 0.036 tick off the original's floats, so a spawn the

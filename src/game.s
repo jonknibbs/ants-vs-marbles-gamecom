@@ -13,7 +13,9 @@
 ;   TEST_LEVEL   the level ST_PLAY starts (1-10); 1 in the release cart
 ;   TEST_SAVE    0 in the release cart; 1-10: boot first writes a save record of that level
 ;                reached into the BIOS's table, as a game played before would have left it
-;                (test_save); $80 + n: the same with a wrong check byte, to be ignored
+;                (test_save); $80 + n: the same with a wrong check byte, to be ignored;
+;                $40 (with or without those): the BIOS's store holds an entry at launch, as
+;                the phone book might leave it (test_store), so store_check asks first
 ;   TEST_SCRIPT  1: the entry file defines `test_script` (after tables.s, at `.bank $22`,
 ;                `.org $6000`), a list of timed spawns and drops that replaces the level's
 ;                schedule (play.s, run_script; script_fetch maps it at MMU3 to read it)
@@ -289,8 +291,8 @@ DEV_CRUMBS = 9999                ; DEV_CASH: the crumbs each level starts with
         .if (TEST_LEVEL < 1) | (TEST_LEVEL > LEVEL_TUTOR)
         .error "TEST_LEVEL: 1-10, LEVEL_FREE (11) or LEVEL_TUTOR (12)"
         .endif
-        .if ((TEST_SAVE & $7F) > 10) | ((TEST_SAVE != 0) & ((TEST_SAVE & $7F) == 0))
-        .error "TEST_SAVE: 0, 1-10 or $80 + 1-10"
+        .if ((TEST_SAVE & $3F) > 10) | (((TEST_SAVE & $BF) != 0) & ((TEST_SAVE & $3F) == 0))
+        .error "TEST_SAVE: 0, 1-10 or $80 + 1-10, and $40 or not"
         .endif
 
 ; --- timing: Timer1 ticks 60 times a second
@@ -356,39 +358,46 @@ TIMER1_VECTOR = $0102           ; the RAM vector the BIOS's Timer1 stub calls th
 TIMER1_BANK = $A6               ; and the memory bank it maps at MMU2 first
 
 ; ================================================================= RAM
-; Extended RAM, E000-F7FF, is the game's; F800- belongs to the BIOS. Labels here only name
-; addresses. docs/ram.md is the map.
-        .org $E000
+; Extended RAM, E000-FFFF, is battery-backed. E000-F3FB is the BIOS's store (the phone book's,
+; it seems): a chain from E000 of F0-tagged entries ending in FF, F0 00 00 FF when empty;
+; F3FC-F3FF hold its signature, AA AA AA AA. At power-on the BIOS keeps battery RAM only if
+; the signature and the chain are whole, and clears all of it, every save record too, if not.
+; So the game leaves E000-E003 and F3FC-F3FF as an empty store with its signature (boot
+; writes them; with data in the store it asks first: store_check) and uses E004-F3FB and
+; F400-F7FF. F800- is the BIOS's. Labels here only name addresses. docs/ram.md is the map.
+STORE = $E000                   ; the BIOS's store: F0 00 00 FF, empty
+STORE_SIG = $F3FC               ; its signature: AA AA AA AA
+        .org $E004
 ram_start:
 ; --- the status block: what tests read, at fixed addresses. Never move or reorder a
 ; field once a scenario uses it; add new ones in the spare bytes at the end.
-STATUS = $E000
+STATUS = $E004
 STATUS_SIZE = 32
-game_state:  .ds 1              ; E000 ST_*
-screen:      .ds 1              ; E001 SCR_*: the last screen drawn in full
-level:       .ds 1              ; E002 campaign level 1-10; LEVEL_FREE, LEVEL_TUTOR
-crumbs:      .ds 2              ; E003 binary, big-endian
-ants_alive:  .ds 1              ; E005 ants on the board
-ants_left:   .ds 1              ; E006 ants still to come this level
-ants_killed: .ds 1              ; E007
-last_damage: .ds 2              ; E008 the last impact's damage, in the original's HP
-error:       .ds 1              ; E00A ERR_*
-build_flags: .ds 1              ; E00B BUILD_FLAGS: 0 in the release cart
-play_ticks:  .ds 2              ; E00C ticks run in play this level; stops while paused
-frames:      .ds 2              ; E00E pages shown (one per frame drawn), wrapping
-dropped:     .ds 2              ; E010 ticks run with no frame drawn after them, at most FFFF
-pad:         .ds 1              ; E012 buttons held: U D L R Menu Pause Sound A (bits 0-7)
-pad2:        .ds 1              ; E013 B C Power D (bits 0-3), touch (bit 7)
-touch_col:   .ds 1              ; E014 the last cell of the touch grid touched (0-12)
-touch_row:   .ds 1              ; E015 (0-9)
-lost:        .ds 2              ; E016 ticks skipped, more than MAX_CATCH_UP behind (the game ran slow), at most FFFF
-reached:     .ds 1              ; E018 the last level open in the level menu, 1-10 (saved)
-sfx:         .ds 1              ; E019 the sound effect playing (SFX_*), 0: none
-sfx_req:     .ds 1              ; E01A the effect asked for this tick (the highest SFX_*), 0: none
-sfx_note:    .ds 1              ; E01B the playing effect's next note, an offset in sfx_notes
-sfx_t:       .ds 1              ; E01C ticks left in its note
-sfx_mute:    .ds 1              ; E01D bit 0: muted; bit 6: the Sound button held at the last pass
-sfx_seen:    .ds 1              ; E01E `ticks` at sound_tick's last pass
+game_state:  .ds 1              ; E004 ST_*
+screen:      .ds 1              ; E005 SCR_*: the last screen drawn in full
+level:       .ds 1              ; E006 campaign level 1-10; LEVEL_FREE, LEVEL_TUTOR
+crumbs:      .ds 2              ; E007 binary, big-endian
+ants_alive:  .ds 1              ; E009 ants on the board
+ants_left:   .ds 1              ; E00A ants still to come this level
+ants_killed: .ds 1              ; E00B
+last_damage: .ds 2              ; E00C the last impact's damage, in the original's HP
+error:       .ds 1              ; E00E ERR_*
+build_flags: .ds 1              ; E00F BUILD_FLAGS: 0 in the release cart
+play_ticks:  .ds 2              ; E010 ticks run in play this level; stops while paused
+frames:      .ds 2              ; E012 pages shown (one per frame drawn), wrapping
+dropped:     .ds 2              ; E014 ticks run with no frame drawn after them, at most FFFF
+pad:         .ds 1              ; E016 buttons held: U D L R Menu Pause Sound A (bits 0-7)
+pad2:        .ds 1              ; E017 B C Power D (bits 0-3), touch (bit 7)
+touch_col:   .ds 1              ; E018 the last cell of the touch grid touched (0-12)
+touch_row:   .ds 1              ; E019 (0-9)
+lost:        .ds 2              ; E01A ticks skipped, more than MAX_CATCH_UP behind (the game ran slow), at most FFFF
+reached:     .ds 1              ; E01C the last level open in the level menu, 1-10 (saved)
+sfx:         .ds 1              ; E01D the sound effect playing (SFX_*), 0: none
+sfx_req:     .ds 1              ; E01E the effect asked for this tick (the highest SFX_*), 0: none
+sfx_note:    .ds 1              ; E01F the playing effect's next note, an offset in sfx_notes
+sfx_t:       .ds 1              ; E020 ticks left in its note
+sfx_mute:    .ds 1              ; E021 bit 0: muted; bit 6: the Sound button held at the last pass
+sfx_seen:    .ds 1              ; E022 `ticks` at sound_tick's last pass
         .if $ > STATUS + STATUS_SIZE
         .error "the status block is full"
         .endif
@@ -471,11 +480,6 @@ sched_rec:   .ds 2              ; build_sched: the level's CAMPAIGN record
 dirty_n:     .ds 2              ; rectangles drawn on page 0, page 1
 ants:        .ds ANT_SLOTS * AS
 marbles:     .ds MARBLE_SLOTS * MS
-shots:       .ds SHOT_SLOTS * SS
-drops:       .ds DROP_SLOTS * DRS
-shards:      .ds SHARD_SLOTS * SHS
-pieces:      .ds PIECE_SLOTS * PSZ
-sched:       .ds SCHED_SLOTS * SCS
 order:       .ds MARBLE_SLOTS   ; marble indexes, lowest first (play.s, sort_marbles)
 lanes_stale: .ds 1              ; bit 0: the ants' lane lists need making again; bit 1: the marbles'; bit 2: order[] may be out of order
 a_head:      .ds 2 * LANES      ; each lane's first ant (its address, 0: none), table order
@@ -490,7 +494,7 @@ q_prev = remap + 4 * LANES      ;   address, 0: none), and the last before it at
         .endif                  ;   a_ymax are for contact_ants (ant_spans)
 dirty:       .ds DIRTY_MAX * 4  ; page 0's
 dirty1:      .ds DIRTY_MAX * 4  ; page 1's, straight after
-ram_end:                        ; boot clears ram_start..ram_end
+ram_end:                        ; boot clears STORE..ram_end and high_start..high_end
         .if TEST_SCRIPT
 ; OP_SNAP's copies, for comparing with the original's trace: n_ants, n_marbles, the first
 ; SNAP_ANTS ants, the first marble, the first two shots, n_drops, the first SNAP_DROPS
@@ -501,7 +505,7 @@ SNAP_ANTS = 2
 SNAP_DROPS = 4
 SNAP_SHARDS = 2
 SNAP_SIZE = 2 + SNAP_ANTS * AS + MS + 2 * SS + 1 + SNAP_DROPS * DRS + 2 + 2 * N_BAR_ITEMS + 1 + SNAP_SHARDS * SHS + 2
-SNAP_SLOTS = 5
+SNAP_SLOTS = 4
         .if SNAP_SIZE > 255
         .error "SNAP_SIZE must fit a byte"
         .endif
@@ -509,8 +513,23 @@ snap_n:      .ds 1
 snaps:       .ds SNAP_SLOTS * SNAP_SIZE
 script_e:    .ds 6              ; script_fetch: a copy of the entry at script_ptr, out of bank $22
         .endif
+        .if ram_end + 3 > STORE_SIG
+        .error "boot's clear would reach the BIOS's signature"
+        .endif
 ram_top:
-        .if ram_top > $F800
+        .if ram_top > STORE_SIG
+        .error "out of extended RAM below the BIOS's signature"
+        .endif
+; --- past the signature, F400-F7FF
+        .org $F400
+high_start:
+shots:       .ds SHOT_SLOTS * SS
+drops:       .ds DROP_SLOTS * DRS
+shards:      .ds SHARD_SLOTS * SHS
+pieces:      .ds PIECE_SLOTS * PSZ
+sched:       .ds SCHED_SLOTS * SCS
+high_end:
+        .if high_end + 3 > $F800        ; the clear writes up to 3 bytes past it
         .error "out of extended RAM"
         .endif
 
@@ -524,7 +543,17 @@ entry:  cmp r2, #0              ; 0: run. 3 (init) comes at power-on and again a
         ret
 
 start:  di
+        push MMU3               ; the BIOS's, should we go back to it (store_check's B)
         mov MMU3, #bank(font)   ; our data bank at 6000-7FFF, for as long as we run
+        .if TEST_SAVE & $40
+        farcall test_store
+        .endif
+        farcall store_check     ; data in the BIOS's store: ask first (farcall keeps carry)
+        br nc, .play
+        pop MMU3                ; B: back to the BIOS's menu, which called us (entry), with
+        ei                      ; its bank at 6000
+        ret
+.play:  pop r0                  ; (the BIOS's MMU3: not needed)
         movw rr0, #tick_irq     ; take over Timer1: the vector, then the handler's bank
         movw TIMER1_VECTOR, rr0
         mov TIMER1_BANK, #bank(tick_irq)
@@ -533,17 +562,38 @@ start:  di
         mov IE0, #IE0_RUN
         mov IE1, #IE1_RUN
         clr SGC                 ; the BIOS leaves sound as it was
-        movw rr0, #ram_start    ; clear our RAM, four bytes a pass (up to 3 past ram_end,
-        clr r2                  ; which is free), so that boot time hardly grows with it
-.clr:   mov (rr0)+, r2
+        movw rr0, #STORE        ; clear our RAM, four bytes a pass (up to 3 past ram_end and
+        clr r2                  ; high_end, which are free), so that boot time hardly grows
+.clr:   mov (rr0)+, r2          ; with it; from STORE, which is written again below
         mov (rr0)+, r2
         mov (rr0)+, r2
         mov (rr0)+, r2
         cmpw rr0, #ram_end
         br c, .clr
+        movw rr0, #high_start
+.clr2:  mov (rr0)+, r2
+        mov (rr0)+, r2
+        mov (rr0)+, r2
+        mov (rr0)+, r2
+        cmpw rr0, #high_end
+        br c, .clr2
+        movw rr0, #STORE        ; the BIOS's store, empty, and its signature: so the BIOS
+        mov r2, #$F0            ; keeps battery RAM at the next power-on (and under the open
+        mov (rr0)+, r2          ; BIOS, which has no store, too)
+        clr r2
+        mov (rr0)+, r2
+        mov (rr0)+, r2
+        mov r2, #$FF
+        mov @rr0, r2
+        movw rr0, #STORE_SIG
+        mov r2, #$AA
+        mov (rr0)+, r2
+        mov (rr0)+, r2
+        mov (rr0)+, r2
+        mov @rr0, r2
         mov r0, #BUILD_FLAGS
         mov build_flags, r0
-        .if TEST_SAVE
+        .if TEST_SAVE & $BF
         farcall test_save
         .endif
         mov r0, #1              ; the levels open: level 1, the save's, and the test cart's
@@ -1914,6 +1964,7 @@ put_string:
 put_char:
         mov r5, text_dim
         xor r5, #3
+put_char_pen:                   ; the same with the pen in r5 (store_check: no RAM yet)
         sub r0, #' '
         clr r2
         mov r3, r0
@@ -2441,7 +2492,31 @@ load_save:
         mov reached, r1
 .bad:   ret
 
-        .if TEST_SAVE
+        .if TEST_SAVE & $40
+; TEST_SAVE $40: the BIOS's store signed, with one entry (F0, its length 1, 'X', a byte,
+; then FF), as the phone book might leave it.
+test_store:
+        movw rr0, #STORE_SIG
+        mov r2, #$AA
+        mov (rr0)+, r2
+        mov (rr0)+, r2
+        mov (rr0)+, r2
+        mov @rr0, r2
+        movw rr0, #STORE
+        mov r2, #$F0
+        mov (rr0)+, r2
+        mov r2, #1
+        mov (rr0)+, r2
+        mov r2, #'X'
+        mov (rr0)+, r2
+        clr r2
+        mov (rr0)+, r2
+        mov r2, #$FF
+        mov @rr0, r2
+        ret
+        .endif
+
+        .if TEST_SAVE & $BF
 ; TEST_SAVE: our record in the table's first slot, as a game played before would leave it.
 test_save:
         movw rr2, #RECORDS
@@ -2452,9 +2527,9 @@ test_save:
         mov (rr2)+, r0
         mov r0, #SAVE_MAGIC
         mov (rr2)+, r0
-        mov r0, #TEST_SAVE & $7F
+        mov r0, #TEST_SAVE & $3F
         mov (rr2)+, r0
-        mov r0, #(TEST_SAVE & $7F) ^ SAVE_KEY ^ ((TEST_SAVE >> 7) & 1)
+        mov r0, #(TEST_SAVE & $3F) ^ SAVE_KEY ^ ((TEST_SAVE >> 7) & 1)
         mov (rr2)+, r0
         ret
         .endif
@@ -2545,5 +2620,81 @@ card_5:
         .db (SCREEN_W - 28 * CHAR_W) / 2, "PAUSE PAUSES THE GAME, AND B", 0
         .db (SCREEN_W - 24 * CHAR_W) / 2, "PUTS BACK A HELD MARBLE.", 0
         .db (SCREEN_W - 26 * CHAR_W) / 2, "YOU ARE READY FOR LEVEL 1.", 0
+        .db $FF
+;
+; Before boot clears our RAM: is the BIOS's store (STORE) empty? The console's BIOS leaves it
+; F0 00 00 FF, signed at STORE_SIG, unless something was saved there; the open BIOS keeps no
+; store (no signature). Empty or unsigned, it returns at once. Otherwise our RAM holds that
+; data, so a screen says playing erases it: A returns carry clear (boot then empties the
+; store), B carry set (start returns to the BIOS's shell, its menu: the emulator's
+; docs/bios-map.md, Cartridge launch). Uses registers and the stack only: our RAM is the
+; store's until A.
+; Interrupts are off. (The BIOS's warm-boot check: kernel 4BE7, the chain's walk 5685.)
+WARN_X = 4
+WARN_Y = 28
+WARN_LINE = 12
+store_check:
+        movw rr0, #STORE_SIG
+        mov r3, #4
+.sig:   mov r2, (rr0)+
+        cmp r2, #$AA
+        br nz, .ok              ; not signed: no store to keep
+        dbnz r3, .sig
+        movw rr0, #STORE
+        mov r2, (rr0)+
+        cmp r2, #$F0
+        br nz, .ask
+        mov r2, (rr0)+
+        or r2, (rr0)+           ; F0 00 00: the empty entry
+        br nz, .ask
+        mov r2, @rr0
+        cmp r2, #$FF            ; and the chain ends
+        br nz, .ask
+.ok:    clrc
+        ret
+.ask:   bclr LCDC, #6           ; show page 0
+        call clear_screen
+        movw rr10, #s_store
+        movw rr12, #VRAM0 + WARN_X * COLUMN + WARN_Y / 4
+.line:  mov r0, (rr10)+         ; the lines, each ending in 0; $FF after the last
+        cmp r0, #$FF
+        br z, .keys
+        pushw rr12
+.ch:    cmp r0, #0
+        br z, .eol
+        mov r5, #3
+        call put_char_pen
+        mov r0, (rr10)+
+        br .ch
+.eol:   popw rr12
+        addw rr12, #WARN_LINE / 4
+        br .line
+.keys:  call .pad               ; wait for A and B to be let go (A may have launched us)
+        br nz, .keys
+.wait:  call .pad
+        br z, .wait
+        bbs r0, #7, .ok         ; A: play
+        setc                    ; B: carry, and start returns to the BIOS's shell
+        ret
+; A (bit 7) and B (bit 0) in r0, 1 while held; Z when neither.
+.pad:   mov P1, #$FF
+        mov P2, #$7F
+        mov r0, P0
+        com r0
+        and r0, #$80
+        mov r1, P1
+        com r1
+        and r1, #1
+        or r0, r1
+        ret
+s_store:
+        .db "THIS GAME.COM HAS PHONE BOOK OR", 0
+        .db "OTHER DATA IN ITS MEMORY.", 0
+        .db "ANTS VS MARBLES NEEDS THAT", 0
+        .db "MEMORY, AND PLAYING ERASES IT.", 0
+        .db 0
+        .db 0
+        .db "A  ERASE IT AND PLAY", 0
+        .db "B  BACK TO THE MENU", 0
         .db $FF
 code23_end:                     ; tables.s's intro data goes on from here

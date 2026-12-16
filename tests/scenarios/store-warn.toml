@@ -1,0 +1,22 @@
+# The BIOS's store (E000-F3FB, the phone book's) holds an entry at launch (TEST_SAVE $40:
+# F0 01 'X' 00 FF, signed at F3FC), under the console's BIOS. store_check runs before boot
+# clears our RAM: the store is still whole (game_state, E004, is the chain's FF) and the
+# warning is up, hashed (looked at once, 2026-12-16: four lines on the phone book's data,
+# then "A  ERASE IT AND PLAY" and "B  BACK TO THE MENU"). A erases it: the store left empty
+# and signed (F0 00 00 FF, AA AA AA AA), so the BIOS keeps battery RAM, and the title is up.
+description = "Data in the BIOS's store: the warning before RAM is touched; A empties the store and plays"
+source = "tests/carts/store-warn.s"
+frames = 1130
+tap = ["700:30:40:30"]
+press = ["1100:a:3"]
+
+[[check]]
+frame = 1095
+hash = "F815C674"
+ram = ["E000=F0", "E001=01", "E002=58", "E003=00", "E004=FF",
+       "F3FC=AA", "F3FD=AA", "F3FE=AA", "F3FF=AA"]
+
+[[check]]
+frame = 1130
+ram = ["E000=F0", "E001=00", "E002=00", "E003=FF", "F3FC=AA", "F3FD=AA", "F3FE=AA",
+       "F3FF=AA", "@game_state=00", "@screen=01", "@build_flags=10", "@error=00"]
