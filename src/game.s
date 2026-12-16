@@ -14,6 +14,7 @@
 ;   TEST_SAVE    0 in the release cart; 1-10: boot first writes a save record of that level
 ;                reached into the BIOS's table, as a game played before would have left it
 ;                (test_save); $80 + n: the same with a wrong check byte, to be ignored;
+;                $20 + n: the record in 0.2.0's layout (our three bytes first, no name);
 ;                $40 (with or without those): the BIOS's store holds an entry at launch, as
 ;                the phone book might leave it (test_store), so store_check asks first
 ;   TEST_SCRIPT  1: the entry file defines `test_script` (after tables.s, at `.bank $22`,
@@ -291,8 +292,8 @@ DEV_CRUMBS = 9999                ; DEV_CASH: the crumbs each level starts with
         .if (TEST_LEVEL < 1) | (TEST_LEVEL > LEVEL_TUTOR)
         .error "TEST_LEVEL: 1-10, LEVEL_FREE (11) or LEVEL_TUTOR (12)"
         .endif
-        .if ((TEST_SAVE & $3F) > 10) | (((TEST_SAVE & $BF) != 0) & ((TEST_SAVE & $3F) == 0))
-        .error "TEST_SAVE: 0, 1-10 or $80 + 1-10, and $40 or not"
+        .if ((TEST_SAVE & $1F) > 10) | (((TEST_SAVE & $BF) != 0) & ((TEST_SAVE & $1F) == 0))
+        .error "TEST_SAVE: 0, 1-10, $80 + 1-10 or $20 + 1-10, and $40 or not"
         .endif
 
 ; --- timing: Timer1 ticks 60 times a second
@@ -354,6 +355,9 @@ PROGRAM_ID = $4156              ; our record's id ('AV'), in the header too
 ; Our record's data (save_level, load_save): SAVE_MAGIC, the level reached (1-10), and that
 ; level XOR SAVE_KEY. A new record's data is not cleared, so anything else is no save.
 SAVE_MAGIC = $A7
+SAVE_NAME_LEN = 11              ; the BIOS's High Score list shows a record's data as a name
+SAVE_AT = SAVE_NAME_LEN + 4     ; ending in $01, then a score, text ending in 0: ours is the
+                                ; level reached; our three bytes come after (save_level)
 SAVE_KEY = $5A
 IRQ_TAIL = $2142                ; how a Timer1 handler returns (restores MMU2, iret)
 TIMER1_VECTOR = $0102           ; the RAM vector the BIOS's Timer1 stub calls through
@@ -1025,16 +1029,37 @@ save_level:
         popw rr12
         popw rr10
         mov MMU3, #bank(font)   ; our data bank, should the BIOS have moved it
-        mov r0, #SAVE_MAGIC
-        mov @rr8, r0
+        movw rr0, #save_name    ; the name the High Score list shows, and its $01
+        mov r2, #SAVE_NAME_LEN + 1
+.name:  mov r3, (rr0)+
+        mov (rr8)+, r3
+        dbnz r2, .name
+        mov r0, reached         ; its score: the level reached, two characters (right-aligned
+        mov r1, #' '            ; in the list)
+        cmp r0, #10
+        br c, .units
+        mov r1, #'1'
+        sub r0, #10
+.units: mov (rr8)+, r1
+        add r0, #'0'
+        mov (rr8)+, r0
+        clr r0
+        mov (rr8)+, r0          ; the score's end
+        mov r0, #SAVE_MAGIC     ; then ours, at SAVE_AT
+        mov (rr8)+, r0
         mov r0, reached
-        mov 1(rr8), r0
+        mov (rr8)+, r0
         xor r0, #SAVE_KEY
-        mov 2(rr8), r0
+        mov @rr8, r0
         ret
 .svc:   pushw rr6               ; the system call convention; the BIOS returns to our caller
         mov r7, #SVC_SAVE
         jmp SVC_GATE
+save_name:
+        .db "ANT MARBLES", 1    ; 11 characters at most: a 12th runs into the score
+        .if $ - save_name != SAVE_NAME_LEN + 1
+        .error "save_name must be SAVE_NAME_LEN characters and its $01"
+        .endif
 
 ; Go to state r0 (ST_TITLE, ST_MENU, ST_WON, ST_LOST or ST_CARD) and draw its screen (draw_state,
 ; in bank $23). Uses r0-r15.
@@ -2528,9 +2553,13 @@ load_save:
         ret
 .found: addw rr2, #RECORD_DATA
         mov r0, @rr2
+        cmp r0, #SAVE_MAGIC     ; 0.2.0's record: our three bytes first, no name
+        br z, .ours
+        addw rr2, #SAVE_AT      ; now: after the name and score the High Score list shows
+        mov r0, @rr2
         cmp r0, #SAVE_MAGIC
         br nz, .bad
-        mov r1, 1(rr2)
+.ours:  mov r1, 1(rr2)
         mov r0, r1
         xor r0, #SAVE_KEY
         mov r3, 2(rr2)
@@ -2568,21 +2597,31 @@ test_store:
         .endif
 
         .if TEST_SAVE & $BF
-; TEST_SAVE: our record in the table's first slot, as a game played before would leave it.
+; TEST_SAVE: our record in the table's first slot, as a game played before would leave it
+; (in 0.2.0's layout with $20).
+TS_LEVEL = TEST_SAVE & $1F
+TS_CHECK = TS_LEVEL ^ SAVE_KEY ^ ((TEST_SAVE >> 7) & 1)
 test_save:
         movw rr2, #RECORDS
-        movw rr0, #PROGRAM_ID
-        mov (rr2)+, r0
-        mov (rr2)+, r1
-        clr r0
-        mov (rr2)+, r0
-        mov r0, #SAVE_MAGIC
-        mov (rr2)+, r0
-        mov r0, #TEST_SAVE & $3F
-        mov (rr2)+, r0
-        mov r0, #(TEST_SAVE & $3F) ^ SAVE_KEY ^ ((TEST_SAVE >> 7) & 1)
-        mov (rr2)+, r0
+        movw rr0, #test_record
+        mov r4, #test_record_end - test_record
+.c:     mov r5, (rr0)+
+        mov (rr2)+, r5
+        dbnz r4, .c
         ret
+test_record:
+        .db hi(PROGRAM_ID), lo(PROGRAM_ID), 0
+        .if (TEST_SAVE & $20) == 0
+        .db "ANT MARBLES", 1
+        .if TS_LEVEL < 10
+        .db ' ', '0' + TS_LEVEL
+        .else
+        .db '1', '0' + TS_LEVEL - 10
+        .endif
+        .db 0
+        .endif
+        .db SAVE_MAGIC, TS_LEVEL, TS_CHECK
+test_record_end:
         .endif
 
 ; The title's pictures (draw_title): sheet x, y, w, h, screen x, y.

@@ -1,6 +1,6 @@
 # The won screen after level 10, the last: A goes back to the title. The cart's won screen
 # runs unlock_next at boot, as a win does: level 10 opens nothing past it (reached stays
-# 0A, the cart's level) and writes no save record (FC64, its level byte, stays 00).
+# 0A, the cart's level) and writes no save record (FC73, its level byte, stays 00).
 description = "Won screen after the last level; A returns to the title"
 source = "tests/carts/won10.s"
 open_bios = true
@@ -10,7 +10,7 @@ press = ["40:a:3"]
 [[check]]
 frame = 30
 ram = ["@game_state=03", "@screen=03", "@level=0A", "@build_flags=03",
-       "@reached=0A", "FC64=00"]
+       "@reached=0A", "FC73=00"]
 
 [[check]]
 frame = 41
