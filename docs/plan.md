@@ -658,6 +658,28 @@ Each one ends with its scenarios passing and a review.
      and checks that the system menu is up again and the cart's code no longer runs
      (`frames` in the status block stops, if the BIOS leaves that RAM alone), then taps
      the cart's icon to check that it launches a second time from a clean state.
+   - To do: keep the BIOS's battery RAM. Found under the console's BIOS (2026-12-16): the
+     BIOS warm-boots (keeping its table at `FC60`, the phone book and the calendar, behind
+     "DATA FOUND.. PRESS A TO KEEP") only if `E000` is `F0`, `E003` is `FF` and `F3FC-F3FF`
+     are `AA AA AA AA`. Our boot clears `E000-F44A` for our own variables, so after a game a
+     power cycle cold-boots and wipes every record, ours too. Putting back only `F3FC`
+     still cold-boots; putting back `E000-E003` as well warm-boots with our record kept.
+     `E000` is the status block, which doesn't move, so the bytes are put back before power
+     goes off. Docs/ram.md and the studio's guide say `E000-F7FF` is the game's: corrected
+     too. A scenario under the console's BIOS: win, power off, power on, and the record is
+     still there (`gc-cli` keeps battery RAM only through gc-core's `set_battery_ram`, so the
+     tool may need a flag for it).
+   - To do: the Power button. Our Timer1 handler replaces the BIOS's tick, which reads Power
+     and runs the auto power-off, so Power does nothing in our game (held a second in the
+     emulator). Find the BIOS's power-off and call it on Power (after the bytes above go
+     back), with the same exit as quit to the BIOS needs; an idle power-off too, if the
+     BIOS's own one can't run.
+   - To do: our name in the BIOS's High Score list. The BIOS lists every save record there,
+     reading the bytes after the record's id as the game's name: ours shows as "º◄X" (our
+     check byte, level and check value) with no score. The record gets "ANT MARBLES" ended
+     by `$01` first and our data after it (`load_save` taking the old layout too, or
+     treating it as no save). We keep no score, so the score column stays empty unless a
+     score is added.
 
 ## Risks
 
