@@ -14,7 +14,8 @@
 ;   TEST_SAVE    0 in the release cart; 1-10: boot first writes a save record of that level
 ;                reached into the BIOS's table, as a game played before would have left it
 ;                (test_save); $80 + n: the same with a wrong check byte, to be ignored;
-;                $20 + n: the record in 0.2.0's layout (our three bytes first, no name);
+;                $20 + n: the record in 0.2.0's layout (our three bytes first, no name),
+;                $A0 + n the same with a wrong check byte;
 ;                $40 (with or without those): the BIOS's store holds an entry at launch, as
 ;                the phone book might leave it (test_store), so store_check asks first
 ;   TEST_SCRIPT  1: the entry file defines `test_script` (after tables.s, at `.bank $22`,
