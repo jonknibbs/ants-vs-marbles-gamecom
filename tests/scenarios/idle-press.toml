@@ -1,0 +1,12 @@
+# A press clears the idle count (the idle-off cart under the open BIOS, as idle-open): Menu
+# held from frame 80 for 3 frames, so the count never reaches IDLE_OFF; at frame 150 it is
+# 44, the ticks since the press was let go.
+description = "Idle count: a press clears it"
+source = "tests/carts/idle-off.s"
+open_bios = true
+frames = 150
+press = ["80:menu:3"]
+
+[[check]]
+frame = 150
+ram = ["@idle_t=00", "@idle_t+1=44", "@play_ticks+1=91"]

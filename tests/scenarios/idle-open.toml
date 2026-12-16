@@ -1,0 +1,16 @@
+# The idle count under the open BIOS (the idle-off cart: idle_t 100 ticks short of IDLE_OFF
+# at tick 1). Nothing pressed: it reaches IDLE_OFF (4650) at play tick 101, power_off finds
+# no power-off in the open BIOS and returns, and the count starts again, 2C at frame 150 with
+# play going on. A press clears it instead (idle-press).
+description = "Idle count: reaches 5 minutes and starts again under the open BIOS; a press clears it"
+source = "tests/carts/idle-off.s"
+open_bios = true
+frames = 150
+
+[[check]]
+frame = 100
+ram = ["@idle_t=46", "@idle_t+1=49"]
+
+[[check]]
+frame = 150
+ram = ["@idle_t=00", "@idle_t+1=2C", "@play_ticks+1=91", "@game_state=01"]

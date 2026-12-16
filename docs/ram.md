@@ -94,8 +94,8 @@ from the `.sym` file, so scenarios name them by label. The big tables, at the en
 A table keeps its records packed: one that dies gets $FF in its first byte and the table is
 compacted, so the order is the original's (spawn and placement order matter: a drop or a shot
 hits the first ant in table order). Check the `.sym` file for the space used: in milestone 9
-`ram_end` is `F0F7` in the release cart (of `F3FC`) and `high_end` `F758` (of `F800`); a test
-cart's `script_e` ends at `ram_top` `F3EF`, 13 bytes short of the signature.
+`ram_end` is `F0F9` in the release cart (of `F3FC`) and `high_end` `F758` (of `F800`); a test
+cart's `script_e` ends at `ram_top` `F3F1`, 11 bytes short of the signature.
 
 Scenarios read a record's fields by label and offset, such as `@ants+7` for the first ant's
 HP (16.8: `+7`, `+8`, `+9`) and `@marbles+2` for the first marble's y (8.16). Records are 26

@@ -691,8 +691,16 @@ Each one ends with its scenarios passing and a review.
      no power-off, the bytes at `26C5` aren't the console's BIOS's and Power does nothing.
      Scenarios `power-cycle` (the console's BIOS: win level 1, off, on, launch again, the
      save kept; fails without the vector put back) and `power-open` (fails without the
-     check). Not done: an idle power-off. The BIOS's own (its countdown at `0165`, by its
-     tick) can't run while our tick replaces it.
+     check).
+   - Done: the idle power-off (the user's choice: 5 minutes). The BIOS's own (its countdown
+     at `0165`, by its tick) can't run while our tick replaces it, so `read_input` counts
+     the ticks with nothing held or touched (`idle_t`) and calls `power_off` at `IDLE_OFF`
+     (5 x 60 x `TICKS_PER_S`); any button or touch clears the count. Under the open BIOS
+     `power_off` returns and the count starts again. Tested without the wait: the
+     `idle-off` cart's script winds the count to 100 ticks short. Scenarios `idle-off`
+     (the console's BIOS: the LCD off, the BIOS's vector back), `idle-open` and
+     `idle-press` (the open BIOS: the count's limit, and a press clearing it). A full
+     5 minutes was run once (off at frame 18,845 on the title, launched at about 940).
    - To do: our name in the BIOS's High Score list. The BIOS lists every save record there,
      reading the bytes after the record's id as the game's name: ours shows as "º◄X" (our
      check byte, level and check value) with no score. The record gets "ANT MARBLES" ended
