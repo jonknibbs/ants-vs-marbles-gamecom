@@ -12,5 +12,5 @@ ram = ["@reached=06", "@build_flags=15"]
 
 [[check]]
 frame = 306
-ram = ["@game_state=03", "@reached=06", "FC60=41", "FC61=56", "FC63=A7", "FC64=06",
-       "FC65=5C"]
+ram = ["@game_state=03", "@reached=06", "FC60=41", "FC61=56", "FC72=A7", "FC73=06",
+       "FC74=5C"]

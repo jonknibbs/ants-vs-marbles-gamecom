@@ -701,12 +701,17 @@ Each one ends with its scenarios passing and a review.
      (the console's BIOS: the LCD off, the BIOS's vector back), `idle-open` and
      `idle-press` (the open BIOS: the count's limit, and a press clearing it). A full
      5 minutes was run once (off at frame 18,845 on the title, launched at about 940).
-   - To do: our name in the BIOS's High Score list. The BIOS lists every save record there,
-     reading the bytes after the record's id as the game's name: ours shows as "º◄X" (our
-     check byte, level and check value) with no score. The record gets "ANT MARBLES" ended
-     by `$01` first and our data after it (`load_save` taking the old layout too, or
-     treating it as no save). We keep no score, so the score column stays empty unless a
-     score is added.
+   - Done: our name in the BIOS's High Score list. It lists every save record, reading the
+     record's data as a name ending in `$01` (11 characters at most: a 12th draws a mark
+     over the score), then a score, text ending in 0, drawn right-aligned (found by writing
+     records and looking). Ours showed as "º◄X" (our check byte, level and check value).
+     Now `save_level` writes `ANT MARBLES`, `$01`, the level reached as two characters
+     (the score column: " 2" to "10"), 0, then our three bytes at `SAVE_AT`; `load_save`
+     reads 0.2.0's layout too, so a save made before keeps its levels. `TEST_SAVE` `$20 +
+     n` writes a record in the old layout (`test_save`, from a template now). Scenarios
+     `save-win` (the whole record), `save-old` (0.2.0's record read); `save-keep`,
+     `save-bad`, `won-free`, `won-last`, `power-cycle` read the new offsets. Looked at
+     once in the list under the console's BIOS: "ANT MARBLES 2".
 
 ## Risks
 

@@ -11,7 +11,7 @@ tap = ["40:100:24:3", "50:100:8:3"]
 
 [[check]]
 frame = 10
-ram = ["@game_state=05", "@reached=01", "@menu_pick=01", "FC64=06", "FC65=5D"]
+ram = ["@game_state=05", "@reached=01", "@menu_pick=01", "FC73=06", "FC74=5D"]
 
 [[check]]
 frame = 48

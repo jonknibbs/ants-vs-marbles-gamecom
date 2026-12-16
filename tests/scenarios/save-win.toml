@@ -1,7 +1,9 @@
 # Saving progress (milestone 7.7): a win opens the next level (reached) and writes our save
 # record through the BIOS's service 4C, which makes it and moves it to the table's front
-# (FC60): the id 4156, then SAVE_MAGIC (A7), the level (02) and the level XOR SAVE_KEY
-# (5A: 58). The sched-win cart wins level 1 on tick 302, with no save at boot (reached 01,
+# (FC60): the id 4156, the BIOS's byte, then the name the BIOS's High Score list shows
+# ("ANT MARBLES", FC63-FC6D, ending in 01), its score (" 2": the level reached, ending in
+# 00), then SAVE_MAGIC (A7), the level (02) and the level XOR SAVE_KEY (5A: 58) at
+# FC72-FC74. The sched-win cart wins level 1 on tick 302, with no save at boot (reached 01,
 # no record). The won screen drawn after the BIOS call is checked by one hash (frame 320:
 # "LEVEL CLEAR" and the prompt, as before the call), blessed after looking at it
 # (2026-12-13): its text comes from the font in bank $21 at MMU3, which the call could
@@ -13,12 +15,12 @@ frames = 320
 
 [[check]]
 frame = 304
-ram = ["@game_state=01", "@reached=01", "FC64=00"]
+ram = ["@game_state=01", "@reached=01", "FC73=00"]
 
 [[check]]
 frame = 306
-ram = ["@game_state=03", "@reached=02", "FC60=41", "FC61=56", "FC63=A7", "FC64=02",
-       "FC65=58"]
+ram = ["@game_state=03", "@reached=02", "FC60=41", "FC61=56", "FC63=41", "FC6D=53", "FC6E=01", "FC6F=20",
+       "FC70=32", "FC71=00", "FC72=A7", "FC73=02", "FC74=58"]
 
 [[check]]
 frame = 320

@@ -16,9 +16,12 @@ Extended RAM, `E000-FFFF`, is battery-backed, and not all of it is the game's:
   the Timer1 vector at `0102` and its bank at `A6`.
 
 Our save record is one of
-the BIOS's ten: the id `4156`, the BIOS's byte, then `SAVE_MAGIC` (`A7`), the level reached
-and that level XOR `SAVE_KEY` (`5A`); `src/game.s`, "saving progress". Scenarios check
-`FC60-FC65` by address: the BIOS's table, not the status block, so the BIOS decides where
+the BIOS's ten: the id `4156`, the BIOS's byte, then what the BIOS's High Score list shows,
+the name `ANT MARBLES` ending in `01` and a score, text ending in `00` (ours: the level
+reached, two characters), then `SAVE_MAGIC` (`A7`), the level reached and that level XOR
+`SAVE_KEY` (`5A`) at `FC72-FC74` while ours is first; `src/game.s`, "saving progress".
+`load_save` also reads 0.2.0's record, those three bytes first (`FC63-FC65`). Scenarios check
+`FC60-FC74` by address: the BIOS's table, not the status block, so the BIOS decides where
 records sit (4C puts ours first).
 The labels are in `src/game.s`, under "RAM". `start` clears `E000` up to `ram_end` and
 `high_start` up to `high_end`, then writes the empty store and its signature.
