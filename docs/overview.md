@@ -294,7 +294,7 @@ The game's banks:
 | `$22` | A test cart's script of timed spawns and drops (test carts only) | Mapped by `script_fetch` to copy one entry out |
 | `$23` | Code run outside the tick: title, menus, intros, won and lost screens, saving; with its own copy of the font | `farcall` |
 | `$24`-`$25` | The sprite sheet (`sheet.bin`) | Read by the DMA, by bank number; never mapped for the CPU |
-| `$26` | Tick code that reads no bank `$21` data: the Queen, the Ant Eater, shards, per-lane ant lists | `farcall` |
+| `$26` | Tick code that reads no bank `$21` data: the Queen, the Ant Eater, shards, shots, crumbs, the Bomb's blast and Glass's shattering, removing the dead, item cooldowns, the per-lane ant lists and ranges, sorting the marbles | `farcall` |
 
 `farcall` maps the target bank at `MMU3`, calls the routine, and maps `$21` back. Code in a
 farcalled bank can't see bank `$21`'s data while it runs. That's why bank `$23` carries its

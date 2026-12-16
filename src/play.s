@@ -45,7 +45,7 @@ sim_tick:
         call glove_tick         ; 1: the glove's cooldown, unless a marble is held
         farcall update_shards   ; 2 (bank $26)
         farcall eater_tick      ; 3 (bank $26)
-        call cool_down          ; 4: item cooldowns, the falling-crumb timer, then spawns
+        farcall cool_down       ; 4: item cooldowns, the falling-crumb timer, then spawns
         call crumb_timer        ; whose time has come
         call run_script
         call run_sched
@@ -54,10 +54,10 @@ sim_tick:
         farcall lane_ants       ; (bank $26)
 .lanes:
         call update_marbles     ; 5
-        call update_shots       ; 6
+        farcall update_shots    ; 6
         call update_ants        ; 7, with the lose check
-        call remove_ants        ; 8
-        call update_drops       ; 9
+        farcall remove_ants     ; 8
+        farcall update_drops    ; 9
         mov r0, n_ants          ; 10: won once the schedule is done and no ant is left
         cmp r0, #0
         br nz, .live
@@ -124,19 +124,6 @@ run_sched:
         mov r0, #1
         mov sched_done, r0
 .done:  ret
-
-; Phase 4: each item's cooldown counts down to 0.
-cool_down:
-        movw rr2, #cooldowns
-        mov r4, #N_ITEMS
-.c:     movw rr0, @rr2
-        cmpw rr0, #0
-        br z, .n
-        decw rr0
-        movw @rr2, rr0
-.n:     addw rr2, #2
-        dbnz r4, .c
-        ret
 
 ; ================================================================= ants
 ; rr12 -> ant r0. Keeps r0.
@@ -668,39 +655,6 @@ ant_minus_marble:
         sbc r4, r0
         ret
 
-; Phase 8: ants with no HP go, the rest keep their order.
-remove_ants:
-        movw rr12, #ants
-        mov r0, n_ants
-        mov r15, r0
-        clr r14                 ; any to remove?
-.a:     cmp r15, #0
-        br z, .go
-        call ant_alive
-        br nz, .n
-        mov r0, #$FF
-        mov A_TYPE(rr12), r0
-        inc r14
-        mov r0, ants_killed
-        inc r0
-        mov ants_killed, r0
-.n:     addw rr12, #AS
-        dec r15
-        br .a
-.go:    cmp r14, #0
-        br z, .done
-        mov r0, #SFX_KILL
-        call play_sfx
-        movw rr2, #ants
-        mov r0, n_ants
-        mov r1, #AS
-        call compact
-        mov n_ants, r0
-        mov r0, lanes_stale
-        or r0, #1
-        mov lanes_stale, r0
-.done:  ret
-
 ; ================================================================= marbles
 ; Phase 5: every marble, lowest first (largest y; a tie in table order), then the dead go.
 update_marbles:
@@ -750,7 +704,7 @@ update_marbles:
         mov r0, M_FUSE(rr10)
         cmp r0, #0
         br z, .kill
-        call explode
+        farcall explode
 .kill:  mov r0, #$FF
         mov M_TYPE(rr10), r0
         inc r14
@@ -1185,7 +1139,7 @@ move_marble:
 ability:
         mov r0, M_TYPE(rr10)
         cmp r0, #IT_GOLD
-        br z, .gold
+        jmp z, .gold
         cmp r0, #IT_SHOOTER
         br z, .shoot
         cmp r0, #IT_FROST
@@ -1199,14 +1153,16 @@ ability:
         ret
 .glass: cmp r14, #0             ; blocked this tick (never while rising): it shatters. The
         br z, .no               ; original shatters before moving, but a blocked marble's
-        jmp shatter             ; move leaves its y alone, so the shards land the same
+        farcall shatter         ; move leaves its y alone, so the shards land the same
+        ret
 .bomb:  mov r0, M_FLAGS(rr10)   ; the fuse burns only while it touches an ant
         bbc r0, #MF_TOUCH, .no
         mov r0, M_FUSE(rr10)
         dec r0
         mov M_FUSE(rr10), r0
         br nz, .no
-        jmp explode
+        farcall explode
+        ret
 .twin:  mov r0, M_TWIN(rr10)    ; its second shot due (only a Twin sets M_TWIN)
         cmp r0, #0
         br z, .shoot
@@ -1307,186 +1263,7 @@ fire:   mov r0, n_shots
 .ice:   mov S_ICE(rr2), r0
         ret
 
-; The Glass at rr10 shatters, as the original's shatterMarble: SHARDS shards about it, each
-; drawing its x, its y, then a rotation and a size (the original draws those; here they are
-; drawn and dropped, keeping the generator in step). A full table loses the shard and says
-; so (ERR_SHARDS_FULL). The Glass's HP goes to 0. Keeps rr10, r14, r15; uses r0-r9.
-shatter:
-        mov r0, #SHARDS
-        mov sh_k, r0
-.s:     movw rr0, #2 * SHARD_DX         ; x: -SHARD_DX up to SHARD_DX
-        call rand16
-        subw rr0, #SHARD_DX
-        movw sh_x, rr0
-        movw rr0, #SHARD_DY1 - SHARD_DY0        ; y: the Glass's, SHARD_DY0 up to SHARD_DY1
-        call rand16
-        addw rr0, #SHARD_DY0 & $FFFF
-        mov r2, M_Y(rr10)
-        mov r3, M_Y + 1(rr10)
-        addw rr0, rr2
-        pushw rr0
-        call random                     ; rotation and size: drawn only
-        call random
-        popw rr6
-        mov r0, n_shards
-        cmp r0, #SHARD_SLOTS
-        br c, .room
-        mov r0, #ERR_SHARDS_FULL
-        mov error, r0
-        br .next
-.room:  clr r2
-        mov r3, r0
-        mult rr2, #SHS
-        addw rr2, #shards
-        inc r0
-        mov n_shards, r0
-        mov r0, M_LANE(rr10)
-        mov SH_LANE(rr2), r0
-        movw rr0, sh_x
-        movw SH_X(rr2), rr0
-        movw SH_Y(rr2), rr6
-        movw rr0, #T_SHARD
-        movw SH_LIFE(rr2), rr0
-        movw rr0, #SHARD_WEAR * 256
-        movw SH_WEAR(rr2), rr0
-.next:  mov r0, sh_k
-        dec r0
-        mov sh_k, r0
-        jmp nz, .s
-        clr r0
-        mov M_HP(rr10), r0
-        mov M_HP + 1(rr10), r0
-        mov M_HP + 2(rr10), r0
-        ret
-
-; The Bomb at rr10 explodes, as the original's explodeMarble: every ant out of the hill
-; within D_BOMB_Y of it (strictly) is hit. The Queen takes DMG_QUEEN_BOMB in any lane;
-; any other ant in its lane or either neighbour (within 1.6 lanes) dies, unless digging.
-; The Bomb's HP and fuse go to 0: a fuse of 0 marks it as exploded. Keeps rr10, r14, r15;
-; uses r0-r6, r9, rr12.
-explode:
-        mov r0, #SFX_BOMB
-        call play_sfx
-        clr r0
-        mov M_FUSE(rr10), r0
-        mov M_HP(rr10), r0
-        mov M_HP + 1(rr10), r0
-        mov M_HP + 2(rr10), r0
-        movw rr12, #ants
-        mov r0, n_ants
-        mov r9, r0
-.a:     cmp r9, #0
-        br z, .done
-        mov r0, A_FLAGS(rr12)
-        bbs r0, #AF_EMERGE, .next
-        movw rr2, rr10
-        call ant_minus_marble   ; r4:r5:r6 = dy, C if negative
-        br nc, .abs
-        clr r0                  ; dy = -dy
-        sub r0, r6
-        mov r6, r0
-        clr r0
-        sbc r0, r5
-        mov r5, r0
-        clr r0
-        sbc r0, r4
-        mov r4, r0
-.abs:   cmp r4, #hi(D_BOMB_Y)   ; |dy| < D_BOMB_Y (8.8; a fraction past it is not less)
-        br c, .near
-        br nz, .next
-        cmp r5, #lo(D_BOMB_Y)
-        br nc, .next
-.near:  mov r0, A_TYPE(rr12)
-        cmp r0, #AT_QUEEN
-        br z, .queen
-        mov r0, A_FLAGS(rr12)   ; digging: out of reach (as the shots test it)
-        bbs r0, #AF_DIG, .next
-        mov r0, A_LANE(rr12)    ; lane difference -1, 0 or 1
-        mov r1, M_LANE(rr10)
-        sub r0, r1
-        inc r0
-        cmp r0, #3
-        br nc, .next
-        clr r0                  ; the original's 99999: no HP left
-        mov A_HP(rr12), r0
-        mov A_HP + 1(rr12), r0
-        mov A_HP + 2(rr12), r0
-        br .hit
-.queen: movw rr6, rr12
-        addw rr6, #A_HP
-        movw rr0, #DMG_QUEEN_BOMB
-        clr r2
-        call sub_hp
-.hit:   mov r0, #T_FLASH
-        mov A_FLASH(rr12), r0
-.next:  addw rr12, #AS
-        dec r9
-        jmp .a
-.done:  ret
-
 ; ================================================================= shots
-; Phase 6: each shot moves V_SHOT down and hits the first ant (in table order) within
-; D_SHOT_HIT of it in its lane; past Y_SHOT_GONE it is gone.
-update_shots:
-        movw rr10, #shots
-        mov r0, n_shots
-        mov r15, r0
-        clr r14                 ; any gone?
-.s:     cmp r15, #0
-        jmp z, .go
-        movw rr0, S_Y(rr10)
-        addw rr0, #V_SHOT
-        movw S_Y(rr10), rr0
-        mov r0, S_LANE(rr10)
-        call ant_head
-.a:     cmpw rr12, #0
-        br z, .miss
-        call ant_alive
-        br z, .next
-        mov r0, A_FLAGS(rr12)
-        bbs r0, #AF_EMERGE, .next
-        bbs r0, #AF_DIG, .next
-        mov r0, A_Y(rr12)       ; |ant y - shot y| (8.8) < D_SHOT_HIT
-        mov r1, A_Y + 1(rr12)
-        movw rr2, S_Y(rr10)
-        subw rr0, rr2
-        bbc r0, #7, .abs
-        movw rr2, #0
-        subw rr2, rr0
-        movw rr0, rr2
-.abs:   movw rr2, #D_SHOT_HIT
-        mov r4, A_TYPE(rr12)
-        cmp r4, #AT_QUEEN
-        br nz, .win
-        movw rr2, #D_SHOT_HIT_Q ; the Queen's window is wider
-.win:   cmpw rr0, rr2
-        br nc, .next
-        call shot_hits
-        mov r0, #$FF            ; the shot is spent
-        mov S_LANE(rr10), r0
-        inc r14
-        br .nexts
-.next:  movw rr4, A_NEXT(rr12)
-        movw rr12, rr4
-        br .a
-.miss:  movw rr0, S_Y(rr10)
-        cmpw rr0, #Y_SHOT_GONE
-        br ule, .nexts
-        mov r0, #$FF
-        mov S_LANE(rr10), r0
-        inc r14
-.nexts: addw rr10, #SS
-        dec r15
-        jmp .s
-.go:    cmp r14, #0
-        br z, .done
-        movw rr2, #shots
-        mov r0, n_shots
-        mov r1, #SS
-        call compact
-        mov n_shots, r0
-.done:  ret
-
 ; The shot at rr10 hits the ant at rr12: armor takes 0.6 of it if there is any, else HP
 ; takes it all; ice slows the ant. Keeps rr10, rr12, r14, r15.
 shot_hits:
@@ -1601,56 +1378,6 @@ add_drop:
         mov (rr4)+, r0
         dbnz r1, .c
         ret
-
-; Phase 9: each crumb short of its landing y falls; one at or past it counts its life down,
-; and goes when that reaches 0.
-update_drops:
-        movw rr10, #drops
-        mov r0, n_drops
-        mov r15, r0
-        clr r14                 ; any gone?
-.d:     cmp r15, #0
-        br z, .go
-        mov r0, DR_Y(rr10)      ; landed: y at or past DR_TY (8.16)
-        mov r1, DR_Y + 1(rr10)
-        mov r2, DR_Y + 2(rr10)
-        mov r3, DR_TY + 2(rr10)
-        cmp r2, r3              ; y - ty, low byte first: carry set if y < ty
-        mov r3, DR_TY + 1(rr10)
-        mov r4, r1
-        sbc r4, r3
-        mov r3, DR_TY(rr10)
-        mov r4, r0
-        sbc r4, r3
-        br nc, .age
-        mov r2, DR_Y + 2(rr10)  ; y (8.16) += DR_V (0.16)
-        movw rr4, DR_V(rr10)
-        add r2, r5
-        adc r1, r4
-        adc r0, #0
-        mov DR_Y(rr10), r0
-        mov DR_Y + 1(rr10), r1
-        mov DR_Y + 2(rr10), r2
-        br .next
-.age:   movw rr0, DR_LIFE(rr10)
-        decw rr0
-        movw DR_LIFE(rr10), rr0
-        cmpw rr0, #0
-        br nz, .next
-        mov r0, #$FF
-        mov DR_X(rr10), r0
-        inc r14
-.next:  addw rr10, #DRS
-        dec r15
-        br .d
-.go:    cmp r14, #0
-        br z, .done
-        movw rr2, #drops
-        mov r0, n_drops
-        mov r1, #DRS
-        call compact
-        mov n_drops, r0
-.done:  ret
 
 ; ================================================================= helpers
 ; HP (16.8, 3 bytes at rr6) -= r0:r1:r2, stopping at 0. Uses r3.
@@ -1875,6 +1602,320 @@ code20_top:                     ; the end of bank $20's code
 ; sprite sheet.)
         .bank $26
         .org $6000
+
+; The Bomb at rr10 explodes, as the original's explodeMarble: every ant out of the hill
+; within D_BOMB_Y of it (strictly) is hit. The Queen takes DMG_QUEEN_BOMB in any lane;
+; any other ant in its lane or either neighbour (within 1.6 lanes) dies, unless digging.
+; The Bomb's HP and fuse go to 0: a fuse of 0 marks it as exploded. Keeps rr10, r14, r15;
+; uses r0-r6, r9, rr12.
+explode:
+        mov r0, #SFX_BOMB
+        call play_sfx
+        clr r0
+        mov M_FUSE(rr10), r0
+        mov M_HP(rr10), r0
+        mov M_HP + 1(rr10), r0
+        mov M_HP + 2(rr10), r0
+        movw rr12, #ants
+        mov r0, n_ants
+        mov r9, r0
+.a:     cmp r9, #0
+        br z, .done
+        mov r0, A_FLAGS(rr12)
+        bbs r0, #AF_EMERGE, .next
+        movw rr2, rr10
+        call ant_minus_marble   ; r4:r5:r6 = dy, C if negative
+        br nc, .abs
+        clr r0                  ; dy = -dy
+        sub r0, r6
+        mov r6, r0
+        clr r0
+        sbc r0, r5
+        mov r5, r0
+        clr r0
+        sbc r0, r4
+        mov r4, r0
+.abs:   cmp r4, #hi(D_BOMB_Y)   ; |dy| < D_BOMB_Y (8.8; a fraction past it is not less)
+        br c, .near
+        br nz, .next
+        cmp r5, #lo(D_BOMB_Y)
+        br nc, .next
+.near:  mov r0, A_TYPE(rr12)
+        cmp r0, #AT_QUEEN
+        br z, .queen
+        mov r0, A_FLAGS(rr12)   ; digging: out of reach (as the shots test it)
+        bbs r0, #AF_DIG, .next
+        mov r0, A_LANE(rr12)    ; lane difference -1, 0 or 1
+        mov r1, M_LANE(rr10)
+        sub r0, r1
+        inc r0
+        cmp r0, #3
+        br nc, .next
+        clr r0                  ; the original's 99999: no HP left
+        mov A_HP(rr12), r0
+        mov A_HP + 1(rr12), r0
+        mov A_HP + 2(rr12), r0
+        br .hit
+.queen: movw rr6, rr12
+        addw rr6, #A_HP
+        movw rr0, #DMG_QUEEN_BOMB
+        clr r2
+        call sub_hp
+.hit:   mov r0, #T_FLASH
+        mov A_FLASH(rr12), r0
+.next:  addw rr12, #AS
+        dec r9
+        jmp .a
+.done:  ret
+
+; The Glass at rr10 shatters, as the original's shatterMarble: SHARDS shards about it, each
+; drawing its x, its y, then a rotation and a size (the original draws those; here they are
+; drawn and dropped, keeping the generator in step). A full table loses the shard and says
+; so (ERR_SHARDS_FULL). The Glass's HP goes to 0. Keeps rr10, r14, r15; uses r0-r9.
+shatter:
+        mov r0, #SHARDS
+        mov sh_k, r0
+.s:     movw rr0, #2 * SHARD_DX         ; x: -SHARD_DX up to SHARD_DX
+        call rand16
+        subw rr0, #SHARD_DX
+        movw sh_x, rr0
+        movw rr0, #SHARD_DY1 - SHARD_DY0        ; y: the Glass's, SHARD_DY0 up to SHARD_DY1
+        call rand16
+        addw rr0, #SHARD_DY0 & $FFFF
+        mov r2, M_Y(rr10)
+        mov r3, M_Y + 1(rr10)
+        addw rr0, rr2
+        pushw rr0
+        call random                     ; rotation and size: drawn only
+        call random
+        popw rr6
+        mov r0, n_shards
+        cmp r0, #SHARD_SLOTS
+        br c, .room
+        mov r0, #ERR_SHARDS_FULL
+        mov error, r0
+        br .next
+.room:  clr r2
+        mov r3, r0
+        mult rr2, #SHS
+        addw rr2, #shards
+        inc r0
+        mov n_shards, r0
+        mov r0, M_LANE(rr10)
+        mov SH_LANE(rr2), r0
+        movw rr0, sh_x
+        movw SH_X(rr2), rr0
+        movw SH_Y(rr2), rr6
+        movw rr0, #T_SHARD
+        movw SH_LIFE(rr2), rr0
+        movw rr0, #SHARD_WEAR * 256
+        movw SH_WEAR(rr2), rr0
+.next:  mov r0, sh_k
+        dec r0
+        mov sh_k, r0
+        jmp nz, .s
+        clr r0
+        mov M_HP(rr10), r0
+        mov M_HP + 1(rr10), r0
+        mov M_HP + 2(rr10), r0
+        ret
+
+; Phase 9: each crumb short of its landing y falls; one at or past it counts its life down,
+; and goes when that reaches 0.
+update_drops:
+        movw rr10, #drops
+        mov r0, n_drops
+        mov r15, r0
+        clr r14                 ; any gone?
+.d:     cmp r15, #0
+        br z, .go
+        mov r0, DR_Y(rr10)      ; landed: y at or past DR_TY (8.16)
+        mov r1, DR_Y + 1(rr10)
+        mov r2, DR_Y + 2(rr10)
+        mov r3, DR_TY + 2(rr10)
+        cmp r2, r3              ; y - ty, low byte first: carry set if y < ty
+        mov r3, DR_TY + 1(rr10)
+        mov r4, r1
+        sbc r4, r3
+        mov r3, DR_TY(rr10)
+        mov r4, r0
+        sbc r4, r3
+        br nc, .age
+        mov r2, DR_Y + 2(rr10)  ; y (8.16) += DR_V (0.16)
+        movw rr4, DR_V(rr10)
+        add r2, r5
+        adc r1, r4
+        adc r0, #0
+        mov DR_Y(rr10), r0
+        mov DR_Y + 1(rr10), r1
+        mov DR_Y + 2(rr10), r2
+        br .next
+.age:   movw rr0, DR_LIFE(rr10)
+        decw rr0
+        movw DR_LIFE(rr10), rr0
+        cmpw rr0, #0
+        br nz, .next
+        mov r0, #$FF
+        mov DR_X(rr10), r0
+        inc r14
+.next:  addw rr10, #DRS
+        dec r15
+        br .d
+.go:    cmp r14, #0
+        br z, .done
+        movw rr2, #drops
+        mov r0, n_drops
+        mov r1, #DRS
+        call compact
+        mov n_drops, r0
+.done:  ret
+
+; Phase 8: ants with no HP go, the rest keep their order.
+remove_ants:
+        movw rr12, #ants
+        mov r0, n_ants
+        mov r15, r0
+        clr r14                 ; any to remove?
+.a:     cmp r15, #0
+        br z, .go
+        call ant_alive
+        br nz, .n
+        mov r0, #$FF
+        mov A_TYPE(rr12), r0
+        inc r14
+        mov r0, ants_killed
+        inc r0
+        mov ants_killed, r0
+.n:     addw rr12, #AS
+        dec r15
+        br .a
+.go:    cmp r14, #0
+        br z, .done
+        mov r0, #SFX_KILL
+        call play_sfx
+        movw rr2, #ants
+        mov r0, n_ants
+        mov r1, #AS
+        call compact
+        mov n_ants, r0
+        mov r0, lanes_stale
+        or r0, #1
+        mov lanes_stale, r0
+.done:  ret
+
+; Phase 6: each shot moves V_SHOT down and hits the first ant (in table order) within
+; D_SHOT_HIT of it in its lane; past Y_SHOT_GONE it is gone.
+update_shots:
+        movw rr10, #shots
+        mov r0, n_shots
+        mov r15, r0
+        clr r14                 ; any gone?
+.s:     cmp r15, #0
+        jmp z, .go
+        movw rr0, S_Y(rr10)
+        addw rr0, #V_SHOT
+        movw S_Y(rr10), rr0
+        mov r0, S_LANE(rr10)
+        call ant_head
+.a:     cmpw rr12, #0
+        br z, .miss
+        call ant_alive
+        br z, .next
+        mov r0, A_FLAGS(rr12)
+        bbs r0, #AF_EMERGE, .next
+        bbs r0, #AF_DIG, .next
+        mov r0, A_Y(rr12)       ; |ant y - shot y| (8.8) < D_SHOT_HIT
+        mov r1, A_Y + 1(rr12)
+        movw rr2, S_Y(rr10)
+        subw rr0, rr2
+        bbc r0, #7, .abs
+        movw rr2, #0
+        subw rr2, rr0
+        movw rr0, rr2
+.abs:   movw rr2, #D_SHOT_HIT
+        mov r4, A_TYPE(rr12)
+        cmp r4, #AT_QUEEN
+        br nz, .win
+        movw rr2, #D_SHOT_HIT_Q ; the Queen's window is wider
+.win:   cmpw rr0, rr2
+        br nc, .next
+        call shot_hits
+        mov r0, #$FF            ; the shot is spent
+        mov S_LANE(rr10), r0
+        inc r14
+        br .nexts
+.next:  movw rr4, A_NEXT(rr12)
+        movw rr12, rr4
+        br .a
+.miss:  movw rr0, S_Y(rr10)
+        cmpw rr0, #Y_SHOT_GONE
+        br ule, .nexts
+        mov r0, #$FF
+        mov S_LANE(rr10), r0
+        inc r14
+.nexts: addw rr10, #SS
+        dec r15
+        jmp .s
+.go:    cmp r14, #0
+        br z, .done
+        movw rr2, #shots
+        mov r0, n_shots
+        mov r1, #SS
+        call compact
+        mov n_shots, r0
+.done:  ret
+
+; Phase 4: each item's cooldown counts down to 0.
+cool_down:
+        movw rr2, #cooldowns
+        mov r4, #N_ITEMS
+.c:     movw rr0, @rr2
+        cmpw rr0, #0
+        br z, .n
+        decw rr0
+        movw @rr2, rr0
+.n:     addw rr2, #2
+        dbnz r4, .c
+        ret
+
+; Collect the first crumb (the oldest) in lane r0 whose stored y's whole px is r1 to r2:
+; it is worth CRUMB_VALUE and goes at once. Z clear if one was collected. Uses r0-r9.
+collect:
+        movw rr4, #drops
+        mov r3, n_drops
+.c:     cmp r3, #0
+        br z, .none
+        mov r6, DR_LANE(rr4)
+        cmp r6, r0
+        br nz, .next
+        mov r6, DR_Y(rr4)
+        cmp r6, r1
+        br c, .next
+        cmp r2, r6
+        br c, .next
+        mov r0, #$FF            ; gone, and the crumbs counted
+        mov DR_X(rr4), r0
+        movw rr0, crumbs
+        addw rr0, #CRUMB_VALUE
+        br nc, .sum
+        movw rr0, #$FFFF
+.sum:   movw crumbs, rr0
+        mov r0, #SFX_CRUMB
+        call play_sfx
+        movw rr2, #drops
+        mov r0, n_drops
+        mov r1, #DRS
+        call compact
+        mov n_drops, r0
+        mov r0, #1              ; Z clear
+        cmp r0, #0
+        ret
+.next:  addw rr4, #DRS
+        dec r3
+        br .c
+.none:  clr r0                  ; Z set
+        cmp r0, #0
+        ret
 
 ; The ants of each lane, in table order. The Queen, who spans every lane, ends every lane's
 ; list (in free play: the only level she is in), so each walk meets her, after the lane's
