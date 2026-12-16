@@ -712,6 +712,14 @@ Each one ends with its scenarios passing and a review.
      `save-win` (the whole record), `save-old` (0.2.0's record read); `save-keep`,
      `save-bad`, `won-free`, `won-last`, `power-cycle` read the new offsets. Looked at
      once in the list under the console's BIOS: "ANT MARBLES 2".
+   - Done: release 0.3.0 (tag `0.3.0` on `385f0be`, `out/avm.tgc` attached to the GitHub
+     release): the BIOS's battery RAM kept (the store left whole, the warning when it holds
+     data), the Power button and the idle power-off, and our name and level in the High
+     Score list; 0.2.0's saves still load. All 90 scenarios passed on it. Not yet tried on
+     real hardware. Left for this milestone: quit to the BIOS, more speed (`crowd` is still
+     owed its 0), the hardware checks (when LCDC bit 6 latches, the touch grid's edges, and
+     now the BIOS's power-off and store on a real console), and saving that the tutorial is
+     done (8.5).
 
 ## Risks
 
