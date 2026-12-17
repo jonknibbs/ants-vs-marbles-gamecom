@@ -1,0 +1,39 @@
+# Reach edges, each strict (docs/rules.md: D_SHOT_HIT, D_SPIT, SHARD_RX, SHARD_RY; play.s,
+# update_shots, marble_ahead, update_shards; tests/carts/reach-edges.s), level 1. In each
+# lane a basic ant stands chewing a Steel: ant at $62.70B5 (8.8 $6270), 2987 HP ($BAB00)
+# after the drop; Steel at $57.B344.
+# - Shots, poked on tick 80, move V_SHOT then test: lane 0's lands exactly D_SHOT_HIT
+#   ($4CD) above its ant and misses (n_shots 1 left); lane 1's, 1/256 px nearer, hits:
+#   2962 ($B92). Lane 0's hits on tick 81, nearer.
+# - Spitters put on tick 80 at $8F.B344 (lane 0: exactly D_SPIT, $38.00, below the Steel)
+#   and $8F.B244 (lane 1: 1/256 px nearer): lane 1's has a target and stands; lane 0's
+#   has none and climbs SPDC_SPITTER ($91A) to $8F.AA2A.
+# - Shards (from tick 81): in lane 2 one exactly SHARD_RY ($5DE) above the ant and one
+#   SHARD_RX ($34D) across, level with it: no cut. Lane 3's, 1/256 px inside SHARD_RY, and
+#   lane 4's, 1/256 px inside SHARD_RX, cut DPT_SHARD (60/256) a tick: $BAAC4, $BAA88.
+description = "Reach edges: shots, spit and shards reach strictly less than their distance"
+source = "tests/carts/reach-edges.s"
+open_bios = true
+frames = 88
+
+[[check]]
+frame = 85
+ram = ["@play_ticks+1=4F", "@n_ants=05", "@n_shots=00", "@n_shards=00", "@ants+4=62",
+       "@ants+5=70", "@ants+7=0B", "@ants+8=AB", "@ants+33=0B", "@ants+34=AB"]
+
+[[check]]
+frame = 86
+ram = ["@play_ticks+1=50", "@n_ants=07", "@n_shots=01", "@shots=00", "@ants+7=0B", "@ants+8=AB",
+       "@ants+33=0B", "@ants+34=92", "@ants+134=8F", "@ants+135=AA", "@ants+136=2A",
+       "@ants+160=8F", "@ants+161=B2", "@ants+162=44"]
+
+[[check]]
+frame = 87
+ram = ["@play_ticks+1=51", "@n_shots=00", "@ants+7=0B", "@ants+8=92", "@ants+59=0B",
+       "@ants+60=AB", "@ants+61=00", "@ants+85=0B", "@ants+86=AA", "@ants+87=C4",
+       "@ants+111=0B", "@ants+112=AA", "@ants+113=C4"]
+
+[[check]]
+frame = 88
+ram = ["@play_ticks+1=52", "@ants+60=AB", "@ants+61=00", "@ants+86=AA", "@ants+87=88",
+       "@ants+112=AA", "@ants+113=88"]

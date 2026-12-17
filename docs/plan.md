@@ -844,6 +844,18 @@ Each one ends with its scenarios passing and a review.
      ant below her) and `tutor-speed` (the tutorial's basic and fast ants climb at
      `SPDC_*`, not free play's `SPD_*`, with level 1's HP). Every untested list in this
      plan is now covered, but for the hardware checks.
+   - Done: the untested gaps, part 5 (the rules-checker's list after part 4: no number had
+     drifted, but some rules had no scenario). Scenarios, each with its own cart:
+     `armor-out` (once its armor runs out, an armored ant takes damage to its HP),
+     `first-ant` (a shot and a drop hit the ant first in the table, not the nearest, when
+     two are in reach), `reach-edges` (a shot exactly `D_SHOT_HIT` away misses and one
+     1/256 px inside hits; the same for a spitter at `D_SPIT` and a shard at `SHARD_RX` and
+     `SHARD_RY`), `queen-window` (the same for a shot at the Queen, `D_SHOT_HIT_Q`),
+     `shots-full` (with 32 shots out a Shooter's shot is dropped and the drops table after
+     `shots` is untouched) and `jump-lose` (a jumper past `Y_LOSE` loses only once it lands
+     and walks; a slowed jumper leaps at the same speed). Still untested: the Ant Eater's
+     rules (it is off; its scenarios come back from git with it) and `Y_BROOD_MAX` (no
+     brood can climb that far before it hatches).
 
 ## Risks
 

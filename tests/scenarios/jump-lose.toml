@@ -1,0 +1,32 @@
+# The lose check is skipped while an ant jumps (docs/rules.md, Special ants: "a jump and a
+# dig ... skip the lose check"; play.s, update_ants; tests/carts/jump-lose.s), level 1. A
+# jumper at stored y 52 ($34) leaps the Steel above it from tick 1, D_JUMP (23.04 px) in
+# T_JUMP (36) ticks: on tick 35 ($23) it is at $1E.3D, past Y_LOSE ($1E.AB), and the game
+# goes on; it lands on tick 37 at $1C.F6 (traversal over, flags $08: jumped), still on;
+# on tick 38, walking again, it is checked and the game is lost (state 4).
+# A slow doesn't slow a jump: a second jumper in lane 4, its A_SLOW poked to 200 (164, $A4,
+# left on tick 36), leaps from $64 in step with the first and lands on tick 37 at $4C.F6,
+# 23.04 px up.
+description = "Jumper: no lose check during the jump, only once it walks again; a slow doesn't slow a jump"
+source = "tests/carts/jump-lose.s"
+open_bios = true
+frames = 44
+
+[[check]]
+frame = 41
+ram = ["@play_ticks+1=23", "@ants+4=1E", "@ants+5=3D", "@ants+11=0A", "@lost_flag=00",
+       "@game_state=01"]
+
+[[check]]
+frame = 42
+ram = ["@play_ticks+1=24", "@ants+30=4D", "@ants+31=99", "@ants+32=CC", "@ants+37=0A",
+       "@ants+44=A4"]
+
+[[check]]
+frame = 43
+ram = ["@play_ticks+1=25", "@ants+4=1C", "@ants+5=F6", "@ants+11=08", "@lost_flag=00",
+       "@game_state=01", "@ants+30=4C", "@ants+31=F6", "@ants+32=00", "@ants+37=08"]
+
+[[check]]
+frame = 44
+ram = ["@play_ticks+1=26", "@lost_flag=01", "@game_state=04"]
