@@ -838,7 +838,8 @@ while she emerges (`queen_emerge_eater`); slowed by Frost (`queen_frost`); cut b
 another lane (`queen_glass`); and unhurt by a Bomb 140 px above her in her lane
 (`queen_bomb_far`). No run: a mite's chewing (it spawns in a pack of 9, which a board cannot
 place), and shots passing the Queen while she emerges (a Shooter's first shot comes about
-84 ticks after it is placed, when she is above anything it can rest on).
+84 ticks after it is placed, when she is above anything it can rest on): scenarios
+`mite-chew` and `queen-shot` check them in the port alone.
 
 ## Not yet converted
 

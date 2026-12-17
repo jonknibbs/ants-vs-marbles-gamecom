@@ -1,0 +1,28 @@
+# A mite pack chewing (docs/rules.md, Chewing: DPT_MITE, 21/256 HP a tick each;
+# tests/carts/mite-chew.s), free play: 9 mites (14 HP) out of the hill in lane 2, a Steel
+# (900 HP, $38400) falling onto them.
+# - Tick 51: the mites, climbing, reach it first and all 9 chew: 9 x 21 = 189 ($BD), $383.43.
+# - Tick 52: it lands, its drop damage (19, last_damage $13) kills the mite it hits, and the
+#   8 left chew 168 ($A8): $382.9B, held up and touching (flags $C).
+# - Tick 53: 168 again: $381.F3.
+description = "Mites: each chews DPT_MITE (21/256) a tick, a whole pack together"
+source = "tests/carts/mite-chew.s"
+open_bios = true
+frames = 59
+
+[[check]]
+frame = 56
+ram = ["@play_ticks+1=32", "@n_ants=09", "@marbles+8=03", "@marbles+9=84", "@marbles+10=00"]
+
+[[check]]
+frame = 57
+ram = ["@play_ticks+1=33", "@n_ants=09", "@marbles+9=83", "@marbles+10=43", "@marbles+14=01"]
+
+[[check]]
+frame = 58
+ram = ["@play_ticks+1=34", "@n_ants=08", "@last_damage+1=13", "@marbles+9=82", "@marbles+10=9B",
+       "@marbles+14=0C"]
+
+[[check]]
+frame = 59
+ram = ["@play_ticks+1=35", "@n_ants=08", "@marbles+9=81", "@marbles+10=F3"]

@@ -1,0 +1,27 @@
+# Shots pass the Queen while she emerges (docs/rules.md, Ants: emerging ants take no shots;
+# play.s, update_shots; tests/carts/queen-shot.s), free play. The Queen (6000 HP, $177000)
+# rises from the hill over T_EMERGE_Q (108) ticks; a basic ant (3000 HP) waits below her in
+# lane 2. A Shooter's shot, fired on tick 50, moves down V_SHOT a tick as she rises, and is
+# within her D_SHOT_HIT_Q (8 px) window from tick 69 to 75: on tick 72 it is at $8B.EC,
+# 0.87 px above her ($8C.CA), still flying (n_shots 1), her HP whole, emerging (flags 1).
+# On tick 105 ($69), still in her emergence, it hits the basic ant below: DMG_SHOT (25),
+# 2975 ($B9F), and is spent.
+description = "Queen: a shot passes her while she emerges and hits the ant below"
+source = "tests/carts/queen-shot.s"
+open_bios = true
+frames = 111
+
+[[check]]
+frame = 78
+ram = ["@play_ticks+1=48", "@n_shots=01", "@shots=02", "@shots+1=8B", "@shots+2=EC",
+       "@ants+4=8C", "@ants+5=CA", "@ants+7=17", "@ants+8=70", "@ants+9=00", "@ants+11=01"]
+
+[[check]]
+frame = 110
+ram = ["@play_ticks+1=68", "@n_shots=01", "@ants+7=17", "@ants+8=70", "@ants+33=0B",
+       "@ants+34=B8"]
+
+[[check]]
+frame = 111
+ram = ["@play_ticks+1=69", "@n_shots=00", "@ants+7=17", "@ants+8=70", "@ants+11=01",
+       "@ants+33=0B", "@ants+34=9F", "@ants+35=00"]

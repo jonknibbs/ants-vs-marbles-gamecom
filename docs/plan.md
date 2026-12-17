@@ -620,9 +620,10 @@ Each one ends with its scenarios passing and a review.
      difference. Its untested rules got golden runs: `climb_free` for every type (free play's
      speeds), `queen_emerge_eater`, `queen_frost`, `queen_glass`, `queen_bomb_far` and
      `dig_bomb`; docs/rules.md's golden list, stale health-bar line and
-     "Not yet converted" updated. Left untested: a mite's chewing (a pack of 9 can't be
-     placed on a board), shots passing the Queen while she emerges (no board makes a
+     "Not yet converted" updated. Left untested then: a mite's chewing (a pack of 9 can't
+     be placed on a board), shots passing the Queen while she emerges (no board makes a
      Shooter fire at her then), and the tutorial's campaign speeds (the campaign's branch).
+     All since tested by scenarios (milestone 9, the untested gaps).
 9. **Hardware pass.** Full-board performance with `dma_timing`; the open BIOS and the
    console's BIOS; size and banks tidied; a release cart.
    - Done: the banks tidied. `explode`, `shatter`, `update_shots`, `update_drops`,
@@ -835,6 +836,14 @@ Each one ends with its scenarios passing and a review.
      included, were checked once against the original's formula worked out apart from
      `rules_gen.py`: no difference. A golden run of a strength-3 spring alone needs the web
      game's trace; `track-chain` checks one against the formula instead.
+   - Done: the untested gaps, part 4 (milestone 8's list). The golden runs couldn't place a
+     mite pack or time a shot at the emerging Queen, but a test cart's script can.
+     Scenarios, each with its own cart: `mite-chew` (a pack of 9 chews a Steel 9 x
+     `DPT_MITE` a tick, then 8 x once its drop kills one), `queen-shot` (a shot fired by a
+     wound-up Shooter passes through the emerging Queen's window untouched and hits the
+     ant below her) and `tutor-speed` (the tutorial's basic and fast ants climb at
+     `SPDC_*`, not free play's `SPD_*`, with level 1's HP). Every untested list in this
+     plan is now covered, but for the hardware checks.
 
 ## Risks
 
