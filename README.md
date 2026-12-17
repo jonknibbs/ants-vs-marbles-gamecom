@@ -13,8 +13,9 @@ assembler, and tested headless on the
 </p>
 
 Status: playable in the emulator. The campaign, free play, the tutorial and sound effects are
-in. Still to come is the hardware pass: speed on a full board (a busy one still drops ticks)
-and the final release cart. See [docs/plan.md](docs/plan.md).
+in, and a busy board keeps its speed in the emulator. It has not yet been tried on a real
+console: [docs/hardware-checks.md](docs/hardware-checks.md) lists what to check on a flash
+cart, and the final release cart waits on those results. See [docs/plan.md](docs/plan.md).
 
 ## Building and testing
 
