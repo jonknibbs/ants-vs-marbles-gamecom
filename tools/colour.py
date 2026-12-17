@@ -6,7 +6,7 @@ drawing routine takes (its .w0, .w1... labels in the cart's .sym).
     python tools/colour.py --check        # exit 1 if the pack is stale, or a screen in
                                           #   VIEWS is not wholly coloured
     python tools/colour.py --cart X.tgc -o X.gcpack   # a pack for another build (a test cart)
-    python tools/colour.py --screenshots  # docs/screenshots/colour/*.png, from SHOTS (Pillow)
+    python tools/colour.py --screenshots  # docs/screenshots/colour/*.png (needs Pillow)
 
 A pack names its cart by CRC, so it fits one build: write it again after any change to the
 game (`check.py` runs --check). The emulator finds an installed pack by the cart's CRC
@@ -33,24 +33,21 @@ BACKGROUND = "ground"    # the ramp of '.' pixels (shade 0 too): an opaque blit 
                          #   the cleared screen
 STRIDE = 64              # bytes in a sheet line (a screen column, 256 px)
 
-# Screens the check colours: (entry file, frames, gc-cli input). Each must come out wholly
+# Screens the check colours: (the README's screenshot of it, if any, docs/screenshots/colour/
+# NAME.png; entry file; frames; gc-cli input). Each must come out wholly
 # coloured, so a picture or a drawing routine left out of colours.txt shows up here.
 VIEWS = [
-    ("src/main.s", 30, []),                                         # the title
-    ("src/main.s", 55, ["--press", "40:a:3"]),                      # the level menu
-    ("src/main.s", 75, ["--press", "40:a:3", "--press", "60:a:3"]),  # a how-to-play card
-    ("tests/carts/crowd-mix.s", 300, []),                           # a full board
-    ("tests/carts/queen.s", 30, []),                                # the Queen and her bar
-    ("tests/carts/track-glove.s", 20, []),                          # track pieces
-    ("tests/carts/play.s", 100, ["--press", "60:pause:3"]),         # paused
-    ("tests/carts/won.s", 30, []),                                  # YOU WIN!
-    ("tests/carts/lose.s", 280, []),                                # GAME OVER
-    ("tests/carts/colour-board.s", 100, []),                        # every marble, many ants
+    ("title", "src/main.s", 30, []),
+    (None, "src/main.s", 55, ["--press", "40:a:3"]),                      # the level menu
+    (None, "src/main.s", 75, ["--press", "40:a:3", "--press", "60:a:3"]),  # a how-to card
+    (None, "tests/carts/crowd-mix.s", 300, []),                           # a full board
+    ("queen", "tests/carts/queen.s", 30, []),                             # and her bar
+    ("pieces", "tests/carts/track-glove.s", 20, []),                      # track pieces
+    (None, "tests/carts/play.s", 100, ["--press", "60:pause:3"]),         # paused
+    ("won", "tests/carts/won.s", 30, []),                                 # YOU WIN!
+    ("lost", "tests/carts/lose.s", 280, []),                              # GAME OVER
+    ("board", "tests/carts/colour-board.s", 100, []),                     # every marble
 ]
-
-
-# The README's screenshots (colour/README.md): name -> the index of its view in VIEWS.
-SHOTS = {"title": 0, "board": 9, "queen": 4, "items": 5, "won": 7, "lost": 8}
 SHOT_DIR = ROOT / "docs" / "screenshots" / "colour"
 SHOT_SCALE = 3
 
@@ -180,19 +177,23 @@ def make(cart: Path) -> str:
 
 def run_view(view, cart: Path, pack: Path, out: Path, flag: str) -> subprocess.CompletedProcess:
     """Run a view of VIEWS on `cart` with `pack`, writing `out` with gc-cli's `flag`."""
-    _, frames, args = view
+    _, _, frames, args = view
     return subprocess.run([GC_CLI, "run", "--cart", cart, "--roms", EMULATOR / "demo",
                            "--frames", str(frames), *args, "--colour-pack", pack, flag, out],
                           capture_output=True, text=True)
 
 
 def screenshots(game_cart: Path) -> int:
-    """Write SHOTS, each view's last frame in colour, SHOT_SCALE times its size."""
+    """Write the views with a screenshot name, each its last frame in colour, SHOT_SCALE
+    times its size."""
     from PIL import Image
     SHOT_DIR.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
-        for name, k in SHOTS.items():
-            source = source_path(VIEWS[k][0]).resolve()
+        for view in VIEWS:
+            name = view[0]
+            if name is None:
+                continue
+            source = source_path(view[1]).resolve()
             cart = game_cart
             if source != GAME_SOURCE.resolve():
                 cart, err = build(source)
@@ -202,7 +203,7 @@ def screenshots(game_cart: Path) -> int:
             pack = Path(tmp) / f"{source.stem}.gcpack"
             pack.write_text(make(cart))
             shot = Path(tmp) / f"{name}.png"
-            r = run_view(VIEWS[k], cart, pack, shot, "--screenshot")
+            r = run_view(view, cart, pack, shot, "--screenshot")
             if r.returncode != 0 or not shot.exists():
                 print(f"{name}: {(r.stderr or r.stdout).strip()[:200]}")
                 return 1
@@ -221,7 +222,7 @@ def coverage(game_cart: Path) -> list[str]:
         game_pack = Path(tmp) / "main.gcpack"
         game_pack.write_text(make(game_cart))
         built[GAME_SOURCE.resolve()] = (game_cart, game_pack)
-        for k, (src, frames, args) in enumerate(VIEWS):
+        for k, (_, src, frames, args) in enumerate(VIEWS):
             source = source_path(src).resolve()
             if source not in built:
                 cart, err = build(source)
