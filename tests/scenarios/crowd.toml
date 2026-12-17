@@ -12,6 +12,10 @@
 # whose ants are all out of the marble's reach (ant_spans, each lane's ant y range): 46 to 43.
 # sort_marbles runs only after a marble moved or came (lanes_stale bit 2): 43 to 41.
 # ant_alive inline in ant_tick and contact_ants, queue_note called only for a held marble: 41 to 40.
+# Running behind, the main loop flips as soon as a page is drawn and waits for vblank only
+# before the next drawing (it waited most of a frame after each one): 40 to 3.
+# MAX_CATCH_UP 4 to 5 (a drawing every 5 ticks at most, not 4): 3 to 0. With the cap at 5
+# and the wait after drawing put back it loses 5, so this still guards the no-wait path.
 # The BIOS's store: the open BIOS keeps none (all 0), so boot writes it empty and signed
 # (F0 00 00 FF at E000, AA AA AA AA at F3FC), and the busy board leaves it so.
 description = "Busy board speed: ticks lost with 25 ants and 30 marbles (baseline)"
@@ -21,5 +25,5 @@ frames = 300
 
 [[check]]
 frame = 300
-ram = ["@lost=00", "@lost+1=28", "E000=F0", "E001=00", "E002=00", "E003=FF", "F3FC=AA",
+ram = ["@lost=00", "@lost+1=00", "E000=F0", "E001=00", "E002=00", "E003=FF", "F3FC=AA",
        "F3FD=AA", "F3FE=AA", "F3FF=AA"]

@@ -175,12 +175,16 @@ The main loop (`main` in `src/game.s`):
 loop:
   due = ticks - done_ticks            how many ticks have passed since we last looked?
   if due = 0: loop                    nothing to do yet
-  if due > MAX_CATCH_UP (4): count the excess in `lost` and drop it
+  if due > MAX_CATCH_UP (5): count the excess in `lost` and drop it
   repeat `due` times:  update          read input, run one tick of the current state
   sound_tick                          step the sound effect
   if paused: loop                     the screen stays as it is
-  render                              draw the next picture on the hidden page
-  wait for the screen's vblank        the moment between two refreshes
+  if it ran one tick (on time):
+    render                            draw the next picture on the hidden page
+    wait for the screen's vblank      the moment between two refreshes
+  else (running behind):
+    wait for a vblank since the flip  the page last shown is on screen now
+    render                            no wait after it: the ticks need the time
   flip pages                          show the page just drawn, draw on the other next
   frames += 1
 ```
@@ -188,7 +192,7 @@ loop:
 When a busy board makes a frame take longer than a tick, the loop catches up by running
 several ticks before the next render. The game keeps its speed and loses only frame rate.
 `dropped` counts ticks with no frame after them. `lost` counts ticks thrown away beyond the
-4-tick catch-up cap, the only case where the game itself slows down. Both are in the status
+5-tick catch-up cap, the only case where the game itself slows down. Both are in the status
 block, so a test can assert on them.
 
 A tick of play (`sim_tick` in `src/play.s`) runs the same 10 phases, in the same order, as the

@@ -35,7 +35,7 @@ ram = ["@game_state=06", "@screen=06", "@level=01", "@play_ticks=00", "@play_tic
 
 [[check]]
 frame = 160
-ram = ["@game_state=01", "@screen=02", "@level=01", "@play_ticks=00", "@play_ticks+1=39",
+ram = ["@game_state=01", "@screen=02", "@level=01", "@play_ticks=00", "@play_ticks+1=3A",
        "@frames=00", "@frames+1=78", "@rng=9A", "@rng+1=E3", "@rng+2=C9", "@rng+3=70"]
 
 [[check]]
@@ -44,8 +44,8 @@ ram = ["@frames+1=79"]
 
 [[check]]
 frame = 200
-ram = ["@play_ticks=00", "@play_ticks+1=61", "@dropped=00", "@dropped+1=22"]
+ram = ["@play_ticks=00", "@play_ticks+1=62", "@dropped=00", "@dropped+1=22"]
 
 [[check]]
 frame = 260
-ram = ["@play_ticks=00", "@play_ticks+1=9E", "@dropped=00", "@dropped+1=23", "@error=00"]
+ram = ["@play_ticks=00", "@play_ticks+1=9F", "@dropped=00", "@dropped+1=23", "@error=00"]

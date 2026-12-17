@@ -1,5 +1,5 @@
 gc-colour-pack 1
-cart 07DAD884 40000
+cart 6C2D86D3 40000
 name Ants vs Marbles
 ramp 1 ground 74,52,36 138,97,66 201,173,114 201,173,114 230,207,152
 ramp 2 text 34,56,44 92,90,64 126,110,74 126,110,74 230,207,152
@@ -2248,14 +2248,14 @@ region cart 00A473.1 64 28 28
 1111116666666666666666111111
 1111111166666666666611111111
 1111111111666666661111111111
-writer cart 000D90 1
-writer cart 000D9D 3
-writer cart 000D9F 3
+writer cart 000DAB 1
+writer cart 000DB8 3
+writer cart 000DBA 3
 writer cart 006337 1
 writer cart 006339 1
-writer cart 000E6A 2
-writer cart 000E6C 2
-writer cart 000E70 2
-writer cart 000E74 2
-writer cart 000901 4
-writer cart 000903 4
+writer cart 000E85 2
+writer cart 000E87 2
+writer cart 000E8B 2
+writer cart 000E8F 2
+writer cart 00091C 4
+writer cart 00091E 4

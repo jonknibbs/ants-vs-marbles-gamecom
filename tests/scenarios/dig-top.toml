@@ -9,7 +9,7 @@
 description = "Digger at the top: its dig's target is Y_DIG_TOP at most, and never below it"
 source = "tests/carts/dig-top.s"
 open_bios = true
-frames = 14
+frames = 13
 
 [[check]]
 frame = 8
@@ -17,10 +17,10 @@ ram = ["@play_ticks+1=02", "@game_state=01", "@ants+11=06", "@ants+20=01",
        "@ants+14=1E", "@ants+15=C0", "@ants+16=1E", "@ants+17=C0"]
 
 [[check]]
-frame = 13
+frame = 12
 ram = ["@play_ticks+1=06", "@ants+37=00", "@ants+46=02"]
 
 [[check]]
-frame = 14
+frame = 13
 ram = ["@play_ticks+1=07", "@game_state=01", "@ants+4=1E", "@ants+5=C0",
        "@ants+37=06", "@ants+46=01", "@ants+40=23", "@ants+41=C9", "@ants+42=1E", "@ants+43=EF"]

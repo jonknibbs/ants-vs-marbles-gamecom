@@ -17,7 +17,7 @@ frames = 13
 [[check]]
 frame = 12
 hash = "D4B27C3E"
-ram = ["@play_ticks+1=04", "@n_ants=17", "@dirty_n=18",
+ram = ["@play_ticks+1=06", "@n_ants=17", "@dirty_n=18",
        "@dirty+2=0A", "@dirty+3=0C", "@dirty+6=08", "@dirty+7=0A",
        "@dirty+10=0D", "@dirty+11=10", "@dirty+14=09", "@dirty+15=0B",
        "@dirty+18=0B", "@dirty+19=0D", "@dirty+22=0A", "@dirty+23=0C",

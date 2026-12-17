@@ -7,11 +7,13 @@
 # - On tick 10 five mite packs make 49 ants: her timer, poked to 2, runs out on tick 11 and
 #   waits at 0 while there are ANTS_MAX or more (tick 19: 49 ants, still 0). Five mites go
 #   on tick 20 (44 left), and she broods on 21: 47, her timer $012D again ($012C at tick
-#   22, checked there: frame 29 ends inside tick 21, frame 30 after 22).
+#   22, checked there: frame 30 ends inside tick 23, before her turn in it, so play_ticks
+#   is $17).
 # - Drawn: her 71 x 77 sprite with her head (stored y 99 then) 19 rows down, and her bar,
 #   45 px, always shown, 3 rows above it: the erase list's first entry is x 49 (lane 2's
 #   centre - 35), y 61, 71 x 80 (frame 14: the hash, blessed after looking at it,
-#   2026-12-13; re-bless only after looking again). Nothing shows
+#   2026-12-13, again 2026-12-17 (tick 8 now, not 7: the main loop no longer waits after
+#   drawing when behind); re-bless only after looking again). Nothing shows
 #   behind her: a blank picture shorter than her erase rectangle once copied other sheet
 #   pictures there.
 description = "Queen: her brood (now, and after waiting for room), drawn with her bar"
@@ -20,20 +22,20 @@ open_bios = true
 frames = 30
 
 [[check]]
-frame = 12
+frame = 11
 ram = ["@play_ticks+1=05", "@n_ants=04", "@ants+22=01", "@ants+23=2D", "@ants+26=07",
        "@ants+27=00", "@ants+32=42", "@ants+33=00", "@ants+34=1E", "@ants+35=00",
        "@ants+37=00", "@error=00"]
 
 [[check]]
 frame = 14
-hash = "26758264"
+hash = "F3FBFF7F"
 ram = ["@dirty=31", "@dirty+1=3D", "@dirty+2=47", "@dirty+3=50"]
 
 [[check]]
-frame = 28
+frame = 27
 ram = ["@play_ticks+1=13", "@n_ants=31", "@ants+22=00", "@ants+23=00"]
 
 [[check]]
 frame = 30
-ram = ["@play_ticks+1=16", "@n_ants=2F", "@ants+22=01", "@ants+23=2C", "@error=00"]
+ram = ["@play_ticks+1=17", "@n_ants=2F", "@ants+22=01", "@ants+23=2C", "@error=00"]

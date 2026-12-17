@@ -12,11 +12,11 @@ open_bios = true
 frames = 1815
 
 [[check]]
-frame = 31
+frame = 30
 ram = ["@play_ticks+1=18", "@n_marbles=01", "@n_shards=00"]
 
 [[check]]
-frame = 32
+frame = 31
 ram = ["@play_ticks+1=19", "@n_marbles=00", "@n_shards=08", "@shards+1=FB", "@shards+2=C7",
        "@shards+5=07", "@shards+6=08", "@shards+7=5A", "@shards+8=00", "@ants+7=00",
        "@ants+8=C5", "@ants+9=00", "@shards+63=03", "@shards+68=07", "@shards+69=08"]

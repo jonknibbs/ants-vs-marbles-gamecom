@@ -51,7 +51,7 @@ ram = ["@game_state=07", "@sched=03", "@n_marbles=01", "@marbles+1=02", "@crumbs
 
 [[check]]
 frame = 360
-ram = ["@game_state=07", "@sched=04", "@n_ants=00", "@play_ticks+1=CD", "@n_drops=01",
+ram = ["@game_state=07", "@sched=04", "@n_ants=00", "@play_ticks+1=CE", "@n_drops=01",
        "@drops=54", "@drops+1=02", "@drops+2=20", "@drops+3=00", "@drops+5=60",
        "@drops+6=CD", "@drops+8=88", "@drops+9=89", "@drops+10=FF", "@drops+11=FF"]
 
