@@ -1,5 +1,7 @@
 # Ants vs Marbles for the Game.com
 
+<img src="docs/social-preview.png" alt="Ants vs Marbles for the Tiger Game.com: the title screen and a game on level 8">
+
 A port of [Ants vs Marbles](https://talkingdead.co.uk/avm/), a lane-defence game where you
 drop marbles on ants climbing a marble maze, to the Tiger Game.com. It is written in SM8521
 assembly and built with [Game.com Studio](https://github.com/jonknibbs/gamecom-studio)'s
