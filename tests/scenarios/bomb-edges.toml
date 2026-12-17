@@ -1,0 +1,24 @@
+# The Bomb's reach at its edges, each alone (docs/rules.md, Abilities: D_BOMB_Y, lanes within
+# 1; play.s, explode; tests/carts/bomb-edges.s). A Bomb resting in lane 2 at $A8.0000
+# explodes on tick 40 ($28), before the ants put out that tick move. Of the eight: in lane 2
+# the ants exactly D_BOMB_Y ($22.AB) above and below it are out of reach (|dy| must be less)
+# and the two 1/65536 px inside die; level with it, the armored ant in lane 1 and the ant
+# in lane 3 die, the ants in lanes 0 and 4 are out of reach. The four left, in table order:
+# lane 2 at $85 and $CA (climbing), lane 0, lane 4, each with its whole 80 HP ($00.50.00, 16.8).
+description = "Bomb reach: |dy| < D_BOMB_Y exactly, lanes within 1, armor no help"
+source = "tests/carts/bomb-edges.s"
+open_bios = true
+frames = 46
+
+[[check]]
+frame = 45
+ram = ["@play_ticks+1=27", "@n_ants=00", "@n_marbles=01", "@marbles+2=A8", "@marbles+3=00",
+       "@marbles+4=00", "@sfx=00"]
+
+[[check]]
+frame = 46
+ram = ["@play_ticks+1=28", "@n_ants=04", "@n_marbles=00", "@sfx=05",
+       "@ants+1=02", "@ants+4=85", "@ants+7=00", "@ants+8=50",
+       "@ants+27=02", "@ants+30=CA", "@ants+33=00", "@ants+34=50",
+       "@ants+53=00", "@ants+59=00", "@ants+60=50",
+       "@ants+79=04", "@ants+85=00", "@ants+86=50"]

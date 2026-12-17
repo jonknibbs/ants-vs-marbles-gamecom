@@ -1,0 +1,55 @@
+# The glove's reach and a crumb under a marble's tap (docs/rules.md, Glove and Ant Eater:
+# D_GLOVE_MARBLE; Taps: a crumb before anything else; tests/carts/glove-reach.s), level 1:
+# Steels resting in lanes 1 and 3 at $A8.00, 400 crumbs ($190).
+# - Tick 31: the glove selected and A pressed with the cursor in lane 3 at $9E.EE,
+#   D_GLOVE_MARBLE ($9.11) + 1/256 above the Steel (script_buy, set on tick 30, is spent):
+#   nothing picked up.
+# - Tick 41: the same in lane 1 at $9E.EF, D_GLOVE_MARBLE exactly: lane 1's Steel is held.
+# - B puts it back (tick 50, no cooldown). A crumb lands in lane 3 at 168 on tick 60, in
+#   the touch cell of lane 3's Steel (lane 3, row 9). A tap there on tick 70 collects the
+#   crumb (CRUMB_VALUE 25: 425, $1A9) and nothing else; the next tap (tick 80) picks the
+#   Steel up.
+description = "Glove: reach exactly D_GLOVE_MARBLE; a tap takes a crumb before a marble"
+source = "tests/carts/glove-reach.s"
+open_bios = true
+frames = 86
+press = ["55:b:3"]
+tap = ["75:104:152:3", "85:104:152:3"]
+
+[[check]]
+frame = 36
+ram = ["@play_ticks+1=1E", "@script_buy=01"]
+
+[[check]]
+frame = 37
+ram = ["@play_ticks+1=1F", "@selected=0C", "@cursor_lane=03", "@cursor_y=9E", "@cursor_y+1=EE",
+       "@script_buy=00", "@held=00", "@n_marbles=02"]
+
+[[check]]
+frame = 46
+ram = ["@play_ticks+1=28", "@cursor_lane=01", "@cursor_y=9E", "@cursor_y+1=EF", "@held=00"]
+
+[[check]]
+frame = 47
+ram = ["@play_ticks+1=29", "@held=01", "@n_marbles=01", "@held_rec+1=01", "@held_rec+2=A8"]
+
+[[check]]
+frame = 56
+ram = ["@held=00", "@n_marbles=02", "@cooldowns+24=00", "@cooldowns+25=00"]
+
+[[check]]
+frame = 75
+ram = ["@play_ticks+1=45", "@n_drops=01", "@crumbs=01", "@crumbs+1=90", "@held=00"]
+
+[[check]]
+frame = 76
+ram = ["@play_ticks+1=46", "@n_drops=00", "@crumbs=01", "@crumbs+1=A9", "@held=00",
+       "@n_marbles=02"]
+
+[[check]]
+frame = 85
+ram = ["@held=00", "@n_marbles=02"]
+
+[[check]]
+frame = 86
+ram = ["@play_ticks+1=50", "@held=01", "@n_marbles=01", "@held_rec+1=03"]

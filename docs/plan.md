@@ -360,12 +360,11 @@ Each one ends with its scenarios passing and a review.
      economy goldens, closing milestone 4's gap. Fixed from it in `docs/rules.md`: the tap
      order after the glove's redesign, the glove's 481-tick float cooldown, the shard table
      limit, the shard cut's 0.45%, and DEV_CASH among the differences. Carried forward,
-     untested (each small; worth a scenario when its code is next touched): a Bomb against
-     an armored ant, the blast's 130 px and lane edges each alone, a Glass shattering in a
-     queue, the glove's reach exactly at `D_GLOVE_MARBLE` and a crumb under a marble's tap,
-     and a Steel's bar (no bar on a 1 HP marble). Since tested (milestone 9, the untested
-     gaps): the Bomb's fuse and a queued Bomb's, shards against armor, a shard worn out
-     before its life ends, `ERR_SHARDS_FULL`, Frost on armor and a second Frost hit.
+     untested: the Bomb's fuse, a Bomb or shards against an armored ant, the blast's edges,
+     a Glass shattering in a queue and a queued Bomb's fuse, a shard worn out before its
+     life ends, `ERR_SHARDS_FULL`, a second Frost hit and Frost on armor, the glove's reach
+     exactly at `D_GLOVE_MARBLE` and a crumb under a marble's tap, and a Steel's bar. All
+     since tested (milestone 9, the untested gaps).
 6. **Track pieces.** Ramps, spring (four strengths), boost, ring, the spacing rule.
    - Done: the pieces (`pieces`, 24 of 5 bytes; `place_piece`, `piece_ok`, `track_tick`,
      `on_piece`, `draw_pieces` in `play.s`), unlocked as the campaign gives them
@@ -808,6 +807,15 @@ Each one ends with its scenarios passing and a review.
      armor untouched), `shards-full` (five Glasses at once: 32 shards kept, lane 4's lost,
      `ERR_SHARDS_FULL`), `frost-armor` (12 off the armor, none off HP, still slowing; the
      second hit sets the slow back to 180). The glove keeping poison was already in `spit`.
+   - Done: the untested gaps, part 2 (the rest of the marbles' list). Scenarios, each with
+     its own cart: `bomb-edges` (a resting Bomb whose HP is poked to 0 explodes before the
+     ants put out that tick move: in its lane, ants exactly `D_BOMB_Y` above and below
+     survive and ants 1/65536 px inside die; level with it, the ants one lane away die,
+     an armored one too, and those two lanes away survive), `glass-queue` (a Glass queued
+     on a Steel, touching no ant, shatters the first tick it is held up), `glove-reach` (A
+     with the glove picks up a marble exactly `D_GLOVE_MARBLE` from the cursor and not one
+     1/256 px further; a tap on a cell holding a crumb and a marble takes only the crumb),
+     `bars-marble` (a chewed Steel has a bar, a chewed 1 HP Bomb never has one).
 
 ## Risks
 
