@@ -53,6 +53,12 @@ boots first: tap the cart's icon, and the title comes up a few seconds later.
 [`colour/`](colour/) holds a colour pack for COMplete: the marbles, ants and items in their
 colours from the original game. See [colour/README.md](colour/README.md) to install it.
 
+<p>
+<img src="docs/screenshots/colour/title.png" width="32%" alt="The title in colour">
+<img src="docs/screenshots/colour/board.png" width="32%" alt="Level 8 in colour: a marble of each kind and ants of five colours">
+<img src="docs/screenshots/colour/queen.png" width="32%" alt="Free play in colour: the dark-red Queen and the item bar">
+</p>
+
 ## Controls
 
 The mouse is the stylus: click the screen to tap. Everything on the board can be done that

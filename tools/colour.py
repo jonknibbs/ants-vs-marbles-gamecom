@@ -6,6 +6,7 @@ drawing routine takes (its .w0, .w1... labels in the cart's .sym).
     python tools/colour.py --check        # exit 1 if the pack is stale, or a screen in
                                           #   VIEWS is not wholly coloured
     python tools/colour.py --cart X.tgc -o X.gcpack   # a pack for another build (a test cart)
+    python tools/colour.py --screenshots  # docs/screenshots/colour/*.png, from SHOTS (Pillow)
 
 A pack names its cart by CRC, so it fits one build: write it again after any change to the
 game (`check.py` runs --check). The emulator finds an installed pack by the cart's CRC
@@ -44,7 +45,14 @@ VIEWS = [
     ("tests/carts/play.s", 100, ["--press", "60:pause:3"]),         # paused
     ("tests/carts/won.s", 30, []),                                  # YOU WIN!
     ("tests/carts/lose.s", 280, []),                                # GAME OVER
+    ("tests/carts/colour-board.s", 100, []),                        # every marble, many ants
 ]
+
+
+# The README's screenshots (colour/README.md): name -> the index of its view in VIEWS.
+SHOTS = {"title": 0, "board": 9, "queen": 4, "items": 5, "won": 7, "lost": 8}
+SHOT_DIR = ROOT / "docs" / "screenshots" / "colour"
+SHOT_SCALE = 3
 
 
 def fail(msg: str):
@@ -170,6 +178,40 @@ def make(cart: Path) -> str:
     return "\n".join(out) + "\n"
 
 
+def run_view(view, cart: Path, pack: Path, out: Path, flag: str) -> subprocess.CompletedProcess:
+    """Run a view of VIEWS on `cart` with `pack`, writing `out` with gc-cli's `flag`."""
+    _, frames, args = view
+    return subprocess.run([GC_CLI, "run", "--cart", cart, "--roms", EMULATOR / "demo",
+                           "--frames", str(frames), *args, "--colour-pack", pack, flag, out],
+                          capture_output=True, text=True)
+
+
+def screenshots(game_cart: Path) -> int:
+    """Write SHOTS, each view's last frame in colour, SHOT_SCALE times its size."""
+    from PIL import Image
+    SHOT_DIR.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        for name, k in SHOTS.items():
+            source = source_path(VIEWS[k][0]).resolve()
+            cart = game_cart
+            if source != GAME_SOURCE.resolve():
+                cart, err = build(source)
+                if err:
+                    print(err)
+                    return 1
+            pack = Path(tmp) / f"{source.stem}.gcpack"
+            pack.write_text(make(cart))
+            shot = Path(tmp) / f"{name}.png"
+            r = run_view(VIEWS[k], cart, pack, shot, "--screenshot")
+            if r.returncode != 0 or not shot.exists():
+                print(f"{name}: {(r.stderr or r.stdout).strip()[:200]}")
+                return 1
+            im = Image.open(shot).convert("RGB")
+            im.resize((im.width * SHOT_SCALE, im.height * SHOT_SCALE), Image.NEAREST) \
+              .save(SHOT_DIR / f"{name}.png", optimize=True)
+    return 0
+
+
 def coverage(game_cart: Path) -> list[str]:
     """Run each of VIEWS with its own cart's pack (`game_cart`, built already, for
     src/main.s); the screens not wholly coloured, or with nothing drawn on the cleared
@@ -189,10 +231,7 @@ def coverage(game_cart: Path) -> list[str]:
                 pack.write_text(make(cart))
                 built[source] = (cart, pack)
             cart, pack = built[source]
-            r = subprocess.run([GC_CLI, "run", "--cart", cart, "--roms", EMULATOR / "demo",
-                                "--frames", str(frames), *args, "--colour-pack", pack,
-                                "--tags", Path(tmp) / f"tags{k}.png"],
-                               capture_output=True, text=True)
+            r = run_view(VIEWS[k], cart, pack, Path(tmp) / f"tags{k}.png", "--tags")
             m = re.search(r"colour coverage: ([\d.]+)% coloured", r.stdout)
             origins = [l.strip() for l in r.stdout.splitlines()
                        if re.match(r"^\s+\d+\s+(cart|kernel|internal)", l)][:4]
@@ -220,6 +259,8 @@ def main() -> int:
             return 1
         out = PACK
     text = make(cart)
+    if "--screenshots" in args:
+        return screenshots(cart)
     if "--check" in args:
         problems = []
         if not out.exists() or out.read_text() != text:
