@@ -1,21 +1,8 @@
 # Speed on a busy board: 25 ants (a swarm pack in each lane) and 30 Golds, six a lane. `lost`
 # counts the ticks the main loop skipped because it fell more than MAX_CATCH_UP behind.
-# This is a measured baseline, not the goal: the goal is 0 (docs/plan.md, Risks). A change
-# that slows the tick makes it fail; one that speeds it up makes it fail too, and then the
-# new, lower numbers go here. Health bars (the damaged Golds') took it from 45 to 67; track
-# pieces (each marble's test for pieces on the board, none here) to 70; poison (each
-# marble's test for it) and the spitter's (each climbing ant's type test) to 71; the
-# digger's (each chewing ant's type test, milestone 8.3) to 72; the Queen's (milestone 8.4,
-# though it adds work: where the frames fall moves it a tick or two either way) to 70.
-# Milestone 9: marble_ahead stops walking a lane's marbles once one is out of reach (the
-# list is sorted, MA_SLACK covers the tick's moves): 70 to 46. contact_ants skips a lane
-# whose ants are all out of the marble's reach (ant_spans, each lane's ant y range): 46 to 43.
-# sort_marbles runs only after a marble moved or came (lanes_stale bit 2): 43 to 41.
-# ant_alive inline in ant_tick and contact_ants, queue_note called only for a held marble: 41 to 40.
-# Running behind, the main loop flips as soon as a page is drawn and waits for vblank only
-# before the next drawing (it waited most of a frame after each one): 40 to 3.
-# MAX_CATCH_UP 4 to 5 (a drawing every 5 ticks at most, not 4): 3 to 0. With the cap at 5
-# and the wait after drawing put back it loses 5, so this still guards the no-wait path.
+# Baseline 0 (the goal). It fails at MAX_CATCH_UP 4 (3 lost) or with the wait after drawing
+# put back (5): it guards the main loop's no-wait path. A change that moves it either way
+# makes it fail, and the new number goes here; the history is in docs/plan.md.
 # The BIOS's store: the open BIOS keeps none (all 0), so boot writes it empty and signed
 # (F0 00 00 FF at E000, AA AA AA AA at F3FC), and the busy board leaves it so.
 description = "Busy board speed: ticks lost with 25 ants and 30 marbles (baseline)"
