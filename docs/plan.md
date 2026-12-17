@@ -360,13 +360,12 @@ Each one ends with its scenarios passing and a review.
      economy goldens, closing milestone 4's gap. Fixed from it in `docs/rules.md`: the tap
      order after the glove's redesign, the glove's 481-tick float cooldown, the shard table
      limit, the shard cut's 0.45%, and DEV_CASH among the differences. Carried forward,
-     untested (each small; worth a scenario when its code is next touched): the Bomb's fuse
-     (needs an ant that does not chew: the spitter, milestone 7), a Bomb or shards against
+     untested (each small; worth a scenario when its code is next touched): a Bomb against
      an armored ant, the blast's 130 px and lane edges each alone, a Glass shattering in a
-     queue and a queued Bomb's fuse not burning, a shard worn out before its life ends,
-     `ERR_SHARDS_FULL`, a second Frost hit refreshing the slow and Frost on armor, the
-     glove's reach exactly at `D_GLOVE_MARBLE` and a crumb under a marble's tap, and a
-     Steel's bar (no bar on a 1 HP marble).
+     queue, the glove's reach exactly at `D_GLOVE_MARBLE` and a crumb under a marble's tap,
+     and a Steel's bar (no bar on a 1 HP marble). Since tested (milestone 9, the untested
+     gaps): the Bomb's fuse and a queued Bomb's, shards against armor, a shard worn out
+     before its life ends, `ERR_SHARDS_FULL`, Frost on armor and a second Frost hit.
 6. **Track pieces.** Ramps, spring (four strengths), boost, ring, the spacing rule.
    - Done: the pieces (`pieces`, 24 of 5 bytes; `place_piece`, `piece_ok`, `track_tick`,
      `on_piece`, `draw_pieces` in `play.s`), unlocked as the campaign gives them
@@ -800,6 +799,15 @@ Each one ends with its scenarios passing and a review.
      `start-a` and `tutorial` run a tick further by a late check. `check.py` takes
      `hi(label)` and `lo(label)` as values: `quit-bios` checks the Timer1 vector against
      `tick_irq`, not its address as bytes, which moved with any change to `game.s`.
+   - Done: the untested gaps, part 1 (the marbles' carried-forward list). The spitter
+     chews too (`DPT_SPITTER`), so no ant leaves a 1 HP Bomb to its fuse; `bomb-fuse` pokes
+     a Bomb's HP to 200 instead. Scenarios (each with its own cart): `bomb-fuse` (the fuse
+     burns only while touching an ant and explodes after 48 ticks of it; a Bomb queued on a
+     Steel keeps its whole fuse), `shard-wear` (a shard poked onto an armored ant that
+     stands chewing: 384 cuts wear out its 90 HP with 1401 ticks of life left, the ant's
+     armor untouched), `shards-full` (five Glasses at once: 32 shards kept, lane 4's lost,
+     `ERR_SHARDS_FULL`), `frost-armor` (12 off the armor, none off HP, still slowing; the
+     second hit sets the slow back to 180). The glove keeping poison was already in `spit`.
 
 ## Risks
 

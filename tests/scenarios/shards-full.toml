@@ -1,0 +1,18 @@
+# A full shard table (game.s, SHARD_SLOTS; play.s, shatter; tests/carts/shards-full.s): five
+# Glasses, one a lane, shatter on the rest line on tick 15, lanes 0 to 4 in turn. The
+# first four fill the table's 32 slots (8 shards a lane, lane 3's last), and lane 4's 8 are
+# lost with ERR_SHARDS_FULL (4) in `error`. (Tick 15 takes longer than a frame: frame 21
+# sees it half done.)
+description = "Shards: a full table loses the rest and says so (ERR_SHARDS_FULL)"
+source = "tests/carts/shards-full.s"
+open_bios = true
+frames = 22
+
+[[check]]
+frame = 20
+ram = ["@play_ticks+1=0E", "@n_marbles=05", "@n_shards=00", "@error=00"]
+
+[[check]]
+frame = 22
+ram = ["@play_ticks+1=0F", "@n_marbles=00", "@n_shards=20", "@error=04", "@shards=00",
+       "@shards+72=01", "@shards+144=02", "@shards+216=03", "@shards+279=03"]

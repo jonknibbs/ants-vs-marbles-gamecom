@@ -1,0 +1,35 @@
+# A shard worn out before its life ends, and shards ignoring armor (docs/rules.md,
+# Abilities: DPT_SHARD, SHARD_WEAR, T_SHARD; tests/carts/shard-wear.s). An armored ant
+# (3000 HP, armor 150) chews a Steel on the rest line at stored y 180.25, after the Steel's
+# drop damage: 2995 HP. On tick 30 a Glass's shard 0 is moved onto it (lane 3, y 180) with
+# life 1785 ($6F9) and wear $5A00 (90 HP). From tick 31 it cuts DPT_SHARD (60/256) a tick
+# off the ant's HP, not its armor, and off its wear: 384 cuts wear out 90 HP, so on tick
+# 413 the wear is 60 ($3C) and the ant 2905 + 60/256 ($B593C); on tick 414 the shard goes
+# with 1401 ticks of life left (n_shards 8 -> 7, shard 1 moves up), the ant at 2905
+# ($B5900), its armor 150 ($96) throughout.
+description = "Shards: one worn out by 90 HP dealt before its life ends; armor untouched"
+source = "tests/carts/shard-wear.s"
+open_bios = true
+frames = 417
+
+[[check]]
+frame = 36
+ram = ["@play_ticks+1=1E", "@n_shards=08", "@shards=03", "@shards+3=B4", "@shards+5=06",
+       "@shards+6=F9", "@shards+7=5A", "@shards+8=00", "@ants+4=B4", "@ants+5=40",
+       "@ants+7=0B", "@ants+8=B3", "@ants+9=00", "@ants+10=96"]
+
+[[check]]
+frame = 37
+ram = ["@play_ticks+1=1F", "@shards+7=59", "@shards+8=C4", "@ants+8=B2", "@ants+9=C4",
+       "@ants+10=96"]
+
+[[check]]
+frame = 416
+ram = ["@play_ticks=01", "@play_ticks+1=9D", "@n_shards=08", "@shards=03", "@shards+5=05",
+       "@shards+6=7A", "@shards+7=00", "@shards+8=3C", "@ants+7=0B", "@ants+8=59",
+       "@ants+9=3C", "@ants+10=96"]
+
+[[check]]
+frame = 417
+ram = ["@play_ticks+1=9E", "@n_shards=07", "@shards=00", "@shards+7=5A", "@shards+8=00",
+       "@ants+7=0B", "@ants+8=59", "@ants+9=00", "@ants+10=96"]

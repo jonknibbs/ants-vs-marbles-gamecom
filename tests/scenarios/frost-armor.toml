@@ -1,0 +1,30 @@
+# Frost on armor, and a second hit refreshing the slow (docs/rules.md, Abilities:
+# DMG_FROST_ARMOR, T_SLOW; tests/carts/frost-armor.s). A Frost dropped at tick 60 onto an
+# armored ant in lane 2 (level 1: 82.5 HP, armor 150): the drop deals 13, 69.5 HP ($4580),
+# as in `armor`. Its first ice shot (tick 143) takes DMG_FROST_ARMOR = 12 off the armor
+# (138, $8A), none off the HP, and still slows: T_SLOW + 1, read 180 ($B4) after the
+# tick's count. By tick 226 the slow is down to 97 ($61); the second shot, T_FIRE (84)
+# later, sets it back to 180, not adding, and takes the armor to 126 ($7E).
+description = "Frost on armor: 12 off the armor, none off HP, still slows; a hit refreshes the slow"
+source = "tests/carts/frost-armor.s"
+open_bios = true
+frames = 232
+
+[[check]]
+frame = 147
+ram = ["@play_ticks+1=8E", "@ants+7=00", "@ants+8=45", "@ants+9=80", "@ants+10=96",
+       "@ants+18=00"]
+
+[[check]]
+frame = 148
+ram = ["@play_ticks+1=8F", "@ants+7=00", "@ants+8=45", "@ants+9=80", "@ants+10=8A",
+       "@ants+18=B4"]
+
+[[check]]
+frame = 231
+ram = ["@play_ticks+1=E2", "@ants+10=8A", "@ants+18=61"]
+
+[[check]]
+frame = 232
+ram = ["@play_ticks+1=E3", "@ants+7=00", "@ants+8=45", "@ants+9=80", "@ants+10=7E",
+       "@ants+18=B4"]
