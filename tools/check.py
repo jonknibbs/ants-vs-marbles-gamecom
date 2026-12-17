@@ -4,6 +4,7 @@
     python tools/check.py drop-damage  # the named scenarios (file stems)
     python tools/check.py -v           # also print passing lines
     python tools/check.py golden       # only the golden trace (tools/golden.py)
+    python tools/check.py colour       # only the colour pack check (tools/colour.py --check)
 
 A scenario is a gc-cli scenario (see the emulator's tests/scenarios/README.md) with two
 additions, which this script turns into plain gc-cli keys in out/scenarios/:
@@ -12,7 +13,9 @@ additions, which this script turns into plain gc-cli keys in out/scenarios/:
     ram = ["@crumbs=96", "@ants+1=00"] # RAM checks may name labels from the cart's .sym
 
 A failing check writes out/fail/<scenario>_<frame>.png. The golden trace (tools/golden.py)
-runs as one more check, named golden. Exit status 0 when all pass.
+runs as one more check, named golden, and the colour pack's (tools/colour.py: the pack is
+the current cart's, every screen it checks wholly coloured) as one named colour. Exit status
+0 when all pass.
 """
 
 import re
@@ -67,24 +70,27 @@ def main() -> int:
         gen_failed |= subprocess.run([sys.executable, ROOT / "tools" / tool, "--check"]).returncode
     paths = sorted(SCENARIOS.glob("*.toml"))
     with_golden = not args or "golden" in args
-    gold_failed = 0
+    with_colour = not args or "colour" in args
+    extra_failed = 0
+    if with_colour:
+        extra_failed += subprocess.run([sys.executable, ROOT / "tools" / "colour.py", "--check"]).returncode != 0
     if with_golden:
         _, _, bad = golden.differences()
         for line in bad:
             print(f"FAIL golden: {line}")
-        gold_failed = 1 if bad else 0
+        extra_failed += 1 if bad else 0
     if args:
         paths = [p for p in paths if p.stem in args]
-        missing = set(args) - {p.stem for p in paths} - {"golden"}
+        missing = set(args) - {p.stem for p in paths} - {"golden", "colour"}
         if missing:
             sys.exit(f"no such scenario: {', '.join(sorted(missing))}")
-    total = len(paths) + with_golden
+    total = len(paths) + with_golden + with_colour
     if not paths:
-        if not with_golden:
+        if not with_golden and not with_colour:
             print("no scenarios")
         else:
-            print(f"{total - gold_failed}/{total} passed")
-        return 1 if gen_failed or gold_failed else 0
+            print(f"{total - extra_failed}/{total} passed")
+        return 1 if gen_failed or extra_failed else 0
     gen = OUT / "scenarios"
     gen.mkdir(parents=True, exist_ok=True)
     for old in gen.glob("*.toml"):
@@ -109,7 +115,7 @@ def main() -> int:
                   and not re.match(r"all \d+ passed", line)):
                 print(line)
                 failed += line.startswith(("FAIL", "ERR"))
-    failed += gold_failed
+    failed += extra_failed
     print(f"{total - failed}/{total} passed")
     return 1 if failed or gen_failed else 0
 

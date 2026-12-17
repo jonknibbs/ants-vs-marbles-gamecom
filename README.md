@@ -48,6 +48,11 @@ the open BIOS that comes in COMplete's
 If you have dumps of your own console's BIOS, you can load those instead. The console's menu
 boots first: tap the cart's icon, and the title comes up a few seconds later.
 
+### In colour
+
+[`colour/`](colour/) holds a colour pack for COMplete: the marbles, ants and items in their
+colours from the original game. See [colour/README.md](colour/README.md) to install it.
+
 ## Controls
 
 The mouse is the stylus: click the screen to tap. Everything on the board can be done that
