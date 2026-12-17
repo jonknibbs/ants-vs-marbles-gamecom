@@ -4,7 +4,7 @@
 # then run `python tools/colour.py`; never edit the .gcpack by hand.
 #
 # The colours follow the browser game's own (each marble, ant and the HUD in its colour
-# there), on a light sand background.
+# there), on a sand background like its board.
 #
 # ramp <name> <white> <light> <dark> <black>
 #     Four colours, one for each of the art's shades: 'o' (and the cleared screen, pen 0),
@@ -20,10 +20,10 @@
 #     takes it.
 
 # The screen and the CPU's drawing.
-ramp ground   f2e4bc d6c08c 8a6142 4a3424
-ramp text     f2e4bc 9c8c66 5c5a40 22382c
-ramp lines    f2e4bc d6c08c a0703c 4a3424
-ramp cooldown f2e4bc 9fc6e0 3a86c0 1c4466
+ramp ground   e6cf98 c9ad72 8a6142 4a3424
+ramp text     e6cf98 7e6e4a 5c5a40 22382c
+ramp lines    e6cf98 c9ad72 a0703c 4a3424
+ramp cooldown e6cf98 9fc6e0 3a86c0 1c4466
 
 writer clear_screen ground
 writer vline        lines
@@ -93,9 +93,9 @@ art dig       ground
 ramp crumb    fff0d0 e8c890 c9a463 6b4934
 ramp track    fff1ac f3be54 dc8050 7a3e14
 ramp eater    f4e8d8 c9b49a 8a735d 3e2f24
-ramp hp_ant   f2e4bc f0c0b0 c03030 c62828
-ramp hp_good  f2e4bc c8e0b0 3a9a3e 2e8a32
-ramp cursor   f2e4bc 7ab4e0 1e88e5 1e5fa0
+ramp hp_ant   e6cf98 f0c0b0 c03030 c62828
+ramp hp_good  e6cf98 c8e0b0 3a9a3e 2e8a32
+ramp cursor   e6cf98 7ab4e0 1e88e5 1e5fa0
 
 art crumb     crumb
 art piece     track
