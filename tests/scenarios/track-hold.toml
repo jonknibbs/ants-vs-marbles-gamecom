@@ -44,7 +44,8 @@ frame = 85
 ram = ["@play_ticks+1=4F", "@marbles+53=00", "@marbles+54=63", "@marbles+57=01", "@marbles+58=DD",
        "@marbles+59=DE", "@marbles+66=01", "@marbles+72=00",
        "@pieces+10=0A", "@pieces+11=04", "@pieces+12=6E", "@marbles+27=04", "@marbles+28=6E",
-       "@marbles+29=15", "@marbles+40=0C", "@marbles+46=00"]
+       "@marbles+29=15", "@marbles+31=00", "@marbles+32=55", "@marbles+33=55",
+       "@marbles+40=0C", "@marbles+46=00"]
 
 [[check]]
 frame = 86
@@ -75,11 +76,6 @@ frame = 152
 ram = ["@play_ticks+1=93", "@marbles+54=6F", "@marbles+66=01", "@marbles+72=00"]
 
 [[check]]
-frame = 160
-ram = ["@play_ticks+1=9B", "@marbles+1=04", "@marbles+2=6E", "@marbles+5=00", "@marbles+6=55",
-       "@marbles+7=55", "@marbles+14=0C", "@marbles+20=00"]
-
-[[check]]
 frame = 147
 ram = ["@play_ticks+1=8E", "@held=00", "@n_pieces=05", "@pieces+15=0B", "@pieces+17=64",
        "@pieces+20=0B", "@pieces+22=70"]
@@ -96,3 +92,8 @@ ram = ["@play_ticks+1=97", "@held=00", "@pieces+15=0B", "@pieces+17=64", "@coold
 [[check]]
 frame = 158
 ram = ["@play_ticks+1=99", "@cursor_y=6A", "@held=02", "@pieces+15=8B", "@pieces+20=0B"]
+
+[[check]]
+frame = 160
+ram = ["@play_ticks+1=9B", "@marbles+1=04", "@marbles+2=6E", "@marbles+5=00", "@marbles+6=55",
+       "@marbles+7=55", "@marbles+14=0C", "@marbles+20=00"]
