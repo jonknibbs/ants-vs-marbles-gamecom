@@ -9,9 +9,7 @@ assembler, and tested headless on the
 [COMplete emulator](https://github.com/jonknibbs/COMplete).
 
 <p>
-<img src="docs/screenshots/title.png" width="32%" alt="The title screen: Ants vs Marbles, with an ant and a rolling marble">
-<img src="docs/screenshots/level8.png" width="32%" alt="Level 8: ants chewing at marbles at the bottom of the board, two ramps above them and the item bar on the right">
-<img src="docs/screenshots/queen.png" width="32%" alt="Free play: the Queen spanning all five lanes">
+<img src="docs/screenshots/queen.png" width="48%" alt="Free play: the Queen spanning all five lanes">
 </p>
 
 Status: playable in the emulator. The campaign, free play, the tutorial and sound effects are
