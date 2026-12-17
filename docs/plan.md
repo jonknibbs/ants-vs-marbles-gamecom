@@ -771,6 +771,27 @@ Each one ends with its scenarios passing and a review.
      tick later (`lose` moved by a frame). Hashes blessed after looking: `won-next`,
      `won-last`, `won-free`, `lost-to-title` (one per heading; and a second, 8 ticks on, for
      the ant's next frame).
+   - Done: no wait after drawing when the game runs behind. On a busy board 4 ticks and a
+     drawing (about 71k cycles a tick, 77k a drawing) took just over 4 frames, and the loop
+     then waited most of a 5th for vblank before flipping: 15-20% of the time, and a tick
+     lost every 5 frames. Now, when the loop ran more than one tick, it flips as soon as the
+     page is drawn and waits only before the next drawing, for a vblank since that flip
+     (IR0 bit 0, cleared at the flip): by then the ticks have usually taken longer than a
+     frame, so there is no wait at all. With one tick (on time) it draws, waits and flips
+     as before, so light screens keep their timing. There is no vblank interrupt a cart can
+     take (the console's BIOS has no RAM vector for it), so the flip can't wait for vblank
+     in an interrupt. The emulator reads LCDC bit 6 only at vblank, so the flip shows from
+     the next vblank on; if real hardware switches pages mid-frame instead, a busy board
+     may tear for a frame where it flips (a hardware check). If it switches only at vblank,
+     as the emulator does, a pass on time after one behind draws on the page still shown
+     until then; but so did every pass before this change (it flipped just after a vblank
+     and drew straight on), so the loop has always assumed a switch at once. Waiting for
+     that vblank there too costs a frame each time and kept light screens running behind
+     (tried: 41 scenarios moved). `crowd` loses 3 ticks where
+     it lost 40, `crowd-mix` 6 where it lost 27. Scenarios started on a slow first tick run
+     a tick ahead of their frames after it: `bars`, `dig-top`, `free`, `glass`, `queen`
+     and `quit` check a frame earlier, `ant-art` and `queen` a later tick (`queen`'s hash
+     re-blessed after looking), and the quits' frame counts are a frame higher.
 
 ## Risks
 
@@ -778,11 +799,11 @@ Each one ends with its scenarios passing and a review.
   go), and an extended-RAM access costs 11-15 cycles. In milestone 3 a busy board (25 ants,
   30 marbles: `tests/carts/crowd.s`) took 117k cycles a tick when every check scanned whole
   tables; per-lane lists, a kept sort order and whole-pixel pre-tests brought it to about
-  80k, with drawing about 49k a drawn frame. It still loses 15% of its ticks (`lost` in the
-  status block; `crowd.toml` holds the baseline). Next steps, measured with the profiler:
-  hot variables in zero page or registers (4-cycle access), waiting for vblank before the
-  next draw instead of after the flip if the page switch latches at vblank (the wait is
-  14% of a busy run), and fewer pair tests (ants and marbles sorted by y in each lane).
+  80k, with drawing about 49k a drawn frame. Milestone 9's tuning took it to about 71k a
+  tick and 77k a drawing at its busiest; with no wait after drawing when behind, it loses
+  3 ticks in 300 frames (`lost` in the status block; `crowd.toml` holds the baseline).
+  Next steps, measured with the profiler: hot variables in zero page or registers (4-cycle
+  access), and fewer pair tests (ants and marbles sorted by y in each lane).
   Every milestone adds work to the tick: re-run `crowd` and the profiler at each one.
 - **Code space.** Bank `$20` (`4000-5FFF`, always mapped) holds the hot code; since
   milestone 9's tidy it ends at about `5BF4` in the release cart and `5C68` at most in a test

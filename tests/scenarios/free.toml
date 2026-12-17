@@ -17,33 +17,33 @@ open_bios = true
 frames = 265
 
 [[check]]
-frame = 15
+frame = 14
 ram = ["@level=0B", "@reached=01", "@lv_flags=09", "@crumbs=00", "@crumbs+1=96", "@n_bar=0D", "@n_sched=45",
        "@sched+20=00", "@sched+21=00", "@sched+24=00", "@sched+68=0B", "@play_ticks=06",
        "@play_ticks+1=CC", "@n_ants=00"]
 
 [[check]]
-frame = 16
+frame = 15
 ram = ["@play_ticks+1=CD", "@n_ants=01", "@sched_i=01", "@ants+0=00", "@error=00"]
 
 [[check]]
-frame = 90
+frame = 89
 ram = ["@play_ticks+1=18", "@ants+11=00", "@ants+4=AA", "@ants+5=0F", "@ants+6=5D"]
 
 [[check]]
-frame = 100
+frame = 99
 ram = ["@play_ticks+1=22", "@ants+4=A9", "@ants+5=BD", "@ants+6=73"]
 
 [[check]]
-frame = 106
+frame = 105
 ram = ["@play_ticks=2B", "@play_ticks+1=10", "@n_ants=20", "@sched_i=14"]
 
 [[check]]
-frame = 109
+frame = 108
 ram = ["@play_ticks+1=13", "@n_ants=20"]
 
 [[check]]
-frame = 110
+frame = 109
 ram = ["@play_ticks+1=14", "@n_ants=22", "@sched_i=16"]
 
 [[check]]

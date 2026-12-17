@@ -419,7 +419,7 @@ tut_seen:    .ds 1              ; E023 1 once the tutorial is finished or skippe
 ; --- working variables, anywhere
 ticks:       .ds 1              ; counted by the Timer1 handler
 done_ticks:  .ds 1              ; ticks the main loop has run the logic for
-due:         .ds 1              ; ticks left to run this frame
+due:         .ds 1              ; ticks left to run this frame; then the ticks it ran
 back_page:   .ds 1              ; the VRAM page being drawn (0 or 1); the other is shown
 pad_new:     .ds 1              ; pressed since the last tick
 pad2_new:    .ds 1
@@ -684,7 +684,9 @@ start:  di
 
 ; ----------------------------------------------------------------- the main loop
 ; Run the logic once for every tick since the last frame (at most MAX_CATCH_UP, so a slow
-; frame doesn't change the game's speed), draw the back page, wait for vblank, flip.
+; frame doesn't change the game's speed), draw the back page, wait for vblank, flip. When
+; it ran more than one, the game is running behind: it flips as soon as the drawing is
+; done and waits only before the next drawing, so the wait doesn't take a tick's time.
 main:   mov r0, ticks
         mov r1, done_ticks
         mov r2, r0
@@ -715,17 +717,29 @@ main:   mov r0, ticks
 .run:   add r1, r2
         mov done_ticks, r1
         mov due, r2
+        push r2
 .tick:  call update
         mov r0, due
         dec r0
         mov due, r0
         br nz, .tick
+        pop r0                  ; due = the ticks just run, until the next frame
+        mov due, r0
         farcall sound_tick      ; the Sound button, and the effect playing (in real ticks)
         mov r0, game_state      ; paused: the pages stay as they are
         cmp r0, #ST_PAUSED
         jmp z, main
-        call render
+        mov r0, due             ; running behind (more than a tick due): no wait after the
+        cmp r0, #2              ; drawing, only one before it, for a vblank since the last
+        br nc, .behind          ; flip (it shows from the next vblank on the emulator)
+        call render             ; on time: draw, wait for vblank, flip
+        bclr IR0, #0
         call wait_vblank
+        br .show
+.behind:
+        call wait_vblank
+        call render
+.show:  bclr IR0, #0            ; count vblanks from the flip
         mov r0, back_page       ; show the page just drawn, draw on the other
         cmp r0, #0
         br z, .show0
@@ -749,11 +763,11 @@ tick_irq:
         mov ticks, r0
         jmp IRQ_TAIL
 
-; Wait for the LCD's vblank request (IR0 bit 0), or 2 ticks if it never comes.
+; Wait for a vblank since the last flip (IR0 bit 0, cleared at the flip; at once if the
+; ticks since took longer than a frame), or 2 ticks if it never comes.
 wait_vblank:
         mov r1, ticks
         add r1, #2
-        bclr IR0, #0
 .w:     bbs IR0, #0, .done
         mov r0, ticks
         cmp r0, r1

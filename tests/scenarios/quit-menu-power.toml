@@ -11,11 +11,11 @@ press = ["1100:menu:3", "1250:power:3"]
 [[check]]
 frame = 1112
 ram = ["@game_state=00", "@hud_mark=00", "0102=35", "0103=FD", "00A6=02", "@frames=00",
-       "@frames+1=5F"]
+       "@frames+1=60"]
 
 [[check]]
 frame = 1245
-ram = ["@frames=00", "@frames+1=5F", "0030=F0"]   # the LCD on before the press
+ram = ["@frames=00", "@frames+1=60", "0030=F0"]   # the LCD on before the press
 
 [[check]]
 frame = 1270

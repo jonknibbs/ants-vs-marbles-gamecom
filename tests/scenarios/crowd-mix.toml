@@ -2,7 +2,7 @@
 # (basic, fast, tank, jumper, armored, spitter, red, boss: the bigger sprites, leaps and
 # spits) against 30 Golds. A measured baseline beside `crowd` (swarms in every lane, 43):
 # this one loses 27 (milestone 9: 50, then 44 with ant_spans, 39 with queue_note, 30 with
-# sort_marbles only when needed, 27 with ant_alive inline), partly
+# sort_marbles only when needed, 27 with ant_alive inline, 6 with no wait after drawing when behind), partly
 # because its chewers break Golds by frame 300 (`crowd` keeps all 30). A change that moves
 # it either way makes it fail; then the new number goes here.
 # At 300 all 25 ants are on the board, 22 Golds left (the fewer ticks lost, the more
@@ -14,4 +14,4 @@ frames = 300
 
 [[check]]
 frame = 300
-ram = ["@lost=00", "@lost+1=1B", "@game_state=01", "@n_ants=19", "@n_marbles=16"]
+ram = ["@lost=00", "@lost+1=06", "@game_state=01", "@n_ants=19", "@n_marbles=16"]
