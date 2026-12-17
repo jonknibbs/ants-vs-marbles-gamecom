@@ -792,6 +792,14 @@ Each one ends with its scenarios passing and a review.
      a tick ahead of their frames after it: `bars`, `dig-top`, `free`, `glass`, `queen`
      and `quit` check a frame earlier, `ant-art` and `queen` a later tick (`queen`'s hash
      re-blessed after looking), and the quits' frame counts are a frame higher.
+   - Done: `MAX_CATCH_UP` 4 to 5 (the user's choice, 2026-12-17): a busy board runs up to 5
+     ticks before a drawing, not 4, so it keeps its speed where it drew a frame and dropped
+     a tick. `crowd` loses 0 ticks where it lost 3 and `crowd-mix` 2 where it lost 6, for
+     2 or 3 frames fewer drawn in 300 (a busy board already drew about one frame in 4).
+     Both still fail with the wait after drawing put back (5 and 14). `intro`, `quit`,
+     `start-a` and `tutorial` run a tick further by a late check. `check.py` takes
+     `hi(label)` and `lo(label)` as values: `quit-bios` checks the Timer1 vector against
+     `tick_irq`, not its address as bytes, which moved with any change to `game.s`.
 
 ## Risks
 
@@ -800,8 +808,9 @@ Each one ends with its scenarios passing and a review.
   30 marbles: `tests/carts/crowd.s`) took 117k cycles a tick when every check scanned whole
   tables; per-lane lists, a kept sort order and whole-pixel pre-tests brought it to about
   80k, with drawing about 49k a drawn frame. Milestone 9's tuning took it to about 71k a
-  tick and 77k a drawing at its busiest; with no wait after drawing when behind, it loses
-  3 ticks in 300 frames (`lost` in the status block; `crowd.toml` holds the baseline).
+  tick and 77k a drawing at its busiest; with no wait after drawing when behind and up to
+  5 ticks a drawing, it loses none in 300 frames, and `crowd-mix` 2 (`lost` in the status
+  block; `crowd.toml` holds the baseline).
   Next steps, measured with the profiler: hot variables in zero page or registers (4-cycle
   access), and fewer pair tests (ants and marbles sorted by y in each lane).
   Every milestone adds work to the tick: re-run `crowd` and the profiler at each one.

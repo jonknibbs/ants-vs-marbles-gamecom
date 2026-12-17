@@ -306,7 +306,7 @@ TICK_SELECT = $81               ; TM1C: Timer1 on, prescaler selection 1
 TICK_LIMIT = 81                 ; TM1D: 60.3 Hz in the emulator's clock model
 IDLE_OFF = 5 * 60 * TICKS_PER_S  ; ticks with nothing held or touched before power_off (the
                                 ; BIOS's own auto power-off can't run: our tick replaces its)
-MAX_CATCH_UP = 4                ; logic ticks run per frame at most
+MAX_CATCH_UP = 5                ; logic ticks run per frame at most
 IE0_RUN = $00                   ; LCDC (vblank) and DMA requests are polled, not taken
 IE1_RUN = $50                   ; Timer1 (our tick) and the clock timer (the BIOS's clock)
 

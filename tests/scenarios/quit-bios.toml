@@ -11,7 +11,7 @@ press = ["1100:up:3", "1115:a:3"]
 
 [[check]]
 frame = 1112
-ram = ["@game_state=00", "@hud_mark=03", "0102=41", "0103=E2"]
+ram = ["@game_state=00", "@hud_mark=03", "0102=hi(tick_irq)", "0103=lo(tick_irq)"]
 
 [[check]]
 frame = 1130
@@ -24,4 +24,4 @@ ram = ["@frames=00", "@frames+1=6F"]
 [[check]]
 frame = 1650
 ram = ["@game_state=00", "@screen=01", "@hud_mark=00", "@frames=00", "@frames+1=2F",
-       "0102=41", "0103=E2", "E000=F0", "E003=FF", "F3FC=AA", "@error=00"]
+       "0102=hi(tick_irq)", "0103=lo(tick_irq)", "E000=F0", "E003=FF", "F3FC=AA", "@error=00"]

@@ -32,4 +32,4 @@ ram = ["@game_state=06", "@screen=06", "@level=03", "@n_marbles=00", "@crumbs=01
 
 [[check]]
 frame = 129
-ram = ["@game_state=01", "@screen=02", "@level=03", "@play_ticks=00", "@play_ticks+1=06"]
+ram = ["@game_state=01", "@screen=02", "@level=03", "@play_ticks=00", "@play_ticks+1=07"]

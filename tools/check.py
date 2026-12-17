@@ -11,6 +11,7 @@ additions, which this script turns into plain gc-cli keys in out/scenarios/:
 
     source = "tests/carts/level1.s"   # the cart to build and run (or "$STUDIO/...")
     ram = ["@crumbs=96", "@ants+1=00"] # RAM checks may name labels from the cart's .sym
+    ram = ["0103=lo(tick_irq)"]        # and a value may be a label's address, hi() or lo()
 
 A failing check writes out/fail/<scenario>_<frame>.png. The golden trace (tools/golden.py)
 runs as one more check, named golden, and the colour pack's (tools/colour.py: the pack is
@@ -30,9 +31,14 @@ SCENARIOS = ROOT / "tests" / "scenarios"
 
 def ram_entry(entry: str, syms: dict[str, int], where: str) -> str:
     m = re.match(r"^\s*([^=]+?)\s*=\s*([0-9A-Fa-f]{1,2})\s*$", entry)
+    if m:
+        return f"{address(m.group(1), syms):04X}={int(m.group(2), 16):02X}"
+    m = re.match(r"^\s*([^=]+?)\s*=\s*(hi|lo)\((\w+)\)\s*$", entry)
     if not m:
-        sys.exit(f"{where}: bad ram check {entry!r}, want LABEL=HEX")
-    return f"{address(m.group(1), syms):04X}={int(m.group(2), 16):02X}"
+        sys.exit(f"{where}: bad ram check {entry!r}, want LABEL=HEX or LABEL=hi(LABEL)/lo(LABEL)")
+    value = address(m.group(3), syms)
+    value = value >> 8 if m.group(2) == "hi" else value & 0xFF
+    return f"{address(m.group(1), syms):04X}={value:02X}"
 
 
 def prepare(path, built, errors) -> str | None:
