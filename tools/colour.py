@@ -170,12 +170,17 @@ def make(cart: Path) -> str:
     return "\n".join(out) + "\n"
 
 
-def coverage() -> list[str]:
-    """Run each of VIEWS with its own cart's pack; the screens not wholly coloured."""
+def coverage(game_cart: Path) -> list[str]:
+    """Run each of VIEWS with its own cart's pack (`game_cart`, built already, for
+    src/main.s); the screens not wholly coloured, or with nothing drawn on the cleared
+    screen (which a pack colours wholly too)."""
     bad, built = [], {}
     with tempfile.TemporaryDirectory() as tmp:
+        game_pack = Path(tmp) / "main.gcpack"
+        game_pack.write_text(make(game_cart))
+        built[GAME_SOURCE.resolve()] = (game_cart, game_pack)
         for k, (src, frames, args) in enumerate(VIEWS):
-            source = source_path(src)
+            source = source_path(src).resolve()
             if source not in built:
                 cart, err = build(source)
                 if err:
@@ -189,12 +194,14 @@ def coverage() -> list[str]:
                                 "--tags", Path(tmp) / f"tags{k}.png"],
                                capture_output=True, text=True)
             m = re.search(r"colour coverage: ([\d.]+)% coloured", r.stdout)
+            origins = [l.strip() for l in r.stdout.splitlines()
+                       if re.match(r"^\s+\d+\s+(cart|kernel|internal)", l)][:4]
             if not m:
                 bad.append(f"{src} frame {frames}: no coverage from gc-cli: "
                            f"{(r.stderr or r.stdout).strip()[:200]}")
+            elif len(origins) < 2:
+                bad.append(f"{src} frame {frames}: nothing drawn but the cleared screen")
             elif float(m[1]) < 100.0:
-                origins = [l.strip() for l in r.stdout.splitlines()
-                           if re.match(r"^\s+\d+\s+(cart|kernel|internal)", l)][:4]
                 bad.append(f"{src} frame {frames}: {m[1]}% coloured; most drawn by: "
                            + "; ".join(origins))
     return bad
@@ -217,7 +224,7 @@ def main() -> int:
         problems = []
         if not out.exists() or out.read_text() != text:
             problems.append(f"stale: {out.relative_to(ROOT)}: run python tools/colour.py")
-        problems += coverage()
+        problems += coverage(cart)
         for p in problems:
             print(f"FAIL colour: {p}")
         return 1 if problems else 0
