@@ -1,5 +1,7 @@
 # Ants vs Marbles for the Game.com
 
+<img src="docs/social-preview.png" alt="Ants vs Marbles for the Tiger Game.com: the title screen and a game on level 8">
+
 A port of [Ants vs Marbles](https://talkingdead.co.uk/avm/), a lane-defence game where you
 drop marbles on ants climbing a marble maze, to the Tiger Game.com. It is written in SM8521
 assembly and built with [Game.com Studio](https://github.com/jonknibbs/gamecom-studio)'s
@@ -7,9 +9,7 @@ assembler, and tested headless on the
 [COMplete emulator](https://github.com/jonknibbs/COMplete).
 
 <p>
-<img src="docs/screenshots/title.png" width="32%" alt="The title screen: Ants vs Marbles, with an ant and a rolling marble">
-<img src="docs/screenshots/level8.png" width="32%" alt="Level 8: ants chewing at marbles at the bottom of the board, two ramps above them and the item bar on the right">
-<img src="docs/screenshots/queen.png" width="32%" alt="Free play: the Queen spanning all five lanes">
+<img src="docs/screenshots/queen.png" width="48%" alt="Free play: the Queen spanning all five lanes">
 </p>
 
 Status: playable in the emulator. The campaign, free play, the tutorial and sound effects are
