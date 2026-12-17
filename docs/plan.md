@@ -360,13 +360,11 @@ Each one ends with its scenarios passing and a review.
      economy goldens, closing milestone 4's gap. Fixed from it in `docs/rules.md`: the tap
      order after the glove's redesign, the glove's 481-tick float cooldown, the shard table
      limit, the shard cut's 0.45%, and DEV_CASH among the differences. Carried forward,
-     untested (each small; worth a scenario when its code is next touched): the Bomb's fuse
-     (needs an ant that does not chew: the spitter, milestone 7), a Bomb or shards against
-     an armored ant, the blast's 130 px and lane edges each alone, a Glass shattering in a
-     queue and a queued Bomb's fuse not burning, a shard worn out before its life ends,
-     `ERR_SHARDS_FULL`, a second Frost hit refreshing the slow and Frost on armor, the
-     glove's reach exactly at `D_GLOVE_MARBLE` and a crumb under a marble's tap, and a
-     Steel's bar (no bar on a 1 HP marble).
+     untested: the Bomb's fuse, a Bomb or shards against an armored ant, the blast's edges,
+     a Glass shattering in a queue and a queued Bomb's fuse, a shard worn out before its
+     life ends, `ERR_SHARDS_FULL`, a second Frost hit and Frost on armor, the glove's reach
+     exactly at `D_GLOVE_MARBLE` and a crumb under a marble's tap, and a Steel's bar. All
+     since tested (milestone 9, the untested gaps).
 6. **Track pieces.** Ramps, spring (four strengths), boost, ring, the spacing rule.
    - Done: the pieces (`pieces`, 24 of 5 bytes; `place_piece`, `piece_ok`, `track_tick`,
      `on_piece`, `draw_pieces` in `play.s`), unlocked as the campaign gives them
@@ -385,13 +383,13 @@ Each one ends with its scenarios passing and a review.
      have more than 10 items and tools): scenario `bar-scroll`. Cost: `crowd`'s lost ticks
      from 67 to 70 (the marble tick tests `n_pieces`; the bar's scroll check). Space: bank
      `$20` ends at `5CD5`; bank `$21` at `7A0A` (release) and `7C78` (test carts); a test
-     cart's RAM ends at `F7F4`, 12 bytes under the BIOS's `F800`. Not yet tested: a spring
-     at strength 3 from its own golden alone (the ring run uses one), a boosted marble
-     meeting a second boost, the glove's reach for a piece exactly at `D_GLOVE_PIECE`, and
-     a held piece's slot in the order two pieces are tried, a boosted marble through a
-     spring or ring (it stays boosted), a marble put down by the glove on a piece, a
-     blocked marble beside one, ramps sending a marble back and forth, the spring table's
-     ends, and a rising marble over a boost or ramp. Worst case: pieces are drawn
+     cart's RAM ends at `F7F4`, 12 bytes under the BIOS's `F800`. Not yet tested then: a spring
+     at strength 3 alone, a boosted marble meeting a second boost, the glove's reach for a
+     piece exactly at `D_GLOVE_PIECE`, a held piece's slot in the order two pieces are
+     tried, a boosted marble through a
+     spring or ring, a marble put down by the glove on a piece, a blocked marble beside
+     one, ramps sending a marble back and forth, the spring table's ends, and a rising
+     marble over a boost or ramp. All since tested (milestone 9, the untested gaps). Worst case: pieces are drawn
      opaque every frame, one blit each, up to 24 more blits (not yet measured with a
      crowd). After a ramp the lane lists are rebuilt only at the end of the marble phase, so
      marbles later that tick still see the moved marble in its old lane's list.
@@ -622,9 +620,10 @@ Each one ends with its scenarios passing and a review.
      difference. Its untested rules got golden runs: `climb_free` for every type (free play's
      speeds), `queen_emerge_eater`, `queen_frost`, `queen_glass`, `queen_bomb_far` and
      `dig_bomb`; docs/rules.md's golden list, stale health-bar line and
-     "Not yet converted" updated. Left untested: a mite's chewing (a pack of 9 can't be
-     placed on a board), shots passing the Queen while she emerges (no board makes a
+     "Not yet converted" updated. Left untested then: a mite's chewing (a pack of 9 can't
+     be placed on a board), shots passing the Queen while she emerges (no board makes a
      Shooter fire at her then), and the tutorial's campaign speeds (the campaign's branch).
+     All since tested by scenarios (milestone 9, the untested gaps).
 9. **Hardware pass.** Full-board performance with `dma_timing`; the open BIOS and the
    console's BIOS; size and banks tidied; a release cart.
    - Done: the banks tidied. `explode`, `shatter`, `update_shots`, `update_drops`,
@@ -800,6 +799,63 @@ Each one ends with its scenarios passing and a review.
      `start-a` and `tutorial` run a tick further by a late check. `check.py` takes
      `hi(label)` and `lo(label)` as values: `quit-bios` checks the Timer1 vector against
      `tick_irq`, not its address as bytes, which moved with any change to `game.s`.
+   - Done: the untested gaps, part 1 (the marbles' carried-forward list). The spitter
+     chews too (`DPT_SPITTER`), so no ant leaves a 1 HP Bomb to its fuse; `bomb-fuse` pokes
+     a Bomb's HP to 200 instead. Scenarios (each with its own cart): `bomb-fuse` (the fuse
+     burns only while touching an ant and explodes after 48 ticks of it; a Bomb queued on a
+     Steel keeps its whole fuse), `shard-wear` (a shard poked onto an armored ant that
+     stands chewing: 384 cuts wear out its 90 HP with 1401 ticks of life left, the ant's
+     armor untouched), `shards-full` (five Glasses at once: 32 shards kept, lane 4's lost,
+     `ERR_SHARDS_FULL`), `frost-armor` (12 off the armor, none off HP, still slowing; the
+     second hit sets the slow back to 180). The glove keeping poison was already in `spit`.
+   - Done: the untested gaps, part 2 (the rest of the marbles' list). Scenarios, each with
+     its own cart: `bomb-edges` (a resting Bomb whose HP is poked to 0 explodes before the
+     ants put out that tick move: in its lane, ants exactly `D_BOMB_Y` above and below
+     survive and ants 1/65536 px inside die; level with it, the ants one lane away die,
+     an armored one too, and those two lanes away survive), `glass-queue` (a Glass queued
+     on a Steel, touching no ant, shatters the first tick it is held up), `glove-reach` (A
+     with the glove picks up a marble exactly `D_GLOVE_MARBLE` from the cursor and not one
+     1/256 px further; a tap on a cell holding a crumb and a marble takes only the crumb),
+     `bars-marble` (a chewed Steel has a bar, a chewed 1 HP Bomb never has one).
+   - Done: the untested gaps, part 3 (the track pieces' list). Scenarios, each with its
+     own cart: `track-chain` (two boosts: the bonus added twice, `V_BOOST` kept; a ring
+     paying 2 to a boosted marble, still boosted; a spring of strength 3 launching a
+     boosted marble at the original formula's speed, still boosted, which then rises past
+     the boost without meeting it and meets it falling; ramps sending a marble from lane 3
+     to 4, back and to 4 again, and it rising past a ramp after its bounce) and
+     `track-hold` (the glove takes a piece nearer than `D_GLOVE_PIECE` by 1/256 px and not
+     at it; a marble falls through a held boost's place unboosted; the boost put back keeps
+     its slot; a marble put down on a boost starts on it and re-arms past `D_REARM`; a
+     marble held up on an ant never meets a boost beside it; a piece picked up and put
+     back keeps its slot, so in a tie for the glove, 6 px from two rings 12 px apart, it
+     is still the first of equals). Two pieces are never both within a marble's
+     `D_TRIGGER` (the spacing rule keeps them `D_PIECE_GAP` apart, more than twice it), so
+     the order only shows in the glove's reach. The spring table's ends:
+     the row clamps in `track_tick` can't be reached (springs lie in the drop range, so a
+     marble meets one at y 36.27 to 164.27, rows 0 to 128); all 532 entries, the end rows
+     included, were checked once against the original's formula worked out apart from
+     `rules_gen.py`: no difference. A golden run of a strength-3 spring alone needs the web
+     game's trace; `track-chain` checks one against the formula instead.
+   - Done: the untested gaps, part 4 (milestone 8's list). The golden runs couldn't place a
+     mite pack or time a shot at the emerging Queen, but a test cart's script can.
+     Scenarios, each with its own cart: `mite-chew` (a pack of 9 chews a Steel 9 x
+     `DPT_MITE` a tick, then 8 x once its drop kills one), `queen-shot` (a shot fired by a
+     wound-up Shooter passes through the emerging Queen's window untouched and hits the
+     ant below her) and `tutor-speed` (the tutorial's basic and fast ants climb at
+     `SPDC_*`, not free play's `SPD_*`, with level 1's HP). Every untested list in this
+     plan is now covered, but for the hardware checks.
+   - Done: the untested gaps, part 5 (the rules-checker's list after part 4: no number had
+     drifted, but some rules had no scenario). Scenarios, each with its own cart:
+     `armor-out` (once its armor runs out, an armored ant takes damage to its HP),
+     `first-ant` (a shot and a drop hit the ant first in the table, not the nearest, when
+     two are in reach), `reach-edges` (a shot exactly `D_SHOT_HIT` away misses and one
+     1/256 px inside hits; the same for a spitter at `D_SPIT` and a shard at `SHARD_RX` and
+     `SHARD_RY`), `queen-window` (the same for a shot at the Queen, `D_SHOT_HIT_Q`),
+     `shots-full` (with 32 shots out a Shooter's shot is dropped and the drops table after
+     `shots` is untouched) and `jump-lose` (a jumper past `Y_LOSE` loses only once it lands
+     and walks; a slowed jumper leaps at the same speed). Still untested: the Ant Eater's
+     rules (it is off; its scenarios come back from git with it) and `Y_BROOD_MAX` (no
+     brood can climb that far before it hatches).
 
 ## Risks
 

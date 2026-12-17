@@ -1,0 +1,26 @@
+# Armor running out (docs/rules.md, Abilities: a shot on armor takes DMG_SHOT_ARMOR off it,
+# none to HP, and none spills over; play.s, shot_hits; tests/carts/armor-out.s), level 1.
+# As in `armor`, a Shooter lands on an armored ant (69.5 HP, $4580, after the drop), but
+# its armor is poked to 5. The first shot (tick 143) takes the armor to 0 (15 due, 5
+# there) and nothing off the HP; the next (tick 227, T_FIRE later) finds no armor and takes
+# DMG_SHOT (25) off the HP: 44.5 ($2C80).
+description = "Armor run out: no spill to HP; the next shot hits HP in full"
+source = "tests/carts/armor-out.s"
+open_bios = true
+frames = 232
+
+[[check]]
+frame = 147
+ram = ["@play_ticks+1=8E", "@ants+7=00", "@ants+8=45", "@ants+9=80", "@ants+10=05"]
+
+[[check]]
+frame = 148
+ram = ["@play_ticks+1=8F", "@ants+7=00", "@ants+8=45", "@ants+9=80", "@ants+10=00"]
+
+[[check]]
+frame = 231
+ram = ["@play_ticks+1=E2", "@ants+8=45", "@ants+9=80", "@ants+10=00"]
+
+[[check]]
+frame = 232
+ram = ["@play_ticks+1=E3", "@ants+7=00", "@ants+8=2C", "@ants+9=80", "@ants+10=00"]

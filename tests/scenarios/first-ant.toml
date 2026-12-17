@@ -1,0 +1,35 @@
+# A drop and a shot hit the first ant in table order within reach, not the nearest
+# (docs/rules.md, Numbers that are only in the original's code: "a shot hits the first ant
+# in table order that matches"; play.s, update_marbles' contact and update_shots;
+# tests/carts/first-ant.s), level 1, every ant 3000 HP ($BB8).
+# - Lane 3: the Shooter's shot, fired on tick 30, is at $B3.BA on tick 33 and moves to
+#   $B5.0F on tick 34, where ant 3 ($B9.CC) and ant 2 ($B9.CD, 1/256 px farther) are both
+#   within D_SHOT_HIT ($4.CD): ant 2, first in the table, takes DMG_SHOT (25): 2975 ($B9F);
+#   ant 3 none.
+# - Lane 1: the Steel lands on tick 53 with ant 1 and ant 0 (1/256 px farther) both within
+#   D_CONTACT: ant 0, first in the table, takes the drop's 20 (last_damage $14): 2980
+#   ($BA4); ant 1 none. The Steel is held up, touching (flags $C).
+description = "A drop or shot hits the first ant in table order in reach, not the nearest"
+source = "tests/carts/first-ant.s"
+open_bios = true
+frames = 59
+
+[[check]]
+frame = 39
+ram = ["@play_ticks+1=21", "@n_shots=01", "@shots=03", "@shots+1=B3", "@shots+2=BA",
+       "@ants+59=0B", "@ants+60=B8", "@ants+85=0B", "@ants+86=B8"]
+
+[[check]]
+frame = 40
+ram = ["@play_ticks+1=22", "@n_shots=00", "@ants+56=B9", "@ants+57=CD", "@ants+82=B9",
+       "@ants+83=CC", "@ants+59=0B", "@ants+60=9F", "@ants+85=0B", "@ants+86=B8"]
+
+[[check]]
+frame = 58
+ram = ["@play_ticks+1=34", "@marbles+14=01", "@ants+7=0B", "@ants+8=B8", "@ants+33=0B",
+       "@ants+34=B8"]
+
+[[check]]
+frame = 59
+ram = ["@play_ticks+1=35", "@last_damage+1=14", "@marbles+14=0C", "@ants+7=0B", "@ants+8=A4",
+       "@ants+33=0B", "@ants+34=B8"]

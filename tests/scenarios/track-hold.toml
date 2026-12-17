@@ -1,0 +1,99 @@
+# The glove and pieces, and a blocked marble (docs/rules.md, Track pieces; Glove and Ant
+# Eater: D_GLOVE_PIECE; tests/carts/track-hold.s), level 1. Boosts at 100 ($64) in lanes 0
+# (piece 0) and 2 (piece 1); the glove used by OP_BUY (A on the next tick).
+# - Tick 21: A with the cursor at $5D.9A in lane 0, D_GLOVE_PIECE ($6.66) above the boost
+#   (it must be nearer): nothing held. Tick 31, at $5D.9B: the boost is held (held 2, its
+#   type marked held, $8A).
+# - While it is held a Steel in lane 0 falls past its y (tick 79 at $63, tick 80 at $65,
+#   1.02 px below) at V_MAX ($01DDDE), meeting nothing: flags 1, M_PIECE 0.
+# - Tick 111: put back in lane 0 at 100 (the glove's cooldown T_GLOVE, 479 after the tick;
+#   cut to 0 on tick 112). Tick 121 picks up the Steel resting in lane 2 (n_marbles 3 -> 2);
+#   tick 131 puts it down at 100 on lane 2's boost: it starts on it (M_PIECE 2) and falls
+#   from V_ROLL ($5ED0 after the tick's gravity), not boosted (flags 1); it re-arms on tick
+#   147, more than D_REARM (10.67 px) below (M_PIECE 0), never boosted.
+# - A tie: rings in lane 1 at 100 (piece 3) and 112 (piece 4), 12 px apart (more than
+#   D_PIECE_GAP, less than twice D_GLOVE_PIECE). Ring 3 is picked up (tick 143, $8B) and
+#   put back (tick 151), keeping its slot; from 106, 6 px from both, the glove takes the
+#   first of equals in table order: ring 3 again (tick 153), ring 4 left ($0B).
+# - Lane 4: a Steel held up on a chewing ant (flags $C) at $6E.15D6 has a boost placed at
+#   110 ($6E) on tick 70, 0.085 px away: blocked, it never meets it: vy V_ROLL ($5555),
+#   M_PIECE 0, through tick 155.
+description = "Track pieces and the glove: reach D_GLOVE_PIECE, a held piece skipped, put down on one; blocked beside one"
+source = "tests/carts/track-hold.s"
+open_bios = true
+frames = 160
+
+[[check]]
+frame = 27
+ram = ["@play_ticks+1=14", "@script_buy=01", "@selected=0C", "@cursor_y=5D", "@cursor_y+1=9A"]
+
+[[check]]
+frame = 28
+ram = ["@play_ticks+1=15", "@script_buy=00", "@held=00", "@pieces=0A"]
+
+[[check]]
+frame = 36
+ram = ["@play_ticks+1=1E", "@cursor_y+1=9B", "@held=00"]
+
+[[check]]
+frame = 37
+ram = ["@play_ticks+1=1F", "@held=02", "@pieces=8A", "@pieces+2=64"]
+
+[[check]]
+frame = 85
+ram = ["@play_ticks+1=4F", "@marbles+53=00", "@marbles+54=63", "@marbles+57=01", "@marbles+58=DD",
+       "@marbles+59=DE", "@marbles+66=01", "@marbles+72=00",
+       "@pieces+10=0A", "@pieces+11=04", "@pieces+12=6E", "@marbles+27=04", "@marbles+28=6E",
+       "@marbles+29=15", "@marbles+31=00", "@marbles+32=55", "@marbles+33=55",
+       "@marbles+40=0C", "@marbles+46=00"]
+
+[[check]]
+frame = 86
+ram = ["@play_ticks+1=50", "@marbles+54=65", "@marbles+57=01", "@marbles+58=DD",
+       "@marbles+59=DE", "@marbles+66=01", "@marbles+72=00"]
+
+[[check]]
+frame = 117
+ram = ["@play_ticks+1=6F", "@held=00", "@pieces=0A", "@pieces+1=00", "@pieces+2=64",
+       "@cooldowns+24=01", "@cooldowns+25=DF"]
+
+[[check]]
+frame = 127
+ram = ["@play_ticks+1=79", "@held=01", "@n_marbles=02"]
+
+[[check]]
+frame = 137
+ram = ["@play_ticks+1=83", "@held=00", "@n_marbles=03", "@marbles+53=02", "@marbles+54=64",
+       "@marbles+57=00", "@marbles+58=5E", "@marbles+59=D0", "@marbles+66=01",
+       "@marbles+72=02"]
+
+[[check]]
+frame = 147
+ram = ["@play_ticks+1=8E", "@held=00", "@n_pieces=05", "@pieces+15=0B", "@pieces+17=64",
+       "@pieces+20=0B", "@pieces+22=70"]
+
+[[check]]
+frame = 148
+ram = ["@play_ticks+1=8F", "@held=02", "@pieces+15=8B", "@pieces+20=0B"]
+
+[[check]]
+frame = 151
+ram = ["@play_ticks+1=92", "@marbles+66=01", "@marbles+72=02"]
+
+[[check]]
+frame = 152
+ram = ["@play_ticks+1=93", "@marbles+54=6F", "@marbles+66=01", "@marbles+72=00"]
+
+[[check]]
+frame = 156
+ram = ["@play_ticks+1=97", "@held=00", "@pieces+15=0B", "@pieces+17=64", "@cooldowns+24=00",
+       "@cooldowns+25=00"]
+
+[[check]]
+frame = 158
+ram = ["@play_ticks+1=99", "@cursor_y=6A", "@held=02", "@pieces+15=8B", "@pieces+20=0B"]
+
+[[check]]
+frame = 160
+ram = ["@play_ticks+1=9B", "@marbles+1=04", "@marbles+2=6E", "@marbles+5=00", "@marbles+6=55",
+       "@marbles+7=55", "@marbles+14=0C", "@marbles+20=00"]

@@ -1,0 +1,31 @@
+# The Bomb's fuse (docs/rules.md, Abilities: T_FUSE, counted only while touching an ant;
+# tests/carts/bomb-fuse.s). In lane 4 a Bomb with 200 HP falls onto a basic ant: its fuse
+# stays T_FUSE (48, $30) through the fall and burns from tick 53, its first tick touching
+# (flags $0C: held up, on an ant). The ant chews it (85/256 a bite) but can't kill it: on
+# tick 99 the fuse is 1 and the Bomb has 184 HP ($B810); on tick 100 ($64) it explodes,
+# killing the ant (SFX_BOMB). In lane 1 a Bomb queued on a Steel that an ant chews is held
+# up (flags $04) but touches no ant: its fuse stays 48 throughout, and it outlives the blast
+# three lanes away (now marble 1).
+description = "Bomb fuse: burns only while touching an ant, 48 ticks, then explodes"
+source = "tests/carts/bomb-fuse.s"
+open_bios = true
+frames = 106
+
+[[check]]
+frame = 58
+ram = ["@play_ticks+1=34", "@marbles+14=01", "@marbles+18=30", "@marbles+66=04",
+       "@marbles+70=30"]
+
+[[check]]
+frame = 59
+ram = ["@play_ticks+1=35", "@marbles+14=0C", "@marbles+18=2F"]
+
+[[check]]
+frame = 105
+ram = ["@play_ticks+1=63", "@n_ants=02", "@n_marbles=03", "@marbles+18=01", "@marbles+8=00",
+       "@marbles+9=B8", "@marbles+10=10", "@marbles+66=04", "@marbles+70=30", "@sfx=00"]
+
+[[check]]
+frame = 106
+ram = ["@play_ticks+1=64", "@n_ants=01", "@ants+1=01", "@n_marbles=02", "@marbles+26=05",
+       "@marbles+27=01", "@marbles+44=30", "@sfx=05"]

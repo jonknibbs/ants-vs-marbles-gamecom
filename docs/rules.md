@@ -596,6 +596,8 @@ The port follows the code. `rules-checker` should not report these as drift.
   marbles no longer stack there (the port's earlier rule, 2026-12-13: a marble at `Y_REST`
   was held up and marbles queued above it). The golden runs keep the original's rest line
   (`TEST_SCRIPT` 2), as do the test carts that use it only to hold a marble still.
+- **The crumb count stops at 65535** (`collect`, a ring's payout): the original's has no
+  cap. Unreachable in play.
 - **Fixed 60 Hz step.** The original steps by the frame's real time, capped at 0.05 s. The
   port steps 1/60 s every tick.
 - **Timers are whole ticks,** `round(s x 60)`. The original at a 1/60 s step counts a float
@@ -757,8 +759,8 @@ Found in review of the generated files; each needs a scenario when its mechanic 
 
 - **Ant Eater reach:** `eater_y - D_EATER_REACH` goes below 0 in the last 18.667 px of the
   sweep, and an unsigned compare would then eat nothing. Compare
-  `ant_y + D_EATER_REACH > eater_y` instead (`eater_tick`; scenario `eater` eats an ant
-  spawned into the hill there).
+  `ant_y + D_EATER_REACH > eater_y` instead (`eater_tick`). Its scenario, `eater`, went with
+  the Ant Eater (switched off: see Where the port differs) and comes back from git with it.
 - **Drop damage:** `mass x d x 9` with `d` in 8.8 overflows 24 bits above `d` = 910 px. A Steel
   marble through 11 boosts reaches about 860 px, so use a 32-bit product (or divide first).
   Adding `D_BOOST_BONUS` (16 bits) to the 16.8 fall distance needs the carry into its top byte.
@@ -838,7 +840,8 @@ while she emerges (`queen_emerge_eater`); slowed by Frost (`queen_frost`); cut b
 another lane (`queen_glass`); and unhurt by a Bomb 140 px above her in her lane
 (`queen_bomb_far`). No run: a mite's chewing (it spawns in a pack of 9, which a board cannot
 place), and shots passing the Queen while she emerges (a Shooter's first shot comes about
-84 ticks after it is placed, when she is above anything it can rest on).
+84 ticks after it is placed, when she is above anything it can rest on): scenarios
+`mite-chew` and `queen-shot` check them in the port alone.
 
 ## Not yet converted
 

@@ -1,0 +1,23 @@
+# The Queen's shot window at its edge (docs/rules.md, Special ants: the Queen is hit within
+# 30, D_SHOT_HIT_Q; play.s, update_shots; tests/carts/queen-window.s), free play. The Queen
+# is put out of the hill at $64.00 on tick 10 (6000 HP, $177000), spanning every lane. Two
+# shots poked that tick move V_SHOT, then test: lane 0's at $5C.00, exactly D_SHOT_HIT_Q
+# ($8.00) above her, misses and flies on; lane 4's at $5C.01, 1/256 px nearer, hits:
+# DMG_SHOT, 5975 ($1757). On tick 11 lane 0's, nearer, hits too: 5950 ($173E).
+description = "Queen: her wider shot window is strict at D_SHOT_HIT_Q, in any lane"
+source = "tests/carts/queen-window.s"
+open_bios = true
+frames = 17
+
+[[check]]
+frame = 15
+ram = ["@play_ticks+1=09", "@n_ants=00", "@n_shots=00"]
+
+[[check]]
+frame = 16
+ram = ["@play_ticks+1=0A", "@n_ants=01", "@n_shots=01", "@shots=00", "@shots+1=5C", "@shots+2=00",
+       "@ants+7=17", "@ants+8=57", "@ants+9=00", "@ants+11=00"]
+
+[[check]]
+frame = 17
+ram = ["@play_ticks+1=0B", "@n_shots=00", "@ants+7=17", "@ants+8=3E"]

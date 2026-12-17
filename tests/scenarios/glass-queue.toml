@@ -1,0 +1,26 @@
+# A Glass shattering in a queue (docs/rules.md, Marbles: "a queued Glass still shatters";
+# tests/carts/glass-queue.s). A Steel falls onto a basic ant in lane 1 and a Glass after it
+# reaches D_SPACING above the Steel on tick 45 ($2D, y $61.04C4, still 1 HP). Held up there
+# on tick 46, touching no ant, it shatters: 8 shards in lane 1 about its y (shard 0 at $64,
+# shard 7 at $67) with their whole life (1800, $708), and the Glass goes. The Steel stays,
+# and the ant under it (2992 HP, $BB0 after the Steel's drop) is not cut: its HP is the
+# same on tick 64, with all 8 shards still flying.
+description = "Glass: a Glass queued on a marble, touching no ant, still shatters"
+source = "tests/carts/glass-queue.s"
+open_bios = true
+frames = 70
+
+[[check]]
+frame = 51
+ram = ["@play_ticks+1=2D", "@n_marbles=02", "@n_shards=00", "@marbles+26=06",
+       "@marbles+28=61", "@marbles+34=00", "@marbles+35=01", "@marbles+36=00"]
+
+[[check]]
+frame = 52
+ram = ["@play_ticks+1=2E", "@n_marbles=01", "@marbles=04", "@n_shards=08", "@shards=01",
+       "@shards+3=64", "@shards+5=07", "@shards+6=08", "@shards+63=01", "@shards+66=67",
+       "@ants+7=0B", "@ants+8=B0", "@ants+9=00"]
+
+[[check]]
+frame = 70
+ram = ["@play_ticks+1=40", "@n_shards=08", "@ants+7=0B", "@ants+8=B0", "@ants+9=00"]

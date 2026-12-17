@@ -1,0 +1,22 @@
+# The tutorial's ant speeds (docs/rules.md, Levels: the tutorial has the campaign's speeds
+# and level 1's HP; play.s, update_ants, the speed table by LVB_FREE; tests/carts/
+# tutor-speed.s). In the tutorial (level $0C, lv_flags LV_TUTOR) a basic ant (55 HP, $37)
+# and a fast ant (33 HP, $21) out of the hill at stored y 150 climb SPDC_BASIC ($A3D) and
+# SPDC_FAST ($147B) a tick, not free play's SPD_BASIC ($831) and SPD_FAST ($1062): after
+# tick 1, $95.F5C3 and $95.EB85; after tick 13, 150 - 13 x $A3D = $95.7AE7 and
+# 150 - 13 x $147B = $94.F5C1.
+description = "Tutorial: ants climb at the campaign's speeds, with level 1's HP"
+source = "tests/carts/tutor-speed.s"
+open_bios = true
+frames = 20
+
+[[check]]
+frame = 8
+ram = ["@game_state=01", "@level=0C", "@lv_flags=10", "@play_ticks+1=01",
+       "@ants+4=95", "@ants+5=F5", "@ants+6=C3", "@ants+7=00", "@ants+8=37",
+       "@ants+30=95", "@ants+31=EB", "@ants+32=85", "@ants+33=00", "@ants+34=21"]
+
+[[check]]
+frame = 20
+ram = ["@play_ticks+1=0D", "@ants+4=95", "@ants+5=7A", "@ants+6=E7",
+       "@ants+30=94", "@ants+31=F5", "@ants+32=C1"]

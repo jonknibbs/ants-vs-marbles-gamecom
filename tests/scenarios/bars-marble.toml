@@ -1,0 +1,30 @@
+# A Steel's health bar and none on a 1 HP marble (docs/rules.md, Health bars: marbles of more
+# than 1 HP; play.s, put_marble; tests/carts/bars-marble.s), level 6. A Steel in lane 1
+# and a Bomb in lane 3 land on chewing ants together; `dirty` lists the Steel, then the
+# Bomb (x, y, w, h).
+# - Tick 51: both whole: no bars, both rectangles 12 high ($C), bar_f still 0.
+# - Tick 52: the first bites: the Steel at 899.67 ($383AB) of 900 has a bar, ceil(899 x 10
+#   / 900) = 10 px (bar_f), its rectangle 15 high ($F) from 3 px above the Bomb's top (y
+#   $55 against $58); the Bomb at 0.67 ($AB) has none (12 high).
+# - Tick 54, its last with HP (the next bite leaves none, and it explodes): the Bomb at
+#   1/256 HP still has none.
+description = "Health bars: a chewed Steel has one, a chewed 1 HP Bomb never does"
+source = "tests/carts/bars-marble.s"
+open_bios = true
+frames = 60
+
+[[check]]
+frame = 57
+ram = ["@play_ticks+1=33", "@marbles+8=03", "@marbles+9=84", "@marbles+10=00",
+       "@marbles+35=01", "@dirty+3=0C", "@dirty+7=0C", "@bar_f=00"]
+
+[[check]]
+frame = 58
+ram = ["@play_ticks+1=34", "@marbles+8=03", "@marbles+9=83", "@marbles+10=AB",
+       "@marbles+35=00", "@marbles+36=AB", "@dirty+1=55", "@dirty+3=0F", "@dirty+5=58",
+       "@dirty+7=0C", "@bar_f=0A"]
+
+[[check]]
+frame = 60
+ram = ["@play_ticks+1=36", "@marbles+35=00", "@marbles+36=01", "@dirty+3=0F", "@dirty+7=0C",
+       "@bar_f=0A"]

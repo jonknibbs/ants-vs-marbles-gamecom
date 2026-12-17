@@ -1,0 +1,26 @@
+# A full shot table (game.s, SHOT_SLOTS; play.s, fire: a shot past the table is lost, no
+# error; tests/carts/shots-full.s), level 1. 35 Shooters, 7 a lane, all fire on tick 1,
+# lowest first: the table keeps 32 ($20) and the top three (lanes 2-4 at 40) are lost.
+# Shot 0 is lane 0's lowest, at $8A.19 after its move (130.9 + D_SHOT_START + V_SHOT);
+# shot 31, the last, lane 1's top one at $30.A2. Nothing is written past the table:
+# `drops`, after it, stays 0. (Tick 1 runs from frame 8 to 11.)
+description = "Shots: a full table loses the rest and writes nothing past it"
+source = "tests/carts/shots-full.s"
+open_bios = true
+frames = 13
+
+[[check]]
+frame = 7
+ram = ["@play_ticks+1=00", "@n_shots=00"]
+
+[[check]]
+frame = 12
+ram = ["@play_ticks+1=01", "@n_marbles=23", "@n_shots=20", "@shots=00", "@shots+1=8A",
+       "@shots+2=19", "@shots+124=01", "@shots+125=30", "@shots+126=A2", "@n_drops=00",
+       "@drops=00", "@drops+1=00", "@drops+2=00", "@drops+3=00", "@drops+4=00", "@drops+5=00",
+       "@drops+6=00", "@drops+7=00", "@drops+8=00", "@drops+9=00", "@drops+10=00",
+       "@drops+11=00"]
+
+[[check]]
+frame = 13
+ram = ["@play_ticks+1=03", "@n_shots=20", "@drops=00", "@drops+11=00"]
