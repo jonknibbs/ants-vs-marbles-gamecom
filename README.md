@@ -50,8 +50,21 @@ boots first: tap the cart's icon, and the title comes up a few seconds later.
 
 ### In colour
 
-[`colour/`](colour/) holds a colour pack for COMplete: the marbles, ants and items in their
-colours from the original game. See [colour/README.md](colour/README.md) to install it.
+Each release also has a colour pack for COMplete, `Ants.vs.Marbles.2026.Homebrew.gcpack`:
+the marbles, ants and items in their colours from the original game, on sand. It is
+optional: the game plays the same without it, in the Game.com's greys.
+
+1. Download the `.gcpack` from the same release as the cart (a pack fits only its own
+   release's cart).
+2. Rename it to the CRC on its second line, `cart XXXXXXXX ...`: `07DAD884.gcpack` for
+   0.4.0.
+3. Copy it into COMplete's `colour-packs` folder (create it if it isn't there):
+   `%APPDATA%\COMplete\colour-packs` on Windows,
+   `~/Library/Application Support/COMplete/colour-packs` on macOS,
+   `~/.config/complete-gamecom/colour-packs` on Linux. Opening the cart loads it.
+
+The pack's source and the tool that builds it are in [`colour/`](colour/); see
+[colour/README.md](colour/README.md).
 
 <p>
 <img src="docs/screenshots/colour/title.png" width="32%" alt="The title in colour">
