@@ -17,10 +17,10 @@ the colour is the emulator's: the cart is unchanged and plays the same either wa
 ## Using it
 
 A pack fits one build of the cart, named by its CRC: this one is for the cart built from the
-same commit (`cart` on its second line). It fits the 0.4.0 release cart, `07DAD884`. Each
+same commit (`cart` on its second line). It fits the 0.4.1 release cart, `6C2D86D3`. Each
 release carries its own pack beside the cart, as `Ants.vs.Marbles.2026.Homebrew.gcpack`.
 
-- **Install:** copy it into COMplete's `colour-packs` folder named `07DAD884.gcpack` (the CRC
+- **Install:** copy it into COMplete's `colour-packs` folder named `6C2D86D3.gcpack` (the CRC
   on its `cart` line): `%APPDATA%\COMplete\colour-packs` on Windows,
   `~/Library/Application Support/COMplete/colour-packs` on macOS,
   `~/.config/complete-gamecom/colour-packs` on Linux, or `settings/colour-packs` beside a

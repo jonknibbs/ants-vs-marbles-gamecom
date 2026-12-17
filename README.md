@@ -56,8 +56,8 @@ optional: the game plays the same without it, in the Game.com's greys.
 
 1. Download the `.gcpack` from the same release as the cart (a pack fits only its own
    release's cart).
-2. Rename it to the CRC on its second line, `cart XXXXXXXX ...`: `07DAD884.gcpack` for
-   0.4.0.
+2. Rename it to the CRC on its second line, `cart XXXXXXXX ...`: `6C2D86D3.gcpack` for
+   0.4.1.
 3. Copy it into COMplete's `colour-packs` folder (create it if it isn't there):
    `%APPDATA%\COMplete\colour-packs` on Windows,
    `~/Library/Application Support/COMplete/colour-packs` on macOS,
