@@ -1,0 +1,123 @@
+# The colour pack's source: what colour everything the game draws takes in the COMplete
+# emulator. tools/colour.py turns this, the art (art/*.txt, placed by src/sheet.s) and the
+# cart's .sym into colour/Ants vs Marbles.gcpack for the current release cart. Edit this,
+# then run `python tools/colour.py`; never edit the .gcpack by hand.
+#
+# The colours follow the browser game's own (each marble, ant and the HUD in its colour
+# there), on a sand background like its board.
+#
+# ramp <name> <white> <light> <dark> <black>
+#     Four colours, one for each of the art's shades: 'o' (and the cleared screen, pen 0),
+#     '1', '2' and '3'. A shade stays lighter or darker than the next, as on the LCD.
+# art <picture> <ramp> [<shade>=<ramp> ...]
+#     Colours art/<picture>.txt (every frame) with the ramp; a shade (o 1 2 3) may take a
+#     ramp of its own. '.' (see-through) takes `ground`, as an opaque blit draws it as the
+#     cleared screen, unless `.=<ramp>` says otherwise. Every picture needs a line; the
+#     first that names it counts. `*` ends a name as a wildcard.
+# writer <routine> <ramp>
+#     Colours what the CPU writes into VRAM from <routine> (its .w0, .w1... labels). The
+#     CPU writes whole bytes, so a writer's white is the background's: what it leaves blank
+#     takes it.
+
+# The screen and the CPU's drawing.
+ramp ground   e6cf98 c9ad72 8a6142 4a3424
+ramp text     e6cf98 7e6e4a 5c5a40 22382c
+ramp lines    e6cf98 c9ad72 a0703c 4a3424
+ramp cooldown e6cf98 9fc6e0 3a86c0 1c4466
+
+writer clear_screen ground
+writer vline        lines
+writer draw_ground  ground
+writer put_column   text
+writer hud_update   cooldown
+
+# Marbles, their item-bar icons and their shots, after the original's item colours.
+ramp gold     fff6cc f5c518 c08a14 4e3208
+ramp shooter  ffe0dc e53935 a01c1c 3e0c0c
+ramp frost    e4f4ff 6cbcf8 1e78d0 0c2c50
+ramp steel    ffffff dde2e6 9ea4a8 2c3034
+ramp glass    f6fcff ccf0ff 5aa8c4 1e4c5c
+ramp bomb     ffe8c8 f08a2c 5a5a60 26262c
+ramp twin     e8f8e0 7ccc6e 2e8a36 123c16
+ramp card     fffaea d9c9a0 8a6142 2c2418
+
+art m_gold    gold
+art m_shooter shooter
+art m_frost   frost
+art m_steel   steel
+art m_glass   glass
+art m_bomb    bomb
+art m_twin    twin
+# The bar's icons: the item's picture on a card, the frame in the item's own colour.
+art i_gold    gold    o=card
+art i_shooter shooter o=card
+art i_frost   frost   o=card
+art i_steel   steel   o=card
+art i_glass   glass   o=card
+art i_bomb    bomb    o=card
+art i_twin    twin    o=card
+art i_*       card
+art shot      shooter
+art shot_ice  frost
+art glass_shard glass
+
+# Ants, after each type's colour in the original.
+ramp basic    f4e0cc b8865a 7a4a24 5a2d0c
+ramp fast     ffe0cc f08850 c85a20 a8380a
+ramp tank     e8dccc a08460 5a4630 2a1a0a
+ramp boss     ffd8d0 e06060 a82020 7a0000
+ramp queen    ffd8c8 e8a040 a83a2a 6a1b1b
+ramp jumper   e4f4e0 8cd08c 4a9a4c 2e7d32
+ramp armored  eef2f4 a8b8c0 6e8490 37474f
+ramp spitter  e0f0ff 8cc8f8 1e88e5 0e3e78
+ramp red      ffe0e0 f07070 c62828 8c1818
+ramp swarm    f0e0d8 b89080 8a6458 5d4037
+ramp mite     fff4d8 e8d4a0 c0a060 7a6030
+ramp digger   f0e4dc c4a898 8d6e63 4e3a30
+
+art a_basic   basic
+art a_fast    fast
+art a_tank    tank
+art a_boss    boss
+art a_queen   queen
+art a_jumper  jumper
+art a_armored armored
+art a_spitter spitter
+art a_red     red
+art a_swarm   swarm
+art a_mite    mite
+art a_digger  digger
+art dig       ground
+
+# The rest of the board.
+ramp crumb    fff0d0 e8c890 c9a463 6b4934
+ramp track    fff1ac f3be54 dc8050 7a3e14
+ramp eater    f4e8d8 c9b49a 8a735d 3e2f24
+ramp hp_ant   e6cf98 f0c0b0 c03030 c62828
+ramp hp_good  e6cf98 c8e0b0 3a9a3e 2e8a32
+ramp cursor   e6cf98 7ab4e0 1e88e5 1e5fa0
+
+art crumb     crumb
+art piece     track
+art eater     eater
+art bar_ant   hp_ant
+art bar_queen hp_ant
+art bar_marble hp_good
+art cursor    cursor
+art blank     ground
+
+# The title, the won and lost screens, and the BIOS menu's icon.
+ramp logo_ant fff0e0 e88850 b23a0a 2a1208
+ramp logo_mrb ffffff 7cc4f8 2a7cc8 10304a
+ramp over     ffe0dc e85a50 c62828 3a0808
+
+art t_ants    logo_ant
+art t_vs      shooter
+art t_marbles logo_mrb
+art t_ant     basic
+art t_marble  gold
+art e_win     gold
+art e_over    over
+art e_crack   gold
+art e_flat    basic
+art icon      gold    o=card 3=card

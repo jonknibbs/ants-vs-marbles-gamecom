@@ -1537,8 +1537,9 @@ hud_update:
         clr r0
         br .put
 .on:    dec r8
-.put:   mov @rr12, r0
-        mov PAGE1(rr12), r0
+.put:
+.w0:    mov @rr12, r0
+.w1:    mov PAGE1(rr12), r0
         addw rr12, #COLUMN
         dbnz r7, .bar
 .next:  mov r0, hud_row
@@ -2040,13 +2041,17 @@ dma_go: di
 
 ; ----------------------------------------------------------------- drawing with the CPU
 ; The CPU can write VRAM but not read it, so it writes whole bytes: 4 pixels of a column,
-; top pixel in bits 7-6.
+; top pixel in bits 7-6. Every instruction that writes VRAM has a local label .w0, .w1...,
+; counted from .w0 in each routine (clear_screen, vline and put_column here, hud_update and
+; draw_ground): the colour pack colours what each routine draws by those addresses
+; (tools/colour.py, colour/colours.txt).
 
 ; Clear both VRAM pages.
 clear_screen:
         movw rr0, #VRAM0
         clr r2
-.c:     mov (rr0)+, r2
+.c:
+.w0:    mov (rr0)+, r2
         cmpw rr0, #VRAM_END
         br nz, .c
         ret
@@ -2054,8 +2059,9 @@ clear_screen:
 ; A full-height line in pen 2 down the column at rr8 (a column's first byte), both pages.
 vline:  mov r2, #LINE_BYTE
         mov r4, #COLUMN
-.v:     mov @rr8, r2
-        mov PAGE1(rr8), r2
+.v:
+.w0:    mov @rr8, r2
+.w1:    mov PAGE1(rr8), r2
         incw rr8
         dbnz r4, .v
         ret
@@ -2161,10 +2167,10 @@ put_char_pen:                   ; the same with the pen in r5 (store_check: no R
 put_column:
         mov r0, r8
         mov r1, r9
-        mov @rr12, r0
-        mov 1(rr12), r1
-        mov PAGE1(rr12), r0     ; the same bytes on page 1
-        mov PAGE1 + 1(rr12), r1
+.w0:    mov @rr12, r0
+.w1:    mov 1(rr12), r1
+.w2:    mov PAGE1(rr12), r0     ; the same bytes on page 1
+.w3:    mov PAGE1 + 1(rr12), r1
         addw rr12, #COLUMN
         ret
 
@@ -2502,8 +2508,9 @@ draw_ground:
         cmp r1, #0
         br nz, .one
         mov r2, #%00001010
-.one:   mov @rr8, r2
-        mov PAGE1(rr8), r2
+.one:
+.w0:    mov @rr8, r2
+.w1:    mov PAGE1(rr8), r2
         inc r1
         cmp r1, #3
         br nz, .next
