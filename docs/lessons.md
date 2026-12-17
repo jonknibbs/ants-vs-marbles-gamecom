@@ -1,7 +1,7 @@
 # Lessons from the port
 
 What porting Ants vs Marbles to the Game.com in hand-written SM8521 assembly taught, as of
-milestone 9 and release 0.3.0 (2026-12-16): what to keep doing in the next project, the hardware's traps, and
+milestone 9, release 0.4.1 and the untested gaps closed (2026-12-17): what to keep doing in the next project, the hardware's traps, and
 what the studio could take over. `docs/plan.md` is the design; this is the hindsight.
 
 ## What worked
@@ -41,6 +41,29 @@ what the studio could take over. `docs/plan.md` is the design; this is the hinds
 - **Probes before scenarios.** `tools/peek.py` prints a few labels after a scripted run in
   one line, so a new scenario's exact values come from a handful of probes, not from
   screenshots. Most scenarios in milestones 8 and 9 were written that way.
+- **An untested list at the end of every milestone.** Each milestone wrote down the rules
+  it hadn't tested yet, so they could be closed later as a batch, four in all, each with
+  its own cart. A rules-checker pass over the whole port afterwards still found six more,
+  none of them in any list: run it once more after the lists are done.
+- **Test the edges, not just the middle.** For each reach rule, one ant exactly at the
+  distance and one 1/256 px inside (1/65536 for 8.16 values) pins whether the compare is
+  strict. Pairs 1/256 px apart likewise pin a rule like "the first ant in the table, not the
+  nearest". The original's recorded runs never land on an edge, but a script can.
+- **Poke what play can't reach.** `OP_POKE` in the test script sets a value no level produces
+  (a Bomb's HP to 200 so no ant breaks it before its fuse, armor to 5, a slow on a
+  jumper). It reaches states the golden runs couldn't, such as the emerging Queen's window
+  or a pack of 9 mites chewing.
+- **A table that fills up is tested by the table after it.** With every slot full, assert the
+  count and that the next table in RAM (`drops` after `shots`) is still zero: an overrun
+  fails there.
+- **Pin the tick, not just the frame.** Ticks and frames are not one to one: a heavy tick
+  spans two frames, and the BIOS's frames can run two ticks. A check at a frame where the
+  tick is half done reads half a state. Put `play_ticks` in each check so a scenario says
+  which tick it reads, and move a check that lands mid-tick to the next frame.
+- **Check a table once against its formula.** A generated table (the spring's 532 speeds)
+  is compared with the original's formula once, entry by entry. One scenario per entry would
+  be slower and prove less. Its clamps for rows that play can't reach are written down as
+  unreachable rather than tested.
 - **Close enough.** When an exact match would cost a lot (spawns a tick early, bars only
   over damaged ants), take the close version, record it in `docs/rules.md` under the
   differences, and move on.
@@ -97,7 +120,10 @@ what the studio could take over. `docs/plan.md` is the design; this is the hinds
 ## Worth carrying to the next project
 
 - The status block, RAM-label scenarios and `tools/peek.py` for one-off probes.
-- Test carts with a small script interpreter (timed spawns, drops, cursor moves).
+- Test carts with a small script interpreter (timed spawns, drops, cursor moves, and a
+  poke for any byte).
+- An untested list per milestone, and edge scenarios (exactly at a limit and just inside)
+  for every distance and table size.
 - A golden-trace harness, whenever a reference implementation exists.
 - A rules table that generates the constants.
 - The five agents (`.claude/agents/`) and the post-commit hook (`.claude/settings.json`).
