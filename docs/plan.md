@@ -383,13 +383,13 @@ Each one ends with its scenarios passing and a review.
      have more than 10 items and tools): scenario `bar-scroll`. Cost: `crowd`'s lost ticks
      from 67 to 70 (the marble tick tests `n_pieces`; the bar's scroll check). Space: bank
      `$20` ends at `5CD5`; bank `$21` at `7A0A` (release) and `7C78` (test carts); a test
-     cart's RAM ends at `F7F4`, 12 bytes under the BIOS's `F800`. Not yet tested: a spring
-     at strength 3 from its own golden alone (the ring run uses one), a boosted marble
-     meeting a second boost, the glove's reach for a piece exactly at `D_GLOVE_PIECE`, and
-     a held piece's slot in the order two pieces are tried, a boosted marble through a
-     spring or ring (it stays boosted), a marble put down by the glove on a piece, a
-     blocked marble beside one, ramps sending a marble back and forth, the spring table's
-     ends, and a rising marble over a boost or ramp. Worst case: pieces are drawn
+     cart's RAM ends at `F7F4`, 12 bytes under the BIOS's `F800`. Not yet tested then: a spring
+     at strength 3 alone, a boosted marble meeting a second boost, the glove's reach for a
+     piece exactly at `D_GLOVE_PIECE`, a held piece's slot in the order two pieces are
+     tried, a boosted marble through a
+     spring or ring, a marble put down by the glove on a piece, a blocked marble beside
+     one, ramps sending a marble back and forth, the spring table's ends, and a rising
+     marble over a boost or ramp. All since tested (milestone 9, the untested gaps). Worst case: pieces are drawn
      opaque every frame, one blit each, up to 24 more blits (not yet measured with a
      crowd). After a ramp the lane lists are rebuilt only at the end of the marble phase, so
      marbles later that tick still see the moved marble in its old lane's list.
@@ -816,6 +816,25 @@ Each one ends with its scenarios passing and a review.
      with the glove picks up a marble exactly `D_GLOVE_MARBLE` from the cursor and not one
      1/256 px further; a tap on a cell holding a crumb and a marble takes only the crumb),
      `bars-marble` (a chewed Steel has a bar, a chewed 1 HP Bomb never has one).
+   - Done: the untested gaps, part 3 (the track pieces' list). Scenarios, each with its
+     own cart: `track-chain` (two boosts: the bonus added twice, `V_BOOST` kept; a ring
+     paying 2 to a boosted marble, still boosted; a spring of strength 3 launching a
+     boosted marble at the original formula's speed, still boosted, which then rises past
+     the boost without meeting it and meets it falling; ramps sending a marble from lane 3
+     to 4, back and to 4 again, and it rising past a ramp after its bounce) and
+     `track-hold` (the glove takes a piece nearer than `D_GLOVE_PIECE` by 1/256 px and not
+     at it; a marble falls through a held boost's place unboosted; the boost put back keeps
+     its slot; a marble put down on a boost starts on it and re-arms past `D_REARM`; a
+     marble held up on an ant never meets a boost beside it; a piece picked up and put
+     back keeps its slot, so in a tie for the glove, 6 px from two rings 12 px apart, it
+     is still the first of equals). Two pieces are never both within a marble's
+     `D_TRIGGER` (the spacing rule keeps them `D_PIECE_GAP` apart, more than twice it), so
+     the order only shows in the glove's reach. The spring table's ends:
+     the row clamps in `track_tick` can't be reached (springs lie in the drop range, so a
+     marble meets one at y 36.27 to 164.27, rows 0 to 128); all 532 entries, the end rows
+     included, were checked once against the original's formula worked out apart from
+     `rules_gen.py`: no difference. A golden run of a strength-3 spring alone needs the web
+     game's trace; `track-chain` checks one against the formula instead.
 
 ## Risks
 
