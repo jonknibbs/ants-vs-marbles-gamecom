@@ -68,14 +68,6 @@ ram = ["@play_ticks+1=83", "@held=00", "@n_marbles=03", "@marbles+53=02", "@marb
        "@marbles+72=02"]
 
 [[check]]
-frame = 151
-ram = ["@play_ticks+1=92", "@marbles+66=01", "@marbles+72=02"]
-
-[[check]]
-frame = 152
-ram = ["@play_ticks+1=93", "@marbles+54=6F", "@marbles+66=01", "@marbles+72=00"]
-
-[[check]]
 frame = 147
 ram = ["@play_ticks+1=8E", "@held=00", "@n_pieces=05", "@pieces+15=0B", "@pieces+17=64",
        "@pieces+20=0B", "@pieces+22=70"]
@@ -83,6 +75,14 @@ ram = ["@play_ticks+1=8E", "@held=00", "@n_pieces=05", "@pieces+15=0B", "@pieces
 [[check]]
 frame = 148
 ram = ["@play_ticks+1=8F", "@held=02", "@pieces+15=8B", "@pieces+20=0B"]
+
+[[check]]
+frame = 151
+ram = ["@play_ticks+1=92", "@marbles+66=01", "@marbles+72=02"]
+
+[[check]]
+frame = 152
+ram = ["@play_ticks+1=93", "@marbles+54=6F", "@marbles+66=01", "@marbles+72=00"]
 
 [[check]]
 frame = 156
