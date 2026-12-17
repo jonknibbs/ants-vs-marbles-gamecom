@@ -31,7 +31,7 @@ The release cart is `out/Ants vs Marbles (2026) (Homebrew).tgc`.
 ## Playing it in the emulator
 
 You need the cart, `Ants vs Marbles (2026) (Homebrew).tgc`, from the
-[latest release](https://github.com/jonknibbs/avm-gamecom/releases/latest) (or build it as
+[latest release](https://github.com/jonknibbs/ants-vs-marbles-gamecom/releases/latest) (or build it as
 above), and the
 [COMplete emulator](https://github.com/jonknibbs/COMplete): take a ready-built app for
 Windows, macOS or Linux from its
